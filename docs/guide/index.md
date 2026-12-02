@@ -19,7 +19,7 @@ A free, offline reference board for artists. This guide covers everything: insta
 
 <figure class="shot"><img src="https://raw.githubusercontent.com/p4inz-code/kanvaz/main/docs/media/kanvaz-walkthrough.gif" alt="A walkthrough of Kanvaz: home screen, canvas, Map View and themes"><figcaption>Kanvaz in about 15 seconds: home screen, canvas, Map View, dark and light themes.</figcaption></figure>
 
-*Updated for Kanvaz v9.8.6. Each page names the version it was last checked against.*
+*Updated for Kanvaz v9.8.7. Each page names the version it was last checked against.*
 
 ## Start here
 

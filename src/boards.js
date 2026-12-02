@@ -7,7 +7,7 @@ var KanvazBoards = (function() {
   var currentPath   = null;
   var autosaveTimer = null;
   var AUTOSAVE_MS   = 30000;
-  var VERSION       = '9.8.6';
+  var VERSION       = '9.8.7';
 
   /* ── Shared cards (v6.4.0) — "same card, no duplicate, edit once
      updates everywhere" (Are.na-style), across boards in ONE .kanvaz
@@ -1961,12 +1961,12 @@ var KanvazBoards = (function() {
       var greetName = (activeProfile && activeProfile.name) ? activeProfile.name : null;
 
       var greeting = document.createElement('div');
-      greeting.style.cssText = 'font-size:30px;font-weight:700;color:var(--color-text);margin-bottom:6px;';
+      greeting.style.cssText = 'font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1.15;color:var(--color-text);margin-bottom:4px;';
       greeting.textContent = greetName ? ('Good ' + timeOfDay + ', ' + greetName) : ('Good ' + timeOfDay);
       main.appendChild(greeting);
 
       var subGreeting = document.createElement('div');
-      subGreeting.style.cssText = 'font-size:14px;color:var(--color-text-3);margin-bottom:28px;';
+      subGreeting.style.cssText = 'font-size:14px;line-height:1.5;color:var(--color-text-3);margin-bottom:24px;';
       subGreeting.textContent = 'Start a new board or continue where you left off.';
       main.appendChild(subGreeting);
 
@@ -1976,18 +1976,18 @@ var KanvazBoards = (function() {
          that always applies even with zero history. */
       var quickLabel = document.createElement('div');
       quickLabel.textContent = 'Quick start';
-      quickLabel.style.cssText = 'font-size:13px;font-weight:600;color:var(--color-text);margin-bottom:12px;';
+      quickLabel.style.cssText = 'font-size:11px;font-weight:600;letter-spacing:0.7px;text-transform:uppercase;color:var(--color-text-3);margin-bottom:10px;';
       main.appendChild(quickLabel);
 
       var quickGrid = document.createElement('div');
-      quickGrid.style.cssText = 'display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;margin-bottom:32px;';
+      quickGrid.style.cssText = 'display:grid;grid-template-columns:repeat(3, 1fr);gap:14px;margin-bottom:36px;';
 
       function buildQuickTile(opts) {
         var tile = document.createElement('div');
         tile.style.cssText = [
-          'display:flex', 'align-items:center', 'gap:14px', 'padding:16px',
-          'border-radius:10px', 'cursor:pointer',
-          'transition:transform 0.12s, background 0.12s, border-color 0.12s',
+          'display:flex', 'align-items:center', 'gap:16px', 'padding:18px 20px',
+          'border-radius:12px', 'cursor:pointer',
+          'transition:transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s',
           /* Color audit fix: a full-opacity solid var(--color-accent)
              tile (#9D7FFF, at 100%) next to the rest of this screen's
              near-black surfaces and every other accent usage in the app
@@ -2004,14 +2004,14 @@ var KanvazBoards = (function() {
         ].join(';');
 
         var iconBadge = document.createElement('div');
-        iconBadge.style.cssText = 'flex-shrink:0;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:' + (opts.primary ? 'var(--color-accent)' : 'var(--color-accent-bg)') + ';color:' + (opts.primary ? '#fff' : 'var(--color-accent)') + ';';
+        iconBadge.style.cssText = 'flex-shrink:0;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:' + (opts.primary ? 'var(--color-accent)' : 'var(--color-accent-bg)') + ';color:' + (opts.primary ? '#fff' : 'var(--color-accent)') + ';';
         iconBadge.innerHTML = opts.icon;
         tile.appendChild(iconBadge);
 
         var textCol = document.createElement('div');
         textCol.style.cssText = 'flex:1;min-width:0;';
         var titleEl = document.createElement('div');
-        titleEl.style.cssText = 'font-size:13px;font-weight:600;color:var(--color-text);margin-bottom:2px;';
+        titleEl.style.cssText = 'font-size:14px;font-weight:600;color:var(--color-text);margin-bottom:3px;';
         titleEl.textContent = opts.title;
         textCol.appendChild(titleEl);
         var subEl = document.createElement('div');
@@ -2020,8 +2020,11 @@ var KanvazBoards = (function() {
         textCol.appendChild(subEl);
         tile.appendChild(textCol);
 
-        tile.onmouseenter = function() { tile.style.transform = 'translateY(-2px)'; };
-        tile.onmouseleave = function() { tile.style.transform = 'none'; };
+        tile.onmouseenter = function() {
+          tile.style.transform = 'translateY(-2px)';
+          tile.style.boxShadow = 'var(--shadow-card)';
+        };
+        tile.onmouseleave = function() { tile.style.transform = 'none'; tile.style.boxShadow = 'none'; };
         tile.onclick = opts.onClick;
         return tile;
       }
@@ -2064,7 +2067,7 @@ var KanvazBoards = (function() {
         tmplHeaderRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;';
         var tmplLabel = document.createElement('div');
         tmplLabel.textContent = 'Start from a template';
-        tmplLabel.style.cssText = 'font-size:13px;font-weight:600;color:var(--color-text);';
+        tmplLabel.style.cssText = 'font-size:11px;font-weight:600;letter-spacing:0.7px;text-transform:uppercase;color:var(--color-text-3);';
         tmplHeaderRow.appendChild(tmplLabel);
         var browseAllLink = document.createElement('button');
         browseAllLink.textContent = 'Browse all (' + templates.length + ') →';
@@ -2078,16 +2081,16 @@ var KanvazBoards = (function() {
         main.appendChild(tmplHeaderRow);
 
         var tmplGrid = document.createElement('div');
-        tmplGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:12px;margin-bottom:32px;';
+        tmplGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:14px;margin-bottom:36px;';
 
         var previewTemplates = templates.slice(0, 4);
         for (var ti = 0; ti < previewTemplates.length; ti++) {
           (function(entry) {
             var tCard = document.createElement('div');
-            tCard.style.cssText = 'display:flex;flex-direction:column;padding:14px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:10px;cursor:pointer;transition:border-color 0.12s, transform 0.12s;';
+            tCard.style.cssText = 'display:flex;flex-direction:column;padding:16px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:12px;cursor:pointer;transition:border-color 0.12s, transform 0.12s;';
 
             var tTitle = document.createElement('div');
-            tTitle.style.cssText = 'font-size:13px;font-weight:600;color:var(--color-text);margin-bottom:5px;';
+            tTitle.style.cssText = 'font-size:14px;font-weight:600;color:var(--color-text);margin-bottom:6px;';
             tTitle.textContent = entry.name;
             tCard.appendChild(tTitle);
 
@@ -2133,11 +2136,11 @@ var KanvazBoards = (function() {
       if (recent.length) {
         var label = document.createElement('div');
         label.textContent = 'Recent';
-        label.style.cssText = 'font-size:13px;font-weight:600;color:var(--color-text);margin-bottom:12px;';
+        label.style.cssText = 'font-size:11px;font-weight:600;letter-spacing:0.7px;text-transform:uppercase;color:var(--color-text-3);margin-bottom:12px;';
         main.appendChild(label);
 
         var grid = document.createElement('div');
-        grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));gap:14px;';
+        grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill, minmax(190px, 1fr));gap:16px;';
 
         for (var i = 0; i < recent.length; i++) {
           (function(entry) {
@@ -2147,7 +2150,7 @@ var KanvazBoards = (function() {
               'display:flex', 'flex-direction:column', 'overflow:hidden',
               'background:var(--color-surface)',
               'border:1px solid var(--color-border-2)',
-              'border-radius:10px',
+              'border-radius:12px',
               'cursor:pointer',
               'transition:border-color 0.12s, transform 0.12s'
             ].join(';');
@@ -2172,15 +2175,15 @@ var KanvazBoards = (function() {
                cards (generateThumbnail() returns null for those). */
             var banner = document.createElement('div');
             if (entry.thumbnailDataUrl) {
-              banner.style.cssText = 'height:64px;background-image:url(' + entry.thumbnailDataUrl + ');background-size:cover;background-position:center;flex-shrink:0;';
+              banner.style.cssText = 'height:88px;background-image:url(' + entry.thumbnailDataUrl + ');background-size:cover;background-position:center;flex-shrink:0;';
             } else {
-              banner.style.cssText = 'height:64px;background:linear-gradient(135deg, hsl(' + hue + ',55%,42%), hsl(' + ((hue + 40) % 360) + ',55%,30%));display:flex;align-items:center;justify-content:center;flex-shrink:0;';
+              banner.style.cssText = 'height:88px;background:linear-gradient(135deg, hsl(' + hue + ',55%,42%), hsl(' + ((hue + 40) % 360) + ',55%,30%));display:flex;align-items:center;justify-content:center;flex-shrink:0;';
               banner.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l4.5-4.5a2 2 0 0 1 2.8 0L15 15"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>';
             }
             tile.appendChild(banner);
 
             var textCol = document.createElement('div');
-            textCol.style.cssText = 'padding:10px 12px;';
+            textCol.style.cssText = 'padding:12px 14px;';
 
             /* Security fix (carried forward from the old popup): fname/
                dir come from a filesystem path that can originate from a

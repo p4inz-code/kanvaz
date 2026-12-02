@@ -41,6 +41,18 @@ var KanvazCanvas = (function() {
      the app, so this is a lightweight momentary/toggle affordance, not
      a full tool-switching system). */
   var marqueeModeOn = false;
+
+  /* Issue 27 — zoom-drag state. Ctrl/Cmd + middle-drag zooms from
+     anywhere (Blender's own gesture, and the one a drawing tablet's pen
+     button can send), plus the optional Ctrl/Cmd + left-drag. Declared
+     here beside the other input-mode flags because the mousedown/
+     mousemove/mouseup handlers that set and read them all live inside
+     bindEvents() below. */
+  var isZoomDragging = false;
+  var zoomDragStartY = 0;
+  var zoomDragStartScale = 1;
+  var zoomDragPivotX = 0;
+  var zoomDragPivotY = 0;
   var isMarqueeSelecting = false;
   var marqueeStartX = 0;
   var marqueeStartY = 0;
@@ -616,6 +628,28 @@ var KanvazCanvas = (function() {
 
   /* ── Events ── */
 
+  /* Issue 27: a tablet has no scroll wheel, so wheel-to-zoom is
+     unreachable for exactly the people this app is built for. Dragging
+     up zooms in, dragging down zooms out, pivoting on the point where
+     the drag started — same pivot the wheel handler above uses, so the
+     two gestures feel like one control. */
+  function startZoomDrag(clientX, clientY) {
+    var rect = container.getBoundingClientRect();
+    isZoomDragging = true;
+    zoomDragStartY = clientY;
+    zoomDragStartScale = scale;
+    zoomDragPivotX = clientX - rect.left;
+    zoomDragPivotY = clientY - rect.top;
+    container.classList.add('grabbing');
+  }
+
+  function updateZoomDrag(clientY) {
+    /* 100px of travel equals one wheel notch (deltaY 100), so a tablet
+       drag and a mouse wheel change the zoom at the same rate. */
+    var exponent = (zoomDragStartY - clientY) / 100;
+    setZoom(zoomDragStartScale * Math.pow(ZOOM_FACTOR, exponent), zoomDragPivotX, zoomDragPivotY);
+  }
+
   function bindEvents() {
     /* Scroll to zoom */
     container.addEventListener('wheel', function(e) {
@@ -705,6 +739,30 @@ var KanvazCanvas = (function() {
 
       var isEmptyTarget = (e.target === container || e.target === world || e.target === gridCanvas);
 
+      /* Issue 27 — checked before the pan branch below, which would
+         otherwise claim every middle-button drag, and before the
+         marquee branch, which owns Ctrl/Cmd + left-drag today. */
+      var ctrlZoomDragEnabled = false;
+      if (typeof KanvazUI_Extended !== 'undefined') {
+        var zoomSettings = KanvazUI_Extended.getSettings();
+        ctrlZoomDragEnabled = !!(zoomSettings && zoomSettings.ctrlDragZoom);
+      }
+
+      if (e.button === 1 && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        blurActiveEditIfAny();
+        startZoomDrag(e.clientX, e.clientY);
+        return;
+      }
+
+      if (e.button === 0 && isEmptyTarget && (e.ctrlKey || e.metaKey) &&
+          !marqueeModeOn && ctrlZoomDragEnabled) {
+        e.preventDefault();
+        blurActiveEditIfAny();
+        startZoomDrag(e.clientX, e.clientY);
+        return;
+      }
+
       if (e.button === 0 && isEmptyTarget && (e.ctrlKey || e.metaKey || marqueeModeOn)) {
         e.preventDefault();
         blurActiveEditIfAny();
@@ -742,6 +800,7 @@ var KanvazCanvas = (function() {
     });
 
     window.addEventListener('mousemove', function(e) {
+      if (isZoomDragging) { updateZoomDrag(e.clientY); return; }
       if (isMarqueeSelecting) { updateMarquee(e.clientX, e.clientY); return; }
       if (!isPanning) return;
       var dx = e.clientX - panStartX;
@@ -753,6 +812,14 @@ var KanvazCanvas = (function() {
     });
 
     window.addEventListener('mouseup', function(e) {
+      if (isZoomDragging) {
+        /* No deselect and no pan-end work: this gesture only changed
+           the zoom, so a Ctrl+middle-drag must not clear the current
+           selection as a plain empty-canvas click would. */
+        isZoomDragging = false;
+        container.classList.remove('grabbing');
+        return;
+      }
       if (isMarqueeSelecting) { finishMarquee(e.clientX, e.clientY); return; }
       if (isPanning) {
         isPanning = false;

@@ -2,12 +2,25 @@
 
 All notable changes to Kanvaz are documented here.
 
-## [Unreleased]
+## [9.8.7] — 2026-12-02 — Image chrome, image resize and wheel-free zoom
+
+### Added
+- **Hide the title bar and border on image cards.** Settings → Appearance → "Hide title & border on image cards" (off by default). It covers image and GIF cards only, leaves the picture filling the card, and takes effect on every open board the moment it is flipped. Requested in issue 24.
+- **Zoom without a scroll wheel: `Ctrl`/`Cmd` + middle-drag.** Drag up to zoom in and down to zoom out, pivoting on the point where the drag started — Blender's own gesture, and one a drawing tablet's pen button can send. There is also an opt-in Settings → Canvas & Input toggle, "Ctrl+left-drag zooms", for pens that cannot send a middle click; it is off by default because that gesture is box-select today. Requested in issue 27.
+
+### Fixed
+- **Resizing an image card no longer crops the picture.** An image or GIF card in Cover fit keeps the picture's own proportions when resized by any handle, so the picture scales instead of being cut off; hold `Shift` to resize the frame freely, which is what happened before. A card in Fit (right-click → Fit) has nothing to crop, so it keeps free resize. Issue 25.
+- **The linter stopped mistaking icon geometry for old version numbers.** Its stale-version scan was hardcoded to `3.x.y`, the major version it was written at; by 9.x its only matches were SVG path data such as `3.7.5` inside a star icon, which produced two permanent warnings in `app.js` and `boards.js`. The scan now takes its major version from `package.json`, so it follows the app instead of reading coordinates.
 
 ### Improved
 - **The whole guide now shares the home page's look.** Screenshots on every page are pinned prints, the "Start here" cards are a ruled list, previous and next read like book pages, the support block is a pinned note, and every button has the same flat, liquid-fill style. There is also a friendly 404 page.
 - **Guide facts corrected and brought up to date.** The 3D model limit is 250 MB (two pages still said 150 MB), copy, cut and paste are documented, the connections row now says 7 types plus plain, Kanvaz Mini's page covers 0.2.0 (palette, guides, PNG export), and Troubleshooting has new entries for antivirus warnings on the portable build and for PureRef files that import as a grid or fail.
 - **A redesigned guide home page.** It now looks like a reference board: screenshots pinned like prints with tape, a dotted wire joining them, editorial headlines and numbered feature rows instead of a grid of identical cards. It works on desktop, tablet and phone. Buttons are flat and solid, with a liquid fill that grows from the pointer, a soft sweep of light on hover and a gentle magnetic pull. Screenshots tilt toward the pointer, and numbers count up as you scroll. Motion is switched off for people who ask for reduced motion and on touch screens. The guide's headings use a serif typeface to match.
+- **Preview Quality is a normal Appearance setting.** It was the only row in a Settings section of its own — the last single-setting orphan the settings reorganisation set out to remove. It now sits in Appearance with shadows, image chrome and animations.
+
+### Docs
+- **A planning pass for the next arc.** New drafts: `docs/PLAN_2026-12-02_AUDIT_AND_PR_QUEUE.md` (audit findings, maintenance queue, PR decisions, draft-to-issue map), `docs/THEMES_SPACING_AND_SETTINGS_PLAN.md`, `docs/ERROR_SYSTEM_PLAN.md`, `docs/SCRATCH_TOOL_ISLAND_PLAN.md` and `docs/3D_AND_UTILITIES_PLAN.md` (3D and utilities referenced against TailRef Studio). `SETTINGS_UX_PLAN.md`, `SIDE_PANEL_PLAN.md` and `PROFILES_SYSTEM_PLAN.md` now carry a status header instead of describing themselves as unimplemented.
+- **Plans for the release after the patch.** `CARD_FRAME_AND_HANDLES_PLAN.md` (square corners and border choice, larger resize handles, Canva-style picture-in-frame), `OS_WIDGETS_PLAN.md` (replace the last native select/range/number/colour controls), `AUTO_UPDATE_UX_PLAN.md` (a real progress bar instead of 25% toasts), plus theme-strength notes in `THEMES_SPACING_AND_SETTINGS_PLAN.md`.
 
 ## [9.8.6] — 2026-11-13 — Cut with Ctrl+X, and a plain zip download
 

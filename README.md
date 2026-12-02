@@ -112,6 +112,10 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 14 starter tem
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
+## What's new in 9.8.7
+
+Image cards can drop their title bar and border from Settings → Appearance, and resizing one now keeps the picture's proportions instead of cropping it; hold `Shift` if you want the old free resize. Zooming no longer needs a wheel: hold `Ctrl` (or `Cmd`) and drag with the middle mouse button. Preview quality moved into Appearance with the other display options.
+
 ## What makes Kanvaz different
 
 Most reference boards stop at putting images on a canvas. Kanvaz goes further in six places.
@@ -213,19 +217,19 @@ Windows (installer and portable):
 ```bash
 npm run build:win
 ```
-Output: `dist/Kanvaz-Setup-9.8.6.exe`, `dist/Kanvaz-9.8.6.exe` (portable) and `dist/Kanvaz-9.8.6-win.zip` (the unpacked app, no installer)
+Output: `dist/Kanvaz-Setup-9.8.7.exe`, `dist/Kanvaz-9.8.7.exe` (portable) and `dist/Kanvaz-9.8.7-win.zip` (the unpacked app, no installer)
 
 macOS:
 ```bash
 npm run build:mac
 ```
-Output: `dist/Kanvaz-9.8.6-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.8.6.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
+Output: `dist/Kanvaz-9.8.7-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.8.7.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
 
 Linux:
 ```bash
 npm run build:linux
 ```
-Output: `dist/Kanvaz-9.8.6.AppImage`
+Output: `dist/Kanvaz-9.8.7.AppImage`
 
 </details>
 
@@ -294,7 +298,7 @@ Stated plainly. Custom properties are text-only for now. MKV and AVI may not pla
 
 ## Roadmap
 
-Kanvaz is developed as an ongoing side project with no fixed deadline, driven mostly by real feedback. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md). As of 9.8.0:
+Kanvaz is developed as an ongoing side project with no fixed deadline, driven mostly by real feedback. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md). As of 9.8.7:
 
 - Select, move and delete an individual annotation stroke (today "Clear annotations" is all or nothing)
 - A first-run "Set up your profile" screen and a profile picker on the Start Screen

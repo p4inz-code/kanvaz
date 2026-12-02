@@ -52,9 +52,10 @@ Command Palette → "Open Settings". Settings are per-[profile](profiles.html), 
 
 ## Preview quality
 
-Controls the default render quality for 3D models, PDFs, and Adobe
-file previews (Low/Medium/High), see [Media Previews](media-previews.html).
-High quality is flagged with a warning since it costs more to render.
+This sits in Appearance, next to Card shadows and Animations. It sets the
+default render quality for 3D models, PDFs, and Adobe file previews
+(Low/Medium/High), see [Media Previews](media-previews.html). High quality
+is flagged with a warning since it costs more to render.
 
 ## Advanced
 

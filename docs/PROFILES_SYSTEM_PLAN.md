@@ -1,4 +1,10 @@
-# Offline Profiles System: Architecture Plan (plan only, not implemented)
+# Offline Profiles System: Architecture Plan
+
+> **Status (2026-12-02): shipped.** `src/profiles.js` holds the storage and
+> migration logic, `src/main.js` exposes it over IPC (`profiles-list/create/
+> switch/rename/update/set-avatar/delete/export/import`), and the Manage Profiles
+> dialog lives in `src/sidepanel.js`. This document is the design record; its
+> original "plan only, not implemented" line is no longer true.
 
 A full local account-equivalent system, entirely offline. No login, no
 password, no cloud, no sync between machines. Multiple people (or multiple

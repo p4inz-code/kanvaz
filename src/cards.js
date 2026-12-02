@@ -536,6 +536,28 @@ var KanvazCards = (function() {
        real time, same as every other design tool. */
     var aspectRatio = startW / startH;
 
+    /* Issue 25 — an imported image looked cropped the moment its card
+       was resized: the picture is drawn with object-fit:cover, so
+       moving the frame cut it off. An image or GIF card in Cover fit
+       now keeps the PICTURE's own proportions when resized by any
+       handle, so the picture scales instead of being cropped, and Shift
+       resizes the frame freely (the old default, and the crop-like
+       action). A card in Fit (object-fit:contain, right-click → Fit)
+       cannot crop anything, so it keeps the normal free-resize /
+       Shift-locks behavior. 0 means "no picture yet" (still loading,
+       or failed), which falls back to the normal behavior rather than
+       guessing an aspect from nothing. */
+    var mediaAspect = 0;
+    if (card.type === 'image' || card.type === 'gif') {
+      if (card.objectFit !== 'contain') {
+        var mediaEl = el.querySelector('img');
+        if (mediaEl && mediaEl.naturalWidth && mediaEl.naturalHeight) {
+          mediaAspect = mediaEl.naturalWidth / mediaEl.naturalHeight;
+        }
+      }
+    }
+    if (mediaAspect) aspectRatio = mediaAspect;
+
     /* Audit fix: handle visibility used to be pure CSS :hover, so
        dragging a handle away from the card mid-resize made every
        handle (including the one still being dragged) fade out —
@@ -570,26 +592,37 @@ var KanvazCards = (function() {
          exclusion the first block existed to enforce. Computed once
          here so both branches below agree on whether this card/corner
          combination actually locks. */
-      var lockThisResize = ev.shiftKey && isCorner && card.type !== 'note' && card.type !== 'audio' && card.type !== 'url' && card.type !== 'file' && card.type !== 'text';
+      var freeResizeType = card.type === 'note' || card.type === 'audio' || card.type === 'url' || card.type === 'file' || card.type === 'text';
+      /* mediaAspect wins over the row above: on an image/GIF card in
+         Cover fit, any handle scales the picture and Shift frees the
+         frame, the reverse of every other type — see the mediaAspect
+         comment above. */
+      var lockThisResize = mediaAspect
+        ? !ev.shiftKey
+        : (ev.shiftKey && isCorner && !freeResizeType);
 
       if (lockThisResize) {
-        /* Snap width only, then re-derive height from the snapped width
-           — snapping both dimensions independently would distort the
-           locked aspect ratio (e.g. a 4:3 image ending up 1:1-ish).
-           Audit fix: newW/newH used to be clamped to CARD_MIN_W/H
-           INDEPENDENTLY after this derivation — for a card whose aspect
-           ratio is far from square, shrinking past the point where the
-           derived height would fall below CARD_MIN_H clamped ONLY the
-           height back up, silently breaking the locked ratio right at
-           the floor (e.g. a 4:1 card could clamp to a 1:1 square).
-           Instead, clamp newW itself to whichever floor keeps BOTH
-           dimensions at or above their minimums once height is derived
-           from it — so the independent post-hoc clamp below is never
-           needed for the locked case. */
-        newW = snapToGrid(newW);
-        var minWForLock = Math.max(CARD_MIN_W, CARD_MIN_H * aspectRatio);
-        newW = Math.max(minWForLock, newW);
-        newH = newW / aspectRatio;
+        /* Top/bottom handles drive the height and derive the width;
+           every other handle drives the width and derives the height.
+           A corner follows whichever axis the pointer moved more,
+           measured as a fraction of the card's starting size — with
+           raw pixels a tall drag on a wide picture would barely move
+           it, since the width is what would have been derived. */
+        var drivesHeight = (dir === 'tc' || dir === 'bc');
+        if (isCorner) {
+          drivesHeight = (Math.abs(dy) / startH) > (Math.abs(dx) / startW);
+        }
+        if (drivesHeight) {
+          newH = snapToGrid(newH);
+          var minHForLock = Math.max(CARD_MIN_H, CARD_MIN_W / aspectRatio);
+          newH = Math.max(minHForLock, newH);
+          newW = newH * aspectRatio;
+        } else {
+          newW = snapToGrid(newW);
+          var minWForLock = Math.max(CARD_MIN_W, CARD_MIN_H * aspectRatio);
+          newW = Math.max(minWForLock, newW);
+          newH = newW / aspectRatio;
+        }
       } else {
         newW = snapToGrid(newW);
         newH = snapToGrid(newH);

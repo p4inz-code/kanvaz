@@ -151,6 +151,12 @@ var KanvazUI_Extended = (function() {
     autosaveInterval: 30,
     showMinimap:      true,
     cardShadows:      true,
+    /* Issue 24 — image cards are the one type whose title bar and border
+       are pure chrome on most boards (a wall of pictures), so this hides
+       both on image/GIF cards only and leaves every other type alone.
+       Applied as injected CSS in applySettings(), never by rebuilding
+       cards, so flipping it takes effect on every open board at once. */
+    hideImageChrome:  false,
     dotGridVisible:   true,
     /* 'reference' (default, general-purpose moodboard grid) | '3d'
        (colored X/Y origin axis lines, like a 3D modeling app's ground
@@ -177,6 +183,14 @@ var KanvazUI_Extended = (function() {
     smartSearchEnabled: false,
     doubleClickCreatesNote: false,
     leftDragPan:      true,
+    /* Issue 27 — for drawing tablets, whose pen button sends
+       middle-click but which have no scroll wheel at all. Ctrl/Cmd +
+       middle-drag zooms unconditionally (the Blender gesture). This
+       optional one also makes Ctrl/Cmd + LEFT-drag zoom, for pens that
+       cannot send a middle click. Off by default, deliberately: that
+       same gesture is box-select today, and the marquee keeps its own
+       V mode either way. */
+    ctrlDragZoom:     false,
     autoHideChrome:   false,
     gridSnapEnabled:  false,
     gridSnapIncrement: 'minor',
@@ -344,6 +358,20 @@ var KanvazUI_Extended = (function() {
 
     if (!settings.cardShadows) {
       css += '.card { box-shadow: none !important; }\n';
+    }
+
+    /* Issue 24 — image and GIF cards only. A transparent border rather
+       than border:none keeps the card's box the exact same size, so
+       flipping the toggle never shifts a single card by a pixel; the bar
+       is absolutely positioned at the bottom of the card, so removing it
+       leaves the picture filling the whole card with no gap. */
+    if (settings.hideImageChrome) {
+      css += '.card-image, .card-gif { border-color: transparent !important; }\n';
+      css += '.card-image > .card-bar, .card-gif > .card-bar { display: none !important; }\n';
+      /* A GIF's picture is drawn at calc(100% - 24px) to leave room for
+         that strip, so once the strip is gone the picture has to take the
+         space back or the card ends in a 24px empty band. */
+      css += '.card-gif > img { height: 100% !important; }\n';
     }
 
     if (!settings.animationsOn) {
@@ -713,12 +741,27 @@ var KanvazUI_Extended = (function() {
         ['gamedev',   'Game Dev — tile grid']
       ] },
       { key: 'cardShadows',     label: 'Card shadows',          type: 'toggle' },
+      { key: 'hideImageChrome', label: 'Hide title & border on image cards', type: 'toggle' },
       { key: 'animationsOn',    label: 'Animations',            type: 'toggle' },
+      /* Preview Quality used to be a whole section with this one row in it —
+         the last of the single-setting orphans this reorganisation set out
+         to remove. It is a display preference, so it belongs in Appearance,
+         next to shadows, image chrome and animations. */
+      { key: 'previewQuality',  label: 'Default preview quality (3D, PDF, Adobe files)', type: 'select', options: [
+        ['low',    'Low (default)'],
+        ['medium', 'Medium'],
+        ['high',   'High']
+      ], onSelect: function(v) {
+        if (v === 'high' && typeof KanvazUI !== 'undefined' && KanvazUI.toast) {
+          KanvazUI.toast(KanvazPreviewQuality.HIGH_WARNING, 'warning');
+        }
+      } },
       { section: 'General' },
       { key: 'openOnStartup',   label: 'Show Home Screen on startup', type: 'toggle' },
       { key: 'confirmDelete',   label: 'Confirm before delete', type: 'toggle' },
       { section: 'Canvas & Input' },
       { key: 'leftDragPan',     label: 'Left-drag empty canvas to pan', type: 'toggle' },
+      { key: 'ctrlDragZoom',    label: 'Ctrl+left-drag zooms (tablets without a wheel)', type: 'toggle' },
       { key: 'autoHideChrome',  label: 'Auto-hide toolbar (hover top edge to reveal)', type: 'toggle' },
       { key: 'doubleClickCreatesNote', label: 'Double-click canvas creates note', type: 'toggle' },
       { key: 'gridSnapEnabled', label: 'Snap to grid (move & resize)', type: 'toggle' },
@@ -727,17 +770,7 @@ var KanvazUI_Extended = (function() {
       { section: 'Files & Search' },
       { key: 'autosaveInterval',label: 'Autosave (seconds)',    type: 'number', min: 10, max: 300 },
       { key: 'defaultCardW',    label: 'Default card width (px)',type: 'number', min: 80, max: 1200 },
-      { key: 'smartSearchEnabled', label: 'Smart Search (on-device NLP, off by default)', type: 'toggle' },
-      { section: 'Preview Quality' },
-      { key: 'previewQuality', label: 'Default quality (3D, PDF, Adobe files)', type: 'select', options: [
-        ['low',    'Low (default)'],
-        ['medium', 'Medium'],
-        ['high',   'High']
-      ], onSelect: function(v) {
-        if (v === 'high' && typeof KanvazUI !== 'undefined' && KanvazUI.toast) {
-          KanvazUI.toast(KanvazPreviewQuality.HIGH_WARNING, 'warning');
-        }
-      } }
+      { key: 'smartSearchEnabled', label: 'Smart Search (on-device NLP, off by default)', type: 'toggle' }
     ];
 
     /* Split into sub-groups (Diagnostics / Plugin Dev / Reset) rather
@@ -800,19 +833,19 @@ var KanvazUI_Extended = (function() {
         /* Section header */
         if (row.section) {
           var hdr = document.createElement('div');
-          hdr.style.cssText = 'font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--color-text);margin:16px 0 6px;padding-bottom:5px;border-bottom:1px solid var(--color-border);';
+          hdr.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--color-text-3);margin:22px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--color-border);';
           hdr.textContent = row.section;
           target.appendChild(hdr);
           return;
         }
         var el = document.createElement('div');
-        el.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--color-border);';
+        el.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--color-border);';
         /* Jump target for registerSettingsSearchCommands() above — same
            slug the command's jumpToSettingRow() call looks up. */
         el.id = 'setting-row-' + slugifyLabel(row.label);
 
         var lbl = document.createElement('span');
-        lbl.style.cssText = 'color:var(--color-text-2);';
+        lbl.style.cssText = 'color:var(--color-text-2);font-size:13px;line-height:1.35;';
         lbl.textContent = row.label;
         el.appendChild(lbl);
 
@@ -839,7 +872,7 @@ var KanvazUI_Extended = (function() {
           inp.min  = row.min;
           inp.max  = row.max;
           inp.value = settings[row.key];
-          inp.style.cssText = 'width:64px;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:4px;color:var(--color-text);padding:3px 6px;font-size:12px;font-family:var(--font-mono);text-align:right;outline:none;';
+          inp.style.cssText = 'width:72px;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:6px;color:var(--color-text);padding:4px 8px;font-size:12px;font-family:var(--font-mono);text-align:right;outline:none;';
           inp.onchange = function() {
             var v = parseInt(inp.value);
             if (!isNaN(v)) {
@@ -852,7 +885,7 @@ var KanvazUI_Extended = (function() {
 
         } else if (row.type === 'select') {
           var sel = document.createElement('select');
-          sel.style.cssText = 'width:90px;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:4px;color:var(--color-text);padding:3px 6px;font-size:12px;font-family:var(--font-ui);outline:none;';
+          sel.style.cssText = 'width:112px;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:6px;color:var(--color-text);padding:4px 8px;font-size:12px;font-family:var(--font-ui);outline:none;flex-shrink:0;';
           for (var oi = 0; oi < row.options.length; oi++) {
             var opt = document.createElement('option');
             opt.value = row.options[oi][0];
@@ -870,7 +903,7 @@ var KanvazUI_Extended = (function() {
         } else if (row.type === 'button') {
           var btn = document.createElement('button');
           btn.textContent = row.buttonLabel || 'Run';
-          btn.style.cssText = 'background:var(--color-accent-bg);border:1px solid var(--color-accent);border-radius:4px;color:var(--color-accent);padding:4px 10px;font-size:11px;font-family:var(--font-ui);cursor:pointer;transition:background 0.1s;';
+          btn.style.cssText = 'background:var(--color-accent-bg);border:1px solid var(--color-accent);border-radius:6px;color:var(--color-accent);padding:5px 12px;font-size:11px;font-family:var(--font-ui);cursor:pointer;transition:background 0.1s;flex-shrink:0;';
           btn.onmouseenter = function() { btn.style.background = 'rgba(var(--color-accent-rgb),0.25)'; };
           btn.onmouseleave = function() { btn.style.background = 'var(--color-accent-bg)'; };
           btn.onclick = function() { if (row.action) row.action(); };
@@ -890,7 +923,7 @@ var KanvazUI_Extended = (function() {
        persisted-choice logic in blender-detect.js already existed; this is
        just the first UI that calls them. */
     var blenderHdr = document.createElement('div');
-    blenderHdr.style.cssText = 'font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--color-text);margin:16px 0 6px;padding-bottom:5px;border-bottom:1px solid var(--color-border);';
+    blenderHdr.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--color-text-3);margin:22px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--color-border);';
     blenderHdr.textContent = 'Blender (.blend preview)';
     panel.appendChild(blenderHdr);
 
@@ -1020,7 +1053,7 @@ var KanvazUI_Extended = (function() {
       for (var pi = 0; pi < panels.length; pi++) {
         (function(panelEntry) {
           var hdr = document.createElement('div');
-          hdr.style.cssText = 'font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--color-text);margin:16px 0 6px;padding-bottom:5px;border-bottom:1px solid var(--color-border);';
+          hdr.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--color-text-3);margin:22px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--color-border);';
           hdr.textContent = panelEntry.def.label;
           panel.appendChild(hdr);
 
@@ -1624,6 +1657,7 @@ var KanvazUI_Extended = (function() {
           ['Scroll',           'Zoom in / out'],
           ['Ctrl + Scroll',    'Fine zoom'],
           ['Middle mouse',     'Pan'],
+          ['Ctrl + middle-drag','Zoom with no scroll wheel (drawing tablet)'],
           ['Space + drag',     'Pan'],
           ['Alt + drag',       'Pan (works over cards too, Maya-style)'],
           ['0',                'Reset zoom'],

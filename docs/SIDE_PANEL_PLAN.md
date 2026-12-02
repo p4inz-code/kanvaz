@@ -1,4 +1,9 @@
-# Side Panel Redesign: Architecture Plan (plan only, not implemented)
+# Side Panel Redesign: Architecture Plan
+
+> **Status (2026-12-02): shipped in v7.x.** `src/sidepanel.js` implements the
+> icon rail + content pane described here, with five sections (Boards,
+> Properties, Layers, Tasks, Settings) and `S` as the toggle. This document is
+> kept as the architecture record; no further work is planned from it.
 
 Replaces today's top tab strip (board switching) and separate Settings
 popover / Properties panel with one unified, left-docked side panel,

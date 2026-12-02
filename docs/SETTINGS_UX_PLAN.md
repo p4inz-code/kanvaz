@@ -1,4 +1,13 @@
-# Settings Panel: UX Rework Plan (plan only, not implemented)
+# Settings Panel: UX Rework Plan
+
+> **Status (2026-12-02): largely shipped in v7.x.** Settings now renders inside
+> the left side panel (`renderSettingsInto` in `src/ui.js`) as Appearance /
+> General / Canvas & Input / Files & Search / Preview Quality, plus Plugins and
+> a collapsible Advanced block. The counts below ("8 sections, 18 settings")
+> describe the *old* floating popover and are stale — it is 22 settings today.
+> Remaining work (fold the single-setting Preview Quality section, add row
+> descriptions, per-section reset, the spacing scale) moved to
+> `docs/THEMES_SPACING_AND_SETTINGS_PLAN.md`.
 
 Written for reference while redesigning Kanvaz's UI in Figma. This covers
 information architecture and interaction patterns only, visual design
