@@ -1,0 +1,58 @@
+name: Mac build rescue
+
+# One-off rescue for v9.8.8 when macos-latest never got a runner.
+# Manual only; delete this file after the release is published.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v9.8.8
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build and publish the macOS installers
+        run: npm run build:mac -- --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+          USE_HARD_LINKS: false
+
+      - name: Generate and upload macOS checksums
+        shell: bash
+        run: |
+          cd dist
+          shopt -s nullglob
+          files=(*.dmg)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No dmg files found in dist/"
+            ls -la
+            exit 1
+          fi
+          renamed=()
+          for f in "${files[@]}"; do
+            new="${f// /-}"
+            if [ "$new" != "$f" ]; then mv -- "$f" "$new"; fi
+            renamed+=("$new")
+          done
+          out="SHA256SUMS-macos-latest.txt"
+          : > "$out"
+          for f in "${renamed[@]}"; do
+            shasum -a 256 "$f" >> "$out"
+          done
+          cat "$out"
+          gh release upload "v9.8.8" "$out" --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
