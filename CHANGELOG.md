@@ -4,6 +4,9 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- **Official plugins now install.** Browse Official Plugins fetched each plugin zip from `github.com`, which redirects to GitHub's current release-asset host `release-assets.githubusercontent.com`; that host was missing from the download allowlist, so every install failed with "refused domain is not an allowed host". Issue 35.
+
 ### Docs
 - **9.9.0 grew into the frame and settings release.** The owner locked both corner defaults (Round stays, new installs get Soft), the per-card override, adjust in both Cover and Fit, and Settings split into sections with personalization merged into Appearance. All of it stays local until the owner says push. **Planning is now a Q&A, and it uses Reference Engineering.** `docs/QNA_PLAN_2026-12-02.md` answers the questions the next release depends on, with the values written down as governing rules and the missing reference named exactly. The method lives in `.agents/skills/reference-engineering/SKILL.md`, built on the author's own `reference-engineering` and `3d-ref-skills` repositories (MIT).
 - **The release after 9.8.7 is planned.** `docs/RELEASE_9.9.0_PLAN.md` sets the card frame release: larger resize handles, a corner shape and border choice, and Canva-style adjust inside the frame, plus what each later release owns. The audit queue now records 9.8.7 as shipped and issues 24, 25 and 27 as closed.

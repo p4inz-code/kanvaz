@@ -337,7 +337,7 @@ var MAX_PLUGIN_ZIP_BYTES = 25 * 1024 * 1024;
 var MAX_PLUGIN_EXTRACTED_BYTES = 200 * 1024 * 1024;
 /* Plural — see httpsGetBuffer()'s comment on why a redirect target
    (GitHub's own asset CDN) needs its own entry here too. */
-var ALLOWED_DOWNLOAD_HOSTS = ['github.com', 'objects.githubusercontent.com', 'github-releases.githubusercontent.com'];
+var ALLOWED_DOWNLOAD_HOSTS = ['github.com', 'objects.githubusercontent.com', 'github-releases.githubusercontent.com', 'release-assets.githubusercontent.com'];
 
 /* allowedHosts (array), when passed, is re-checked against EVERY hop,
    not just the initial URL — audit fix: the original version only
