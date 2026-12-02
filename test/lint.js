@@ -130,13 +130,44 @@ function checkVersion() {
     err('ui.js', 0, 'About screen no longer reads KanvazBoards.getVersion() — version display may be hardcoded again');
   }
 
-  // Scan for any OTHER version-like strings that don't match (stale refs)
+  /* Scan for any OTHER version-like strings that don't match (stale refs).
+     This check was hardcoded to "3.x.y" — the major version it was written
+     at. By 9.x it could no longer match a stale app version at all, and its
+     only remaining hits were SVG path geometry: the star icon's
+     "...1.6 3.4 3.7.5-2.7..." reads as "3.7.5" and produced two permanent
+     warnings (app.js, boards.js). Derive the major from package.json so the
+     scan follows the app instead of reading icon coordinates. */
+  var major = String(v).split('.')[0];
+  var versionRe = new RegExp('\\b' + major + '\\.\\d+\\.\\d+\\b', 'g');
+  /* Comments are prose, not shipped strings: this codebase documents its own
+     history inline ('Scratch Board (9.5.0)', 'Krita previews (9.3.0)'), and
+     every one of those is a correct historical reference, not drift. Strip
+     comments first (same block-comment tracking checkVarRule uses) so only
+     real code literals are considered. Without this, deriving the major
+     version from package.json trades two SVG false positives for twenty
+     comment ones. */
+  var inBlockComment = false;
   jsFiles().forEach(function(file) {
+    inBlockComment = false;
     eachLine(file, function(line, n) {
-      var vm = line.match(/\b3\.\d+\.\d+\b/g);
+      var stripped = line;
+      if (inBlockComment) {
+        var endIdx = stripped.indexOf('*/');
+        if (endIdx === -1) return;
+        stripped = stripped.slice(endIdx + 2);
+        inBlockComment = false;
+      }
+      stripped = stripped.replace(/\/\*.*?\*\//g, '');
+      var startIdx = stripped.indexOf('/*');
+      if (startIdx !== -1) {
+        stripped = stripped.slice(0, startIdx);
+        inBlockComment = true;
+      }
+      stripped = stripped.replace(/\/\/.*$/, '');
+      var vm = stripped.match(versionRe);
       if (vm) {
         vm.forEach(function(vs) {
-          if (vs !== v && !/CHANGELOG|prior|previous|was |v3\.0|v3\.1|v3\.2|v3\.3|v3\.4/.test(line)) {
+          if (vs !== v && !/CHANGELOG|prior|previous|was /.test(stripped)) {
             warn(file, n, 'possible stale version "' + vs + '" (current is ' + v + ')');
           }
         });
