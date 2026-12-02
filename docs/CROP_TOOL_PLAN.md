@@ -1,7 +1,8 @@
 # Crop tool: plan (issue 26)
 
-*Status: planned, not started. Written 2026-12-02 against 9.8.6 plus the unreleased
-image-resize, image-chrome and zoom-drag work. Nothing here is built yet.*
+*Status: planned, not started. Written 2026-12-02 against 9.8.7, which
+includes the image-resize, image-chrome and zoom-drag work. Nothing here is
+built yet.*
 
 The request (issue 26, with the reporter's Krita video): a separate crop tool for
 images — drag the corners, press Enter to confirm — and, from issue 25, cropping

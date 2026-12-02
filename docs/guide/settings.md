@@ -6,7 +6,7 @@ description: "Every Kanvaz setting explained: appearance, behavior, window and s
 
 # Settings
 
-*Verified against Kanvaz v9.7.0.*
+*Verified against Kanvaz v9.8.7.*
 
 Open Settings from the left rail's gear icon, the `S` shortcut, or
 Command Palette → "Open Settings". Settings are per-[profile](profiles.html), so each person sharing an install keeps their own.

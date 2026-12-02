@@ -28,6 +28,9 @@
     "test:format": "node test/format-roundtrip-test.js",
     "test:plugins": "node test/plugin-loader-test.js"
   },
+  "overrides": {
+    "tar": "^8.0.5"
+  },
   "devDependencies": {
     "electron": "45.2.3",
     "electron-builder": "26.18.0",

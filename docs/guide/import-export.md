@@ -6,7 +6,7 @@ description: "Import images, PureRef boards and more into Kanvaz, and export a b
 
 # Import & export
 
-*Verified against Kanvaz v9.7.0.*
+*Verified against Kanvaz v9.8.7.*
 
 Every way media gets onto a Kanvaz board, and every way it comes back
 out.

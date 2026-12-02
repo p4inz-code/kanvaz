@@ -6,7 +6,7 @@ description: "The Kanvaz Scratch Board: a freeform sketch and notes layer that l
 
 # Scratch board
 
-*Verified against Kanvaz v9.7.0.*
+*Verified against Kanvaz v9.8.7.*
 
 Scratch Board is a freeform sketch/annotation layer that sits **over**
 your cards: a place to scribble notes, circle something, or rough out

@@ -6,7 +6,7 @@ description: "Plain-language definitions of the terms used across the Kanvaz gui
 
 # Glossary
 
-*Verified against Kanvaz v9.8.2.*
+*Verified against Kanvaz v9.8.7.*
 
 The words Kanvaz uses, in alphabetical order.
 

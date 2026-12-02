@@ -6,7 +6,7 @@ description: "The Kanvaz command palette and Smart Search: find any card, board 
 
 # Command palette & smart search
 
-*Verified against Kanvaz v9.7.0.*
+*Verified against Kanvaz v9.8.7.*
 
 Two different ways to find things fast, one for actions, one for
 content.

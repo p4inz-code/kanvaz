@@ -3,7 +3,7 @@
 *Planning doc. Nothing here is implemented. Read this one first: it is the index
 for the other plan drafts written the same day.*
 
-Scope: a read-only audit of `main` at 9.8.6 + the unreleased #24/#25/#27 work,
+Scope: a read-only audit of `main` at 9.8.7 (issues #24, #25 and #27 shipped),
 the open issue/PR queue, and the drafts that already existed in `docs/`.
 
 ---

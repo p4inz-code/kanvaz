@@ -6,7 +6,7 @@ description: "From install to your first Kanvaz reference board in about five mi
 
 # Quick start
 
-*Verified against Kanvaz v9.7.0.*
+*Verified against Kanvaz v9.8.7.*
 
 Get from a fresh install to a working reference board in under five
 minutes.

@@ -6,7 +6,7 @@ description: "Download, install, verify, update and uninstall Kanvaz on Windows,
 
 # Installation & updates
 
-*Verified against Kanvaz v9.8.2.*
+*Verified against Kanvaz v9.8.7.*
 
 Kanvaz needs no account, no sign-in, and makes no network call on first launch. Pick the file for your system from the [latest release](https://github.com/p4inz-code/kanvaz/releases/latest).
 

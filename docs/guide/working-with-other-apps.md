@@ -6,7 +6,7 @@ description: "Keep references visible while you work in ZBrush, Blender, Photosh
 
 # Always on top, Top Mode & MoodLock
 
-*Verified against Kanvaz v9.8.2.*
+*Verified against Kanvaz v9.8.7.*
 
 Most people use Kanvaz *next to* the program they are actually working in: sculpting in ZBrush, modelling in Blender, painting in Photoshop. Kanvaz has a small family of features for exactly that. This page explains each one, how they differ, and a few setups that work well.
 
