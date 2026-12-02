@@ -274,7 +274,9 @@ var KanvazShortcuts = (function() {
       return;
     }
 
-    /* Help — works in both views */
+    /* Help — works in both views. The titlebar's ? button opens this
+       same overlay; F1 is deliberately left to the 9.9.0 keymap work
+       so this release does not add another hardcoded key. */
     if (e.key === '?') { KanvazUI.showShortcuts(); return; }
 
     /* v7.x redesign — S toggles the whole left side panel (Boards/

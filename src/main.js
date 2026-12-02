@@ -154,7 +154,7 @@ var MAX_MODEL_SIZE_MB  = 250;
    a Unix domain socket on macOS/Linux — never a TCP port, so there is
    no "bound to the wrong interface" failure mode to even worry about:
    nothing outside this machine's own kernel can ever reach it. */
-var MCP_BRIDGE_PLUGIN_ID = 'studio.northbyte.mcp-bridge';
+var MCP_BRIDGE_PLUGIN_ID = 'studio.p4inz.mcp-bridge';
 var MCP_BRIDGE_TIMEOUT_MS = 15000;
 var mcpBridgeServer = null;
 /* Per-start random token every MCP request must carry (src/mcp-auth.js). */

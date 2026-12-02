@@ -1,40 +1,40 @@
 [
   {
-    "id": "studio.northbyte.theme-creator",
+    "id": "studio.p4inz.theme-creator",
     "name": "Theme Creator",
     "description": "Design your own Kanvaz color theme with live preview, save it as a named preset (rename, pin, star), and reset to Kanvaz's defaults anytime.",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "author": "P4inz Interactive Labs",
     "permissions": [],
-    "downloadUrl": "https://github.com/p4inz-code/kanvaz/releases/download/v9.7.0/kanvaz-theme-creator-9.7.0.zip"
+    "downloadUrl": "https://github.com/p4inz-code/kanvaz/releases/download/v9.8.8/kanvaz-theme-creator-9.8.8.zip"
   },
   {
-    "id": "studio.northbyte.mcp-bridge",
+    "id": "studio.p4inz.mcp-bridge",
     "name": "MCP Bridge",
     "description": "Lets Claude Desktop, Claude Code, or any other MCP-compatible AI tool read and edit your active board over a local-only connection. Off by default — every change it makes lands in undo history exactly like a manual edit.",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "author": "P4inz Interactive Labs",
     "permissions": [
       "server"
     ],
-    "downloadUrl": "https://github.com/p4inz-code/kanvaz/releases/download/v9.7.0/kanvaz-mcp-bridge-9.7.0.zip"
+    "downloadUrl": "https://github.com/p4inz-code/kanvaz/releases/download/v9.8.8/kanvaz-mcp-bridge-9.8.8.zip"
   },
   {
-    "id": "studio.northbyte.template-maker",
+    "id": "studio.p4inz.template-maker",
     "name": "Template Maker & Manager",
     "description": "Save any board as a reusable template, manage your own collection, browse/install templates other people made, and export/import a single template as a .kanvaztemplate file to hand to anyone else running a compatible Kanvaz.",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "author": "P4inz Interactive Labs",
     "permissions": [],
-    "downloadUrl": "https://github.com/p4inz-code/kanvaz/releases/download/v9.7.0/kanvaz-template-maker-9.7.0.zip"
+    "downloadUrl": "https://github.com/p4inz-code/kanvaz/releases/download/v9.8.8/kanvaz-template-maker-9.8.8.zip"
   },
   {
-    "id": "studio.northbyte.ai-export",
+    "id": "studio.p4inz.ai-export",
     "name": "AI Export",
     "description": "Export this board or the whole file as a JSON + Markdown pair any AI agent can read — no MCP connection, no server, nothing leaves this machine. Includes every card's tags, custom properties, and notes (Note-card text and Annotate-tool labels, merged).",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "P4inz Interactive Labs",
     "permissions": [],
-    "downloadUrl": "https://github.com/p4inz-code/kanvaz/releases/download/v9.7.0/kanvaz-ai-export-9.7.0.zip"
+    "downloadUrl": "https://github.com/p4inz-code/kanvaz/releases/download/v9.8.8/kanvaz-ai-export-9.8.8.zip"
   }
 ]

@@ -10,7 +10,7 @@ planned, and what must not move.
 2. This file: current state and where everything lives.
 3. `docs/PLAN_2026-12-02_AUDIT_AND_PR_QUEUE.md`: the audit index.
 4. `docs/RELEASE_9.9.0_PLAN.md`: the frame release.
-5. `docs/KEYBINDINGS_PLAN.md`: help button and rebindable shortcuts, a hard gate
+5. `docs/KEYBINDINGS_PLAN.md`: rebindable shortcuts, a hard gate; the help button shipped in 9.8.8
    for 9.9.0.
 6. `docs/RELEASE_9.8.8_PLAN.md`: the grid state patch for issue #32.
 7. `docs/INSTALLER_PLAN.md`: the custom Windows setup, planned only.
@@ -22,11 +22,12 @@ planned, and what must not move.
 - `main` has the 9.8.8 release prepared, including the fixes for #32 and #35.
 - Open issues: #26 crop. #32, #34 and #35 are fixed on `main` and wait for the
   9.8.8 release. #30 and #31 are closed.
-- 9.8.8 is the grid state patch for #32, the toolbar hover fix for #34, and the
-  official plugin download fix for #35. The cause and fix for #32 are in
+- 9.8.8 is the grid state patch for #32, the toolbar hover fix for #34, the
+  official plugin download fix for #35, the #30 help button, and the plugin id
+  rename to the current P4inz studio. The cause and fix for #32 are in
   `docs/RELEASE_9.8.8_PLAN.md`.
-- 9.9.0 is the card frame release, plus the #30 help button and #31 rebindable
-  shortcuts. The UI/UX rework is held. Settings gets small polish only.
+- 9.9.0 is the card frame release, plus #31 rebindable shortcuts. The UI/UX
+  rework is held. Settings gets small polish only.
 - The custom installer is planned, not built.
 - The browser demos under `demo/` are design references. They are not shipped
   and they are not part of `npm run validate`.
@@ -99,7 +100,7 @@ Then open `http://127.0.0.1:42346/index.html`. Do not expose it on `0.0.0.0`.
 |---|---|---|
 | #32 grid state | `docs/RELEASE_9.8.8_PLAN.md` | Implemented, release prepared |
 | 9.9.0 card frame | `docs/RELEASE_9.9.0_PLAN.md` | Planned |
-| #30 help button | `docs/KEYBINDINGS_PLAN.md` | Planned |
+| #30 help button | `docs/KEYBINDINGS_PLAN.md` | Shipped in 9.8.8 |
 | #31 rebindable keys | `docs/KEYBINDINGS_PLAN.md` | Planned, hard gate |
 | Crop #26 | `docs/CROP_TOOL_PLAN.md` | 9.12.0 |
 | Custom installer | `docs/INSTALLER_PLAN.md` | Planned, build later |

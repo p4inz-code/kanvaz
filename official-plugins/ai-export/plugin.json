@@ -1,7 +1,7 @@
 {
-  "id": "studio.northbyte.ai-export",
+  "id": "studio.p4inz.ai-export",
   "name": "AI Export",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "kanvazApiVersion": 1,
   "entry": "main.js",
   "permissions": [],

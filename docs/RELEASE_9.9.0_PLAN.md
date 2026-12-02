@@ -211,12 +211,14 @@ Follow `docs/RELEASING.md` without shortcuts:
 
 ## 8a. Additions locked on 2026-12-02 evening
 
-The owner added two things to this release and held the rest. Write them into the
-release notes and the acceptance list above without touching the frame work.
+The owner added two things here and held the rest. #30 shipped early in 9.8.8;
+#31 remains in this release. Write that into the release notes and the acceptance
+list above without touching the frame work.
 
-- **#30, help button.** A small `?` in the titlebar next to the account button,
-  tooltip "Keyboard shortcuts (?)", plus `F1` opening the same overlay. It reuses
-  the existing overlay and adds no second help surface. Full plan in
+- **#30, help button — shipped in 9.8.8.** A small `?` beside the account button,
+  tooltip "Keyboard shortcuts (?)", opening the same overlay. It reuses the
+  existing overlay and adds no second help surface. `F1` stays in this release,
+  added through the keymap rather than as another hardcoded key. Full plan in
   `docs/KEYBINDINGS_PLAN.md`.
 - **#31, rebindable shortcuts.** Every app action gets a rebindable binding,
   conflict detection, per-row reset and reset all, with a keymap registry that the

@@ -114,7 +114,7 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 14 starter tem
 
 ## What's new in 9.8.8
 
-Grid lines now stay off when you leave Scratch Board, and Scratch no longer draws its own lines while the setting is off. Browse Official Plugins also installs normally again: GitHub redirects plugin downloads to a release host that was missing from the allowlist. The auto-hide toolbar now reveals from a normal hover near the top edge, including on Linux. These fixes are included in this patch.
+Grid lines now stay off when you leave Scratch Board, and Scratch no longer draws its own lines while the setting is off. Browse Official Plugins also installs normally again: GitHub redirects plugin downloads to a release host that was missing from the allowlist. The auto-hide toolbar now reveals from a normal hover near the top edge, including on Linux. A `?` button beside your profile avatar opens the shortcuts screen. The official plugins now use the current P4inz studio id, and an existing install migrates in place. These fixes are included in this patch.
 
 ## What makes Kanvaz different
 
@@ -306,9 +306,8 @@ Kanvaz is developed as an ongoing side project with no fixed deadline, driven mo
 - General UI polish, ongoing
 
 The frame release, 9.9.0, follows and adds larger resize handles, corner shape
-and border choices, a picture that can move inside its frame, a help button in
-the titlebar and rebindable keyboard shortcuts. Plans are in `docs/`. There is
-no fixed date yet.
+and border choices, a picture that can move inside its frame, and rebindable
+keyboard shortcuts. Plans are in `docs/`. There is no fixed date yet.
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 

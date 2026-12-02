@@ -105,6 +105,20 @@ function ensurePluginsDir(userDataPath) {
    so a plugin can't even be installed under one. */
 var RESERVED_PLUGIN_IDS = ['__proto__', 'constructor', 'prototype'];
 
+/* 9.8.8 — the studio's old name is gone from the official plugin IDs.
+   These four were shipped under studio.northbyte.*; the current name is
+   P4inz Interactive Labs. Renaming an id is not cosmetic: the folder
+   name and the per-profile approval key both use it, so scanPlugins()
+   migrates the installed folder and the state entry once, in place,
+   before it reads anything. A failed migration is ignored and the old
+   plugin still scans normally rather than blocking the whole list. */
+var LEGACY_OFFICIAL_PLUGIN_IDS = {
+  'studio.northbyte.theme-creator': 'studio.p4inz.theme-creator',
+  'studio.northbyte.mcp-bridge': 'studio.p4inz.mcp-bridge',
+  'studio.northbyte.template-maker': 'studio.p4inz.template-maker',
+  'studio.northbyte.ai-export': 'studio.p4inz.ai-export'
+};
+
 function isReservedPluginId(id) {
   return RESERVED_PLUGIN_IDS.indexOf(String(id)) !== -1;
 }
@@ -130,6 +144,51 @@ function writeState(statePath, state) {
   var tmp = p + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8');
   fs.renameSync(tmp, p);
+}
+
+/* One-time, idempotent migration for the four official plugins. The
+   plugin folder and the manifest's own id must move together, or a
+   renamed folder would still report the old id and the catalog would
+   think the new plugin is not installed. State moves only when the new
+   key is absent, so a user who already approved the new id keeps it. */
+function migrateLegacyPluginIds(dir, statePath) {
+  var state = readState(statePath || dir);
+  var stateChanged = false;
+  var oldIds = Object.keys(LEGACY_OFFICIAL_PLUGIN_IDS);
+
+  for (var i = 0; i < oldIds.length; i++) {
+    var oldId = oldIds[i];
+    var newId = LEGACY_OFFICIAL_PLUGIN_IDS[oldId];
+    var oldFolder = path.join(dir, oldId.replace(/[^a-zA-Z0-9._-]/g, '_'));
+    var newFolder = path.join(dir, newId.replace(/[^a-zA-Z0-9._-]/g, '_'));
+
+    if (fs.existsSync(oldFolder) && !fs.existsSync(newFolder)) {
+      try {
+        fs.renameSync(oldFolder, newFolder);
+        var manifestPath = path.join(newFolder, MANIFEST_FILE);
+        if (fs.existsSync(manifestPath)) {
+          var manifest = null;
+          try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); } catch (parseErr) { manifest = null; }
+          if (manifest && manifest.id === oldId) {
+            manifest.id = newId;
+            fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+          }
+        }
+      } catch (e) {
+        /* Leave the old folder alone; scanPlugins still lists it. */
+      }
+    }
+
+    if (state[oldId] && !state[newId]) {
+      state[newId] = state[oldId];
+      delete state[oldId];
+      stateChanged = true;
+    }
+  }
+
+  if (stateChanged) {
+    try { writeState(statePath || dir, state); } catch (e) { /* non-fatal */ }
+  }
 }
 
 /* Validates a raw parsed manifest object. Returns { ok: true } or
@@ -254,6 +313,7 @@ function hashPluginDir(dir) {
    plugin.json never stops the others from loading and never throws. */
 function scanPlugins(userDataPath, statePath) {
   var dir = ensurePluginsDir(userDataPath);
+  migrateLegacyPluginIds(dir, statePath || userDataPath);
   var state = readState(statePath || userDataPath);
   var results = [];
 

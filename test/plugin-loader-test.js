@@ -214,6 +214,43 @@ function run() {
     fs.rmSync(pollutionDir, { recursive: true, force: true });
   }
   console.log('  ✓ __proto__ in state (via API or hand-edited file) cannot pollute or grant approval');
+
+  /* 9.8.8 — official plugin IDs moved from studio.northbyte.* to
+     studio.p4inz.*. An installed old folder and its per-profile approval
+     must move with the id, or the catalog would show the plugin as not
+     installed while a duplicate old entry stayed behind. */
+  var migrationDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kanvaz-plugin-migration-'));
+  try {
+    var oldFolder = path.join(migrationDir, 'plugins', 'studio.northbyte.theme-creator');
+    fs.mkdirSync(oldFolder, { recursive: true });
+    fs.writeFileSync(path.join(oldFolder, 'plugin.json'), JSON.stringify({
+      id: 'studio.northbyte.theme-creator',
+      name: 'Theme Creator',
+      version: '1.1.0',
+      kanvazApiVersion: pluginLoader.PLUGIN_API_VERSION,
+      entry: 'main.js',
+      permissions: []
+    }), 'utf8');
+    fs.writeFileSync(path.join(oldFolder, 'main.js'), '/* old official plugin */', 'utf8');
+    fs.writeFileSync(path.join(migrationDir, 'plugin-state.json'), JSON.stringify({
+      'studio.northbyte.theme-creator': { enabled: true, approvedVersion: '1.1.0', approvedPermissions: [] }
+    }), 'utf8');
+
+    var migrated = pluginLoader.scanPlugins(migrationDir, migrationDir);
+    var newFolder = path.join(migrationDir, 'plugins', 'studio.p4inz.theme-creator');
+    var migratedPlugin = migrated.filter(function(p) { return p.folder === 'studio.p4inz.theme-creator'; })[0];
+    assert.ok(fs.existsSync(newFolder), 'migration must rename the installed folder');
+    assert.ok(!fs.existsSync(oldFolder), 'migration must remove the old folder name');
+    assert.ok(migratedPlugin && migratedPlugin.valid, 'migrated plugin must still scan as valid');
+    assert.strictEqual(migratedPlugin.manifest.id, 'studio.p4inz.theme-creator', 'manifest id must move with the folder');
+    var migratedState = JSON.parse(fs.readFileSync(path.join(migrationDir, 'plugin-state.json'), 'utf8'));
+    assert.ok(migratedState['studio.p4inz.theme-creator'], 'the old approval must carry over to the new id');
+    assert.ok(!migratedState['studio.northbyte.theme-creator'], 'the old state key must be removed');
+    assert.strictEqual(migratedPlugin.needsConsent, true, 'the changed manifest must ask once for approval again');
+  } finally {
+    fs.rmSync(migrationDir, { recursive: true, force: true });
+  }
+  console.log('  ✓ old official plugin id migrates folder, manifest id and approval together');
 }
 
 try {

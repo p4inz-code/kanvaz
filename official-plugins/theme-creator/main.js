@@ -12,7 +12,7 @@
   /* document.currentScript is only reliable during a script's own initial
      synchronous execution — capture the id now, once, rather than trying
      to re-read it later from inside a button click handler. */
-  var PLUGIN_ID = document.currentScript ? document.currentScript.getAttribute('data-plugin-id') : 'studio.northbyte.theme-creator';
+  var PLUGIN_ID = document.currentScript ? document.currentScript.getAttribute('data-plugin-id') : 'studio.p4inz.theme-creator';
 
   /* This file reads the bare `KanvazPluginAPI` global directly from
      inside deferred callbacks (button clicks, storage.load().then, a

@@ -18,7 +18,7 @@
 
 (function() {
 
-  var PLUGIN_ID = document.currentScript ? document.currentScript.getAttribute('data-plugin-id') : 'studio.northbyte.template-maker';
+  var PLUGIN_ID = document.currentScript ? document.currentScript.getAttribute('data-plugin-id') : 'studio.p4inz.template-maker';
 
   /* Zero permissions declared, never touches a gated namespace — same
      reasoning as theme-creator/main.js's own comment on this: safe to

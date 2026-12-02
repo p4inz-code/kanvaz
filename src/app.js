@@ -287,6 +287,7 @@ var KanvazApp = (function() {
        file" entry (commands.js), unchanged. */
     on('btn-import',    function() { importMediaFiles(); });
     on('btn-save',      function() { KanvazBoards.saveBoard(); });
+    on('btn-help',      function() { KanvazUI.showShortcuts(); });
     on('btn-zoom-in',   function() { KanvazCanvas.zoomIn(); });
     on('btn-zoom-out',  function() { KanvazCanvas.zoomOut(); });
     on('zoom-display',  function() { KanvazCanvas.zoomReset(); });

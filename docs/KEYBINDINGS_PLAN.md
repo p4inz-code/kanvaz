@@ -1,16 +1,18 @@
 # Keyboard help and rebindable shortcuts
 
-*Status: planned for 9.9.0, not started. This is the plan the owner asked for
-after issues #30 and #31. Nothing here is wired into `src/` yet.*
+*Status: the #30 help button shipped in 9.8.8. Rebindable shortcuts (#31) are
+still planned for 9.9.0 and not started. This is the plan the owner asked for
+after issues #30 and #31.*
 
 ## What ships
 
 Two related changes, one release:
 
-1. A visible help button in the titlebar, next to the account button, plus
-   `F1`. It opens the existing Keyboard Shortcuts overlay. Issue #30.
+1. A visible help button in the titlebar, next to the account button. It opens
+   the existing Keyboard Shortcuts overlay. Issue #30. Shipped in 9.8.8. `F1`
+   waits for the keymap below, so 9.8.8 does not add another hardcoded key.
 2. Every app keyboard action becomes rebindable from Settings, with conflict
-   detection, per-row reset and reset all. Issue #31.
+   detection, per-row reset and reset all. Issue #31. Still planned.
 
 ## Why they belong together
 

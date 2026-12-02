@@ -34,7 +34,7 @@ my-plugin/
 }
 ```
 
-- `id`: reverse-DNS-ish and globally unique; Kanvaz's own official plugins use `studio.northbyte.*`.
+- `id`: reverse-DNS-ish and globally unique; Kanvaz's own official plugins use `studio.p4inz.*`.
 - `kanvazApiVersion`: `1` today; this is a compatibility gate, not a version pin, leave it at `1` unless a future Kanvaz release documents a v2.
 - `permissions`: an array of permission strings. Leave it empty unless you specifically need a gated capability (see "Permissions" below), an empty array is what almost every plugin should ship with, including both current official plugins.
 - `entry`: the file Kanvaz loads and executes as a plain `<script>`.

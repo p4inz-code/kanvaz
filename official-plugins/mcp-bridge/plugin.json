@@ -1,7 +1,7 @@
 {
-  "id": "studio.northbyte.mcp-bridge",
+  "id": "studio.p4inz.mcp-bridge",
   "name": "MCP Bridge",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "kanvazApiVersion": 1,
   "entry": "main.js",
   "permissions": ["server"],

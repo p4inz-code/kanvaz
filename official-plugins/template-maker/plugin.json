@@ -1,7 +1,7 @@
 {
-  "id": "studio.northbyte.template-maker",
+  "id": "studio.p4inz.template-maker",
   "name": "Template Maker & Manager",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "kanvazApiVersion": 1,
   "entry": "main.js",
   "permissions": [],

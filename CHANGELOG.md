@@ -17,8 +17,14 @@ All notable changes to Kanvaz are documented here.
 - **Official plugins now install.** Browse Official Plugins fetched each plugin zip from `github.com`, which redirects to GitHub's current release-asset host `release-assets.githubusercontent.com`; that host was missing from the download allowlist, so every install failed with "refused domain is not an allowed host". Issue 35.
 - **The auto-hide toolbar reveals on a normal hover.** The hidden strip was itself an OS drag region, and a drag region can swallow hover events on Linux, which is why hovering the top edge did not reveal the toolbar. The strip no longer takes pointer input, and the reveal now starts within 24 px of the top edge instead of 4 px. Issue 34.
 
+### Added
+- **A `?` button beside the profile avatar.** It opens the same filterable shortcuts screen as the `?` key. The account menu already hid Shortcuts one click deep; this is the visible control that was promised, and it reuses the existing overlay rather than adding a second help surface. Issue 30.
+
+### Changed
+- **Official plugins now carry the P4inz studio id.** The catalog and all four manifests used `studio.northbyte.*` from the old studio name, while the author field already said P4inz Interactive Labs. They are now `studio.p4inz.*`. An installed plugin folder, its manifest id and its saved approval migrate together on the next scan, so an existing install does not appear twice. Because the manifest itself changed, Kanvaz asks once to approve the renamed plugin again; that is the same consent rule any plugin update follows. The app id and the plugin API version are unchanged.
+
 ### What's next
-9.9.0 is the frame release. It adds larger resize handles, a choice of square, soft or round corners, an image border setting, and the ability to move and zoom the picture inside its frame. It also adds a help button in the titlebar and rebindable keyboard shortcuts. Crop (#26) follows in a later release, built on the same picture-in-frame work. No date is set yet.
+9.9.0 is the frame release. It adds larger resize handles, a choice of square, soft or round corners, an image border setting, and the ability to move and zoom the picture inside its frame. It also adds rebindable keyboard shortcuts. Crop (#26) follows in a later release, built on the same picture-in-frame work. No date is set yet.
 
 ## [9.8.7] — 2026-12-02 — Image chrome, image resize and wheel-free zoom
 

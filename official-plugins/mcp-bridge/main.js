@@ -48,7 +48,7 @@
      plugin's scope instead (see plugin-api.js's big comment on
      buildScopedAPI() for exactly why). Every later reference in this
      file goes through this local MCP_API, never the bare global. */
-  var PLUGIN_ID = document.currentScript ? document.currentScript.getAttribute('data-plugin-id') : 'studio.northbyte.mcp-bridge';
+  var PLUGIN_ID = document.currentScript ? document.currentScript.getAttribute('data-plugin-id') : 'studio.p4inz.mcp-bridge';
   var MCP_API = window.KanvazPluginAPI;
 
   var running = false;

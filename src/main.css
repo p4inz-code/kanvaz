@@ -870,6 +870,27 @@ body.presentation-mode-active #side-panel {
    one, not a generic overflow menu. Sizing/colors match the Home
    Screen avatar's own treatment exactly (boards.js), just constrained
    to the titlebar's own row height. */
+/* Help button (9.8.8) — a plain question mark beside the profile avatar.
+   Same 26px circle as the avatar so the two read as one control group,
+   but muted until hovered: it is a reference control, not a call to
+   action. The account menu already has a Shortcuts item; this is the
+   promised one-click path to the same overlay. */
+#btn-help {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text-2);
+}
+
+#btn-help:hover {
+  color: var(--color-text);
+}
+
 #btn-account {
   width: 26px;
   height: 26px;

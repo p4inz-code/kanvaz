@@ -23,7 +23,7 @@
 
 (function() {
 
-  var PLUGIN_ID = document.currentScript ? document.currentScript.getAttribute('data-plugin-id') : 'studio.northbyte.ai-export';
+  var PLUGIN_ID = document.currentScript ? document.currentScript.getAttribute('data-plugin-id') : 'studio.p4inz.ai-export';
   var EXPORT_SCHEMA_VERSION = 1;
 
   /* Zero permissions declared, never touches a gated namespace — same

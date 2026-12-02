@@ -660,6 +660,46 @@ section('9i. Auto-hide toolbar reveal');
   else bad('toolbar reveal shrank back to a strict top-edge check');
 })();
 
+section('9j. Help button and official plugin identity');
+/* The ? button was promised for 9.8.8 but only the keyboard shortcut
+   existed. This guards the visible control, its wiring, and the rename
+   of the stale studio.northbyte.* ids to studio.p4inz.*. */
+(function() {
+  var htmlSrc = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
+  var appSrc = fs.readFileSync(path.join(SRC, 'app.js'), 'utf8');
+  var helpUISrc = fs.readFileSync(path.join(SRC, 'ui.js'), 'utf8');
+  var loaderSrc = fs.readFileSync(path.join(SRC, 'plugin-loader.js'), 'utf8');
+  var catalogSrc = fs.readFileSync(path.join(ROOT, 'official-plugins', 'catalog.json'), 'utf8');
+
+  var helpButton = /<button class="toolbar-btn" id="btn-help"[^>]*>\?<\/button>/.test(htmlSrc);
+  var helpWired = /on\('btn-help',\s*function\(\)\s*\{\s*KanvazUI\.showShortcuts\(\);/.test(appSrc);
+  var helpRow = /\['\?',\s*'This screen'\]/.test(helpUISrc);
+  if (helpButton && helpWired) ok('? button sits beside the profile avatar and opens the shortcuts screen');
+  else bad('the promised ? help button is missing or unwired');
+  if (helpRow) ok('the shortcuts screen documents its own opener');
+  else bad('the shortcuts screen no longer documents its own opener');
+
+  var catalog = JSON.parse(catalogSrc);
+  var oldIds = catalog.filter(function(p) { return /^studio\.northbyte\./.test(p.id); });
+  var newIds = catalog.filter(function(p) { return /^studio\.p4inz\./.test(p.id); });
+  if (!oldIds.length && newIds.length === catalog.length) ok('official plugin catalog uses only studio.p4inz.*');
+  else bad('official plugin catalog still carries a stale studio.northbyte.* id');
+
+  var manifestMismatch = [];
+  catalog.forEach(function(entry) {
+    var manifestPath = path.join(ROOT, 'official-plugins', entry.id.split('.').pop(), 'plugin.json');
+    if (!fs.existsSync(manifestPath)) { manifestMismatch.push(entry.id + ' (missing manifest)'); return; }
+    var manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    if (manifest.id !== entry.id) manifestMismatch.push(entry.id + ' -> ' + manifest.id);
+    if (manifest.author !== 'P4inz Interactive Labs') manifestMismatch.push(entry.id + ' author');
+  });
+  if (!manifestMismatch.length) ok('every official manifest matches its catalog id and current studio name');
+  else bad('catalog/manifest identity mismatch: ' + manifestMismatch.join(', '));
+
+  if (/LEGACY_OFFICIAL_PLUGIN_IDS/.test(loaderSrc) && /studio\.p4inz\.theme-creator/.test(loaderSrc)) ok('installed old plugin folders migrate to the current studio id');
+  else bad('old studio.northbyte.* installs would be left behind as duplicates');
+})();
+
 section('10. Version consistency');
 var pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 var v = pkg.version;
