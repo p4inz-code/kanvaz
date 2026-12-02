@@ -1,5 +1,20 @@
 # Working on Kanvaz
 
+## Fast recon
+
+- Run `npm install`, then `npm start`. There is no bundler, so renderer changes are
+  live on the next start.
+- Before any push: `npm run lint`, then `npm run validate`.
+- Current state: 9.8.7 is published as Latest. Next is 9.8.8, the grid state
+  patch for issue #32. After that comes 9.9.0, the card frame release plus the
+  help button and rebindable keys.
+- Read `docs/AGENT_GUIDE.md` first, then
+  `docs/PLAN_2026-12-02_AUDIT_AND_PR_QUEUE.md`.
+- Held work: the UI/UX rework, the settings redesign and the custom installer.
+  Do not start them unless the owner asks.
+- Hard gate: every keyboard key must be rebindable before 9.9.0 can push. Do
+  not add another hardcoded key to `src/shortcuts.js`.
+
 ## Code
 
 - `src/` is ES5: `var` only, no arrow functions, no `const`/`let`. Loops are plain `for`.
