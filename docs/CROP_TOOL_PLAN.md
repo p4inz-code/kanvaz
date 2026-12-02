@@ -1,8 +1,8 @@
-# Crop tool: plan (issue 26)
+# Crop tool: plan (issue #26)
 
-*Status: planned, not started. Written 2026-12-02 against 9.8.7, which
-includes the image-resize, image-chrome and zoom-drag work. Nothing here is
-built yet.*
+*Status: planned, not started. The crop decision is locked: it stays
+re-editable, and video is in scope after images and GIFs. Written 2026-12-02
+against 9.8.8. Nothing here is built yet.*
 
 The request (issue 26, with the reporter's Krita video): a separate crop tool for
 images — drag the corners, press Enter to confirm — and, from issue 25, cropping
@@ -10,10 +10,11 @@ should be the deliberate action rather than something resize does by accident. T
 second half now ships: an image card in Cover fit scales by the picture's own
 proportions when resized, and Shift resizes the frame freely.
 
-## The one real decision
+## Decision: crop stays non-destructive
 
-**Crop should be non-destructive** — stored per card, reversible, applied at render
-time — and not baked into a new file/`dataUrl`.
+The reporter confirmed that crop should stay re-editable. Crop is stored per card,
+reversible, and applied at render time. It is not baked into a new file or
+`dataUrl`.
 
 Reasons, in this repo's own terms:
 
@@ -26,8 +27,6 @@ Reasons, in this repo's own terms:
 - Export can still be destructive *at export time* (see Export below), which is the
   only place a truly cut file is wanted.
 
-If the owner prefers destructive-to-the-file crop, it's the same tool, minus the
-data model below and plus a re-encode step; the interaction layer doesn't change.
 
 ## Data model
 
@@ -74,6 +73,10 @@ object-fit: cover;   /* unchanged */
 - A 1px inset border or subtle vignette on the cropped card in the editor is
   optional; the board itself shouldn't mark cropped cards (Krita doesn't either),
   and `Properties` can show "Crop 60% × 80% · Reset".
+
+The same field can drive video: `naturalWidth` becomes `videoWidth`, and so on.
+Chromium has to apply the crop to the `<video>` element without a second rendering
+path. That is checked before video is promised in the release notes.
 
 ## Interaction
 
@@ -125,8 +128,11 @@ step; more input state to get right, so it's the fallback, not the default.
    say so rather than silently doing nothing.
 5. **GIF cards**: crop the frame box, never the animation. `object-view-box` does
    this correctly for free.
-6. **Video** is explicitly out of scope for the first version (the issue is about
-   images). `object-view-box` would work the same way later.
+6. **Video** is in scope after images and GIFs, using the same `card.crop` field
+   and the same dialog. The crop must survive reload and reach shared cards. Video
+   has no card export path today, so the render path is the whole check. If
+   Chromium cannot apply the crop to the `<video>` element without a second
+   rendering path, video waits and the release notes say so.
 
 ## Checks and release
 
@@ -135,10 +141,11 @@ step; more input state to get right, so it's the fallback, not the default.
 - A new `test/crop-test.js` in the plain-node style of the other suites: clamping
   and the four invariants, `null` on garbage input, the persistence round-trip
   through `buildFullCardRecord`, and crop reaching a shared card.
-- The bar this repo already sets: a live Electron pass on a real board — crop an
-  image, resize it, save, reopen, export, undo, reset, and one shared card on two
-  boards. Changing a picture's pixels can't be verified from code alone; if that
-  pass can't happen, say so rather than claim it.
+- The bar this repo already sets: a live Electron pass on a real board. Crop an
+  image, resize it, save, reopen, export, undo, reset, and check one shared card on
+  two boards. Then do the same for a video card, without export. Changing a
+  picture's pixels can't be verified from code alone; if that pass can't happen,
+  say so rather than claim it.
 - A minor version (crop is a new feature): CHANGELOG entry, `README` file-format
   note if the field is documented, guide page if the owner wants one.
 
@@ -149,7 +156,9 @@ step; more input state to get right, so it's the fallback, not the default.
    crop set by hand in a test should already render correctly.
 2. The dialog: rectangle, handles, Enter/Esc, Apply/Reset/Cancel, undo.
 3. Export, eyedropper, Properties row, context-menu entry.
-4. `test/crop-test.js`, the live pass, CHANGELOG, release.
+4. Video, using the same field and dialog. Images and GIFs must be stable first.
+   If video needs a separate renderer, move it to a follow-up.
+5. `test/crop-test.js`, the live pass, CHANGELOG, release.
 
 Steps 1 and 3 are the risky part; the dialog in step 2 is mostly UI and is the
 piece that can be iterated visually.
