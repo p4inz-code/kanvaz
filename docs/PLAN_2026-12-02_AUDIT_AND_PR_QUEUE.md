@@ -3,6 +3,12 @@
 *Planning doc. Nothing here is implemented. Read this one first: it is the index
 for the other plan drafts written the same day.*
 
+**Update, 2026-12-02 evening: 9.8.7 is published as Latest with 19 assets.**
+Issues #24, #25 and #27 are closed by it, so the work below is done. The next
+release is planned in `docs/RELEASE_9.9.0_PLAN.md` (the card frame: handles,
+corner shape, picture inside the frame). Read the issue table in section 1 as the
+state before 9.8.7 shipped, and the ordering in section 5 as now complete.
+
 Scope: a read-only audit of `main` at 9.8.7 (issues #24, #25 and #27 shipped),
 the open issue/PR queue, and the drafts that already existed in `docs/`.
 
@@ -14,10 +20,13 @@ the open issue/PR queue, and the drafts that already existed in `docs/`.
 
 | # | Title | State |
 |---|---|---|
-| 24 | Hide image borders and title | Implemented on `main`, unreleased |
-| 25 | Resizing imported images crops them | Implemented on `main`, unreleased |
-| 26 | Crop image tool | Plan only — `docs/CROP_TOOL_PLAN.md` |
-| 27 | Mouse shortcut for zooming | Implemented on `main`, unreleased |
+| 24 | Hide image borders and title | **Shipped in 9.8.7**, closed |
+| 25 | Resizing imported images crops them | **Shipped in 9.8.7**, closed |
+| 26 | Crop image tool | Open, planned for 9.12.0 — `docs/CROP_TOOL_PLAN.md` |
+| 27 | Mouse shortcut for zooming | **Shipped in 9.8.7**, closed |
+| 30 | Help button in the titlebar | Open, planned for 9.9.0 — `docs/KEYBINDINGS_PLAN.md` |
+| 31 | Rebindable keyboard shortcuts | Open, hard gate for 9.9.0 — `docs/KEYBINDINGS_PLAN.md` |
+| 32 | Grid lines return after Scratch Board | Open, patch planned as 9.8.8 — `docs/RELEASE_9.8.8_PLAN.md` |
 
 **Pull requests (3 open, all Dependabot):**
 
@@ -162,6 +171,12 @@ Nothing here needs a design decision. Everything is a one-sitting change.
 | `docs/CARD_FRAME_AND_HANDLES_PLAN.md` | **#25** (handles/frame) + **#26** (picture-in-frame) | Plan only |
 | `docs/OS_WIDGETS_PLAN.md` | none yet → open issue | Plan only |
 | `docs/AUTO_UPDATE_UX_PLAN.md` | none yet → open issue | Plan only |
+| `docs/RELEASE_9.9.0_PLAN.md` | front page for the release after 9.8.7 | Plan only |
+| `docs/RELEASE_9.8.8_PLAN.md` | patch for issue #32 | Plan only |
+| `docs/KEYBINDINGS_PLAN.md` | help button and rebindable shortcuts | Plan only |
+| `docs/INSTALLER_PLAN.md` | custom Windows setup | Plan only |
+| `docs/AGENT_GUIDE.md` | handoff note for agents and contributors | Plan only |
+| `docs/QNA_PLAN_2026-12-02.md` | question-and-answer planning, via Reference Engineering | Plan only |
 | `docs/SETTINGS_UX_PLAN.md` | none — internal, largely shipped | Update, don't re-plan |
 | `docs/SIDE_PANEL_PLAN.md` | none — shipped in v7.x | Mark shipped |
 | `docs/PROFILES_SYSTEM_PLAN.md` | none — shipped | Mark shipped |
@@ -178,14 +193,14 @@ not before.
 The owner's decision: ship the three issue fixes as a patch, then the planned
 work as the version after it.
 
-### 5.1 Patch release (three issues)
-1. #24 image chrome, #25 image resize, #27 zoom-drag — already on `main`.
+### 5.1 Patch release (three issues) — DONE in 9.8.7
+1. #24 image chrome, #25 image resize, #27 zoom-drag — shipped.
 2. **M1–M3** in the same patch: lint false positives, the single-setting
-   Preview Quality section, and the stale draft headers. All one-liners, and
-   they keep the release notes free of "known noise".
+   Preview Quality section, and the stale draft headers. Shipped.
 
 ### 5.2 Planned release (the one after the patch)
 1. **M4–M7** plus the remaining maintenance.
+   **This is now 9.9.0: `docs/RELEASE_9.9.0_PLAN.md`.**
 2. **Resize handles** (`docs/CARD_FRAME_AND_HANDLES_PLAN.md`, H1–H4) — pure CSS,
    smallest visible win, and the screenshots that prompted it are in the issue.
 3. **Spacing scale + settings v2** — A8 has to land before any control grows.

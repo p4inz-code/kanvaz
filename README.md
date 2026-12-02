@@ -305,6 +305,13 @@ Kanvaz is developed as an ongoing side project with no fixed deadline, driven mo
 - Font preview support (HDR/EXR preview already shipped)
 - General UI polish, ongoing
 
+The next patch, 9.8.8, fixes issue #32: grid lines that come back after leaving
+Scratch Board. It may land in a few days. The frame release, 9.9.0, follows
+after it and adds larger resize handles, corner shape and border choices, a
+picture that can move inside its frame, a help button in the titlebar and
+rebindable keyboard shortcuts. Plans for both are in `docs/`. There is no fixed
+date for either.
+
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
 ## Documentation
@@ -312,6 +319,7 @@ Kanvaz is developed as an ongoing side project with no fixed deadline, driven mo
 [Read the full user guide](https://p4inz-code.github.io/kanvaz/guide/) for the quick start, every view and panel, MCP Bridge, plugins and troubleshooting.
 
 - [Technical Overview](docs/TECHNICAL_OVERVIEW.md): architecture, module map, build conventions
+- [Agent guide](docs/AGENT_GUIDE.md): where the work is, how to verify it, and what is held
 - [Privacy](PRIVACY.md): what Kanvaz does and does not do with your data
 - [Third-Party Notices](THIRD_PARTY_NOTICES.md): licensing for Electron and other bundled components
 - [Changelog](CHANGELOG.md): version history

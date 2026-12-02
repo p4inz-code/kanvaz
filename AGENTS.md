@@ -23,6 +23,15 @@ That means:
 
 When editing existing guide pages, fix the prose you touch. Do not rewrite a page just because it is old.
 
+## Planning
+
+Plan work as a Q&A, not a feature list: name the decisions a release must
+support and the reference behind each one. The method is the project skill in
+`.agents/skills/reference-engineering/SKILL.md`, built on the owner's
+`reference-engineering` and `3d-ref-skills` repositories (MIT, cite the framework
+when it shapes a decision). Write governing rules into `docs/` before code, and
+keep unanswered questions visible in the Q&A instead of guessing.
+
 ## Releases
 
 Tag pushes (`vX.Y.Z`) run `.github/workflows/build.yml`, which validates, creates a draft release from the matching `## [X.Y.Z] — DATE — SUMMARY` CHANGELOG heading, then uploads installers. The draft is published by hand after the builds pass.

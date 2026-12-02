@@ -2,6 +2,14 @@
 
 All notable changes to Kanvaz are documented here.
 
+## [Unreleased]
+
+### Docs
+- **9.9.0 grew into the frame and settings release.** The owner locked both corner defaults (Round stays, new installs get Soft), the per-card override, adjust in both Cover and Fit, and Settings split into sections with personalization merged into Appearance. All of it stays local until the owner says push. **Planning is now a Q&A, and it uses Reference Engineering.** `docs/QNA_PLAN_2026-12-02.md` answers the questions the next release depends on, with the values written down as governing rules and the missing reference named exactly. The method lives in `.agents/skills/reference-engineering/SKILL.md`, built on the author's own `reference-engineering` and `3d-ref-skills` repositories (MIT).
+- **The release after 9.8.7 is planned.** `docs/RELEASE_9.9.0_PLAN.md` sets the card frame release: larger resize handles, a corner shape and border choice, and Canva-style adjust inside the frame, plus what each later release owns. The audit queue now records 9.8.7 as shipped and issues 24, 25 and 27 as closed.
+- **Issue 32 is traced.** `docs/RELEASE_9.8.8_PLAN.md` names the cause and the four-line fix for grid lines coming back after Scratch Board, with a draft reply to the reporter.
+- **Rebinding and the help button are planned.** `docs/KEYBINDINGS_PLAN.md` sets the single keymap registry, the rebind UI, the conflicts and the hard gate for 9.9.0. `docs/INSTALLER_PLAN.md` sets the custom Windows setup, kept as a plan only. `docs/AGENT_GUIDE.md` is the handoff note for anyone picking the project up.
+
 ## [9.8.7] — 2026-12-02 — Image chrome, image resize and wheel-free zoom
 
 ### Added

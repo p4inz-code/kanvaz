@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kanvaz - app preview</title>
+<style>
+  :root {
+    --bg: #0B0B0E;
+    --surface: #17171F;
+    --surface-2: #20202A;
+    --surface-3: #262632;
+    --border: #2A2A36;
+    --border-2: #34343F;
+    --text: #EDEDF2;
+    --text-2: #A7A7B4;
+    --text-3: #6E6E7C;
+    --accent: #7C5CFC;
+    --accent-rgb: 124, 92, 252;
+    --accent-bg: rgba(124, 92, 252, 0.14);
+    --green: #4CC38A;
+    --titlebar: 36px;
+    --toolbar: 46px;
+    --status: 26px;
+    --panel: 260px;
+    --rail: 34px;
+    --card-radius: 6px;
+    --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.5);
+    --shadow-pop: 0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+  body.light {
+    --bg: #EAEAF0;
+    --surface: #FFFFFF;
+    --surface-2: #F4F4F8;
+    --surface-3: #E9E9EF;
+    --border: #E2E2EA;
+    --border-2: #D4D4DE;
+    --text: #17171F;
+    --text-2: #4B4B58;
+    --text-3: #82828F;
+    --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; overflow: hidden;
+    background: #08080A;
+    font-family: var(--font);
+    color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  #app {
+    width: 1400px; height: 880px; max-width: 100%; max-height: 100%;
+    background: var(--bg);
+    border: 1px solid #242430;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  }
+  body.light #app { border-color: #D8D8E2; }
+
+  /* Titlebar */
+  #titlebar {
+    height: var(--titlebar); flex-shrink: 0;
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 8px 0 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    /* Prototype stays clickable in a normal browser; the real app marks this draggable. */
+  }
+  #titlebar .brand { font-size: 12px; font-weight: 700; letter-spacing: .2px; }
+  #titlebar .board-name {
+    font-size: 12px; color: var(--text-3); max-width: 420px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #titlebar .spacer { flex: 1; }
+  .tb-btn {
+    -webkit-app-region: no-drag;
+    height: 24px; min-width: 24px; padding: 0 7px;
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid transparent; border-radius: 6px;
+    background: transparent; color: var(--text-3);
+    font-family: var(--font); font-size: 11px; cursor: pointer;
+  }
+  .tb-btn:hover { background: var(--surface-2); color: var(--text); }
+  .tb-btn.on { background: var(--accent-bg); color: var(--accent); border-color: rgba(var(--accent-rgb), .4); }
+  .tb-btn.close:hover { background: #E5484D; color: #fff; }
+  #dirty { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  /* Toolbar */
+  #toolbar {
+    height: var(--toolbar); flex-shrink: 0;
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .tool {
+    width: 30px; height: 30px; border-radius: 7px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; background: transparent;
+    color: var(--text-2); cursor: pointer;
+  }
+  .tool:hover { background: var(--surface-2); color: var(--text); }
+  .tool.active { background: var(--accent-bg); border-color: rgba(var(--accent-rgb), .45); color: var(--accent); }
+  .divider { width: 1px; height: 20px; background: var(--border-2); margin: 0 4px; }
+  .tb-label { font-size: 11px; color: var(--text-3); margin-left: 2px; }
+  #zoomBox {
+    display: flex; align-items: center; gap: 2px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 7px; padding: 1px;
+  }
+  #zoomBox button {
+    width: 24px; height: 24px; border: 0; border-radius: 5px;
+    background: transparent; color: var(--text-2); cursor: pointer; font-size: 14px;
+  }
+  #zoomBox button:hover { background: var(--surface-3); color: var(--text); }
+  #zoomValue { min-width: 42px; text-align: center; font-size: 11px; color: var(--text-2); font-family: var(--mono); }
+
+  /* Workspace */
+  #workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+  #canvas-wrap {
+    flex: 1; position: relative; overflow: hidden;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  body.light #canvas-wrap { background-image: radial-gradient(rgba(0,0,0,.12) 1px, transparent 1px); }
+  body.no-grid #canvas-wrap { background-image: none; }
+  #canvas {
+    position: absolute; left: 0; top: 0;
+    transform-origin: 0 0;
+    width: 0; height: 0;
+  }
+  #hint {
+    position: absolute; left: 16px; bottom: 14px;
+    padding: 6px 10px; border-radius: 7px;
+    background: rgba(15,15,20,.82); border: 1px solid var(--border-2);
+    color: var(--text-2); font-size: 11px; pointer-events: none;
+    opacity: 0; transition: opacity .18s;
+  }
+  body.light #hint { background: rgba(255,255,255,.92); }
+  #hint.show { opacity: 1; }
+
+  /* Cards */
+  .card {
+    position: absolute;
+    background: var(--surface);
+    border: 1px solid var(--border-2);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    cursor: default;
+    transition: box-shadow .12s, border-color .12s;
+  }
+  body.no-card-shadows .card { box-shadow: none; }
+  .card.selected {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-card), 0 0 0 2px rgba(var(--accent-rgb), .35);
+    /* Handles sit half outside the card, so the selected card must not
+       clip its own children. Inner content clips itself instead. */
+    overflow: visible;
+  }
+  .card.selected .card-bar {
+    border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
+  }
+  .card.selected .card-media,
+  .card.selected .note-card,
+  .card.selected .link-card,
+  .card.selected .color-card {
+    border-radius: 0 0 calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px);
+    overflow: hidden;
+  }
+  body.no-card-shadows .card.selected { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .35); }
+  .card.resizing, .card.dragging { transition: none; }
+  .card-bar {
+    height: 26px; padding: 0 8px;
+    display: flex; align-items: center; gap: 7px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .card-bar .name { font-size: 11px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-bar .meta { margin-left: auto; font-size: 9px; color: var(--text-3); flex-shrink: 0; }
+  .card-bar .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .card-media { position: relative; overflow: hidden; height: 100%; }
+  .card-media img, .card .pic { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card.has-bar .card-media { height: calc(100% - 26px); }
+  body.hide-chrome .card.image .card-bar { display: none; }
+  body.hide-chrome .card.image { border-color: transparent; }
+  body.hide-chrome .card.image .card-media { height: 100%; }
+  body.border-none .card.image { border-color: transparent; }
+  body.border-accent .card.image { border-color: rgba(var(--accent-rgb), .55); }
+
+  /* Picture inside the frame */
+  .card.image.is-adjusting { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .card.image.is-adjusting .card-bar { pointer-events: none; }
+  .pic { transform-origin: center center; }
+  .adjust-badge {
+    position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+    background: rgba(10,10,14,.86); color: #EDEDF2;
+    border: 1px solid rgba(var(--accent-rgb), .6);
+    font-size: 10px; padding: 4px 8px; border-radius: 6px; white-space: nowrap;
+    display: none; pointer-events: none;
+  }
+  .card.is-adjusting .adjust-badge { display: block; }
+
+  /* Resize handles, new sizes */
+  .handle {
+    position: absolute; width: 14px; height: 14px;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    border-radius: 4px;
+    transform: scale(calc(1 / var(--z, 1)));
+    z-index: 6;
+    opacity: 0; pointer-events: none;
+  }
+  .card.selected .handle { opacity: 1; pointer-events: auto; }
+  .handle::after {
+    content: ""; position: absolute; inset: -7px;
+  }
+  .handle[data-d="nw"] { left: -7px; top: -7px; cursor: nwse-resize; }
+  .handle[data-d="ne"] { right: -7px; top: -7px; cursor: nesw-resize; }
+  .handle[data-d="sw"] { left: -7px; bottom: -7px; cursor: nesw-resize; }
+  .handle[data-d="se"] { right: -7px; bottom: -7px; cursor: nwse-resize; }
+  .handle[data-d="n"] { left: 50%; top: -7px; margin-left: -2px; width: 4px; height: 14px; border-radius: 2px; cursor: ns-resize; }
+  .handle[data-d="s"] { left: 50%; bottom: -7px; margin-left: -2px; width: 4px; height: 14px; border-radius: 2px; cursor: ns-resize; }
+  .handle[data-d="w"] { left: -7px; top: 50%; margin-top: -2px; width: 14px; height: 4px; border-radius: 2px; cursor: ew-resize; }
+  .handle[data-d="e"] { right: -7px; top: 50%; margin-top: -2px; width: 14px; height: 4px; border-radius: 2px; cursor: ew-resize; }
+  .card.resizing .handle { opacity: 1; }
+
+  /* Card art, made in CSS so the demo needs no image files */
+  .art-bamboo { background:
+      linear-gradient(90deg, #2E7D32 0%, #66BB6A 22%, #43A047 42%, #2E7D32 60%, #81C784 78%, #388E3C 100%);
+      position: relative; }
+  .art-bamboo::before { content: ""; position: absolute; inset: 0;
+      background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 3px, transparent 3px 26px),
+                  repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 52px); }
+  .art-dusk { background: linear-gradient(180deg, #0F2027 0%, #203A43 38%, #F2B880 62%, #C05746 100%); }
+  .art-sphere { background: radial-gradient(circle at 34% 28%, #D8D8E8 0%, #8A8AA8 28%, #3A3A52 62%, #14141E 100%); }
+  .art-forest { background: linear-gradient(160deg, #0B3D2E 0%, #1E6B4F 45%, #74C69D 100%); }
+
+  .note-card { padding: 12px 14px; font-size: 12px; line-height: 1.6; color: var(--text-2); }
+  .note-card b { color: var(--text); font-weight: 600; }
+  .link-card { padding: 14px; display: flex; flex-direction: column; gap: 8px; justify-content: center; height: 100%; }
+  .link-card .host { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: .6px; }
+  .link-card .title { font-size: 13px; color: var(--text); line-height: 1.35; }
+  .link-card .url { font-size: 10px; color: var(--accent); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .color-card { height: 100%; display: flex; }
+  .color-card .chip { flex: 1; }
+
+  /* Side panel */
+  #panel {
+    width: var(--panel); flex-shrink: 0;
+    display: flex; border-left: 1px solid var(--border);
+    background: var(--surface);
+  }
+  #rail {
+    width: var(--rail); flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 8px 0; display: flex; flex-direction: column; gap: 4px; align-items: center;
+  }
+  .rail-btn {
+    width: 26px; height: 26px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; background: transparent;
+    color: var(--text-3); cursor: pointer;
+  }
+  .rail-btn:hover { background: var(--surface-2); color: var(--text); }
+  .rail-btn.active { background: var(--accent-bg); border-color: rgba(var(--accent-rgb), .4); color: var(--accent); }
+  #panel-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #panel-head {
+    height: 40px; flex-shrink: 0;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px; border-bottom: 1px solid var(--border);
+  }
+  #panel-head .title { font-size: 12px; font-weight: 600; }
+  #panel-content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 14px 18px; }
+  #panel-content::-webkit-scrollbar { width: 6px; }
+  #panel-content::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+
+  /* Settings picker */
+  #sectionBtn {
+    margin-left: auto; height: 26px; max-width: 140px;
+    display: flex; align-items: center; gap: 6px; padding: 0 7px;
+    border: 1px solid var(--border-2); border-radius: 6px;
+    background: var(--surface-2); color: var(--text-2);
+    font-family: var(--font); font-size: 11px; cursor: pointer;
+  }
+  #sectionBtn[hidden] { display: none; }
+  #sectionBtn:hover { color: var(--text); background: var(--surface-3); }
+  #sectionBtn[aria-expanded="true"] { border-color: var(--accent); color: var(--text); }
+  #sectionBtn .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sectionBtn .chev { transition: transform .15s; flex-shrink: 0; }
+  #sectionBtn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  #sectionMenu {
+    position: absolute; right: 12px; top: 126px; width: 196px; z-index: 40;
+    padding: 5px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border-2);
+    box-shadow: var(--shadow-pop);
+    opacity: 0; transform: translateY(-4px); pointer-events: none;
+    transition: opacity .12s, transform .12s;
+  }
+  #sectionMenu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  #sectionMenu button {
+    width: 100%; height: 32px; display: flex; align-items: center; gap: 9px;
+    padding: 0 9px; border: 0; border-radius: 6px; background: transparent;
+    color: var(--text-2); font-family: var(--font); font-size: 12px; text-align: left; cursor: pointer;
+  }
+  #sectionMenu button:hover { background: var(--surface-3); color: var(--text); }
+  #sectionMenu button[aria-selected="true"] { background: var(--accent-bg); color: var(--text); }
+  #sectionMenu .dot { width: 6px; height: 6px; border-radius: 50%; margin-left: auto; background: transparent; }
+  #sectionMenu button[aria-selected="true"] .dot { background: var(--accent); }
+
+  /* Settings rows */
+  .search-wrap { padding: 8px 0 6px; }
+  #settingsSearch {
+    width: 100%; height: 28px; padding: 0 9px;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface-2); color: var(--text);
+    font-family: var(--font); font-size: 11.5px; outline: none;
+  }
+  #settingsSearch:focus { border-color: var(--accent); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .section > h2 {
+    margin: 14px 0 6px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px; font-weight: 700; letter-spacing: .8px;
+    text-transform: uppercase; color: var(--text-3);
+  }
+  .row {
+    min-height: 36px; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    scroll-margin: 10px;
+  }
+  .row.hit { animation: hit 1.1s ease; }
+  @keyframes hit { 0%,100% { background: transparent; } 18% { background: var(--accent-bg); } }
+  .row .label { flex: 1; min-width: 0; font-size: 12px; color: var(--text-2); line-height: 1.35; }
+  .toggle {
+    width: 34px; height: 18px; border-radius: 9px; flex-shrink: 0;
+    border: 0; background: var(--border-2); position: relative; cursor: pointer;
+    transition: background .18s;
+  }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .18s; }
+  .toggle[aria-checked="true"] { background: var(--accent); }
+  .toggle[aria-checked="true"]::after { left: 18px; }
+  .select, .num {
+    height: 28px; border-radius: 6px; flex-shrink: 0;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font); font-size: 11.5px; padding: 0 7px; outline: none;
+  }
+  .select { width: 100px; }
+  .num { width: 66px; text-align: right; font-family: var(--mono); }
+  .mini-btn {
+    height: 26px; padding: 0 10px; border-radius: 6px; flex-shrink: 0;
+    background: var(--accent-bg); border: 1px solid var(--accent);
+    color: var(--accent); font-family: var(--font); font-size: 10.5px; cursor: pointer;
+  }
+  .group-head {
+    display: flex; align-items: center; gap: 7px; margin-top: 12px;
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .7px;
+    text-transform: uppercase; color: var(--text-3); cursor: pointer; user-select: none;
+  }
+  .group-head .chev { font-size: 8px; transition: transform .15s; }
+  .group-head[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .group { display: none; }
+  .group.open { display: block; }
+  .hintline { font-size: 10.5px; color: var(--text-3); line-height: 1.5; margin: 10px 0 0; }
+
+  /* Properties panel */
+  .prop-block { padding: 12px 0 4px; border-bottom: 1px solid var(--border); }
+  .prop-block h3 { margin: 0 0 8px; font-size: 10.5px; letter-spacing: .7px; text-transform: uppercase; color: var(--text-3); }
+  .prop-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; font-size: 12px; color: var(--text-2); }
+  .prop-row b { font-weight: 500; color: var(--text); font-family: var(--mono); font-size: 11px; }
+  .swatches { display: flex; gap: 5px; margin-top: 6px; }
+  .sw { width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border-2); cursor: pointer; }
+  .empty-prop { color: var(--text-3); font-size: 11.5px; line-height: 1.6; padding: 18px 0; }
+
+  /* Home */
+  #home {
+    position: absolute; inset: var(--titlebar) 0 var(--status) 0;
+    background: var(--bg); z-index: 30;
+    overflow-y: auto; display: none;
+  }
+  #home.open { display: block; }
+  .home-inner { padding: 34px 44px 44px; max-width: 1080px; }
+  .home-greet { font-size: 32px; font-weight: 700; letter-spacing: -.4px; line-height: 1.15; margin-bottom: 4px; }
+  .home-sub { font-size: 13px; color: var(--text-3); margin-bottom: 26px; }
+  .home-label { font-size: 11px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--text-3); margin-bottom: 10px; }
+  .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 34px; }
+  .quick {
+    display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+    border-radius: 12px; border: 1px solid var(--border-2);
+    background: var(--surface); cursor: pointer;
+    transition: transform .12s, box-shadow .12s, border-color .12s;
+  }
+  .quick:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); border-color: var(--border-2); }
+  .quick.primary { border-color: var(--accent); background: var(--accent-bg); }
+  .quick .badge {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-bg); color: var(--accent);
+  }
+  .quick.primary .badge { background: var(--accent); color: #fff; }
+  .quick .t { font-size: 13px; font-weight: 600; }
+  .quick .s { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .recent-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .recent {
+    border: 1px solid var(--border-2); border-radius: 12px; overflow: hidden;
+    background: var(--surface); cursor: pointer;
+    transition: transform .12s, border-color .12s;
+  }
+  .recent:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .recent .banner { height: 84px; }
+  .recent .body { padding: 10px 12px; }
+  .recent .f { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent .m { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+
+  /* Status bar */
+  #statusbar {
+    height: var(--status); flex-shrink: 0;
+    display: flex; align-items: center; gap: 14px;
+    padding: 0 12px; border-top: 1px solid var(--border);
+    background: var(--surface); color: var(--text-3); font-size: 10.5px;
+  }
+  #statusbar .right { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+  #statusbar b { color: var(--text-2); font-weight: 500; }
+
+  /* Toasts */
+  #toasts { position: absolute; right: 14px; bottom: 38px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--surface-2); border: 1px solid var(--border-2);
+    border-left: 2px solid var(--accent);
+    color: var(--text); font-size: 11.5px; padding: 8px 11px;
+    border-radius: 7px; box-shadow: var(--shadow-pop);
+    animation: toastin .16s ease;
+  }
+  @keyframes toastin { from { opacity: 0; transform: translateY(6px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="titlebar">
+    <span class="brand">Kanvaz</span>
+    <span id="dirty"></span>
+    <span class="board-name" id="boardName">Marrakesh Set Dressing</span>
+    <span class="spacer"></span>
+    <button class="tb-btn" id="homeBtn" title="Home Screen">Home</button>
+    <button class="tb-btn" id="topBtn" title="Always on top">On top</button>
+    <button class="tb-btn close" title="Close">&#10005;</button>
+  </header>
+
+  <div id="toolbar">
+    <button class="tool active" title="Select (V)">V</button>
+    <button class="tool" title="Pan (H)">H</button>
+    <button class="tool" title="Note (N)">N</button>
+    <button class="tool" title="Image (I)">I</button>
+    <span class="divider"></span>
+    <button class="tool" id="fitBtn" title="Fit board">Fit</button>
+    <button class="tool" id="resetBtn" title="Reset zoom">100%</button>
+    <span class="divider"></span>
+    <span class="tb-label" id="selLabel">Nothing selected</span>
+    <span class="spacer" style="flex:1"></span>
+    <button class="tool" id="homeBtn2" title="Home screen" aria-label="Home screen">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+    </button>
+    <div id="zoomBox">
+      <button id="zoomOut" title="Zoom out">&#8722;</button>
+      <span id="zoomValue">100%</span>
+      <button id="zoomIn" title="Zoom in">+</button>
+    </div>
+  </div>
+
+  <main id="workspace">
+    <div id="canvas-wrap">
+      <div id="canvas"></div>
+      <div id="hint">Shift + double-click the picture to adjust it inside the frame</div>
+    </div>
+
+    <aside id="panel">
+      <div id="rail">
+        <button class="rail-btn active" data-panel="properties" title="Properties">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+        <button class="rail-btn" data-panel="layers" title="Layers">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+        </button>
+        <button class="rail-btn" data-panel="settings" title="Settings">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+
+      <div id="panel-body">
+        <div id="panel-head">
+          <span class="title" id="panelTitle">Properties</span>
+          <button id="sectionBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sectionMenu" hidden>
+            <span class="name">Appearance</span>
+            <svg class="chev" width="9" height="9" viewBox="0 0 10 10" fill="none"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div id="panel-content"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="statusbar">
+    <span id="cardCount">6 cards</span>
+    <span id="selStatus">No selection</span>
+    <span class="right"><span id="saveStatus">Saved</span><span>Kanvaz 9.9.0 preview</span></span>
+  </footer>
+
+  <div id="sectionMenu" role="listbox" aria-label="Settings sections"></div>
+
+  <div id="home">
+    <div class="home-inner">
+      <div class="home-greet">Good afternoon</div>
+      <div class="home-sub">Start a new board or continue where you left off.</div>
+      <div class="home-label">Quick start</div>
+      <div class="quick-grid">
+        <div class="quick primary" id="homeNew">
+          <div class="badge">+</div>
+          <div><div class="t">New Board</div><div class="s">Begin with an open canvas</div></div>
+        </div>
+        <div class="quick">
+          <div class="badge">&#128193;</div>
+          <div><div class="t">Open from computer</div><div class="s">Open a .kanvaz file</div></div>
+        </div>
+        <div class="quick">
+          <div class="badge">&#9638;</div>
+          <div><div class="t">Browse templates</div><div class="s">14 starter layouts</div></div>
+        </div>
+      </div>
+      <div class="home-label">Recent</div>
+      <div class="recent-grid">
+        <div class="recent"><div class="banner art-bamboo"></div><div class="body"><div class="f">Marrakesh Set Dressing</div><div class="m">Board &middot; 2 hours ago</div></div></div>
+        <div class="recent"><div class="banner art-dusk"></div><div class="body"><div class="f">Dune Lighting Study</div><div class="m">Board &middot; yesterday</div></div></div>
+        <div class="recent"><div class="banner art-forest"></div><div class="body"><div class="f">Forest Ruins</div><div class="m">Board &middot; 3 days ago</div></div></div>
+        <div class="recent"><div class="banner art-sphere"></div><div class="body"><div class="f">Hard Surface Kitbash</div><div class="m">Board &middot; last week</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+</div>
+
+<script>
+/* Prototype only. Nothing here ships in src/. */
+
+var VIEW = { x: 40, y: 22, z: 0.8 };
+var cards = [];
+var selectedId = null;
+var adjustId = null;
+var settings = {
+  theme: 'dark',
+  corners: 'soft',
+  border: 'hairline',
+  shadows: true,
+  hideChrome: false,
+  animations: true,
+  minimap: true,
+  grid: true,
+  gridStyle: 'reference',
+  previewQuality: 'low',
+  startup: true,
+  confirmDelete: true,
+  alwaysOnTop: true,
+  leftPan: true,
+  ctrlZoom: false,
+  autoHide: false,
+  dblNote: false,
+  snap: true,
+  snapInc: 'minor',
+  autosave: 60,
+  cardWidth: 240,
+  smartSearch: false,
+  section: 'appearance'
+};
+
+var SECTIONS = [
+  { id: 'appearance', label: 'Appearance' },
+  { id: 'general', label: 'General' },
+  { id: 'canvas', label: 'Canvas & Input' },
+  { id: 'files', label: 'Files & Search' },
+  { id: 'plugins', label: 'Plugins' },
+  { id: 'advanced', label: 'Advanced' }
+];
+
+var canvas = document.getElementById('canvas');
+var wrap = document.getElementById('canvas-wrap');
+var panelContent = document.getElementById('panel-content');
+var panelTitle = document.getElementById('panelTitle');
+var sectionBtn = document.getElementById('sectionBtn');
+var sectionMenu = document.getElementById('sectionMenu');
+var hint = document.getElementById('hint');
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+}
+
+function toast(msg) {
+  var box = document.getElementById('toasts');
+  var t = el('div', 'toast', msg);
+  box.appendChild(t);
+  setTimeout(function () { t.remove(); }, 2400);
+}
+
+/* ---------- board ---------- */
+
+function seed() {
+  cards = [
+    { id: 'c1', type: 'image', title: 'Bamboo Study', meta: 'PNG · 2.4 MB', art: 'art-bamboo',
+      x: 40, y: 30, w: 300, h: 400, fit: { x: 0, y: 0, zoom: 1 } },
+    { id: 'c2', type: 'image', title: 'Dusk Ridge', meta: 'JPG · 1.1 MB', art: 'art-dusk',
+      x: 370, y: 30, w: 330, h: 220, fit: { x: 0, y: 0, zoom: 1 } },
+    { id: 'c3', type: 'note', title: 'Note', x: 370, y: 280, w: 330, h: 120,
+      text: 'Bamboo reads too flat under direct sun. Try a warmer bounce before the next lighting pass.' },
+    { id: 'c4', type: 'image', title: 'Forest Ruins', meta: 'EXR · 8 MB', art: 'art-forest',
+      x: 730, y: 30, w: 270, h: 200, fit: { x: 0, y: 0, zoom: 1 } },
+    { id: 'c5', type: 'link', title: 'Lighting reference board', host: 'are.na', url: 'are.na/p4inz/bamboo-lighting',
+      x: 730, y: 260, w: 270, h: 140 },
+    { id: 'c6', type: 'color', title: 'Palette', x: 370, y: 430, w: 330, h: 120,
+      colors: ['#0B3D2E', '#2E7D32', '#81C784', '#F2B880', '#C05746'] }
+  ];
+}
+
+function applyView() {
+  canvas.style.transform = 'translate(' + VIEW.x + 'px,' + VIEW.y + 'px) scale(' + VIEW.z + ')';
+  canvas.style.setProperty('--z', VIEW.z);
+  document.getElementById('zoomValue').textContent = Math.round(VIEW.z * 100) + '%';
+}
+
+function fitView() {
+  if (!cards.length) return;
+  var rect = wrap.getBoundingClientRect();
+  var pad = 40;
+  var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  cards.forEach(function (c) {
+    minX = Math.min(minX, c.x); minY = Math.min(minY, c.y);
+    maxX = Math.max(maxX, c.x + c.w); maxY = Math.max(maxY, c.y + c.h);
+  });
+  var bw = maxX - minX, bh = maxY - minY;
+  var z = Math.min((rect.width - pad * 2) / bw, (rect.height - pad * 2) / bh, 1);
+  VIEW.z = Math.max(0.25, Math.round(z * 100) / 100);
+  VIEW.x = (rect.width - bw * VIEW.z) / 2 - minX * VIEW.z;
+  VIEW.y = (rect.height - bh * VIEW.z) / 2 - minY * VIEW.z;
+  applyView();
+}
+
+window.addEventListener('resize', fitView);
+
+function renderCards() {
+  canvas.innerHTML = '';
+  cards.forEach(function (c) {
+    var card = el('div', 'card ' + c.type);
+    card.dataset.id = c.id;
+    card.style.left = c.x + 'px';
+    card.style.top = c.y + 'px';
+    card.style.width = c.w + 'px';
+    card.style.height = c.h + 'px';
+    if (c.id === selectedId) card.classList.add('selected');
+    if (c.id === adjustId) card.classList.add('is-adjusting');
+
+    if (c.type === 'image') {
+      card.classList.add('has-bar');
+      var bar = el('div', 'card-bar');
+      bar.appendChild(el('span', 'dot'));
+      bar.appendChild(el('span', 'name', c.title));
+      bar.appendChild(el('span', 'meta', c.meta));
+      card.appendChild(bar);
+      var media = el('div', 'card-media');
+      var pic = el('div', 'pic ' + c.art);
+      pic.style.transform = 'translate(' + (c.fit.x * 50) + '%, ' + (c.fit.y * 50) + '%) scale(' + c.fit.zoom + ')';
+      media.appendChild(pic);
+      var badge = el('div', 'adjust-badge', 'Drag to move · Scroll to zoom · Esc to finish');
+      media.appendChild(badge);
+      card.appendChild(media);
+    } else if (c.type === 'note') {
+      var n = el('div', 'note-card');
+      n.innerHTML = '<b>Note</b><br>' + c.text;
+      card.appendChild(n);
+    } else if (c.type === 'link') {
+      var l = el('div', 'link-card');
+      l.appendChild(el('div', 'host', c.host));
+      l.appendChild(el('div', 'title', c.title));
+      l.appendChild(el('div', 'url', c.url));
+      card.appendChild(l);
+    } else if (c.type === 'color') {
+      var col = el('div', 'color-card');
+      c.colors.forEach(function (hex) {
+        var chip = el('div', 'chip');
+        chip.style.background = hex;
+        col.appendChild(chip);
+      });
+      card.appendChild(col);
+    }
+
+    if (c.id === selectedId) {
+      ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].forEach(function (dir) {
+        var h = el('div', 'handle');
+        h.dataset.d = dir;
+        card.appendChild(h);
+      });
+    }
+
+    canvas.appendChild(card);
+  });
+  document.getElementById('cardCount').textContent = cards.length + ' cards';
+}
+
+function cardById(id) { for (var i = 0; i < cards.length; i++) if (cards[i].id === id) return cards[i]; return null; }
+
+function select(id) {
+  if (adjustId && id !== adjustId) stopAdjust();
+  selectedId = id;
+  renderCards();
+  renderPanel();
+  var c = cardById(id);
+  document.getElementById('selLabel').textContent = c ? c.title : 'Nothing selected';
+  document.getElementById('selStatus').textContent = c ? c.title + ' selected' : 'No selection';
+}
+
+/* ---------- selection, drag, resize ---------- */
+
+var drag = null;
+
+canvas.addEventListener('mousedown', function (e) {
+  var handle = e.target.closest ? e.target.closest('.handle') : null;
+  var cardEl = e.target.closest ? e.target.closest('.card') : null;
+
+  if (handle && cardEl) {
+    var c = cardById(cardEl.dataset.id);
+    drag = { mode: 'resize', dir: handle.dataset.d, c: c, sx: e.clientX, sy: e.clientY,
+             w0: c.w, h0: c.h, x0: c.x, y0: c.y,
+             ratio: c.w / c.h, shift: e.shiftKey };
+    cardEl.classList.add('resizing');
+    e.preventDefault(); e.stopPropagation();
+    return;
+  }
+
+  if (cardEl) {
+    var id = cardEl.dataset.id;
+    select(id);
+    var card = cardById(id);
+    if (adjustId === id && (card.type === 'image')) {
+      drag = { mode: 'adjust', c: card, sx: e.clientX, sy: e.clientY, fx: card.fit.x, fy: card.fit.y };
+    } else {
+      drag = { mode: 'move', c: card, sx: e.clientX, sy: e.clientY, x0: card.x, y0: card.y };
+      cardEl.classList.add('dragging');
+    }
+    e.preventDefault(); e.stopPropagation();
+    return;
+  }
+
+  select(null);
+});
+
+window.addEventListener('mousemove', function (e) {
+  if (!drag) return;
+  var dx = (e.clientX - drag.sx) / VIEW.z;
+  var dy = (e.clientY - drag.sy) / VIEW.z;
+
+  if (drag.mode === 'move') {
+    drag.c.x = drag.x0 + dx;
+    drag.c.y = drag.y0 + dy;
+  } else if (drag.mode === 'adjust') {
+    drag.c.fit.x = Math.max(-1, Math.min(1, drag.fx + dx / (drag.c.w * 0.5)));
+    drag.c.fit.y = Math.max(-1, Math.min(1, drag.fy + dy / (drag.c.h * 0.5)));
+  } else if (drag.mode === 'resize') {
+    resizeCard(drag, dx, dy, e.shiftKey);
+  }
+  renderCards();
+});
+
+window.addEventListener('mouseup', function () {
+  if (!drag) return;
+  drag = null;
+});
+
+function resizeCard(d, dx, dy, shift) {
+  var c = d.c, dir = d.dir;
+  var minW = 90, minH = 70;
+  var w = d.w0, h = d.h0, x = d.x0, y = d.y0;
+
+  if (dir.indexOf('e') !== -1) w = d.w0 + dx;
+  if (dir.indexOf('s') !== -1) h = d.h0 + dy;
+  if (dir.indexOf('w') !== -1) { w = d.w0 - dx; x = d.x0 + dx; }
+  if (dir.indexOf('n') !== -1) { h = d.h0 - dy; y = d.y0 + dy; }
+
+  /* Issue 25 behaviour: image cards keep the picture's proportions unless
+     Shift is held. Corner drags follow the dominant axis. */
+  if (c.type === 'image' && !shift) {
+    if (dir === 'se' || dir === 'ne' || dir === 'sw' || dir === 'nw') {
+      if (Math.abs(dx) > Math.abs(dy)) h = w / d.ratio; else w = h * d.ratio;
+      if (dir.indexOf('w') !== -1) x = d.x0 + (d.w0 - w);
+      if (dir.indexOf('n') !== -1) y = d.y0 + (d.h0 - h);
+    } else if (dir === 'e' || dir === 'w') {
+      h = w / d.ratio;
+    } else {
+      w = h * d.ratio;
+    }
+  }
+
+  if (w < minW) { w = minW; if (dir.indexOf('w') !== -1) x = d.x0 + (d.w0 - w); }
+  if (h < minH) { h = minH; if (dir.indexOf('n') !== -1) y = d.y0 + (d.h0 - h); }
+
+  c.w = Math.round(w); c.h = Math.round(h);
+  c.x = Math.round(x); c.y = Math.round(y);
+}
+
+/* Shift + double-click: adjust the picture inside the frame. */
+canvas.addEventListener('dblclick', function (e) {
+  var cardEl = e.target.closest ? e.target.closest('.card.image') : null;
+  if (!cardEl || !e.shiftKey) return;
+  var id = cardEl.dataset.id;
+  if (adjustId === id) { stopAdjust(); return; }
+  select(id);
+  adjustId = id;
+  renderCards();
+  hint.classList.add('show');
+  toast('Adjusting picture. Drag to move, scroll to zoom, Esc to finish.');
+  e.preventDefault();
+});
+
+function stopAdjust() {
+  if (!adjustId) return;
+  adjustId = null;
+  hint.classList.remove('show');
+  renderCards();
+}
+
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    if (adjustId) { stopAdjust(); toast('Picture position kept'); }
+    closeSectionMenu();
+    document.getElementById('home').classList.remove('open');
+  }
+});
+
+/* Wheel: zoom the board, or the picture while adjusting. */
+wrap.addEventListener('wheel', function (e) {
+  if (adjustId) {
+    var c = cardById(adjustId);
+    if (!c) return;
+    var next = c.fit.zoom + (e.deltaY < 0 ? 0.12 : -0.12);
+    c.fit.zoom = Math.max(1, Math.min(4, Math.round(next * 100) / 100));
+    renderCards();
+    e.preventDefault();
+    return;
+  }
+  if (!e.ctrlKey) return;
+  zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.1 : 1 / 1.1);
+  e.preventDefault();
+}, { passive: false });
+
+function zoomAt(cx, cy, factor) {
+  var rect = wrap.getBoundingClientRect();
+  var px = cx - rect.left, py = cy - rect.top;
+  var wx = (px - VIEW.x) / VIEW.z, wy = (py - VIEW.y) / VIEW.z;
+  VIEW.z = Math.max(0.25, Math.min(3, VIEW.z * factor));
+  VIEW.x = px - wx * VIEW.z;
+  VIEW.y = py - wy * VIEW.z;
+  applyView();
+}
+
+/* Pan on empty canvas with the middle button or space, and left-drag per setting. */
+var panning = null;
+wrap.addEventListener('mousedown', function (e) {
+  if (e.target.closest('.card') || e.target.closest('.handle')) return;
+  if (e.button === 1 || (e.button === 0 && settings.leftPan)) {
+    panning = { sx: e.clientX, sy: e.clientY, x0: VIEW.x, y0: VIEW.y };
+    wrap.style.cursor = 'grabbing';
+    e.preventDefault();
+  }
+});
+window.addEventListener('mousemove', function (e) {
+  if (!panning) return;
+  VIEW.x = panning.x0 + (e.clientX - panning.sx);
+  VIEW.y = panning.y0 + (e.clientY - panning.sy);
+  applyView();
+});
+window.addEventListener('mouseup', function () { if (panning) { panning = null; wrap.style.cursor = ''; } });
+
+/* Ctrl + middle drag zoom (issue 27). */
+var zoomDrag = null;
+wrap.addEventListener('mousedown', function (e) {
+  if (e.button === 1 && e.ctrlKey) {
+    zoomDrag = { sx: e.clientY, z0: VIEW.z };
+    e.preventDefault();
+  }
+});
+window.addEventListener('mousemove', function (e) {
+  if (!zoomDrag) return;
+  var dz = (zoomDrag.sx - e.clientY) / 220;
+  VIEW.z = Math.max(0.25, Math.min(3, zoomDrag.z0 * (1 + dz)));
+  applyView();
+});
+window.addEventListener('mouseup', function () { zoomDrag = null; });
+
+/* ---------- settings model ---------- */
+
+function applySettings() {
+  document.body.classList.toggle('light', settings.theme === 'light');
+  document.body.classList.toggle('no-card-shadows', !settings.shadows);
+  document.body.classList.toggle('hide-chrome', settings.hideChrome);
+  document.body.classList.toggle('no-grid', !settings.grid);
+  document.body.classList.toggle('border-none', settings.border === 'none');
+  document.body.classList.toggle('border-accent', settings.border === 'accent');
+  var radius = settings.corners === 'square' ? '0px' : settings.corners === 'round' ? '14px' : '6px';
+  document.documentElement.style.setProperty('--card-radius', radius);
+}
+
+function setSetting(key, value) {
+  settings[key] = value;
+  if (key === 'section') {
+    try { localStorage.setItem('kanvaz-demo-section', value); } catch (err) {}
+    return;
+  }
+  var scroll = panelContent.scrollTop;
+  applySettings();
+  renderPanel();
+  panelContent.scrollTop = scroll;
+  toast('Setting saved');
+}
+
+/* ---------- side panel ---------- */
+
+function renderPanel() {
+  var mode = currentPanel || 'properties';
+  sectionBtn.hidden = mode !== 'settings';
+  panelTitle.textContent = mode === 'settings' ? 'Settings' : mode === 'layers' ? 'Layers' : 'Properties';
+
+  if (mode === 'properties') {
+    var c = cardById(selectedId);
+    panelContent.innerHTML = '';
+    if (!c) {
+      panelContent.innerHTML = '<div class="empty-prop">Select a card to see its size, position and type. Shift + double-click an image to adjust the picture inside its frame.</div>';
+      return;
+    }
+    var block = el('div', 'prop-block');
+    block.appendChild(el('h3', '', c.type === 'image' ? 'Image card' : c.type + ' card'));
+    [['Width', Math.round(c.w) + ' px'], ['Height', Math.round(c.h) + ' px'],
+     ['X', Math.round(c.x)], ['Y', Math.round(c.y)]].forEach(function (pair) {
+      var row = el('div', 'prop-row');
+      row.appendChild(el('span', '', pair[0]));
+      var b = el('b', '', pair[1]);
+      row.appendChild(b);
+      block.appendChild(row);
+    });
+    panelContent.appendChild(block);
+    if (c.type === 'image') {
+      var f = el('div', 'prop-block');
+      f.appendChild(el('h3', '', 'Picture inside the frame'));
+      var fr = el('div', 'prop-row');
+      fr.appendChild(el('span', '', 'Zoom'));
+      fr.appendChild(el('b', '', Math.round(c.fit.zoom * 100) + '%'));
+      f.appendChild(fr);
+      var fr2 = el('div', 'prop-row');
+      fr2.appendChild(el('span', '', 'Offset'));
+      fr2.appendChild(el('b', '', Math.round(c.fit.x * 100) + ', ' + Math.round(c.fit.y * 100) + ''));
+      f.appendChild(fr2);
+      var reset = el('button', 'mini-btn', 'Reset picture');
+      reset.style.marginTop = '8px';
+      reset.onclick = function () { c.fit = { x: 0, y: 0, zoom: 1 }; renderCards(); renderPanel(); toast('Picture reset'); };
+      f.appendChild(reset);
+      panelContent.appendChild(f);
+    }
+    var note = el('p', 'hintline', 'Shift + double-click the picture to adjust it. Shift while resizing frees the frame from the picture proportions.');
+    panelContent.appendChild(note);
+    return;
+  }
+
+  if (mode === 'layers') {
+    panelContent.innerHTML = '';
+    cards.slice().reverse().forEach(function (c) {
+      var row = el('div', 'prop-row');
+      row.style.cursor = 'pointer';
+      row.appendChild(el('span', '', c.title));
+      row.appendChild(el('b', '', c.type));
+      row.onclick = function () { select(c.id); };
+      panelContent.appendChild(row);
+    });
+    return;
+  }
+
+  renderSettings();
+}
+
+var currentPanel = 'properties';
+var railButtons = document.querySelectorAll('.rail-btn');
+for (var r = 0; r < railButtons.length; r++) {
+  (function (btn) {
+    btn.addEventListener('click', function () {
+      for (var i = 0; i < railButtons.length; i++) railButtons[i].classList.remove('active');
+      btn.classList.add('active');
+      currentPanel = btn.dataset.panel;
+      closeSectionMenu();
+      renderPanel();
+    });
+  })(railButtons[r]);
+}
+
+/* Settings sections */
+var ROWS = {
+  appearance: [
+    { key: 'theme', label: 'Theme', type: 'select', options: [['dark', 'Dark'], ['light', 'Light']] },
+    { key: 'corners', label: 'Corners', type: 'select', options: [['square', 'Square'], ['soft', 'Soft'], ['round', 'Round']] },
+    { key: 'border', label: 'Image border', type: 'select', options: [['none', 'None'], ['hairline', 'Hairline'], ['accent', 'Accent']] },
+    { key: 'shadows', label: 'Card shadows', type: 'toggle' },
+    { key: 'hideChrome', label: 'Hide image chrome', type: 'toggle' },
+    { key: 'animations', label: 'Animations', type: 'toggle' },
+    { key: 'minimap', label: 'Show minimap', type: 'toggle' },
+    { key: 'grid', label: 'Grid lines', type: 'toggle' },
+    { key: 'gridStyle', label: 'Grid style', type: 'select', options: [['reference', 'Reference'], ['3d', '3D'], ['gamedev', 'Game Dev']] },
+    { key: 'previewQuality', label: 'Preview quality', type: 'select', options: [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']] }
+  ],
+  general: [
+    { key: 'startup', label: 'Show Home Screen on startup', type: 'toggle' },
+    { key: 'confirmDelete', label: 'Confirm before delete', type: 'toggle' },
+    { key: 'alwaysOnTop', label: 'Always on top', type: 'toggle' }
+  ],
+  canvas: [
+    { key: 'leftPan', label: 'Left-drag empty canvas to pan', type: 'toggle' },
+    { key: 'ctrlZoom', label: 'Ctrl+left-drag zooms', type: 'toggle' },
+    { key: 'autoHide', label: 'Auto-hide toolbar', type: 'toggle' },
+    { key: 'dblNote', label: 'Double-click canvas creates note', type: 'toggle' },
+    { key: 'snap', label: 'Snap to grid', type: 'toggle' },
+    { key: 'snapInc', label: 'Snap increment', type: 'select', options: [['minor', 'Minor (24px)'], ['major', 'Major (120px)']] }
+  ],
+  files: [
+    { key: 'autosave', label: 'Autosave (seconds)', type: 'number' },
+    { key: 'cardWidth', label: 'Default card width', type: 'number' },
+    { key: 'smartSearch', label: 'Smart Search', type: 'toggle' }
+  ],
+  plugins: [],
+  advanced: []
+};
+
+function buildRow(row) {
+  var r = el('div', 'row');
+  r.id = 'row-' + row.key;
+  r.appendChild(el('span', 'label', row.label));
+
+  if (row.type === 'toggle') {
+    var t = el('button', 'toggle');
+    t.setAttribute('role', 'switch');
+    t.setAttribute('aria-checked', settings[row.key] ? 'true' : 'false');
+    t.onclick = function () {
+      var on = t.getAttribute('aria-checked') === 'true';
+      t.setAttribute('aria-checked', on ? 'false' : 'true');
+      setSetting(row.key, !on);
+    };
+    r.appendChild(t);
+  } else if (row.type === 'select') {
+    var s = el('select', 'select');
+    row.options.forEach(function (o) {
+      var op = document.createElement('option');
+      op.value = o[0]; op.textContent = o[1];
+      if (settings[row.key] === o[0]) op.selected = true;
+      s.appendChild(op);
+    });
+    s.onchange = function () { setSetting(row.key, s.value); };
+    r.appendChild(s);
+  } else if (row.type === 'number') {
+    var n = document.createElement('input');
+    n.className = 'num'; n.type = 'number'; n.value = settings[row.key];
+    n.onchange = function () { setSetting(row.key, parseInt(n.value, 10) || 0); };
+    r.appendChild(n);
+  }
+  return r;
+}
+
+function renderSettings() {
+  panelContent.innerHTML = '';
+  var sw = el('div', 'search-wrap');
+  var si = document.createElement('input');
+  si.id = 'settingsSearch';
+  si.type = 'text';
+  si.placeholder = 'Search settings';
+  sw.appendChild(si);
+  panelContent.appendChild(sw);
+
+  SECTIONS.forEach(function (s) {
+    var sec = el('div', 'section');
+    sec.dataset.section = s.id;
+    if (settings.section === s.id) sec.classList.add('active');
+    sec.appendChild(el('h2', '', s.label));
+    if (s.id === 'plugins') {
+      ['AI Export', 'MCP Bridge', 'Template Maker', 'Theme Creator'].forEach(function (name) {
+        var row = el('div', 'row');
+        row.appendChild(el('span', 'label', name));
+        row.appendChild(el('span', 'label', 'Enabled'));
+        sec.appendChild(row);
+      });
+      var hintP = el('p', 'hintline', 'Browse Official Plugins opens the gallery.');
+      sec.appendChild(hintP);
+    } else if (s.id === 'advanced') {
+      [['Diagnostics', 'diag'], ['Plugin Dev', 'dev'], ['Reset', 'reset']].forEach(function (group) {
+        var head = el('div', 'group-head');
+        head.setAttribute('aria-expanded', 'false');
+        head.appendChild(el('span', 'chev', '▶'));
+        head.appendChild(document.createTextNode(group[0]));
+        var body = el('div', 'group');
+        if (group[1] === 'diag') {
+          ['FPS overlay', 'Show card IDs'].forEach(function (lbl) {
+            var row = el('div', 'row');
+            row.appendChild(el('span', 'label', lbl));
+            var t = el('button', 'toggle');
+            t.setAttribute('role', 'switch');
+            t.setAttribute('aria-checked', 'false');
+            t.onclick = function () {
+              t.setAttribute('aria-checked', t.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+            };
+            row.appendChild(t);
+            body.appendChild(row);
+          });
+        } else if (group[1] === 'dev') {
+          var row = el('div', 'row');
+          row.appendChild(el('span', 'label', 'Load unpacked plugin'));
+          row.appendChild(el('button', 'mini-btn', 'Load'));
+          body.appendChild(row);
+        } else {
+          var row2 = el('div', 'row');
+          row2.appendChild(el('span', 'label', 'Reset settings and cache'));
+          row2.appendChild(el('button', 'mini-btn', 'Reset'));
+          body.appendChild(row2);
+        }
+        head.onclick = function () {
+          var open = head.getAttribute('aria-expanded') === 'true';
+          head.setAttribute('aria-expanded', open ? 'false' : 'true');
+          body.classList.toggle('open', !open);
+        };
+        sec.appendChild(head);
+        sec.appendChild(body);
+      });
+    } else {
+      ROWS[s.id].forEach(function (row) { sec.appendChild(buildRow(row)); });
+    }
+    panelContent.appendChild(sec);
+  });
+
+  var label = 'Appearance';
+  SECTIONS.forEach(function (s) { if (s.id === settings.section) label = s.label; });
+  sectionBtn.querySelector('.name').textContent = label;
+
+  si.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var q = si.value.trim().toLowerCase();
+    if (!q) return;
+    var found = null;
+    var rows = panelContent.querySelectorAll('.row');
+    for (var i = 0; i < rows.length; i++) {
+      var l = rows[i].querySelector('.label');
+      if (l && l.textContent.toLowerCase().indexOf(q) !== -1) { found = rows[i]; break; }
+    }
+    if (!found) { si.value = ''; si.placeholder = 'Nothing matches that'; return; }
+    showSection(found.closest('.section').dataset.section);
+    found.classList.remove('hit');
+    void found.offsetWidth;
+    found.classList.add('hit');
+    found.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+}
+
+function showSection(id) {
+  settings.section = id;
+  try { localStorage.setItem('kanvaz-demo-section', id); } catch (err) {}
+  var secs = panelContent.querySelectorAll('.section');
+  for (var i = 0; i < secs.length; i++) secs[i].classList.toggle('active', secs[i].dataset.section === id);
+  SECTIONS.forEach(function (s) { if (s.id === id) sectionBtn.querySelector('.name').textContent = s.label; });
+  panelContent.scrollTop = 0;
+  paintMenu();
+}
+
+function buildSectionMenu() {
+  sectionMenu.innerHTML = '';
+  SECTIONS.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.id = s.id;
+    b.innerHTML = '<span>' + s.label + '</span><span class="dot"></span>';
+    b.onclick = function () { showSection(s.id); closeSectionMenu(); };
+    sectionMenu.appendChild(b);
+  });
+}
+
+function paintMenu() {
+  var bs = sectionMenu.querySelectorAll('button');
+  for (var i = 0; i < bs.length; i++) {
+    bs[i].setAttribute('aria-selected', bs[i].dataset.id === settings.section ? 'true' : 'false');
+  }
+}
+
+function openSectionMenu() {
+  sectionMenu.classList.add('open');
+  sectionBtn.setAttribute('aria-expanded', 'true');
+  paintMenu();
+}
+function closeSectionMenu() {
+  sectionMenu.classList.remove('open');
+  sectionBtn.setAttribute('aria-expanded', 'false');
+}
+
+sectionBtn.addEventListener('click', function (e) {
+  e.stopPropagation();
+  if (sectionMenu.classList.contains('open')) closeSectionMenu(); else openSectionMenu();
+});
+document.addEventListener('click', function (e) {
+  if (!sectionMenu.contains(e.target) && e.target !== sectionBtn) closeSectionMenu();
+});
+
+/* ---------- home ---------- */
+
+document.getElementById('homeBtn').onclick = function () {
+  document.getElementById('home').classList.toggle('open');
+};
+document.getElementById('homeBtn2').onclick = function () {
+  document.getElementById('home').classList.toggle('open');
+};
+document.getElementById('homeNew').onclick = function () {
+  document.getElementById('home').classList.remove('open');
+  toast('New board ready');
+};
+
+var quickActions = document.querySelectorAll('.quick:not(.primary)');
+for (var q = 0; q < quickActions.length; q++) {
+  (function (action) {
+    action.onclick = function () {
+      toast(action.querySelector('.t').textContent + ' opens the desktop dialog');
+    };
+  })(quickActions[q]);
+}
+
+/* ---------- toolbar ---------- */
+
+var tools = document.querySelectorAll('#toolbar .tool[title]');
+function addCard(type) {
+  var rect = wrap.getBoundingClientRect();
+  var cx = (rect.width / 2 - VIEW.x) / VIEW.z;
+  var cy = (rect.height / 2 - VIEW.y) / VIEW.z;
+  var id = 'c' + (cards.length + 1) + '-' + Date.now();
+  if (type === 'note') {
+    cards.push({ id: id, type: 'note', title: 'Note', x: Math.round(cx - 140), y: Math.round(cy - 60),
+      w: 280, h: 120, text: 'New note. Click to select, drag to move.' });
+  } else {
+    cards.push({ id: id, type: 'image', title: 'Untitled image', meta: 'PNG · 0.8 MB', art: 'art-sphere',
+      x: Math.round(cx - 150), y: Math.round(cy - 110), w: 300, h: 220, fit: { x: 0, y: 0, zoom: 1 } });
+  }
+  select(id);
+  toast(type === 'note' ? 'Note added' : 'Image card added');
+}
+
+for (var t = 0; t < tools.length; t++) {
+  (function (btn) {
+    btn.addEventListener('click', function () {
+      var match = btn.title.match(/\(([A-Z])\)/);
+      var key = match ? match[1] : '';
+      if (key === 'V' || key === 'H') {
+        for (var i = 0; i < tools.length; i++) tools[i].classList.remove('active');
+        btn.classList.add('active');
+        return;
+      }
+      if (key === 'N') addCard('note');
+      if (key === 'I') addCard('image');
+    });
+  })(tools[t]);
+}
+
+document.getElementById('zoomIn').onclick = function () { zoomAt(wrap.getBoundingClientRect().left + 300, wrap.getBoundingClientRect().top + 200, 1.15); };
+document.getElementById('zoomOut').onclick = function () { zoomAt(wrap.getBoundingClientRect().left + 300, wrap.getBoundingClientRect().top + 200, 1 / 1.15); };
+document.getElementById('resetBtn').onclick = function () { VIEW.z = 1; applyView(); };
+document.getElementById('fitBtn').onclick = fitView;
+
+/* ---------- boot ---------- */
+
+try {
+  var savedSection = localStorage.getItem('kanvaz-demo-section');
+  if (savedSection) settings.section = savedSection;
+} catch (err) {}
+
+seed();
+applySettings();
+buildSectionMenu();
+renderCards();
+renderPanel();
+fitView();
+</script>
+</body>
+</html>

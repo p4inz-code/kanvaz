@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kanvaz Settings - redesign demo</title>
+<style>
+  /* Standalone prototype. Not app code, nothing here is loaded by Kanvaz.
+     Tokens copied from src/main.css so the colours match the real panel. */
+  :root {
+    --bg: #0E0E10;
+    --surface: #17171F;
+    --surface-2: #20202A;
+    --surface-3: #262632;
+    --border: #2A2A36;
+    --border-2: #33333F;
+    --text: #EDEDF2;
+    --text-2: #A7A7B4;
+    --text-3: #6E6E7C;
+    --accent: #7C5CFC;
+    --accent-bg: rgba(124, 92, 252, 0.14);
+    --shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #101014;
+    font-family: var(--font);
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 24px 72px;
+  }
+  .stage { display: flex; gap: 28px; align-items: flex-start; }
+  .note {
+    width: 300px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-3);
+  }
+  .note h1 { font-size: 15px; color: var(--text); margin: 0 0 10px; }
+  .note b { color: var(--text-2); font-weight: 600; }
+  .note code { color: var(--text-2); }
+
+  /* The panel itself. 260px, exactly like #side-panel-content. */
+  #panel {
+    width: 260px;
+    height: 640px;
+    background: var(--surface);
+    border: 1px solid var(--border-2);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow);
+  }
+
+  /* Header: title + section picker button. 44px tall. */
+  #header {
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  #header .title { font-size: 13px; font-weight: 600; }
+  #picker {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px;
+    max-width: 150px;
+    border-radius: 7px;
+    border: 1px solid var(--border-2);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  #picker:hover { background: var(--surface-3); color: var(--text); }
+  #picker[aria-expanded="true"] { border-color: var(--accent); color: var(--text); }
+  #picker .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #picker .chev { transition: transform 0.15s; flex-shrink: 0; }
+  #picker[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+  /* Search: one field, indexes every row across sections. */
+  #searchwrap { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  #search {
+    width: 100%;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    outline: none;
+  }
+  #search:focus { border-color: var(--accent); }
+  #search::placeholder { color: var(--text-3); }
+
+  /* Floating section list, anchored under the picker. */
+  #menu {
+    position: absolute;
+    top: 46px;
+    right: 10px;
+    width: 196px;
+    padding: 5px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    box-shadow: var(--shadow);
+    z-index: 20;
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  #menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  #menu button {
+    width: 100%;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--font);
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+  }
+  #menu button:hover, #menu button.focus { background: var(--surface-3); color: var(--text); }
+  #menu button[aria-selected="true"] { color: var(--text); background: var(--accent-bg); }
+  #menu .dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; margin-left: auto; }
+  #menu button[aria-selected="true"] .dot { background: var(--accent); }
+
+  /* Content: one section at a time. */
+  #content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 14px 18px; }
+  #content::-webkit-scrollbar { width: 6px; }
+  #content::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .section > h2 {
+    margin: 16px 0 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .row {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    scroll-margin: 8px;
+  }
+  .row .label { font-size: 13px; color: var(--text-2); line-height: 1.3; }
+  .row.hit { animation: hit 1.1s ease; }
+  @keyframes hit {
+    0%, 100% { background: transparent; }
+    18% { background: var(--accent-bg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #menu, #picker .chev, #content { transition: none; }
+    .row.hit { animation: none; background: var(--accent-bg); }
+  }
+
+  .toggle {
+    width: 34px; height: 18px; border-radius: 9px; flex-shrink: 0;
+    background: var(--border-2); position: relative; cursor: pointer; border: 0;
+    transition: background 0.18s;
+  }
+  .toggle::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 14px; height: 14px; border-radius: 50%; background: #fff;
+    transition: left 0.18s;
+  }
+  .toggle[aria-checked="true"] { background: var(--accent); }
+  .toggle[aria-checked="true"]::after { left: 18px; }
+  .select, .num {
+    height: 30px; border-radius: 6px; flex-shrink: 0;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font); font-size: 12px;
+    padding: 0 8px; outline: none;
+  }
+  .select { width: 112px; }
+  .num { width: 72px; text-align: right; font-family: ui-monospace, "Cascadia Mono", monospace; }
+  .btn {
+    height: 28px; padding: 0 12px; border-radius: 6px; flex-shrink: 0;
+    background: var(--accent-bg); border: 1px solid var(--accent);
+    color: var(--accent); font-family: var(--font); font-size: 11px; cursor: pointer;
+  }
+  .btn:hover { background: rgba(124, 92, 252, 0.24); }
+
+  /* Advanced: a group inside its section, collapsed by default. */
+  .group-head {
+    display: flex; align-items: center; gap: 8px;
+    margin: 16px 0 2px; padding: 7px 0;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+    text-transform: uppercase; color: var(--text-3); cursor: pointer;
+    border-bottom: 1px solid var(--border); user-select: none;
+  }
+  .group-head .chev { transition: transform 0.15s; font-size: 9px; }
+  .group-head[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .group { display: none; }
+  .group.open { display: block; }
+  .hint { font-size: 11px; color: var(--text-3); line-height: 1.5; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div id="panel">
+    <div id="header">
+      <span class="title">Settings</span>
+      <button id="picker" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu">
+        <span class="name">Appearance</span>
+        <svg class="chev" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div id="menu" role="listbox" aria-label="Settings sections"></div>
+
+    <div id="searchwrap">
+      <input id="search" type="text" placeholder="Search settings" aria-label="Search settings">
+    </div>
+
+    <div id="content">
+      <div class="section active" data-section="appearance">
+        <h2>Appearance</h2>
+        <div class="row"><span class="label">Theme</span><select class="select"><option>Dark</option><option>Light</option><option>Paper</option></select></div>
+        <div class="row" id="row-corners"><span class="label">Corners</span><select class="select"><option>Soft</option><option>Square</option><option>Round</option></select></div>
+        <div class="row"><span class="label">Image border</span><select class="select"><option>Hairline</option><option>None</option><option>Accent</option></select></div>
+        <div class="row"><span class="label">Card shadows</span><button class="toggle" aria-checked="true" role="switch" aria-label="Card shadows"></button></div>
+        <div class="row"><span class="label">Hide image chrome</span><button class="toggle" aria-checked="false" role="switch" aria-label="Hide image chrome"></button></div>
+        <div class="row"><span class="label">Animations</span><button class="toggle" aria-checked="true" role="switch" aria-label="Animations"></button></div>
+        <div class="row"><span class="label">Show minimap</span><button class="toggle" aria-checked="true" role="switch" aria-label="Show minimap"></button></div>
+        <div class="row"><span class="label">Grid lines</span><button class="toggle" aria-checked="true" role="switch" aria-label="Grid lines"></button></div>
+        <div class="row"><span class="label">Grid style</span><select class="select"><option>Reference</option><option>3D</option><option>Game Dev</option></select></div>
+        <div class="row"><span class="label">Preview quality</span><select class="select"><option>Low</option><option>Medium</option><option>High</option></select></div>
+      </div>
+
+      <div class="section" data-section="general">
+        <h2>General</h2>
+        <div class="row"><span class="label">Show Home Screen on startup</span><button class="toggle" aria-checked="true" role="switch" aria-label="Show Home Screen on startup"></button></div>
+        <div class="row"><span class="label">Confirm before delete</span><button class="toggle" aria-checked="true" role="switch" aria-label="Confirm before delete"></button></div>
+        <div class="row"><span class="label">Always on top</span><button class="toggle" aria-checked="true" role="switch" aria-label="Always on top"></button></div>
+      </div>
+
+      <div class="section" data-section="canvas">
+        <h2>Canvas &amp; Input</h2>
+        <div class="row"><span class="label">Left-drag empty canvas to pan</span><button class="toggle" aria-checked="true" role="switch"></button></div>
+        <div class="row"><span class="label">Ctrl+left-drag zooms</span><button class="toggle" aria-checked="false" role="switch"></button></div>
+        <div class="row"><span class="label">Auto-hide toolbar</span><button class="toggle" aria-checked="false" role="switch"></button></div>
+        <div class="row"><span class="label">Double-click canvas creates note</span><button class="toggle" aria-checked="false" role="switch"></button></div>
+        <div class="row"><span class="label">Snap to grid</span><button class="toggle" aria-checked="true" role="switch"></button></div>
+        <div class="row"><span class="label">Snap increment</span><select class="select"><option>Minor (24px)</option><option>Major (120px)</option></select></div>
+        <div class="row"><span class="label">MoodLock arrow keys</span><button class="toggle" aria-checked="true" role="switch"></button></div>
+      </div>
+
+      <div class="section" data-section="files">
+        <h2>Files &amp; Search</h2>
+        <div class="row"><span class="label">Autosave (seconds)</span><input class="num" value="60"></div>
+        <div class="row"><span class="label">Default card width</span><input class="num" value="240"></div>
+        <div class="row"><span class="label">Smart Search</span><button class="toggle" aria-checked="false" role="switch"></button></div>
+      </div>
+
+      <div class="section" data-section="plugins">
+        <h2>Plugins</h2>
+        <div class="row"><span class="label">AI Export</span><span class="label">Enabled</span></div>
+        <div class="row"><span class="label">MCP Bridge</span><span class="label">Enabled</span></div>
+        <div class="row"><span class="label">Template Maker</span><span class="label">Enabled</span></div>
+        <div class="row"><span class="label">Theme Creator</span><span class="label">Enabled</span></div>
+        <p class="hint">Browse Official Plugins opens the plugin gallery.</p>
+      </div>
+
+      <div class="section" data-section="advanced">
+        <h2>Advanced</h2>
+        <div class="group-head" id="diag-head" aria-expanded="false"><span class="chev">▶</span>Diagnostics</div>
+        <div class="group" id="diag-group">
+          <div class="row"><span class="label">FPS / render-time overlay</span><button class="toggle" aria-checked="false" role="switch"></button></div>
+          <div class="row"><span class="label">Show card/connection IDs</span><button class="toggle" aria-checked="false" role="switch"></button></div>
+          <div class="row"><span class="label">Run diagnostics</span><button class="btn">Run</button></div>
+          <div class="row"><span class="label">Export debug info</span><button class="btn">Copy</button></div>
+        </div>
+        <div class="group-head" id="dev-head" aria-expanded="false"><span class="chev">▶</span>Plugin Dev</div>
+        <div class="group" id="dev-group">
+          <div class="row"><span class="label">Load unpacked plugin</span><button class="btn">Load</button></div>
+        </div>
+        <div class="group-head" id="reset-head" aria-expanded="false"><span class="chev">▶</span>Reset</div>
+        <div class="group" id="reset-group">
+          <div class="row"><span class="label">Reset settings &amp; cache</span><button class="btn">Reset</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <h1>Settings redesign, live demo</h1>
+    <p><b>Try it.</b> Click the section name in the header. The list floats over the
+    panel, you pick a section and its content replaces the current one. That is the
+    whole navigation model, no tab strip, so it fits 260 px.</p>
+    <p><b>Search.</b> Type "corners" or "autosave" and press Enter. The demo
+    switches section, scrolls the row to the middle and highlights it. No layout
+    shift, no jitter.</p>
+    <p><b>Remembered section.</b> The last one you open survives a reload, the way
+    the app will keep it in <code>settings.json</code>.</p>
+    <p><b>Keyboard.</b> Open the list, then Up/Down and Enter. Escape closes.</p>
+    <p><b>Values under test.</b> Panel 260 px, header 44 px, picker 28 px, search
+    28 px, rows 34 px minimum, labels 13 px, section headings 11 px with 0.8 px
+    tracking, controls 28 to 30 px.</p>
+  </div>
+</div>
+
+<script>
+var SECTIONS = [
+  { id: 'appearance', label: 'Appearance' },
+  { id: 'general',    label: 'General' },
+  { id: 'canvas',     label: 'Canvas & Input' },
+  { id: 'files',      label: 'Files & Search' },
+  { id: 'plugins',    label: 'Plugins' },
+  { id: 'advanced',   label: 'Advanced' }
+];
+var STORE = 'kanvaz-settings-section';
+
+var panel    = document.getElementById('panel');
+var picker   = document.getElementById('picker');
+var pickerName = picker.querySelector('.name');
+var menu     = document.getElementById('menu');
+var search   = document.getElementById('search');
+var content  = document.getElementById('content');
+
+var current = localStorage.getItem(STORE) || 'appearance';
+var menuIndex = -1;
+
+function buildMenu() {
+  menu.innerHTML = '';
+  SECTIONS.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'option');
+    b.dataset.id = s.id;
+    b.innerHTML = '<span>' + s.label + '</span><span class="dot"></span>';
+    b.addEventListener('click', function () { show(s.id); closeMenu(); });
+    menu.appendChild(b);
+  });
+}
+
+function openMenu() {
+  menu.classList.add('open');
+  picker.setAttribute('aria-expanded', 'true');
+  menuIndex = SECTIONS.findIndex(function (s) { return s.id === current; });
+  paintMenuFocus();
+}
+
+function closeMenu() {
+  menu.classList.remove('open');
+  picker.setAttribute('aria-expanded', 'false');
+  menuIndex = -1;
+  paintMenuFocus();
+  picker.focus();
+}
+
+function paintMenuFocus() {
+  var buttons = menu.querySelectorAll('button');
+  for (var i = 0; i < buttons.length; i++) {
+    var on = i === menuIndex;
+    buttons[i].classList.toggle('focus', on);
+    buttons[i].setAttribute('aria-selected', buttons[i].dataset.id === current ? 'true' : 'false');
+  }
+}
+
+function show(id) {
+  current = id;
+  localStorage.setItem(STORE, id);
+  for (var i = 0; i < SECTIONS.length; i++) {
+    var s = document.getElementById('section-' + SECTIONS[i].id);
+  }
+  var sections = content.querySelectorAll('.section');
+  for (var j = 0; j < sections.length; j++) {
+    sections[j].classList.toggle('active', sections[j].dataset.section === id);
+  }
+  var label = 'Appearance';
+  for (var k = 0; k < SECTIONS.length; k++) if (SECTIONS[k].id === id) label = SECTIONS[k].label;
+  pickerName.textContent = label;
+  content.scrollTop = 0;
+  paintMenuFocus();
+}
+
+picker.addEventListener('click', function (e) {
+  e.stopPropagation();
+  if (menu.classList.contains('open')) closeMenu(); else openMenu();
+});
+
+document.addEventListener('click', function (e) {
+  if (!menu.contains(e.target) && e.target !== picker) closeMenu();
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { closeMenu(); return; }
+  if (!menu.classList.contains('open')) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    menuIndex += e.key === 'ArrowDown' ? 1 : -1;
+    if (menuIndex < 0) menuIndex = SECTIONS.length - 1;
+    if (menuIndex >= SECTIONS.length) menuIndex = 0;
+    paintMenuFocus();
+  }
+  if (e.key === 'Enter' && menuIndex >= 0) {
+    show(SECTIONS[menuIndex].id);
+    closeMenu();
+  }
+});
+
+var groupHeads = content.querySelectorAll('.group-head');
+for (var g = 0; g < groupHeads.length; g++) {
+  (function (head) {
+    head.addEventListener('click', function () {
+      var open = head.getAttribute('aria-expanded') === 'true';
+      head.setAttribute('aria-expanded', open ? 'false' : 'true');
+      var group = head.nextElementSibling;
+      group.classList.toggle('open', !open);
+    });
+  })(groupHeads[g]);
+}
+
+/* Toggles: real state, no fake interaction. */
+var toggles = document.querySelectorAll('.toggle');
+for (var t = 0; t < toggles.length; t++) {
+  (function (btn) {
+    btn.addEventListener('click', function () {
+      var on = btn.getAttribute('aria-checked') === 'true';
+      btn.setAttribute('aria-checked', on ? 'false' : 'true');
+    });
+  })(toggles[t]);
+}
+
+/* Search across every row in every section: switch, scroll, highlight. */
+function allRows() {
+  return content.querySelectorAll('.row');
+}
+
+search.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter') return;
+  var q = search.value.trim().toLowerCase();
+  if (!q) return;
+  var rows = allRows();
+  for (var i = 0; i < rows.length; i++) {
+    var label = rows[i].querySelector('.label');
+    if (label && label.textContent.toLowerCase().indexOf(q) !== -1) {
+      var section = rows[i].closest('.section');
+      if (section) show(section.dataset.section);
+      var target = rows[i];
+      target.classList.remove('hit');
+      void target.offsetWidth;
+      target.classList.add('hit');
+      target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+  }
+  search.value = '';
+  search.placeholder = 'Nothing matches that';
+});
+
+buildMenu();
+show(current);
+window.__kanvazDemo = { show: show, sections: SECTIONS, currentSection: function () { return current; } };
+</script>
+</body>
+</html>

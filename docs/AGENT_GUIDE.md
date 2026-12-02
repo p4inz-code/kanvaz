@@ -1,0 +1,160 @@
+# Agent guide
+
+Read this before touching Kanvaz. It is the handoff note for any agent or
+contributor who opens this folder and needs to know what is real, what is
+planned, and what must not move.
+
+## Read in this order
+
+1. `AGENTS.md`: the hard rules for code, writing and releases.
+2. This file: current state and where everything lives.
+3. `docs/PLAN_2026-12-02_AUDIT_AND_PR_QUEUE.md`: the audit index.
+4. `docs/RELEASE_9.9.0_PLAN.md`: the frame release.
+5. `docs/KEYBINDINGS_PLAN.md`: help button and rebindable shortcuts, a hard gate
+   for 9.9.0.
+6. `docs/RELEASE_9.8.8_PLAN.md`: the grid state patch for issue #32.
+7. `docs/INSTALLER_PLAN.md`: the custom Windows setup, planned only.
+8. `docs/QNA_PLAN_2026-12-02.md`: the planning method and open questions.
+
+## Current state
+
+- 9.8.7 is published as Latest. The tag is `v9.8.7`.
+- `main` has the 9.8.7 release plus uncommitted planning work and this guide.
+- Open issues: #26 crop, #30 help button, #31 rebindable shortcuts, #32 grid
+  state after Scratch Board.
+- 9.8.8 is the planned patch for #32. It may land in a few days. The cause and
+  the fix are in `docs/RELEASE_9.8.8_PLAN.md`.
+- 9.9.0 is the card frame release, plus the #30 help button and #31 rebindable
+  shortcuts. The UI/UX rework is held. Settings gets small polish only.
+- The custom installer is planned, not built.
+- The browser demos under `demo/` are design references. They are not shipped
+  and they are not part of `npm run validate`.
+
+## Repository map
+
+| Path | What it is |
+|---|---|
+| `src/` | The Electron renderer. ES5, `var` only, no bundler |
+| `src/main.js` | Main process, IPC, window and updater |
+| `src/preload.js` | The IPC bridge exposed to the renderer |
+| `src/shortcuts.js` | The keyboard dispatcher, hardcoded today |
+| `src/ui.js` | Settings, About, Shortcuts overlay and first run |
+| `src/sidepanel.js` | The left panel shell and section switching |
+| `src/cards.js` | Card creation, selection, drag, resize and persistence |
+| `src/canvas.js` | Pan, zoom, grid and marquee |
+| `src/scratch-board.js` | Scratch Board background, tools and strokes |
+| `src/map-view.js` | Map View and its own keys |
+| `docs/` | Plans, guides, release procedure and screenshots |
+| `docs/guide/` | The published GitHub Pages user guide |
+| `test/` | The Node checks behind `npm run lint` and `npm run validate` |
+| `demo/` | Browser-only design references, not shipped |
+| `.agents/skills/` | Project skills, including Reference Engineering |
+
+## Commands
+
+```bash
+npm start                 # run the Electron app
+npm run lint              # static lint, must be clean except known warnings
+npm run validate          # full local gate
+npm run test:ports        # board-to-screen port maths in real Chromium
+npm run test:format       # .kanvaz container round trip
+npm run test:plugins      # plugin loader safety
+```
+
+There is no build step for the renderer. A change in `src/` is live on the next
+`npm start`.
+
+For a browser demo, serve only that folder:
+
+```bash
+cd demo/kanvaz-preview
+python -m http.server 42346 --bind 127.0.0.1
+```
+
+Then open `http://127.0.0.1:42346/index.html`. Do not expose it on `0.0.0.0`.
+
+## Hard rules
+
+- `src/` is ES5. `var` only, no arrows, no `const` or `let`, no `forEach`.
+- Run `npm run lint` and `npm run validate` before any push. The only allowed
+  lint noise is the known theme-creator colour warnings.
+- Every user-visible change gets a CHANGELOG entry. New versions need the exact
+  `## [X.Y.Z] — DATE — SUMMARY` heading shape, because CI parses it.
+- Never commit `upi-qr.jpeg`, `download.jpe` or the donate rollout folder.
+- Do not push, tag or publish unless the owner says so. This guide being in the
+  repo is not permission.
+- Do not start the UI/UX rework. The owner held it. Settings gets small fixes,
+  not a redesign.
+- Do not build #30 or #31 before the 9.9.0 keymap plan is accepted. Rebindable
+  shortcuts are a hard gate for that release, not an optional extra.
+- Plans are Q&A documents. When a decision is missing, write the question down
+  and leave it visible instead of guessing.
+- All shipped prose follows the humanizer rules. No em dashes, no stock AI
+  words, no bold mini-headings in bullets.
+
+## Where the work is
+
+| Work | Plan | State |
+|---|---|---|
+| #32 grid state | `docs/RELEASE_9.8.8_PLAN.md` | Fix designed, not coded |
+| 9.9.0 card frame | `docs/RELEASE_9.9.0_PLAN.md` | Planned |
+| #30 help button | `docs/KEYBINDINGS_PLAN.md` | Planned |
+| #31 rebindable keys | `docs/KEYBINDINGS_PLAN.md` | Planned, hard gate |
+| Crop #26 | `docs/CROP_TOOL_PLAN.md` | 9.12.0 |
+| Custom installer | `docs/INSTALLER_PLAN.md` | Planned, build later |
+| UI/UX rework | none | Held by owner |
+
+## How to verify a change
+
+Start with the smallest check that covers the change:
+
+- A renderer logic change: `npm run lint`, then `npm run validate`.
+- A board geometry change: `npm run test:ports`.
+- A `.kanvaz` format change: `npm run test:format`.
+- A plugin loader change: `npm run test:plugins`.
+- A visual change: run the app on a real board, check dark and light, and check
+  the relevant demo at the real panel width. A screenshot is evidence, not a
+  guess.
+
+`npm run validate` is the release gate, not a suggestion. It covers syntax,
+lint, the board format, the plugin loader, path and save guards, platform
+labels, version consistency and more. Read `test/validate.js` before adding a
+check so it goes in the right section.
+
+## Release handoff
+
+The full procedure is `docs/RELEASING.md`. In short:
+
+1. Version in `package.json`, `package-lock.json`, `KanvazBoards.VERSION`, the
+   README build paths, the guide markers and the overview PDF.
+2. CHANGELOG section with the exact heading.
+3. `npm run lint`, `npm run validate`, `npm audit --audit-level=high`.
+4. Push `main`, tag `vX.Y.Z`, wait for every job.
+5. Read the draft release and its assets, then publish by hand.
+
+Never run `gh release create` for a tag. The workflow owns the draft, and a
+published release made by hand makes electron-builder skip the installers.
+
+## If you are picking this up cold
+
+1. Check `git status`. Do not assume the tree is clean.
+2. Read the plan for the item you were asked to do, not every plan.
+3. Reproduce the bug or open the demo before changing code.
+4. Make the smallest change that meets the acceptance list.
+5. Run the smallest relevant check, then the full gate before handing back.
+6. Update the plan, the CHANGELOG and this file if the state changed.
+
+## Known traps
+
+- `src/ui.js` writes Settings as flattened rows. A section split is planned for
+  9.9.0, so do not add a new section without reading that plan.
+- `src/shortcuts.js` is one long condition chain. It is being replaced by the
+  keymap, so do not add a new hardcoded key there without adding it to the
+  keymap plan.
+- `build/installer.nsh` is generated. Hand edits disappear. Custom installer
+  macros belong in a separate include file.
+- The Shortcuts overlay, the Command Palette and Settings each had their own
+  copy of a shortcut label. After 9.9.0 they must all read the same registry.
+- The browser demo cannot receive keyboard focus in its top strip through the
+  preview tools. Use the toolbar Home icon or programmatic clicks when testing
+  it.
