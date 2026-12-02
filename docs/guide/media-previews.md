@@ -6,7 +6,7 @@ description: "How Kanvaz previews video, audio, 3D models, PDFs and animated ima
 
 # Media previews
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 What Kanvaz can open and render a real, honest preview for. Not just
 a generic file icon, and register itself with your OS to open

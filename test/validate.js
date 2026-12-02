@@ -622,6 +622,44 @@ if (!switchBoardBody || !switchBoardByIdBody) {
   else bad('switchBoardById() no longer chains onto switchBoard() — callers using .then() will break again');
 }
 
+section('9h. Scratch Board grid state');
+/* Regression guard for issue #32. Scratch Board used to clear the grid's
+   inline display and draw its own lines without reading dotGridVisible,
+   so turning Grid lines off and visiting Scratch brought the grid back.
+   These are static checks: the real visual behavior still needs a manual
+   pass, but a future edit cannot quietly drop the setting again. */
+(function() {
+  var scratchSrc = fs.readFileSync(path.join(SRC, 'scratch-board.js'), 'utf8');
+  var uiSrc = fs.readFileSync(path.join(SRC, 'ui.js'), 'utf8');
+  var helper = /function gridLinesEnabled\(\)[\s\S]*?dotGridVisible !== false/.test(scratchSrc);
+  var deactivate = /if \(grid\) grid\.style\.display = gridLinesEnabled\(\) \? '' : 'none';/.test(scratchSrc);
+  var background = /if \(!gridLinesEnabled\(\)\) return;/.test(scratchSrc);
+  var settingsRedraw = /KanvazScratchBoard\.redraw\(\)/.test(uiSrc);
+  if (helper) ok('Scratch Board reads dotGridVisible through gridLinesEnabled()');
+  else bad('Scratch Board no longer reads dotGridVisible — issue #32 can return');
+  if (deactivate) ok('leaving Scratch restores the grid only when Grid lines is on');
+  else bad('leaving Scratch restores the grid unconditionally — issue #32 is back');
+  if (background) ok('Scratch background stops drawing lines when Grid lines is off');
+  else bad('Scratch background ignores Grid lines again');
+  if (settingsRedraw) ok('changing Grid lines redraws Scratch immediately');
+  else bad('changing Grid lines no longer redraws Scratch');
+})();
+
+section('9i. Auto-hide toolbar reveal');
+/* Regression guard for issue #34. The hidden strip used to be an OS drag
+   region, which can swallow hover events on Linux, and the coordinate
+   fallback only fired in the top 4px. */
+(function() {
+  var appUiSrc = fs.readFileSync(path.join(SRC, 'app-ui.js'), 'utf8');
+  var cssSrc = fs.readFileSync(path.join(SRC, 'main.css'), 'utf8');
+  var hoverRule = (cssSrc.match(/#moodlock-hover-zone \{([\s\S]*?)\n\}/) || [])[1] || '';
+  var topEdge = /if \(e\.clientY <= 24 && e\.clientX > 44\) chromeShow\(\);/.test(appUiSrc);
+  if (/pointer-events:\s*none/.test(hoverRule) && !/-webkit-app-region:\s*drag/.test(hoverRule)) ok('hidden toolbar strip takes no pointer input and is not an OS drag region');
+  else bad('hidden toolbar strip is a drag region again — issue #34 can return on Linux');
+  if (topEdge) ok('toolbar reveal uses the forgiving 24px top edge');
+  else bad('toolbar reveal shrank back to a strict top-edge check');
+})();
+
 section('10. Version consistency');
 var pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 var v = pkg.version;

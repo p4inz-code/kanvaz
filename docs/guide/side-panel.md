@@ -6,7 +6,7 @@ description: "The Kanvaz side panel: layers, properties and the task tracker bes
 
 # Side panel
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 The left rail is the home for everything that isn't the canvas itself, four sections, each toggleable from its own rail icon or a
 shortcut, remembering whichever section you last had open.

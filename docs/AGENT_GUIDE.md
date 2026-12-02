@@ -19,11 +19,12 @@ planned, and what must not move.
 ## Current state
 
 - 9.8.7 is published as Latest. The tag is `v9.8.7`.
-- `main` has the 9.8.7 release plus uncommitted planning work and this guide.
-- Open issues: #26 crop, #30 help button, #31 rebindable shortcuts, #32 grid
-  state after Scratch Board.
-- 9.8.8 is the planned patch for #32. It may land in a few days. The cause and
-  the fix are in `docs/RELEASE_9.8.8_PLAN.md`.
+- `main` has the 9.8.8 release prepared, including the fixes for #32 and #35.
+- Open issues: #26 crop. #32, #34 and #35 are fixed on `main` and wait for the
+  9.8.8 release. #30 and #31 are closed.
+- 9.8.8 is the grid state patch for #32, the toolbar hover fix for #34, and the
+  official plugin download fix for #35. The cause and fix for #32 are in
+  `docs/RELEASE_9.8.8_PLAN.md`.
 - 9.9.0 is the card frame release, plus the #30 help button and #31 rebindable
   shortcuts. The UI/UX rework is held. Settings gets small polish only.
 - The custom installer is planned, not built.
@@ -96,7 +97,7 @@ Then open `http://127.0.0.1:42346/index.html`. Do not expose it on `0.0.0.0`.
 
 | Work | Plan | State |
 |---|---|---|
-| #32 grid state | `docs/RELEASE_9.8.8_PLAN.md` | Fix designed, not coded |
+| #32 grid state | `docs/RELEASE_9.8.8_PLAN.md` | Implemented, release prepared |
 | 9.9.0 card frame | `docs/RELEASE_9.9.0_PLAN.md` | Planned |
 | #30 help button | `docs/KEYBINDINGS_PLAN.md` | Planned |
 | #31 rebindable keys | `docs/KEYBINDINGS_PLAN.md` | Planned, hard gate |

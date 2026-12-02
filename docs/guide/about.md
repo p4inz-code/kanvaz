@@ -6,7 +6,7 @@ description: "What Kanvaz is, who makes it, and why it is free, open source and 
 
 # About Kanvaz
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 ![The About dialog, version, offline statement, and credits](assets/about.png)
 

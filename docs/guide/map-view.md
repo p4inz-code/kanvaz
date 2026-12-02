@@ -6,7 +6,7 @@ description: "Map View in Kanvaz: wire references together and see a board as a 
 
 # Map view
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 Map View shows the same cards as Board View, but as a node graph
 every **connection** you've drawn between cards rendered as a labeled,

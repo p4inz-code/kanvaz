@@ -6,7 +6,7 @@ description: "Kanvaz plugins: what they can do, the official ones, and how to in
 
 # Plugins
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 Kanvaz's plugin system lets a JavaScript file extend the app, new
 Settings panels, Command Palette entries, themes, or (with explicit

@@ -6,7 +6,7 @@ description: "What Kanvaz runs on, and how to keep large boards fast."
 
 # System requirements and performance
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 ## What it runs on
 

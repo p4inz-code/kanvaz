@@ -346,6 +346,7 @@ var KanvazUI_Extended = (function() {
     var grid = document.getElementById('canvas-grid');
     if (grid) grid.style.display = settings.dotGridVisible ? '' : 'none';
     if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) KanvazCanvas.drawGrid();
+    if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.redraw) KanvazScratchBoard.redraw();
 
     /* Card shadows */
     var styleId = 'kanvaz-settings-style';

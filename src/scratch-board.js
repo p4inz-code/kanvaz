@@ -182,6 +182,14 @@ var KanvazScratchBoard = (function() {
     });
   }
 
+  /* Reads the same Grid lines setting the board grid uses. Defaults to on
+     when settings are not available yet, which matches the app default. */
+  function gridLinesEnabled() {
+    if (typeof KanvazUI_Extended === 'undefined' || !KanvazUI_Extended.getSettings) return true;
+    var current = KanvazUI_Extended.getSettings();
+    return !current || current.dotGridVisible !== false;
+  }
+
   /* ── Show / hide ── */
 
   function setActive(on) {
@@ -207,7 +215,7 @@ var KanvazScratchBoard = (function() {
       resizeCanvases();
       redraw();
     } else {
-      if (grid) grid.style.display = '';
+      if (grid) grid.style.display = gridLinesEnabled() ? '' : 'none';
       bgCanvas.style.display = 'none';
       strokeCanvas.style.display = 'none';
       strokeCanvas.style.pointerEvents = 'none';
@@ -270,6 +278,9 @@ var KanvazScratchBoard = (function() {
     bgCtx.fillStyle = bgColor;
     bgCtx.fillRect(0, 0, w, h);
 
+    /* The plain background still fills, but no ruled lines or grid are
+       drawn while Grid lines is off. */
+    if (!gridLinesEnabled()) return;
     if (bgStyle === 'color') return;
 
     var vp = (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.getViewport)

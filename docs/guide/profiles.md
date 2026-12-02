@@ -6,7 +6,7 @@ description: "Kanvaz profiles: separate settings and workspaces for different ki
 
 # Profiles
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 Profiles let multiple people share one Kanvaz install while keeping
 their own settings, recent-files list, and recovery snapshots

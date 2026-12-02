@@ -1006,26 +1006,22 @@
       chromeScheduleHide();
     }
 
-    /* Coordinate-based fallback for the hover-reveal strip — see the
-       call site's own comment on why this exists alongside (not
-       instead of) chromeHoverZone's mouseenter/mouseleave pair.
-       Deliberately has a dead zone (4px–80px) where it does nothing:
-       that's roughly where the revealed #top-chrome itself lives once
-       shown, and topChrome already has its own correct mouseenter/
-       mouseleave pair for "still interacting with the revealed
-       toolbar" — this fallback firing chromeScheduleHide() in that
-       range would fight that logic and hide the toolbar out from under
-       an active click. Below the dead zone it schedules a hide exactly
-       like leaving the hover zone normally would, so a missed
-       mouseenter earlier can't leave the chrome stuck open forever
-       with nothing left to close it. */
+    /* Coordinate-based reveal for the hidden toolbar. The hover strip
+       itself no longer takes pointer input, because a drag region can
+       swallow hover events on Linux (issue 34). This listener is now
+       the reliable path. It uses a forgiving 24px top edge instead of
+       the old 4px line, so a normal hover near the top works.
+       The 24px–80px range is a dead zone: that is where the revealed
+       #top-chrome lives, and topChrome already owns enter/leave for
+       "still interacting with the toolbar". Below the dead zone it
+       schedules a hide, so the chrome cannot stay open forever. */
     function chromeEdgeMouseMove(e) {
       /* clientX > 44 matches the hover strip's own real horizontal
          extent (see #moodlock-hover-zone's left:44px in main.css) —
          it starts after the side panel rail on purpose, so hovering
          the rail's own top icon doesn't also spuriously reveal the
          toolbar. */
-      if (e.clientY <= 4 && e.clientX > 44) chromeShow();
+      if (e.clientY <= 24 && e.clientX > 44) chromeShow();
       else if (e.clientY > 80) chromeScheduleHide();
     }
 

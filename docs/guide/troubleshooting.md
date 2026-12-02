@@ -6,7 +6,7 @@ description: "Fixes for the most common problems: windows, saving, media, 3D, pl
 
 # Troubleshooting
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 Find your symptom below. Every answer here comes from how Kanvaz actually behaves, not guesses. If yours is not listed, [tell us](#still-stuck) and it will be added.
 

@@ -6,7 +6,7 @@ description: "The Kanvaz Task Tracker: per-board checklists with subtasks and pr
 
 # Task tracker
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 A simple checklist attached to your `.kanvaz` file, for the
 "remember to actually gather these 6 references" layer of work that

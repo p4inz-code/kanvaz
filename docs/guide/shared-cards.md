@@ -6,7 +6,7 @@ description: "Shared cards in Kanvaz: reuse one card across several boards and k
 
 # Shared cards
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 A Shared Card is the same card, live-linked across multiple boards in
 the same `.kanvaz` file, edit it in one place, the change shows up

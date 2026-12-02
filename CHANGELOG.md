@@ -4,14 +4,21 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
-### Fixed
-- **Official plugins now install.** Browse Official Plugins fetched each plugin zip from `github.com`, which redirects to GitHub's current release-asset host `release-assets.githubusercontent.com`; that host was missing from the download allowlist, so every install failed with "refused domain is not an allowed host". Issue 35.
-
 ### Docs
 - **9.9.0 grew into the frame and settings release.** The owner locked both corner defaults (Round stays, new installs get Soft), the per-card override, adjust in both Cover and Fit, and Settings split into sections with personalization merged into Appearance. All of it stays local until the owner says push. **Planning is now a Q&A, and it uses Reference Engineering.** `docs/QNA_PLAN_2026-12-02.md` answers the questions the next release depends on, with the values written down as governing rules and the missing reference named exactly. The method lives in `.agents/skills/reference-engineering/SKILL.md`, built on the author's own `reference-engineering` and `3d-ref-skills` repositories (MIT).
 - **The release after 9.8.7 is planned.** `docs/RELEASE_9.9.0_PLAN.md` sets the card frame release: larger resize handles, a corner shape and border choice, and Canva-style adjust inside the frame, plus what each later release owns. The audit queue now records 9.8.7 as shipped and issues 24, 25 and 27 as closed.
 - **Issue 32 is traced.** `docs/RELEASE_9.8.8_PLAN.md` names the cause and the four-line fix for grid lines coming back after Scratch Board, with a draft reply to the reporter.
 - **Rebinding and the help button are planned.** `docs/KEYBINDINGS_PLAN.md` sets the single keymap registry, the rebind UI, the conflicts and the hard gate for 9.9.0. `docs/INSTALLER_PLAN.md` sets the custom Windows setup, kept as a plan only. `docs/AGENT_GUIDE.md` is the handoff note for anyone picking the project up.
+
+## [9.8.8] — 2026-12-02 — Grid lines, official plugin installs, and toolbar reveal
+
+### Fixed
+- **Grid lines no longer come back after Scratch Board.** With Settings → Appearance → Grid lines off, opening Scratch Board and returning to the board left the grid visible again. Scratch's own ruled lines and grid also ignored the setting. Both surfaces now read the same value, and changing it while Scratch is open redraws it immediately. Issue 32.
+- **Official plugins now install.** Browse Official Plugins fetched each plugin zip from `github.com`, which redirects to GitHub's current release-asset host `release-assets.githubusercontent.com`; that host was missing from the download allowlist, so every install failed with "refused domain is not an allowed host". Issue 35.
+- **The auto-hide toolbar reveals on a normal hover.** The hidden strip was itself an OS drag region, and a drag region can swallow hover events on Linux, which is why hovering the top edge did not reveal the toolbar. The strip no longer takes pointer input, and the reveal now starts within 24 px of the top edge instead of 4 px. Issue 34.
+
+### What's next
+9.9.0 is the frame release. It adds larger resize handles, a choice of square, soft or round corners, an image border setting, and the ability to move and zoom the picture inside its frame. It also adds a help button in the titlebar and rebindable keyboard shortcuts. Crop (#26) follows in a later release, built on the same picture-in-frame work. No date is set yet.
 
 ## [9.8.7] — 2026-12-02 — Image chrome, image resize and wheel-free zoom
 

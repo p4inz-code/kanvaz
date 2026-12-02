@@ -562,12 +562,13 @@ html, body {
   left: 44px; right: 0;
   height: 16px;
   z-index: 899;
-  /* Real OS-level drag region — lets you move the window by grabbing
-     this strip even before the chrome reveals, since the titlebar
-     itself is hidden until hovered. Doesn't interfere with the
-     mouseenter/mouseleave hover-reveal listeners below; app-region
-     drag only affects mousedown-drag-to-move, not hover events. */
-  -webkit-app-region: drag;
+  /* No pointer input here. This used to be an OS drag region, but a
+     drag region can swallow hover and mouse events on Linux, which is
+     exactly why issue 34 reported that hovering the top edge did not
+     reveal the toolbar. The window-level mousemove fallback in
+     app-ui.js handles the reveal now, and the titlebar is still the
+     drag region once the chrome is visible. */
+  pointer-events: none;
 }
 
 /* Visible drag strip — a subtle accent line at the very top so users

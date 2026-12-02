@@ -6,7 +6,7 @@ description: "The MCP Bridge plugin: let an AI assistant read and work with your
 
 # MCP bridge
 
-*Verified against Kanvaz v9.8.7, MCP Bridge plugin v1.5.0.*
+*Verified against Kanvaz v9.8.8, MCP Bridge plugin v1.5.0.*
 
 MCP Bridge lets an AI assistant: Claude Desktop, Claude Code, or any
 other [Model Context Protocol](https://modelcontextprotocol.io)

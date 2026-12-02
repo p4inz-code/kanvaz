@@ -1,8 +1,8 @@
 # Release 9.8.8: the grid state patch
 
-*Status: planned, not started. The owner says the work is under way and the
-patch may land in a few days. This plan exists so it can be built without
-re-deciding the cause or the test.*
+*Status: implemented on `main`, release 9.8.8 prepared 2026-12-02. The code,
+regression check, version bump and changelog are done. The public push, tag and
+publish are waiting for the owner's confirmation.*
 
 ## What this release fixes
 

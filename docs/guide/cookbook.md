@@ -6,7 +6,7 @@ description: "Step-by-step recipes for real jobs: moving from PureRef, referenci
 
 # Cookbook
 
-*Verified against Kanvaz v9.8.7.*
+*Verified against Kanvaz v9.8.8.*
 
 Each recipe is a real job from start to finish. They use features explained in more depth elsewhere, and every recipe links to the page that goes deeper.
 
