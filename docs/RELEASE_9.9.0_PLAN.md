@@ -1,8 +1,19 @@
 # Release 9.9.0: the frame and settings release
 
-*Status: planned, not started. Reads on top of `docs/PLAN_2026-12-02_AUDIT_AND_PR_QUEUE.md`
-and promotes `docs/CARD_FRAME_AND_HANDLES_PLAN.md` into a concrete release.
-Written 2026-12-02, the day 9.8.7 was published.*
+*Status: in progress locally, not pushed, 2026-12-03. Reads on top of
+`docs/PLAN_2026-12-02_AUDIT_AND_PR_QUEUE.md` and promotes
+`docs/CARD_FRAME_AND_HANDLES_PLAN.md` into a concrete release. Written
+2026-12-02, the day 9.8.7 was published.*
+
+*Done on `main`, unreleased: section 3.1 handles (corners are rounded squares,
+edges are bars, 24px hit area, hover 1.25, drag 1.4) and section 3.2 corner shape
+and image border (Square / Soft / Round, None / Hairline / Accent, one custom
+property and one painted border). The 3.1 handles are square rather than rotated
+22.5 degrees, because a slightly tilted square reads as a rendering glitch at small
+sizes. Still not started: 3.3 picture inside the frame, 3.4 Settings sections, and
+the 9.9.0 keymap gate (`docs/KEYBINDINGS_PLAN.md`). The 3.1 and 3.2 code was
+written by the Codebuff agent on 2026-12-03 and is uncommitted; the session log is
+`docs/SESSION_HANDOFF_2026-12-03.md`.*
 
 ## 1. Where the app stands
 

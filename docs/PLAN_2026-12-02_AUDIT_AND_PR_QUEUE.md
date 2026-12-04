@@ -3,6 +3,16 @@
 *Planning doc. Nothing here is implemented. Read this one first: it is the index
 for the other plan drafts written the same day.*
 
+**Update, 2026-12-03: 9.8.8 is published as Latest.** All the issues below
+shipped in it, so #26 is the only issue still open. The macOS dmg is missing
+because Electron cannot build a `--mac` target off macOS and no macOS runner was
+assigned; the release body says so, and the macOS note is still there. The 9.9.0
+work is in progress locally and not pushed: the resize handles and the corner
+shape / image border settings are in, the keymap gate and the Settings sections
+are not. That pass was done by the Codebuff agent, and the full log plus the
+remaining order of work is `docs/SESSION_HANDOFF_2026-12-03.md`. Every plan in
+this folder should be read and reported on before the next agent changes code.
+
 **Update, 2026-12-02 evening: 9.8.7 is published as Latest with 19 assets.**
 Issues #24, #25 and #27 are closed by it, so the work below is done. The next
 release is planned in `docs/RELEASE_9.9.0_PLAN.md` (the card frame: handles,

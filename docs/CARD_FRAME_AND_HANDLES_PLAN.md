@@ -1,6 +1,9 @@
-# Card frame, resize handles and picture-in-frame — plan only
+# Card frame, resize handles and picture-in-frame
 
-*No implementation. Follows `docs/THEMES_SPACING_AND_SETTINGS_PLAN.md` and
+*Status 2026-12-03: resize handles and the corner shape / image border
+setting are implemented locally and not pushed. Picture-in-frame and the
+per-card corner override are still plan only. Follows
+`docs/THEMES_SPACING_AND_SETTINGS_PLAN.md` and
 `docs/CROP_TOOL_PLAN.md`, and takes over the visual half of issues #25 and #26.
 Reference behaviour: Canva's "adjust image inside frame" (double-click the
 picture, the frame stays put and the picture pans/zooms inside it).*
