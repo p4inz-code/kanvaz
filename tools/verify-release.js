@@ -35,6 +35,7 @@ function requiredAssets(version, pluginDirs) {
   var v = version;
   var list = [
     'Kanvaz-Setup-' + v + '.exe',
+    'Kanvaz-Setup-' + v + '-classic.exe',
     'Kanvaz-' + v + '.exe',
     'Kanvaz-' + v + '-arm64.dmg',
     'Kanvaz-' + v + '.dmg',

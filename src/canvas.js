@@ -651,6 +651,17 @@ var KanvazCanvas = (function() {
   }
 
   function bindEvents() {
+    /* Linux pastes the selection clipboard when the middle button is released. Stopping the
+       release (and the aux click that follows) outside text fields keeps a pan from pasting. */
+    function stopMiddleRelease(e) {
+      if (e.button !== 1) return;
+      var t = e.target;
+      var editable = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (!editable) e.preventDefault();
+    }
+    container.addEventListener('mouseup', stopMiddleRelease);
+    container.addEventListener('auxclick', stopMiddleRelease);
+
     /* Scroll to zoom */
     container.addEventListener('wheel', function(e) {
       e.preventDefault();

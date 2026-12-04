@@ -406,6 +406,17 @@ if (fs.existsSync(path.join(__dirname, 'crop-test.js'))) {
   console.log('  (skipped — test/crop-test.js missing)');
 }
 
+/* 5n3b. Paste guard (issue 40) */
+section('5n3b. Paste guard (issue 40)');
+try {
+  var out_5n3b = cp.execSync('node "' + path.join(__dirname, 'paste-guard-test.js') + '"', { encoding: 'utf8', timeout: 60000 });
+  if (/paste-guard-test: all passed/.test(out_5n3b)) ok('a paste right after a middle release is ignored, a real paste key always wins, the window expires');
+  else { bad('paste-guard-test.js failed'); console.log(out_5n3b); }
+} catch (e) {
+  bad('paste-guard-test.js crashed');
+  console.log(e.stdout || e.message);
+}
+
 /* 5n3. Keymap engine (issue 31) */
 section('5n3. Keymap engine (issue 31)');
 if (fs.existsSync(path.join(__dirname, 'keymap-test.js'))) {

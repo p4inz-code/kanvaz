@@ -91,6 +91,13 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
           USE_HARD_LINKS: false
 
+      # Windows only: the setup window with the installer attached. The smoke test result is
+      # shown in the log but does not fail a test build.
+      - name: Attach the installer to the setup window (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: ./tools/wrap-setup.ps1 -Version '${{ inputs.version }}'
+
       - name: Checksums and upload to the beta lab
         shell: bash
         run: |

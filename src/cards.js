@@ -2229,7 +2229,11 @@ var KanvazCards = (function() {
 
     var img = document.createElement('img');
     img.src = card.dataUrl;
-    img.style.cssText = 'display:block;width:100%;height:calc(100% - 24px);object-fit:cover;cursor:pointer;filter:' + getFilterCss(card) + ';';
+    /* A GIF is clickable (pause and resume), so unlike other pictures it has no pointer-events:none,
+       and the browser would start a native image drag when you move the card. That drag ended as a
+       dropped file with no path (E003). No card picture may be dragged natively. */
+    img.draggable = false;
+    img.style.cssText = '-webkit-user-drag:none;user-select:none;display:block;width:100%;height:calc(100% - 24px);object-fit:cover;cursor:pointer;filter:' + getFilterCss(card) + ';';
     applyCropToImg(img, card);
     img.title = 'Click to pause / resume';
     img._origSrc = card.dataUrl;

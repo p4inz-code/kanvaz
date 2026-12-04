@@ -236,6 +236,28 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
           USE_HARD_LINKS: false
 
+      # Windows only: build the Kanvaz setup window, attach the NSIS installer to it, check the
+      # result, and smoke test it on this disposable runner (silent install, uninstall). A failed
+      # smoke test fails the job, so the draft is never published by mistake. The file named
+      # Kanvaz-Setup-<v>.exe becomes the setup window, the plain installer stays as -classic.exe,
+      # and latest.yml is rewritten so the updater's hash and size match the published file.
+      - name: Attach the installer to the setup window (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: ./tools/wrap-setup.ps1 -Version ($env:GITHUB_REF_NAME.Substring(1)) -SmokeFatal
+
+      # The old blockmap describes the plain installer, so it is removed: the updater then
+      # downloads the whole file instead of a wrong difference.
+      - name: Replace the published setup files (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          gh release upload "${GITHUB_REF_NAME}" "dist/Kanvaz-Setup-$v.exe" "dist/Kanvaz-Setup-$v-classic.exe" dist/latest.yml --clobber
+          gh release delete-asset "${GITHUB_REF_NAME}" "Kanvaz-Setup-$v.exe.blockmap" --yes || echo "no blockmap to remove"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       # Official-plugin release assets — audit-flagged for two releases
       # running (4.2.1, 4.4.0 roadmap) as "never actually built by CI".
       # Only one matrix leg needs to do this (the zip contents are pure

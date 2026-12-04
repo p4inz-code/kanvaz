@@ -30,7 +30,7 @@ function makeGood() {
   function sums(names) {
     return names.map(function(n) { return sha(files[n]) + '  ' + n; }).join('\n') + '\n';
   }
-  fs.writeFileSync(path.join(dir, 'SHA256SUMS-windows-latest.txt'), sums(['Kanvaz-Setup-' + VERSION + '.exe', 'Kanvaz-' + VERSION + '.exe']));
+  fs.writeFileSync(path.join(dir, 'SHA256SUMS-windows-latest.txt'), sums(['Kanvaz-Setup-' + VERSION + '.exe', 'Kanvaz-Setup-' + VERSION + '-classic.exe', 'Kanvaz-' + VERSION + '.exe']));
   fs.writeFileSync(path.join(dir, 'SHA256SUMS-macos-latest.txt'), sums(['Kanvaz-' + VERSION + '-arm64.dmg', 'Kanvaz-' + VERSION + '.dmg']));
   fs.writeFileSync(path.join(dir, 'SHA256SUMS-ubuntu-latest.txt'), sums(['Kanvaz-' + VERSION + '.AppImage']));
   return { dir: dir, files: files, sums: sums };

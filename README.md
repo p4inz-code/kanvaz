@@ -112,9 +112,9 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 14 starter tem
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
-## What's new in 9.8.8
+## What's new in 9.8.9
 
-Grid lines now stay off when you leave Scratch Board, and Scratch no longer draws its own lines while the setting is off. Browse Official Plugins also installs normally again: GitHub redirects plugin downloads to a release host that was missing from the allowlist. The auto-hide toolbar now reveals from a normal hover near the top edge, including on Linux. A `?` button beside your profile avatar opens the shortcuts screen. The official plugins now use the current P4inz studio id, and an existing install migrates in place. These fixes are included in this patch.
+Image and GIF cards can now be cropped: right-click a picture and choose Crop. The Windows installer opens a small setup window where you choose Just me or All users, the folder and the shortcuts, and the plain installer pages are still there as `Kanvaz-Setup-<version>-classic.exe`. Moving a GIF card no longer raises a "file not found" error, and on Linux a middle click no longer pastes whatever text you last selected. Grid lines stay off after Scratch Board, the auto-hide toolbar can be clicked while a drawing tool is armed, and the Home Screen respects "off" on a slow start.
 
 ## What makes Kanvaz different
 
@@ -219,19 +219,19 @@ Windows (installer and portable):
 ```bash
 npm run build:win
 ```
-Output: `dist/Kanvaz-Setup-9.8.8.exe`, `dist/Kanvaz-9.8.8.exe` (portable) and `dist/Kanvaz-9.8.8-win.zip` (the unpacked app, no installer)
+Output: `dist/Kanvaz-Setup-9.8.9.exe`, `dist/Kanvaz-9.8.9.exe` (portable) and `dist/Kanvaz-9.8.9-win.zip` (the unpacked app, no installer)
 
 macOS:
 ```bash
 npm run build:mac
 ```
-Output: `dist/Kanvaz-9.8.8-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.8.8.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
+Output: `dist/Kanvaz-9.8.9-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.8.9.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
 
 Linux:
 ```bash
 npm run build:linux
 ```
-Output: `dist/Kanvaz-9.8.8.AppImage`
+Output: `dist/Kanvaz-9.8.9.AppImage`
 
 </details>
 
@@ -300,7 +300,7 @@ Stated plainly. Custom properties are text-only for now. MKV and AVI may not pla
 
 ## Roadmap
 
-Kanvaz is developed as an ongoing side project with no fixed deadline, driven mostly by real feedback. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md). As of 9.8.8:
+Kanvaz is developed as an ongoing side project with no fixed deadline, driven mostly by real feedback. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md). As of 9.8.9:
 
 - Select, move and delete an individual annotation stroke (today "Clear annotations" is all or nothing)
 - A first-run "Set up your profile" screen and a profile picker on the Start Screen

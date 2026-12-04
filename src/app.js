@@ -32,8 +32,14 @@ var KanvazApp = (function() {
         handleDroppedFiles(files, worldPos);
       });
 
-      /* Paste from clipboard */
+      /* Paste from clipboard. On Linux a middle click also pastes the selection clipboard when
+         the button is released, and Kanvaz pans with the middle button (issue 40). A paste right
+         after a middle release, with no paste key since, is that and is ignored. */
+      var pasteGuard = KanvazPasteGuard.create();
+      document.addEventListener('mouseup', function(e) { if (e.button === 1) pasteGuard.noteMiddleRelease(); }, true);
+      document.addEventListener('keydown', function(e) { if (KanvazPasteGuard.isPasteKey(e)) pasteGuard.notePasteKey(); }, true);
       document.addEventListener('paste', function(e) {
+        if (pasteGuard.shouldIgnorePaste()) { e.preventDefault(); return; }
         handlePaste(e);
       });
 
