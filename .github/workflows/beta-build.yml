@@ -1,0 +1,114 @@
+name: Beta build
+
+# Builds a test version of Kanvaz and sends it to the PRIVATE tester repo
+# (p4inz-code/kanvaz-beta) as a pre-release. Nothing from this workflow is published
+# on the public repo. Run it from the Actions tab on Fridays:
+#   Actions, Beta build, Run workflow, version like 9.9.0-beta.1.
+# Needs one secret on this repo: BETA_REPO_TOKEN, a fine-grained token that can write
+# Contents on kanvaz-beta and nothing else. See docs/BETA_PROGRAM.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Test version, for example 9.9.0-beta.1'
+        required: true
+      notes:
+        description: 'What changed and what to try (shown on the release page)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  BETA_REPO: p4inz-code/kanvaz-beta
+
+jobs:
+  release:
+    name: Create the private pre-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the version and the token
+        shell: bash
+        run: |
+          if ! [[ "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+-(beta|rc)\.[0-9]+$ ]]; then
+            echo "Version must look like 9.9.0-beta.1 (got '${{ inputs.version }}')"; exit 1
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "The BETA_REPO_TOKEN secret is missing. See docs/BETA_PROGRAM.md."; exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.BETA_REPO_TOKEN }}
+
+      - name: Create or reuse the pre-release
+        shell: bash
+        run: |
+          tag="v${{ inputs.version }}"
+          if gh release view "$tag" --repo "$BETA_REPO" >/dev/null 2>&1; then
+            echo "Release $tag already exists, files will be replaced."
+          else
+            printf '%s\n' "${NOTES:-No notes for this build.}" > notes.md
+            gh release create "$tag" --repo "$BETA_REPO" --prerelease \
+              --title "Kanvaz ${{ inputs.version }} test build" --notes-file notes.md
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.BETA_REPO_TOKEN }}
+          NOTES: ${{ inputs.notes }}
+
+  build:
+    name: Build (${{ matrix.os }})
+    needs: release
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - os: windows-latest
+            script: build:win
+          - os: ubuntu-latest
+            script: build:linux
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # The version in package.json is only changed on this runner, never committed.
+      - name: Stamp the test version
+        run: npm pkg set version=${{ inputs.version }}
+
+      - name: Build (publishing off)
+        run: npm run ${{ matrix.script }} -- --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+          USE_HARD_LINKS: false
+
+      - name: Checksums and upload to the private repo
+        shell: bash
+        run: |
+          cd dist
+          shopt -s nullglob
+          files=(*Setup*.exe *.AppImage *.zip)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No installer files found in dist/"; ls -la; exit 1
+          fi
+          renamed=()
+          for f in "${files[@]}"; do
+            new="${f// /-}"
+            if [ "$new" != "$f" ]; then mv -- "$f" "$new"; fi
+            renamed+=("$new")
+          done
+          out="SHA256SUMS-${{ matrix.os }}.txt"
+          : > "$out"
+          for f in "${renamed[@]}"; do
+            if command -v sha256sum >/dev/null 2>&1; then sha256sum "$f" >> "$out"; else shasum -a 256 "$f" >> "$out"; fi
+          done
+          cat "$out"
+          gh release upload "v${{ inputs.version }}" "${renamed[@]}" "$out" --repo "$BETA_REPO" --clobber
+        env:
+          GH_TOKEN: ${{ secrets.BETA_REPO_TOKEN }}
