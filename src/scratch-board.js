@@ -21,12 +21,9 @@
    the same technique Map View's connection-line renderer already uses
    for its DOM-independent lines.
 
-   Known limitation (documented, not silently dropped): strokes are NOT
-   currently part of KanvazHistory's undo/redo — history.js snapshots
-   cards+connections only, and correctly extending it was out of scope
-   for this pass. "Clear all strokes" is provided as a coarse manual
-   undo. Stroke width is fixed in screen pixels (does not scale with
-   zoom), matching how the toolbar's line weight looks at any zoom. */
+   Strokes are part of KanvazHistory's undo and redo (since 9.5.2, one step per stroke, and
+   "Clean board" is one step too). Stroke width is fixed in screen pixels (does not scale
+   with zoom), matching how the toolbar's line weight looks at any zoom. */
 
 var KanvazScratchBoard = (function() {
 
@@ -1101,7 +1098,7 @@ var KanvazScratchBoard = (function() {
     if (typeof KanvazUI === 'undefined' || !KanvazUI.showDialog) { clearStrokes(); return; }
     KanvazUI.showDialog(
       'Clean board?',
-      'This removes every stroke on this Scratch Board — not undo-reversible.',
+      'This removes every stroke on this Scratch Board. Ctrl+Z brings them back.',
       [
         { label: 'Clean board', cls: 'danger', action: function() { clearStrokes(); } },
         { label: 'Cancel', cls: '', action: function() {} }

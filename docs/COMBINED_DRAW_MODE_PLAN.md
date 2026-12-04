@@ -38,7 +38,7 @@ layer, starts on the Select tool, and the separate Scratch button goes away.
 
 ## What it needs that does not exist yet
 
-1. Undo for strokes. The file header says strokes are not part of undo, and "Clear
+1. (Already done: strokes have been part of undo and redo since 9.5.2, checked live on 2026-12-05. The old note below is out of date.) Undo for strokes. The file header said strokes are not part of undo, and "Clear
    all strokes" is the only way back. People will draw on their pictures all day,
    so a combined mode without undo would feel broken. This is the real cost.
 2. A decision for the number keys. `1` to `9` recall view bookmarks in Board and

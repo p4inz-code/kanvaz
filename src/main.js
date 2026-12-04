@@ -20,6 +20,7 @@ var boardContainer = require('./board-container');
 var pluginLoader = require('./plugin-loader');
 var kanvazProfiles = require('./profiles');
 var netGuard = require('./net-guard');
+var pdfWriter = require('./pdf-writer');
 var blenderDetect = require('./blender-detect');
 var blenderExport = require('./blender-export');
 var pathGuard = require('./path-guard');
@@ -2833,15 +2834,24 @@ function registerIPC() {
       return Promise.resolve({ ok: false, error: 'nothing to export' });
     }
     var kind = detected.kind;
+    /* "Export board as PDF": the renderer sends the rendered board as a JPEG and asks for a PDF.
+       The JPEG is wrapped in a one-page PDF (pdf-writer.js), so the file is a picture of the board. */
+    var wantsPdf = format === 'pdf' && kind.mime === 'image/jpeg';
+    if (wantsPdf) kind = { ext: 'pdf', filterName: 'PDF Document' };
     return dialog.showSaveDialog(mainWindow, {
-      title: 'Export as Image',
+      title: wantsPdf ? 'Export as PDF' : 'Export as Image',
       defaultPath: (defaultName || 'board').replace(/[\\/:*?"<>|]/g, '_') + '.' + kind.ext,
       filters: [{ name: kind.filterName, extensions: [kind.ext].concat(kind.extraExts || []) }]
     }).then(function(res) {
       if (!res || res.canceled || !res.filePath) return { ok: false, error: null, cancelled: true };
       var savePath = res.filePath;
       var base64 = dataUrl.slice(detected.prefix.length);
-      return fs.promises.writeFile(savePath, Buffer.from(base64, 'base64')).then(function() {
+      var bytes = Buffer.from(base64, 'base64');
+      if (wantsPdf) {
+        bytes = pdfWriter.jpegToPdf(bytes, defaultName);
+        if (!bytes) return { ok: false, error: 'the picture could not be turned into a PDF' };
+      }
+      return fs.promises.writeFile(savePath, bytes).then(function() {
         return { ok: true, path: savePath };
       }).catch(function(e) {
         return { ok: false, error: e.message };

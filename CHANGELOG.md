@@ -8,6 +8,8 @@ All notable changes to Kanvaz are documented here.
 - Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the Kanvaz beta lab. They tested the early builds, reported what broke and answered every follow-up question, and several fixes in this release exist because of them.
 
 ### Added
+- **Export a board or a selection as PDF.** Right-click the canvas and choose Export board as PDF, or select two or more cards and choose Export selection as PDF. The PDF is one page, the size of the picture, holding a picture of the board, so it looks exactly like the PNG and JPEG exports. It is not editable text.
+- **A trackpad scrolls and pinches the way you expect.** A two-finger scroll now pans the board and Map View, a pinch zooms, and a mouse wheel still zooms. The scroll wheel used to zoom for everything, so a trackpad could not pan at all. Settings, Scroll gesture can switch back to "Always zoom". Issue from a beta tester.
 - **Every keyboard key can be rebound.** Settings, Keyboard shortcuts lists every action with its key: click a key, press the new combination, and Reset puts one back. A key that another action already uses is refused with the name of that action. Board View, Map View, Scratch Board, Presentation Mode and MoodLock are all in it, and the Keyboard shortcuts screen and the Command Palette show your keys instead of the defaults. Text editing keys such as Ctrl+C and Ctrl+V, and mouse gestures, stay fixed. Escape cannot be assigned. Issue 31.
 
 ### Improved

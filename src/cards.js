@@ -6847,8 +6847,9 @@ var KanvazCards = (function() {
       if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Nothing to export', 'error');
       return;
     }
-    var fmt = (format === 'jpeg') ? 'jpeg' : 'png';
-    var dataUrl = fmt === 'jpeg' ? canvas.toDataURL('image/jpeg', 0.92) : canvas.toDataURL('image/png');
+    var fmt = (format === 'jpeg' || format === 'pdf') ? format : 'png';
+    /* A PDF is built from a JPEG of the board in the main process (pdf-writer.js). */
+    var dataUrl = (fmt === 'jpeg' || fmt === 'pdf') ? canvas.toDataURL('image/jpeg', 0.92) : canvas.toDataURL('image/png');
     var name = (ids.length === 1 && cards[ids[0]] && cards[ids[0]].name) || 'board';
     if (typeof KanvazBridge === 'undefined' || !KanvazBridge.exportImageSave) return;
     KanvazBridge.exportImageSave(name, dataUrl, fmt).then(function(res) {

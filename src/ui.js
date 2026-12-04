@@ -193,6 +193,8 @@ var KanvazUI_Extended = (function() {
        default. Also the explicit "AI off switch" the user asked for —
        leave this false and nothing NLP-related ever loads, full stop. */
     smartSearchEnabled: false,
+    /* 'auto': a trackpad two-finger scroll pans and a pinch or mouse wheel zooms. 'zoom': every scroll zooms (the old behaviour). */
+    scrollGesture:    'auto',
     doubleClickCreatesNote: false,
     leftDragPan:      true,
     /* Issue 27 — for drawing tablets, whose pen button sends
@@ -697,7 +699,7 @@ var KanvazUI_Extended = (function() {
      auto-expanded on jump — see jumpToSettingRow(). */
   var SETTINGS_SEARCH_INDEX = [
     'Theme', 'Show minimap', 'Grid lines', 'Grid style', 'Card shadows', 'Animations',
-    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys',
+    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture',
     'Show Home Screen on startup', 'Confirm before delete',
     'Left-drag empty canvas to pan', 'Auto-hide toolbar (hover top edge to reveal)',
     'Double-click canvas creates note', 'Snap to grid (move & resize)', 'Snap increment',
@@ -957,6 +959,10 @@ var KanvazUI_Extended = (function() {
       { key: 'leftDragPan',     label: 'Left-drag empty canvas to pan', type: 'toggle' },
       { key: 'ctrlDragZoom',    label: 'Ctrl+left-drag zooms (tablets without a wheel)', type: 'toggle' },
       { key: 'autoHideChrome',  label: 'Auto-hide toolbar (hover top edge to reveal)', type: 'toggle' },
+      { key: 'scrollGesture', label: 'Scroll gesture', type: 'select', options: [
+        ['auto', 'Trackpad pans, wheel zooms'],
+        ['zoom', 'Always zoom']
+      ] },
       { key: 'doubleClickCreatesNote', label: 'Double-click canvas creates note', type: 'toggle' },
       { key: 'gridSnapEnabled', label: 'Snap to grid (move & resize)', type: 'toggle' },
       { key: 'gridSnapIncrement', label: 'Snap increment', type: 'select', options: [['minor','Minor (24px)'],['major','Major (120px)']] },

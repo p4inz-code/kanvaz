@@ -326,6 +326,21 @@ var KanvazMapView = (function() {
     container.addEventListener('wheel', function(e) {
       e.preventDefault();
       cancelCameraAnim();
+      /* Same rule as the board: a trackpad two-finger scroll pans, a pinch or a wheel zooms. */
+      var wheelMode = 'auto';
+      if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) {
+        var ws = KanvazUI_Extended.getSettings();
+        if (ws && ws.scrollGesture) wheelMode = ws.scrollGesture;
+      }
+      if (typeof KanvazWheelUtils !== 'undefined' && KanvazWheelUtils.classify(e, wheelMode) === 'pan') {
+        var px = e.deltaX, py = e.deltaY;
+        if (e.shiftKey && px === 0) { px = py; py = 0; }
+        if (px === 0 && py === 0) return;
+        tx -= px;
+        ty -= py;
+        applyTransform();
+        return;
+      }
       var dir = e.deltaY < 0 ? 1 : -1;
       var newScale = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, scale + dir * ZOOM_STEP));
       var rect = container.getBoundingClientRect();

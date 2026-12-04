@@ -417,6 +417,16 @@ try {
   console.log(e.stdout || e.message);
 }
 
+/* 5n3d. Trackpad scroll gesture and PDF export */
+section('5n3d. Trackpad scroll gesture and PDF export');
+['wheel-utils-test.js', 'pdf-writer-test.js'].forEach(function(name) {
+  try {
+    var o = cp.execSync('node "' + path.join(__dirname, name) + '"', { encoding: 'utf8', timeout: 60000 });
+    if (/all passed/.test(o)) ok(name.replace('.js', '') + ': ' + (name.indexOf('wheel') === 0 ? 'a mouse wheel zooms, a trackpad scroll pans, a pinch zooms' : 'the PDF has a valid structure, the right page size and the JPEG bytes unchanged'));
+    else { bad(name + ' failed'); console.log(o); }
+  } catch (e) { bad(name + ' crashed'); console.log(e.stdout || e.message); }
+});
+
 /* 5n3c. Installer flag reader (found by the CI smoke test: it never read a flag) */
 section('5n3c. Installer flag reader');
 (function() {

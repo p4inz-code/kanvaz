@@ -499,6 +499,10 @@
           label: 'Export selection as JPEG',
           action: function() { KanvazCards.exportAsImage(selIds, 'jpeg'); }
         });
+        items.push({
+          label: 'Export selection as PDF',
+          action: function() { KanvazCards.exportAsImage(selIds, 'pdf'); }
+        });
       }
 
       /* Export as format (converter) — direct request: "kanvaz becomes a
@@ -781,6 +785,10 @@
           { label: 'Export board as JPEG', action: function() {
             if (typeof KanvazCards === 'undefined') return;
             KanvazCards.exportAsImage(KanvazCards.getAllIds(), 'jpeg');
+          }},
+          { label: 'Export board as PDF', action: function() {
+            if (typeof KanvazCards === 'undefined') return;
+            KanvazCards.exportAsImage(KanvazCards.getAllIds(), 'pdf');
           }},
           { sep: true },
           { label: 'Reset zoom', shortcut: '0', action: function() { KanvazCanvas.zoomReset(); }},

@@ -666,6 +666,24 @@ var KanvazCanvas = (function() {
     container.addEventListener('wheel', function(e) {
       e.preventDefault();
 
+      /* A trackpad two-finger scroll pans, a pinch or a mouse wheel zooms (Settings, Scroll gesture
+         can switch back to "always zoom"). See wheel-utils.js for how they are told apart. */
+      var wheelMode = 'auto';
+      if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) {
+        var ws = KanvazUI_Extended.getSettings();
+        if (ws && ws.scrollGesture) wheelMode = ws.scrollGesture;
+      }
+      if (typeof KanvazWheelUtils !== 'undefined' && KanvazWheelUtils.classify(e, wheelMode) === 'pan') {
+        var panX = e.deltaX, panY = e.deltaY;
+        /* Shift + wheel is a sideways scroll: the vertical travel moves the view sideways. */
+        if (e.shiftKey && panX === 0) { panX = panY; panY = 0; }
+        if (panX === 0 && panY === 0) return;
+        tx -= panX;
+        ty -= panY;
+        applyTransform();
+        return;
+      }
+
       /* Audit fix: a plain `else` branch here treated ANY non-negative
          deltaY as "zoom out" — including deltaY === 0, which is exactly
          what a horizontal scroll (Shift+wheel, or a trackpad's
