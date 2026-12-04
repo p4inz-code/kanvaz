@@ -2,7 +2,7 @@
 
 Kanvaz ships at the weekend. Testers get a build on Friday and report by Monday, so
 anything that blocks the release is found before it goes out. Everything stays on
-GitHub, in a private repository, and nobody needs Discord.
+GitHub, in a public repository, and nobody needs Discord.
 
 ## How it fits together
 
