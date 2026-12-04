@@ -135,7 +135,7 @@ It also stays on top of your other apps. Always on top is on by default and re-r
 
 | | |
 |---|---|
-| One canvas for everything | 3D models, images, GIFs, video, audio, notes, colors, URLs and file pointers. Arrange them freely, crop pictures without changing the file, and annotate on top. Each file holds several boards, each with its own view state. |
+| One canvas for everything | 3D models, images, GIFs, video, audio, notes, colors, URLs and file pointers. Arrange them freely and annotate on top. Each file holds several boards, each with its own view state. |
 | Shared cards | The same card can sit on more than one board. Edit it on either and the change is there the next time you open the other. |
 | Smart Search | On-device fuzzy search with lemmatizing, so "cars" finds "car". Fully offline, off by default, about 4.5 MB, no native dependencies. |
 | Annotation tools | Pen, highlighter, line, arrow, rectangle, ellipse, text, pixel measure and an eyedropper that samples real pixel color, with a custom color picker and per-stroke opacity. |
