@@ -75,6 +75,10 @@ try {
   $exe = Get-ChildItem $target -Filter 'Kanvaz.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $exe) { throw 'Kanvaz.exe is not in the install folder' }
   $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Kanvaz.lnk'
+  $public = Join-Path $env:PUBLIC 'Desktop\Kanvaz.lnk'
+  Write-Host ("diagnostics: desktop link here={0}, public desktop link here={1}" -f (Test-Path $desk), (Test-Path $public))
+  Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ("  desktop item: " + $_.FullName) }
+  Get-ChildItem 'HKCU:\Software' -ErrorAction SilentlyContinue | ForEach-Object { $k = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue; if ($k -and $k.PSObject.Properties.Name -contains 'OptDESKTOP') { Write-Host ("  install key " + $_.Name + ": OptDESKTOP=" + $k.OptDESKTOP + " OptSTARTMENU=" + $k.OptSTARTMENU + " OptASSOC=" + $k.OptASSOC) } }
   if (Test-Path $desk) { throw 'a desktop shortcut was made although DESKTOP=0' }
   $uninst = Get-ChildItem $target -Filter 'Uninstall*.exe' | Select-Object -First 1
   if (-not $uninst) { throw 'no uninstaller was written' }
