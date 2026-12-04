@@ -268,6 +268,28 @@ var KanvazUI_Extended = (function() {
 
   var settings = {};
 
+  /* The saved settings arrive over IPC after init. Anything that decides
+     something at launch (the Home Screen, for one) has to wait for them, or
+     it reads the defaults and ignores what the user saved. whenSettingsLoaded()
+     resolves when the file has been read and applied, or after 4 seconds if
+     it never arrives, so a broken settings file can never block startup. */
+  var settingsLoaded = false;
+  var settingsWaiters = [];
+  function markSettingsLoaded() {
+    settingsLoaded = true;
+    applySettings();   /* a fresh install has no file, so nothing else applies the defaults once loading is done */
+    var waiting = settingsWaiters;
+    settingsWaiters = [];
+    for (var wi = 0; wi < waiting.length; wi++) waiting[wi]();
+  }
+  function whenSettingsLoaded() {
+    return new Promise(function(resolve) {
+      if (settingsLoaded) { resolve(); return; }
+      settingsWaiters.push(resolve);
+      setTimeout(resolve, 4000);
+    });
+  }
+
   function loadSettings() {
     settings = JSON.parse(JSON.stringify(SETTINGS_DEFAULTS));
     applySettings();
@@ -276,8 +298,11 @@ var KanvazUI_Extended = (function() {
       if (result && result.ok && result.data) {
         try {
           var loaded = JSON.parse(result.data);
+          /* Decide this BEFORE migrating: migrateSettings() stamps the new
+             _version onto the object, so asking afterwards always said "no
+             migration happened" and a migration was never saved to disk. */
+          var migrated = (loaded._version || 1) < SETTINGS_VERSION;
           loaded = migrateSettings(loaded);
-          var migrated = (loaded._version || 1) !== SETTINGS_VERSION;
           for (var k in loaded) {
             if (SETTINGS_DEFAULTS.hasOwnProperty(k)) settings[k] = loaded[k];
           }
@@ -291,8 +316,10 @@ var KanvazUI_Extended = (function() {
           console.warn('[Kanvaz] Failed to parse settings, using defaults:', e.message);
         }
       }
+      markSettingsLoaded();
     }).catch(function(e) {
       console.warn('[Kanvaz] settings IPC failed:', e);
+      markSettingsLoaded();
     });
   }
 
@@ -1971,6 +1998,7 @@ var KanvazUI_Extended = (function() {
     showShortcuts:  showShortcuts,
     loadSettings:   loadSettings,
     getSettings:    function() { return settings; },
+    whenSettingsLoaded: whenSettingsLoaded,
     saveSettings:   saveSettings,
     schedulePersist: schedulePersist,
     /* Narrow, deliberate setter for plugins (e.g. Theme Creator) that

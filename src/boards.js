@@ -1671,7 +1671,15 @@ var KanvazBoards = (function() {
       ? KanvazBridge.getRecentChangelog(3)
       : Promise.resolve({ ok: false, entries: [] });
 
-    Promise.all([KanvazBridge.getRecent(), profilesPromise, templatesPromise, changelogPromise]).then(function(results) {
+    /* The Home Screen decides below whether to show at all, from the saved
+       openOnStartup setting. init() calls this before the settings file has
+       come back over IPC, so wait for it here, or a slow launch reads the
+       default (show it) and ignores a saved "off". */
+    var settingsReady = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded)
+      ? KanvazUI_Extended.whenSettingsLoaded()
+      : Promise.resolve();
+
+    Promise.all([KanvazBridge.getRecent(), profilesPromise, templatesPromise, changelogPromise, settingsReady]).then(function(results) {
       var recent = results[0] || [];
       var profiles = results[1][0] || [];
       var activeProfile = results[1][1];
