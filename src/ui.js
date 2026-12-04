@@ -166,6 +166,9 @@ var KanvazUI_Extended = (function() {
        every card has today, 'none' and 'accent' are the new choices.
        Painted as a border, never an outline, so a card never moves. */
     imageBorder:      'hairline',
+    /* 9.9.0: the person's own key bindings, id to combination, only where they differ from the
+       default. Read by shortcuts.js through KanvazKeymap. */
+    keybindings:      {},
     dotGridVisible:   true,
     /* 'reference' (default, general-purpose moodboard grid) | '3d'
        (colored X/Y origin axis lines, like a 3D modeling app's ground
@@ -694,7 +697,7 @@ var KanvazUI_Extended = (function() {
      auto-expanded on jump — see jumpToSettingRow(). */
   var SETTINGS_SEARCH_INDEX = [
     'Theme', 'Show minimap', 'Grid lines', 'Grid style', 'Card shadows', 'Animations',
-    'Corner shape', 'Image card border',
+    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys',
     'Show Home Screen on startup', 'Confirm before delete',
     'Left-drag empty canvas to pan', 'Auto-hide toolbar (hover top edge to reveal)',
     'Double-click canvas creates note', 'Snap to grid (move & resize)', 'Snap increment',
@@ -780,6 +783,121 @@ var KanvazUI_Extended = (function() {
      workflow, unrelated to the FPS overlay or test-card generator next
      to it, and a flat dump of unrelated dev tools is exactly the "feels
      mixed up" feedback this whole reorganization exists to fix. */
+  /* Settings, Keyboard shortcuts: every action in the keymap registry with its live binding.
+     Click a key, press the new combination. Conflicts are refused with the action that owns the
+     key. Esc cancels. Overrides are saved in settings.keybindings. */
+  function buildKeyboardSection(panel) {
+    if (typeof KanvazShortcuts === 'undefined' || typeof KanvazKeymap === 'undefined') return;
+    var km = KanvazShortcuts.getKeymap();
+    var pretty = KanvazShortcuts.prettyBinding;
+
+    var hdr = document.createElement('div');
+    hdr.id = 'setting-row-keyboard-shortcuts';
+    hdr.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--color-text-3);margin:22px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--color-border);';
+    hdr.textContent = 'Keyboard shortcuts';
+    panel.appendChild(hdr);
+
+    var hint = document.createElement('div');
+    hint.style.cssText = 'color:var(--color-text-3);font-size:12px;line-height:1.45;margin-bottom:8px;';
+    hint.textContent = 'Click a key, then press the new combination. Esc cancels. Text editing keys, mouse gestures and the Map View and Scratch Board keys are not rebindable yet.';
+    panel.appendChild(hint);
+
+    var capturing = null;   /* { stop: function } */
+    var refreshers = [];
+    function repaintAll() { for (var ri = 0; ri < refreshers.length; ri++) refreshers[ri](); }
+
+    function persist() {
+      settings.keybindings = km.overrides();
+      saveSettings();
+    }
+
+    function keyButtonStyle(changed) {
+      return 'font-family:var(--font-mono);font-size:11px;min-width:84px;text-align:center;background:var(--color-surface-2);border:1px solid ' +
+        (changed ? 'var(--color-accent)' : 'var(--color-border-2)') +
+        ';border-radius:4px;color:var(--color-text-2);padding:3px 8px;cursor:pointer;white-space:nowrap;';
+    }
+
+    function buildActionRow(a, target) {
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--color-border);';
+      var name = document.createElement('span');
+      name.style.cssText = 'color:var(--color-text-2);font-size:12px;flex:1;min-width:0;';
+      name.textContent = a.label;
+      var btn = document.createElement('button');
+      var reset = document.createElement('button');
+      reset.textContent = 'Reset';
+      reset.title = 'Back to ' + pretty(a.def);
+      reset.style.cssText = 'background:none;border:none;color:var(--color-text-3);font-size:11px;font-family:var(--font-ui);cursor:pointer;padding:2px 4px;';
+
+      function paint() {
+        btn.textContent = pretty(km.binding(a.id));
+        var changed = !km.isDefault(a.id);
+        btn.style.cssText = keyButtonStyle(changed);
+        reset.style.visibility = changed ? 'visible' : 'hidden';
+      }
+      refreshers.push(paint);
+      paint();
+
+      reset.onclick = function() { km.reset(a.id); persist(); repaintAll(); };
+
+      btn.onclick = function() {
+        if (capturing) capturing.stop();
+        btn.textContent = 'Press keys…';
+        btn.style.cssText = keyButtonStyle(true);
+        function onKey(ev) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          if (ev.key === 'Escape' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey) { stop(); return; }
+          var b = KanvazKeymap.fromEvent(ev);
+          if (!b) return;   /* a modifier on its own: keep waiting */
+          var res = km.setBinding(a.id, b);
+          if (!res.ok) {
+            if (typeof KanvazUI !== 'undefined' && KanvazUI.toast) KanvazUI.toast(pretty(b) + ' ' + res.error, 'error');
+            return;
+          }
+          persist();
+          stop();
+        }
+        function stop() {
+          window.removeEventListener('keydown', onKey, true);
+          capturing = null;
+          repaintAll();
+        }
+        window.addEventListener('keydown', onKey, true);
+        capturing = { stop: stop };
+      };
+
+      row.appendChild(name);
+      row.appendChild(btn);
+      row.appendChild(reset);
+      target.appendChild(row);
+    }
+
+    var actions = KanvazKeymap.actions();
+    var order = [], byGroup = {};
+    for (var i = 0; i < actions.length; i++) {
+      var g = actions[i].group;
+      if (!byGroup[g]) { byGroup[g] = []; order.push(g); }
+      byGroup[g].push(actions[i]);
+    }
+    for (var gi = 0; gi < order.length; gi++) {
+      var det = document.createElement('details');
+      det.style.cssText = 'margin:2px 0;';
+      var sum = document.createElement('summary');
+      sum.style.cssText = 'cursor:pointer;color:var(--color-text);font-size:12px;padding:7px 0;';
+      sum.textContent = order[gi];
+      det.appendChild(sum);
+      for (var ai = 0; ai < byGroup[order[gi]].length; ai++) buildActionRow(byGroup[order[gi]][ai], det);
+      panel.appendChild(det);
+    }
+
+    var resetAll = document.createElement('button');
+    resetAll.textContent = 'Reset all keys to defaults';
+    resetAll.style.cssText = 'margin-top:10px;background:var(--color-accent-bg);border:1px solid var(--color-accent);border-radius:6px;color:var(--color-accent);padding:5px 12px;font-size:11px;font-family:var(--font-ui);cursor:pointer;';
+    resetAll.onclick = function() { km.resetAll(); persist(); repaintAll(); };
+    panel.appendChild(resetAll);
+  }
+
   function renderSettingsInto(container) {
     container.innerHTML = '';
     currentPluginsListEl = null;
@@ -990,6 +1108,8 @@ var KanvazUI_Extended = (function() {
     }
 
     for (var i = 0; i < rows.length; i++) { buildRow(rows[i]); }
+
+    buildKeyboardSection(panel);
 
     /* Blender section (9.2.0) — not part of the generic rows[] renderer
        above for the same reason Plugins isn't: its content (found/not
@@ -1800,6 +1920,41 @@ var KanvazUI_Extended = (function() {
         ]
       }
     ];
+
+    /* Rows whose key is rebindable read the live binding from the registry, so a rebind can
+       never leave this screen stale. Rows not listed here are not rebindable (mouse, text editing,
+       Map View, Scratch Board) and stay as written. */
+    var LIVE = {
+      '0': ['core.zoomReset'], '+ / -': ['core.zoomIn', 'core.zoomOut'], 'F': ['core.zoomFit'],
+      'Shift + F': ['core.zoomToSelection'], 'Ctrl + 1..9': ['core.bookmarkSave1'], '1..9': ['core.bookmarkRecall1'],
+      'Shift + I': ['core.isolate'], 'Shift + L': ['core.layers'], 'Ctrl+F or /': ['core.search', 'core.quickSearch'],
+      'Ctrl+A': ['core.selectAll'], 'Delete': ['core.deleteSelected'], 'Ctrl+D': ['core.duplicateSelected'],
+      'Ctrl+G': ['core.group'], 'Ctrl+Shift+G': ['core.ungroup'], 'P': ['core.togglePin'], 'A': ['core.annotate'],
+      'H': ['core.toggleAnnotations'], 'C': ['core.connections'], 'E': ['core.properties'],
+      'Arrow keys': ['core.nudgeLeft', 'core.nudgeRight', 'core.nudgeUp', 'core.nudgeDown'],
+      'Shift+Arrow': ['core.nudgeFarLeft', 'core.nudgeFarRight', 'core.nudgeFarUp', 'core.nudgeFarDown'],
+      'Ctrl+S': ['core.saveBoard'], 'Ctrl+Shift+S': ['core.saveBoardAs'], 'Ctrl+O': ['core.openBoard'],
+      'Ctrl+Z': ['core.undo'], 'Ctrl+Y': ['core.redo'], 'M': ['core.mapView'], 'Ctrl+H': ['core.homeScreen'],
+      'L': ['core.toggleTheme'], 'S': ['core.settings'], 'I': ['core.about'], 'Ctrl+Shift+T': ['core.topMode'],
+      'Ctrl+Shift+L': ['core.moodLock'], 'Left / Right': ['moodlock.prev', 'moodlock.next'],
+      '?': ['core.help'], 'Esc': ['core.escape']
+    };
+    function liveLabel(ids, fallback) {
+      if (typeof KanvazShortcuts === 'undefined') return fallback;
+      var out = [];
+      for (var li = 0; li < ids.length; li++) {
+        var l = KanvazShortcuts.labelFor(ids[li]);
+        if (ids[li].indexOf('core.bookmark') === 0) l = l.replace(/1$/, '1..9');
+        if (l && out.indexOf(l) === -1) out.push(l);
+      }
+      return out.length ? out.join(' / ') : fallback;
+    }
+    for (var lg = 0; lg < groups.length; lg++) {
+      for (var lr = 0; lr < groups[lg].items.length; lr++) {
+        var liveIds = LIVE[groups[lg].items[lr][0]];
+        if (liveIds) groups[lg].items[lr][0] = liveLabel(liveIds, groups[lg].items[lr][0]);
+      }
+    }
 
     /* Polish: "polish about and shortcuts section pg" — the list grew
        past 25 entries across this session's additions (Ctrl+H, etc.)

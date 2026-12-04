@@ -48,6 +48,16 @@ var KanvazCommands = (function() {
       showInPalette: def.showInPalette !== false,
       contextMenu: def.contextMenu || null
     };
+    /* A command that is also a keymap action shows the LIVE binding, so a rebind never leaves a
+       stale label in the palette or a menu. The text passed in is only the fallback. */
+    if (typeof KanvazKeymap !== 'undefined' && KanvazKeymap.getAction(id)) {
+      Object.defineProperty(commands[id], 'shortcut', {
+        enumerable: true,
+        get: function() {
+          return (typeof KanvazShortcuts !== 'undefined' && KanvazShortcuts.labelFor(id)) || def.shortcut || null;
+        }
+      });
+    }
     return true;
   }
 

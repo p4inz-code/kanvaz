@@ -194,6 +194,20 @@ var KanvazKeymap = (function() {
     add('core.nudgeFar' + DIRS[d][0],  'Nudge ' + DIRS[d][0].toLowerCase() + ' 10 px',  'Nudge', 'card', 'Shift+' + DIRS[d][1], { repeat: true });
   }
 
+  /* Presentation Mode: read-only, so only the way out and stepping between cards. */
+  add('presentation.exit', 'Leave Presentation Mode', 'Presentation', 'presentation', 'Escape');
+  add('presentation.prev', 'Previous card',           'Presentation', 'presentation', 'ArrowLeft');
+  add('presentation.next', 'Next card',               'Presentation', 'presentation', 'ArrowRight');
+
+  /* MoodLock: the way out (Ctrl+Shift+L, core.moodLock, also leaves), stepping, and the camera. */
+  add('moodlock.exit',      'Leave MoodLock',        'MoodLock', 'moodlock', 'Escape');
+  add('moodlock.prev',      'Previous reference',    'MoodLock', 'moodlock', 'ArrowLeft');
+  add('moodlock.next',      'Next reference',        'MoodLock', 'moodlock', 'ArrowRight');
+  add('moodlock.zoomReset', 'Reset zoom',            'MoodLock', 'moodlock', '0');
+  add('moodlock.zoomFit',   'Fit',                   'MoodLock', 'moodlock', 'F');
+  add('moodlock.zoomIn',    'Zoom in',               'MoodLock', 'moodlock', '=');
+  add('moodlock.zoomOut',   'Zoom out',              'MoodLock', 'moodlock', '-');
+
   var BY_ID = {};
   for (var i = 0; i < ACTIONS.length; i++) {
     ACTIONS[i].def = canonical(ACTIONS[i].def);
