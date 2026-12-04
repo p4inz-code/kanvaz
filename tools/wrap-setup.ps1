@@ -74,7 +74,7 @@ function Check($name, $ok, $detail) {
 $desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Kanvaz.lnk'
 $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Kanvaz.lnk'
 function ProgIds { @(Get-ChildItem 'HKCU:\Software\Classes' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like 'Kanvaz.*' }) }
-function UninstallEntry { @(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue | Where-Object { (Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).DisplayName -eq 'Kanvaz' }) }
+function UninstallEntry { @(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue | Where-Object { (Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).DisplayName -like 'Kanvaz*' }) }
 function PngDefault { (Get-ItemProperty 'HKCU:\Software\Classes\.png' -ErrorAction SilentlyContinue).'(default)' }
 function RunSetup($exe, $argList) { (Start-Process -FilePath $exe -ArgumentList $argList -Wait -PassThru).ExitCode }
 function Uninstall($dir) {

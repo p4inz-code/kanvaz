@@ -97,7 +97,7 @@ function generate() {
   lines.push('  StrCpy $R0 "/${NAME}="');
   lines.push('  Call kzFlag');
   lines.push('  ${If} $R1 == ""');
-  lines.push('    ReadRegStr ${TARGET} SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" "Opt${NAME}"');
+  lines.push('    ReadRegStr ${TARGET} SHELL_CONTEXT "Software\\Kanvaz\\SetupChoices" "Opt${NAME}"');
   lines.push('    ${If} ${TARGET} == ""');
   lines.push('      StrCpy ${TARGET} "${DEFAULT}"');
   lines.push('    ${EndIf}');
@@ -106,7 +106,7 @@ function generate() {
   lines.push('      StrCpy $R1 "1"');
   lines.push('    ${EndIf}');
   lines.push('    StrCpy ${TARGET} $R1');
-  lines.push('    WriteRegStr SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" "Opt${NAME}" ${TARGET}');
+  lines.push('    WriteRegStr SHELL_CONTEXT "Software\\Kanvaz\\SetupChoices" "Opt${NAME}" ${TARGET}');
   lines.push('  ${EndIf}');
   lines.push('!macroend');
   lines.push('');
@@ -149,7 +149,10 @@ function generate() {
      files just show a broken/generic icon until Windows re-associates them),
      but a real leftover. Clean it up ourselves since this is the one
      extension electron-builder's uninstaller doesn't fully cover. */
-  var uninstallLines = ['!macro customUnInstall', '  DeleteRegKey SHELL_CONTEXT "Software\\Classes\\.kanvaz"'];
+  /* The person's setup choices live in their own key, because an update runs the old uninstaller
+     first and that wipes the install key. Only a real uninstall (not an update) removes them. */
+  var uninstallLines = ['!macro customUnInstall', '  DeleteRegKey SHELL_CONTEXT "Software\\Classes\\.kanvaz"',
+    '  ${ifNot} ${isUpdated}', '    DeleteRegKey SHELL_CONTEXT "Software\\Kanvaz\\SetupChoices"', '    DeleteRegKey /ifempty SHELL_CONTEXT "Software\\Kanvaz"', '  ${endIf}'];
   for (var gi = 0; gi < groupKeys.length; gi++) {
     var key = groupKeys[gi];
     var group = openable.GROUPS[key];

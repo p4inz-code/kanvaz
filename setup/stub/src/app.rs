@@ -48,7 +48,11 @@ fn passthrough(argv: &[String]) -> i32 {
     let installer = dir.join("installer.exe");
     let footer = match payload::extract(&exe, &installer) {
         Ok(f) => f,
-        Err(_) => return 4,
+        Err(_) => {
+            // A damaged file leaves nothing behind.
+            let _ = std::fs::remove_dir_all(&dir);
+            return 4;
+        }
     };
     let _ = footer;
     let mut cmd = Command::new(&installer);
