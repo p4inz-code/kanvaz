@@ -4,6 +4,9 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+### Thanks
+- Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the Kanvaz beta lab. They tested the early builds, reported what broke and answered every follow-up question, and several fixes in this release exist because of them.
+
 ### Added
 - **Every keyboard key can be rebound.** Settings, Keyboard shortcuts lists every action with its key: click a key, press the new combination, and Reset puts one back. A key that another action already uses is refused with the name of that action. Board View, Map View, Scratch Board, Presentation Mode and MoodLock are all in it, and the Keyboard shortcuts screen and the Command Palette show your keys instead of the defaults. Text editing keys such as Ctrl+C and Ctrl+V, and mouse gestures, stay fixed. Escape cannot be assigned. Issue 31.
 

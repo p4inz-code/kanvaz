@@ -116,6 +116,8 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 14 starter tem
 
 Image and GIF cards can now be cropped: right-click a picture and choose Crop. The Windows installer opens a small setup window where you choose Just me or All users, the folder and the shortcuts, and the plain installer pages are still there as `Kanvaz-Setup-<version>-classic.exe`. Moving a GIF card no longer raises a "file not found" error, and on Linux a middle click no longer pastes whatever text you last selected. Grid lines stay off after Scratch Board, the auto-hide toolbar can be clicked while a drawing tool is armed, and the Home Screen respects "off" on a slow start.
 
+Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the beta lab, for testing early builds and reporting what they found.
+
 ## What makes Kanvaz different
 
 Most reference boards stop at putting images on a canvas. Kanvaz goes further in six places.
