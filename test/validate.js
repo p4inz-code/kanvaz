@@ -417,6 +417,14 @@ try {
   console.log(e.stdout || e.message);
 }
 
+/* 5n3c. Installer flag reader (found by the CI smoke test: it never read a flag) */
+section('5n3c. Installer flag reader');
+(function() {
+  var nsh = fs.readFileSync(path.join(__dirname, '..', 'build', 'installer.nsh'), 'utf8');
+  if (/IntCmp \$R4 \$R3 kzFlagDone \+1 kzFlagDone/.test(nsh)) ok('kzFlag scans the whole command line (less-than continues, equal or more stops)');
+  else bad('kzFlag IntCmp must continue when the position is below the length, or no /DESKTOP= /STARTMENU= /ASSOC= flag is ever read');
+})();
+
 /* 5n3. Keymap engine (issue 31) */
 section('5n3. Keymap engine (issue 31)');
 if (fs.existsSync(path.join(__dirname, 'keymap-test.js'))) {

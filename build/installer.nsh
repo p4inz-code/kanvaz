@@ -20,7 +20,7 @@ Function kzFlag
   StrLen $R3 $CMDLINE
   StrCpy $R4 0
   kzFlagLoop:
-    IntCmp $R4 $R3 kzFlagDone kzFlagDone
+    IntCmp $R4 $R3 kzFlagDone +1 kzFlagDone
     StrCpy $R5 $CMDLINE $R2 $R4
     StrCmp $R5 $R0 kzFlagFound
     IntOp $R4 $R4 + 1

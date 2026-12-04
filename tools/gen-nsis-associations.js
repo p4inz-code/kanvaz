@@ -77,7 +77,7 @@ function generate() {
   lines.push('  StrLen $R3 $CMDLINE');
   lines.push('  StrCpy $R4 0');
   lines.push('  kzFlagLoop:');
-  lines.push('    IntCmp $R4 $R3 kzFlagDone kzFlagDone');
+  lines.push('    IntCmp $R4 $R3 kzFlagDone +1 kzFlagDone');
   lines.push('    StrCpy $R5 $CMDLINE $R2 $R4');
   lines.push('    StrCmp $R5 $R0 kzFlagFound');
   lines.push('    IntOp $R4 $R4 + 1');
