@@ -6,7 +6,7 @@ description: "Every Kanvaz setting explained: appearance, behavior, window and s
 
 # Settings
 
-*Verified against Kanvaz v9.8.8.*
+*Written for Kanvaz 9.9.0.*
 
 Open Settings from the left rail's gear icon, the `S` shortcut, or
 Command Palette → "Open Settings". Settings are per-[profile](profiles.html), so each person sharing an install keeps their own.
@@ -19,40 +19,45 @@ Command Palette → "Open Settings". Settings are per-[profile](profiles.html), 
 |---|---|
 | Theme | Dark (default), Light, or any theme a [plugin](plugins.html) registers |
 | Show minimap | The small navigator in the canvas corner |
-| Grid lines | The dot/line grid under your cards |
+| Grid lines | The dot or line grid under your cards |
 | Grid style | Reference (default), 3D (origin axes), or Game Dev (tile grid) |
 | Card shadows | Drop shadows under cards |
-| Animations | UI motion, turn off for a snappier, static feel |
+| Hide title and border on image cards | Shows a picture with nothing around it |
+| Corner shape | Soft (the default for new installs), Round or Square. An existing install keeps Round until you change it |
+| Image card border | Hairline (the default), None or Accent |
+| Animations | UI motion. Turn it off for a snappier, static feel |
+| Default preview quality | Render quality for 3D models, PDFs and Adobe files (see below) |
 
-## General
-
-| Option | What it does |
-|---|---|
-| Show Home Screen on startup | Land on the Home Screen vs. straight into your last board |
-| Confirm before delete | An extra "are you sure" before deleting cards |
-
-## Canvas & input
+## Canvas and input
 
 | Option | What it does |
 |---|---|
-| Left-drag empty canvas to pan | Pan without needing Space or middle-mouse |
-| Auto-hide toolbar | Hover the top edge to reveal it, otherwise hidden |
+| Left-drag empty canvas to pan | Pan without needing Space or the middle mouse button |
+| Ctrl+left-drag zooms | For tablets and pens with no scroll wheel |
+| Auto-hide toolbar | Hover the top edge to reveal it, otherwise it stays hidden |
+| Scroll gesture | "Trackpad pans, wheel zooms" (the default) or "Always zoom". With the default, a two-finger scroll on a trackpad pans, a pinch zooms, and a mouse wheel zooms |
 | Double-click canvas creates note | A quick way to drop a note card |
-| Snap to grid | Cards snap to the grid on move/resize |
-| Snap increment | Minor (24px) or Major (120px) |
+| Snap to grid | Cards snap to the grid when you move or resize them |
+| Snap increment | Minor (24 px) or Major (120 px) |
 | Always on top | Whether the window floats above others by default (see the Top Mode note in [Keyboard Shortcuts](shortcuts.html)) |
 
-## Files & search
+## Files and boards
 
 | Option | What it does |
 |---|---|
+| Show Home Screen on startup | Land on the Home Screen instead of going straight into your last board |
+| Confirm before delete | An extra "are you sure" before deleting cards |
 | Autosave interval | Seconds between autosaves (10 to 300) |
 | Default card width | The width new cards are created at |
-| Smart Search | On-device NLP-powered search, off by default; see [Command Palette & Smart Search](search-and-commands.html) |
+| Smart Search | On-device NLP search, off by default. See [Command Palette and Smart Search](search-and-commands.html) |
+
+## Keyboard shortcuts
+
+Every action has a key, and you can change any of them. Open the group you want, click the key, then press the new combination. If another action already uses it, Kanvaz tells you which one and does not change anything. Reset puts a single key back, and "Reset all keys to defaults" puts them all back. Text editing keys such as Ctrl+C and Ctrl+V, and mouse gestures, are fixed by the system, and Escape cannot be assigned. The `?` screen and the Command Palette always show your keys.
 
 ## Preview quality
 
-This sits in Appearance, next to Card shadows and Animations. It sets the
+It is the last row of Appearance. It sets the
 default render quality for 3D models, PDFs, and Adobe file previews
 (Low/Medium/High), see [Media Previews](media-previews.html). High quality
 is flagged with a warning since it costs more to render.

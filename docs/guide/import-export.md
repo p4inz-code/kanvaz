@@ -46,6 +46,10 @@ has no video encoder, so this always exports a still, never the clip.
 Exporting a single card opens a save dialog; exporting several opens a
 batch save (pick a folder, get one file per card).
 
+### Export a board or selection as PDF
+
+Right-click the canvas and choose **Export board as PDF**, or select two or more cards and choose **Export selection as PDF**. You get one page the size of the picture, holding a picture of the board, so it looks the same as the PNG and JPEG exports. It is not editable text.
+
 ### Export a profile
 
 See [Profiles](profiles.html): a whole profile (settings, recent list,

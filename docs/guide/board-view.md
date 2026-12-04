@@ -91,7 +91,8 @@ The **lock** button right next to Minimize in the titlebar (or `Ctrl+Shift+L`) t
 
 | Action | Shortcut |
 |---|---|
-| Zoom in/out | Scroll, or `+`/`-` |
+| Zoom in/out | Mouse wheel, a pinch on a trackpad, or `+`/`-` |
+| Pan on a trackpad | Two-finger scroll (Settings, Scroll gesture can switch this back to always zoom) |
 | Fine zoom | Ctrl+Scroll |
 | Pan | Middle-mouse drag, Space+drag, or Alt+drag (works over cards too) |
 | Reset zoom | `0` |

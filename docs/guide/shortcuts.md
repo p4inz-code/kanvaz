@@ -6,8 +6,7 @@ description: "All Kanvaz keyboard shortcuts in one table, taken straight from th
 
 # Keyboard shortcuts
 
-*Verified against Kanvaz v9.8.8, transcribed directly from `src/shortcuts.js`
-and confirmed live against the in-app reference (`?` any time).*
+*Written for Kanvaz 9.9.0. The keys below are the defaults.*
 
 ![The in-app Keyboard Shortcuts reference](assets/shortcuts.png)
 
@@ -15,6 +14,10 @@ Press **`?`** anywhere in Kanvaz to open this same reference with a
 live filter box. A few of these (Save, Open, Command Palette, Home
 Screen toggle, Top Mode, MoodLock) work even while a text field is focused
 noted below.
+
+## Change any key
+
+Every key on this page can be rebound in Settings, Keyboard shortcuts. See [Settings](settings.html). The in-app `?` screen shows the keys you have set, not only the defaults.
 
 ## Always available
 

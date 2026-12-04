@@ -16,6 +16,22 @@
 6. Everything that ships is checked in the real running window. No demo data ships, ever (the
    9.8.9 setup window did, and `npm run validate` now guards that part).
 
+### Added on 2026-12-05 after the owner marked up the preview
+
+7. The island has a `>` slider. Closed, it shows modes, zoom, fit and adjust picture. Open, it
+   slides out every tool: Select, Hand, Note, Picture, Frame, then Pen, Highlighter, Eraser (Line,
+   Arrow, Rectangle and Ellipse follow). Draw tools in the island replace the separate Scratch
+   mode, and the left rail keeps only Settings. The preview shows this working.
+8. Only two modes remain: Board and Map.
+9. Four themes are built in: Dark, Light, Neutral Grey and Light Table. Every other theme
+   (the four animator themes Onion Skin, Rotoscope, Cel and Noir, and anything new) ships as a
+   theme pack or a plugin after the release.
+10. Default shortcuts will follow industry standards (Figma, Photoshop, Blender, Maya and
+    Premiere habits where they agree), each one still rebindable in Settings. That is a pass of
+    its own after the merge, so the defaults change once, not twice.
+11. The guide website is updated in the same change as the feature, and each page says which
+    version it was written for. Small things count: every setting, every menu entry, every key.
+
 ## Already built and in the beta lab (9.9.0-beta.3)
 
 - Bigger resize handles, corner shape (Soft, Round, Square), image border (None, Hairline, Accent).
@@ -122,3 +138,35 @@ note and a place in the queue.
   to set one.
 - A board saved by 9.8.10 that does not open, draw, save and reopen in 9.9.0.
 - The installer audit failing, or the installer audit not covering anything new in setup.
+
+## After 9.9.0
+
+1. Theme packs. The Animator pack (Onion Skin, Rotoscope, Cel, Noir) as a plugin with a one-click
+   install from Browse Official Plugins, then a Studio pack. A pack is a plugin, so it needs no
+   change to the app and can be updated on its own.
+2. Industry-standard default keys, with a migration so nobody's own bindings are touched. The
+   old defaults stay available in a "Kanvaz classic" preset.
+3. Draw tools beyond the first three: Line, Arrow, Rectangle, Ellipse, then select and move strokes
+   (#39), rotate (#38), more shapes with fill and thickness (#42).
+4. Rich text (#41), with Infinipaint's text tool as the reference the reporter named.
+5. Crop option to keep the card size (Settings), video crop if Chromium allows it cleanly.
+6. Panel background picture, if the owner wants it, with the readability check from the preview.
+7. Installer: updating from an older version through the updater in the audit, cancel mid-install
+   and full-disk cases, the uninstall window, then signing when funded.
+8. Obsidian canvas export, Android is out of scope (desktop only).
+
+## Guide website, what must change with 9.9.0
+
+| Page | Change |
+|---|---|
+| settings | Rewritten for the new groups, corner shape, image border, scroll gesture, Keyboard (done) |
+| shortcuts | Rebinding note (done); full table regenerated from the registry at release |
+| board-view | Trackpad row (done); the island and draw tools when they ship |
+| import-export | Export as PDF (done) |
+| scratch-board | Replaced by a "Drawing on the board" page when the merge ships; the old page redirects |
+| quick-start, features, faq, glossary, cookbook, task-tracker, index | Remove "Scratch mode" wording when the merge ships |
+| installation | Setup window and classic installer (done in 9.8.10) |
+| a new Doctor page | Written with the Doctor window |
+| side-panel | Right side and Ctrl+B when the redesign ships |
+| plugins | Theme packs and how a theme plugin is made |
+| every page | "Written for Kanvaz X" line updated only after the page is checked against the app |
