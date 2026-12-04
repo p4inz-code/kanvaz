@@ -48,7 +48,11 @@ fn passthrough(argv: &[String]) -> i32 {
     let installer = dir.join("installer.exe");
     let footer = match payload::extract(&exe, &installer) {
         Ok(f) => f,
-        Err(_) => return 4,
+        Err(_) => {
+            // A damaged file leaves nothing behind.
+            let _ = std::fs::remove_dir_all(&dir);
+            return 4;
+        }
     };
     let _ = footer;
     let mut cmd = Command::new(&installer);
@@ -166,6 +170,15 @@ fn host_script(mode: Mode) -> String {
     let user = format!("{}\\Programs\\Kanvaz", env_path("LOCALAPPDATA", "C:\\Users\\Public\\AppData\\Local"));
     let machine = format!("{}\\Kanvaz", env_path("ProgramFiles", "C:\\Program Files"));
     let mode = if mode == Mode::Uninstall { "uninstall" } else { "setup" };
+    // Real values for the page: the version this setup was built for and the size the installer
+    // will write, read from the attached installer's footer. Nothing is shown that was not measured.
+    let version = option_env!("KZ_APP_VERSION").unwrap_or("");
+    let installed_mb = std::env::current_exe()
+        .ok()
+        .and_then(|e| std::fs::File::open(e).ok())
+        .and_then(|mut f| payload::read_footer(&mut f).ok())
+        .map(|f| (f.installed_bytes + 1_048_575) / 1_048_576)
+        .unwrap_or(0);
     format!(
         r#"(function(){{
   var pending={{}},nid=1;
@@ -173,6 +186,8 @@ fn host_script(mode: Mode) -> String {
   window.__kzResolve=function(id,v){{var f=pending[id];if(f){{delete pending[id];f(v)}}}};
   window.kzHost={{
     mode:{mode},
+    version:{version},
+    installedMb:{installed_mb},
     defaults:{{userFolder:{user},machineFolder:{machine}}},
     open:function(u){{send({{cmd:'open',url:u}})}},
     close:function(){{send({{cmd:'close'}})}},
@@ -192,6 +207,8 @@ fn host_script(mode: Mode) -> String {
         mode = serde_json::to_string(mode).unwrap(),
         user = serde_json::to_string(&user).unwrap(),
         machine = serde_json::to_string(&machine).unwrap(),
+        version = serde_json::to_string(version).unwrap(),
+        installed_mb = installed_mb,
     )
 }
 

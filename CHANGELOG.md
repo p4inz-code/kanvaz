@@ -17,6 +17,21 @@ All notable changes to Kanvaz are documented here.
 ### Docs
 - **The 9.9.0 so-far log is written down.** `docs/SESSION_HANDOFF_2026-12-03.md` records what the 2026-12-03 pass built, what was checked and what was not, the macOS build refusal, two settings bugs left alone on purpose, and the order the rest of 9.9.0 has to follow. `docs/AGENT_GUIDE.md` points at it first and now asks the next agent to read every plan and report before changing code.
 
+## [9.8.10] — 2026-12-04 — The setup window shows only real values
+
+### Fixed
+- **The Windows setup window no longer shows demo values.** The 9.8.9 setup window was built from the design preview, and some of its sample content shipped with it: the header read "v9.9.0", the install size was a fixed 312 MB, the footer said "182 GB free", the uninstall page listed "about 52" registry keys, "38 MB" of caches and "214 MB" of boards, and the problem email was pre-filled with an example Windows version and a Doctor result that did not exist. The window now reads its version and size from the installer it carries, shows nothing it did not measure, and the email only contains the setup version. The Open with line now says 38 file types, which is the real count (it said 35).
+- **The Doctor and Launcher screens inside setup are gone.** After install, the Done page offered "Open the Doctor" and "Open Launcher", which opened screens full of sample data. Both are removed, and so is the preview-only scene switcher. The real Kanvaz Doctor is planned as part of the app, not the installer.
+- **Unticking a shortcut now sticks through updates.** An update runs the old uninstaller first, and that wiped the saved choices, so a Desktop or Start Menu shortcut you had turned off came back. The choices now live in their own key, which only a real uninstall removes. The new installer audit found this.
+- **A damaged setup file no longer leaves a folder in Temp.** It was refused correctly, but the setup program's work folder stayed behind.
+- **A check now keeps demo data out for good.** `npm run validate` fails if the setup page contains a hard-coded version, a mock size, a scene switcher or a file-type count that does not match the installer.
+
+### Improved
+- **The release build now audits the installer on a throwaway machine.** Before a Windows build can be published it installs silently, checks the shortcuts and Open with entries, checks that no file type's default app changed, reinstalls over itself with choices turned off and checks they stay off, uninstalls and checks nothing is left, installs into a folder with a space and an accented letter, and checks a damaged setup file is refused.
+
+### Thanks
+- Thank you to [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel) and [@rad14-dev](https://github.com/rad14-dev) (Rag), the first two people in the Kanvaz beta lab. Gabriel's reports are behind the GIF drag and middle-click paste fixes in 9.8.9, and both of them tested the setup window before it went out.
+
 ## [9.8.9] — 2026-12-04 — Crop, a new Windows setup window, and two drag and paste fixes
 
 ### Added

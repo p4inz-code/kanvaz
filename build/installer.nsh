@@ -40,7 +40,7 @@ FunctionEnd
   StrCpy $R0 "/${NAME}="
   Call kzFlag
   ${If} $R1 == ""
-    ReadRegStr ${TARGET} SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" "Opt${NAME}"
+    ReadRegStr ${TARGET} SHELL_CONTEXT "Software\Kanvaz\SetupChoices" "Opt${NAME}"
     ${If} ${TARGET} == ""
       StrCpy ${TARGET} "${DEFAULT}"
     ${EndIf}
@@ -49,7 +49,7 @@ FunctionEnd
       StrCpy $R1 "1"
     ${EndIf}
     StrCpy ${TARGET} $R1
-    WriteRegStr SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" "Opt${NAME}" ${TARGET}
+    WriteRegStr SHELL_CONTEXT "Software\Kanvaz\SetupChoices" "Opt${NAME}" ${TARGET}
   ${EndIf}
 !macroend
 
@@ -123,6 +123,10 @@ FunctionEnd
 
 !macro customUnInstall
   DeleteRegKey SHELL_CONTEXT "Software\Classes\.kanvaz"
+  ${ifNot} ${isUpdated}
+    DeleteRegKey SHELL_CONTEXT "Software\Kanvaz\SetupChoices"
+    DeleteRegKey /ifempty SHELL_CONTEXT "Software\Kanvaz"
+  ${endIf}
   !insertmacro KANVAZ_OPEN_WITH_REMOVE "ai" "Kanvaz.Adobe"
   !insertmacro KANVAZ_OPEN_WITH_REMOVE "indd" "Kanvaz.Adobe"
   !insertmacro KANVAZ_OPEN_WITH_REMOVE "indt" "Kanvaz.Adobe"
