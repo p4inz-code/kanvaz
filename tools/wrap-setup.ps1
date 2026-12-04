@@ -22,6 +22,8 @@ $ErrorActionPreference = 'Stop'
 function Fail($m) { Write-Host "ERROR: $m"; exit 1 }
 
 Write-Host '--- build the setup window'
+# The setup window shows the real version, so the build is told which one it is for.
+$env:KZ_APP_VERSION = $Version
 cargo build --release --manifest-path setup/stub/Cargo.toml
 if ($LASTEXITCODE -ne 0) { Fail 'cargo build failed' }
 $stub = (Resolve-Path 'setup/stub/target/release/kanvaz-setup.exe').Path
@@ -64,35 +66,86 @@ if (Test-Path $yml) {
   Write-Host 'no latest.yml in this build, skipped'
 }
 
-Write-Host '--- smoke test (disposable runner only)'
-$smokeOk = $false
-$target = 'C:\kz-smoke'
-try {
-  if (Test-Path $target) { Remove-Item $target -Recurse -Force }
-  $i = Start-Process -FilePath $main -ArgumentList @('/S', '/currentuser', '/DESKTOP=0', '/STARTMENU=0', '/ASSOC=0', "/D=$target") -Wait -PassThru
-  Write-Host "silent install exit code: $($i.ExitCode)"
-  if ($i.ExitCode -ne 0) { throw "silent install exit code $($i.ExitCode)" }
-  $exe = Get-ChildItem $target -Filter 'Kanvaz.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-  if (-not $exe) { throw 'Kanvaz.exe is not in the install folder' }
-  $desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Kanvaz.lnk'
-  $public = Join-Path $env:PUBLIC 'Desktop\Kanvaz.lnk'
-  Write-Host ("diagnostics: desktop link here={0}, public desktop link here={1}" -f (Test-Path $desk), (Test-Path $public))
-  Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ("  desktop item: " + $_.FullName) }
-  Get-ChildItem 'HKCU:\Software' -ErrorAction SilentlyContinue | ForEach-Object { $k = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue; if ($k -and $k.PSObject.Properties.Name -contains 'OptDESKTOP') { Write-Host ("  install key " + $_.Name + ": OptDESKTOP=" + $k.OptDESKTOP + " OptSTARTMENU=" + $k.OptSTARTMENU + " OptASSOC=" + $k.OptASSOC) } }
-  if (Test-Path $desk) { throw 'a desktop shortcut was made although DESKTOP=0' }
-  $uninst = Get-ChildItem $target -Filter 'Uninstall*.exe' | Select-Object -First 1
-  if (-not $uninst) { throw 'no uninstaller was written' }
-  $u = Start-Process -FilePath $uninst.FullName -ArgumentList @('/S', '/currentuser') -Wait -PassThru
-  Write-Host "uninstall exit code: $($u.ExitCode)"
-  # The NSIS uninstaller copies itself away and returns early, so wait for the folder to go.
-  for ($n = 0; $n -lt 60 -and (Test-Path (Join-Path $target 'Kanvaz.exe')); $n++) { Start-Sleep -Seconds 1 }
-  if (Test-Path (Join-Path $target 'Kanvaz.exe')) { throw 'Kanvaz.exe is still there after uninstall' }
-  $smokeOk = $true
-  Write-Host 'SMOKE TEST PASSED: silent install, no shortcuts, uninstall'
-} catch {
-  Write-Host "SMOKE TEST FAILED: $($_.Exception.Message)"
-} finally {
-  if (Test-Path $target) { Remove-Item $target -Recurse -Force -ErrorAction SilentlyContinue }
+Write-Host '--- installer audit (disposable runner only)'
+$failures = New-Object System.Collections.ArrayList
+function Check($name, $ok, $detail) {
+  if ($ok) { Write-Host "  PASS  $name" } else { Write-Host "  FAIL  $name  $detail"; [void]$failures.Add($name) }
 }
-if (-not $smokeOk -and $SmokeFatal) { exit 1 }
+$desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Kanvaz.lnk'
+$startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Kanvaz.lnk'
+function ProgIds { @(Get-ChildItem 'HKCU:\Software\Classes' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like 'Kanvaz.*' }) }
+function UninstallEntry { @(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue | Where-Object { (Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).DisplayName -eq 'Kanvaz' }) }
+function PngDefault { (Get-ItemProperty 'HKCU:\Software\Classes\.png' -ErrorAction SilentlyContinue).'(default)' }
+function RunSetup($exe, $argList) { (Start-Process -FilePath $exe -ArgumentList $argList -Wait -PassThru).ExitCode }
+function Uninstall($dir) {
+  $u = Get-ChildItem $dir -Filter 'Uninstall*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $u) { return $false }
+  [void](Start-Process -FilePath $u.FullName -ArgumentList @('/S', '/currentuser') -Wait -PassThru)
+  for ($n = 0; $n -lt 60 -and (Test-Path (Join-Path $dir 'Kanvaz.exe')); $n++) { Start-Sleep -Seconds 1 }
+  return -not (Test-Path (Join-Path $dir 'Kanvaz.exe'))
+}
+$dirs = @('C:\kz-audit-a', 'C:\kz-audit-b', 'C:\kz audit é')
+try {
+  foreach ($d in $dirs) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+  $pngBefore = PngDefault
+
+  # A. a default silent install does what the window promises
+  $a = $dirs[0]
+  $code = RunSetup $main @('/S', '/currentuser', "/D=$a")
+  Check 'default install exits 0' ($code -eq 0) "exit $code"
+  Check 'default install: the app is there' (Test-Path (Join-Path $a 'Kanvaz.exe')) ''
+  Check 'default install: Desktop shortcut' (Test-Path $desktop) ''
+  Check 'default install: Start Menu shortcut' (Test-Path $startMenu) ''
+  Check 'default install: Open with entries written' ((ProgIds).Count -ge 5) "found $((ProgIds).Count)"
+  Check 'default install: .png default handler untouched' ((PngDefault) -eq $pngBefore) 'Kanvaz became the default for .png'
+  Check 'default install: one uninstall entry' ((UninstallEntry).Count -eq 1) "found $((UninstallEntry).Count)"
+
+  # B. an update over it never undoes a choice made earlier
+  $code = RunSetup $main @('/S', '/currentuser', '/DESKTOP=0', '/STARTMENU=0', '/ASSOC=0', "/D=$a")
+  Check 'unticking on a reinstall exits 0' ($code -eq 0) "exit $code"
+  Check 'reinstall with Desktop off removes that shortcut' (-not (Test-Path $desktop)) ''
+  Check 'reinstall with Start Menu off removes that shortcut' (-not (Test-Path $startMenu)) ''
+  $code = RunSetup $main @('/S', '/currentuser', "/D=$a")
+  Check 'a later update with no flags exits 0' ($code -eq 0) "exit $code"
+  Check 'a later update does not bring the Desktop shortcut back' (-not (Test-Path $desktop)) ''
+  Check 'a later update does not bring the Start Menu shortcut back' (-not (Test-Path $startMenu)) ''
+  Check 'still one uninstall entry after updates' ((UninstallEntry).Count -eq 1) "found $((UninstallEntry).Count)"
+
+  # C. uninstall leaves nothing of ours behind
+  $gone = Uninstall $a
+  Check 'uninstall removes the app' $gone ''
+  Check 'uninstall removes the uninstall entry' ((UninstallEntry).Count -eq 0) "found $((UninstallEntry).Count)"
+  Check 'uninstall removes the Open with entries' ((ProgIds).Count -eq 0) "found $((ProgIds).Count)"
+  Check 'uninstall leaves .png default as it was' ((PngDefault) -eq $pngBefore) ''
+
+  # D. a folder with a space and a non-English letter
+  $c = $dirs[2]
+  $code = RunSetup $main @('/S', '/currentuser', '/DESKTOP=0', '/STARTMENU=0', '/ASSOC=0', "/D=$c")
+  Check 'folder with a space and a non-English letter installs' (($code -eq 0) -and (Test-Path (Join-Path $c 'Kanvaz.exe'))) "exit $code"
+  [void](Uninstall $c)
+
+  # E. a damaged setup file is refused and installs nothing
+  $bad = Join-Path $Dist 'damaged-setup.exe'
+  Copy-Item $main $bad -Force
+  $fs = [IO.File]::Open($bad, 'Open', 'ReadWrite')
+  $fs.Seek(-1000000, 'End') | Out-Null
+  $byte = $fs.ReadByte(); $fs.Seek(-1, 'Current') | Out-Null; $fs.WriteByte([byte](($byte + 1) % 256)); $fs.Close()
+  $vc = (Start-Process -FilePath $bad -ArgumentList '--verify' -Wait -PassThru).ExitCode
+  Check 'a damaged file fails --verify' ($vc -ne 0) "exit $vc"
+  $b = $dirs[1]
+  $code = RunSetup $bad @('/S', '/currentuser', "/D=$b")
+  Check 'a damaged file installs nothing' (($code -ne 0) -and -not (Test-Path (Join-Path $b 'Kanvaz.exe'))) "exit $code"
+  Remove-Item $bad -Force -ErrorAction SilentlyContinue
+
+  # F. nothing is left in the temp folder by the setup program
+  $stale = @(Get-ChildItem $env:TEMP -Directory -Filter 'kanvaz-setup-*' -ErrorAction SilentlyContinue)
+  Check 'no setup work folders left in temp' ($stale.Count -eq 0) "found $($stale.Count)"
+} catch {
+  Write-Host "AUDIT ERROR: $($_.Exception.Message)"
+  [void]$failures.Add('audit crashed')
+} finally {
+  foreach ($d in $dirs) { if (Test-Path $d) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue } }
+}
+if ($failures.Count -eq 0) { Write-Host 'INSTALLER AUDIT PASSED' } else { Write-Host "INSTALLER AUDIT FAILED: $($failures -join '; ')" }
+if ($failures.Count -gt 0 -and $SmokeFatal) { exit 1 }
 exit 0

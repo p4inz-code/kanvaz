@@ -2,7 +2,7 @@
 <html lang="en" data-pal="porcelain">
 <head>
 <meta charset="utf-8">
-<title>Kanvaz installer, launcher and Doctor: locked design v5.2</title>
+<title>Kanvaz setup</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:"Familjen Grotesk";src:url(assets/fonts/familjen.woff2) format("woff2");font-weight:400 700;font-display:swap}
@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .note{width:min(1100px,96vw);color:var(--faint);font-size:12px;padding:2px 4px 10px}
 .note b{color:var(--mute);font-weight:600}
 
-/* window: one shell for setup, launcher, Doctor and uninstall */
+/* window: one shell for setup and uninstall */
 .stagewrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:4px 0 30px}
 .win{position:relative;width:min(980px,96vw);height:620px;background:var(--bg);border-radius:14px;box-shadow:0 40px 100px #00000070,0 0 0 1px var(--line);display:grid;grid-template-columns:440px 1fr;grid-template-rows:1fr 38px;overflow:hidden;isolation:isolate;animation:winIn .8s var(--expo) both}
 .win.square{border-radius:0}
@@ -175,7 +175,7 @@ h1{font-size:48px;line-height:.98;margin:0 0 14px;letter-spacing:-.045em;font-we
 .status{display:flex;justify-content:space-between;gap:14px;font-size:16px}
 .status span:last-child{font:400 13px var(--mono);color:var(--faint)}
 
-/* launcher recent list */
+/* recent list */
 .cap{font:500 13px var(--font);color:var(--faint);margin-bottom:8px}
 .rhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .rhead .cap{margin:0}
@@ -201,7 +201,7 @@ h1{font-size:48px;line-height:.98;margin:0 0 14px;letter-spacing:-.045em;font-we
 .rec .ic{margin-left:auto;color:var(--faint);transition:transform .35s var(--expo),color .2s}
 .rec:hover .ic{transform:translateX(3px);color:var(--acc)}
 
-/* Doctor */
+/* checks */
 .chk-row{display:flex;align-items:center;gap:14px;min-height:42px;border-bottom:1px solid var(--line);color:var(--faint);transition:color .4s}
 .chk-row .st{position:relative;flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;font-size:12px;transition:all .4s var(--expo)}
 .chk-row .st .ic{stroke-width:3;transform:scale(0);transition:transform .5s var(--spring)}
@@ -220,7 +220,7 @@ h1{font-size:48px;line-height:.98;margin:0 0 14px;letter-spacing:-.045em;font-we
 .mail{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:11px 14px;font:11.5px/1.6 var(--mono);color:var(--mute);white-space:pre-wrap}
 .mail b{color:var(--ink);font-weight:500}
 
-/* first run */
+/* themes */
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
 .thm{text-align:left;transition:transform .5s var(--spring)}
 .thm .shot{position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--line);transition:box-shadow .3s}
@@ -261,14 +261,6 @@ html.host .win.err .big,html.host .win.err .line-p{opacity:.25}
 </head>
 <body>
 <!--ICONS-->
-<div class="bench" role="toolbar" aria-label="Preview controls">
-  <span class="grp"><span class="lbl">Window</span><span class="bseg" id="sceneSeg"><span class="th"></span>
-    <button data-v="setup" aria-pressed="true">Setup</button><button data-v="launcher" aria-pressed="false">Launcher</button><button data-v="doctor" aria-pressed="false">Doctor</button><button data-v="uninstall" aria-pressed="false">Uninstall</button><button data-v="first" aria-pressed="false">First run</button></span></span>
-  <span class="grp"><span class="lbl">Speed</span><span class="bseg" id="speedSeg"><span class="th"></span>
-    <button data-v="1" aria-pressed="true">Normal</button><button data-v="3" aria-pressed="false">Fast</button></span></span>
-</div>
-<div class="note"><b>Design v5.2, locked.</b> Preview only: nothing installs or is removed, and every size, path and result is a mock value. The picture board is made from real Kanvaz screenshots. <b>Keys:</b> Enter runs the main button, Esc cancels or closes the menu, Tab moves focus, Space flips a switch, and 1 to 5 jump between the five windows (preview only).</div>
-
 <div class="stagewrap">
   <div class="win" id="win" role="dialog" aria-label="Kanvaz">
     <div class="wb"><button id="mbtn" aria-label="Minimise"><svg class="ic"><use href="#i-minus"/></svg></button><button class="x" id="xbtn" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
@@ -279,7 +271,7 @@ html.host .win.err .big,html.host .win.err .line-p{opacity:.25}
       <div id="cards" aria-hidden="true"></div>
       <div class="mq" id="mq" aria-hidden="true"><i></i><i></i><i></i><i></i><em>5 cards selected</em></div>
       <div class="scan" id="scan" aria-hidden="true"></div>
-      <div class="brand"><img id="logoImg" alt="Kanvaz logo"><div><b>Kanvaz</b><span>v9.9.0</span></div></div>
+      <div class="brand"><img id="logoImg" alt="Kanvaz logo"><div><b>Kanvaz</b><span id="ver"></span></div></div>
       <div class="tag"><i></i>Infinite canvas.<br>Endless ideas.</div>
       <div class="sbar"><span>Cards <b id="sbC">5</b></span><span>Zoom <b>100%</b></span><span class="sp"></span><span>Pos <b id="sbP">0, 0</b></span></div>
     </div>
@@ -290,7 +282,6 @@ html.host .win.err .big,html.host .win.err .line-p{opacity:.25}
       <div class="menu" id="menu" role="menu">
         <button data-m="Guide"><svg class="ic"><use href="#i-book-open"/></svg>Guide</button>
         <button data-m="Issues"><svg class="ic"><use href="#i-bug"/></svg>Report an issue<small>GitHub</small></button>
-        <button data-m="Doctor"><svg class="ic"><use href="#i-stethoscope"/></svg>Run the Doctor</button>
         <button data-m="Email"><svg class="ic"><use href="#i-mail"/></svg>Email me</button>
         <button data-m="Discord"><svg class="ic"><use href="#i-message-circle"/></svg>Discord</button>
       </div>
@@ -309,13 +300,15 @@ function ic(n){return '<svg class="ic"><use href="#i-'+n+'"/></svg>'}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 var IMG=window.KZ_IMG||{gif:'assets/shots/card.gif',logo:'assets/icon-128.png',dark:'assets/shots/dark.png',light:'assets/shots/light.png',map:'assets/shots/map.png',scratch:'assets/shots/scratch.png'};
 var _l=document.getElementById('logoImg');if(_l)_l.src=IMG.logo;
-var URLS={'mail':'mailto:atharva.patil.cg@gmail.com?subject=Kanvaz%209.9.0%20problem&body=What%20happened%3A%0A(write%20here)%0A%0AFilled%20in%20for%20you%2C%20nothing%20is%20sent%20until%20you%20press%20send%3A%0AVersion%209.9.0%0AWindows%2011%20(example)%0ADoctor%20result%3A%201%20warning%2C%205%20passed','Email':'mailto:atharva.patil.cg@gmail.com?subject=Kanvaz%209.9.0%20problem&body=What%20happened%3A%0A(write%20here)%0A%0AFilled%20in%20for%20you%2C%20nothing%20is%20sent%20until%20you%20press%20send%3A%0AVersion%209.9.0%0AWindows%2011%20(example)%0ADoctor%20result%3A%201%20warning%2C%205%20passed','MIT licence':'https://github.com/p4inz-code/kanvaz/blob/main/LICENSE','Source':'https://github.com/p4inz-code/kanvaz','Guide':'https://p4inz-code.github.io/kanvaz/guide/','Issues':'https://github.com/p4inz-code/kanvaz/issues/new','Discord':'https://discord.gg/8UKt8s5FbW','notes':'https://github.com/p4inz-code/kanvaz/releases/latest','why':'https://p4inz-code.github.io/kanvaz/guide/installation.html','issue':'https://github.com/p4inz-code/kanvaz/issues/new'};
+var VER=(HOST&&HOST.version)||'';
+var MAILTO='mailto:atharva.patil.cg@gmail.com?subject='+encodeURIComponent('Kanvaz '+VER+' setup problem')+'&body='+encodeURIComponent('What happened:'+String.fromCharCode(10)+'(write here)'+String.fromCharCode(10,10)+'Setup version: '+VER+String.fromCharCode(10));
+var URLS={'mail':MAILTO,'Email':MAILTO,'MIT licence':'https://github.com/p4inz-code/kanvaz/blob/main/LICENSE','Source':'https://github.com/p4inz-code/kanvaz','Guide':'https://p4inz-code.github.io/kanvaz/guide/','Issues':'https://github.com/p4inz-code/kanvaz/issues/new','Discord':'https://discord.gg/8UKt8s5FbW','notes':'https://github.com/p4inz-code/kanvaz/releases/latest','why':'https://p4inz-code.github.io/kanvaz/guide/installation.html','issue':'https://github.com/p4inz-code/kanvaz/issues/new'};
 function openUrl(k){var u=URLS[k];if(!u)return;if(HOST){HOST.open(u);return}if(/^mailto:/.test(u))location.href=u;else window.open(u,'_blank','noopener')}
 var HOST=window.kzHost||null;
 if(HOST)document.documentElement.classList.add('host');
-var S={rview:'list',scene:(HOST&&HOST.mode==='uninstall')?'uninstall':'setup',frame:'round',speed:1,page:0,keepData:true,fixed:false,theme:'dark',checkUpd:false,sample:true,
+var S={scene:(HOST&&HOST.mode==='uninstall')?'uninstall':'setup',frame:'round',speed:1,page:0,keepData:true,
   o:{perUser:true,start:true,desktop:true,openWith:true,autoUpdate:false,launch:true}};
-var SIZE=312;
+var SIZE=(HOST&&HOST.installedMb)||0;
 function folder(){
   if(HOST&&HOST.defaults){var d=HOST.defaults;if(S.o.folder&&S.o.folderEdited)return S.o.folder;return S.o.perUser?d.userFolder:d.machineFolder}
   return S.o.perUser?'C:\\Users\\you\\AppData\\Local\\Programs\\Kanvaz':'C:\\Program Files\\Kanvaz'}
@@ -327,10 +320,6 @@ function seg(id,fn){var el=$('#'+id);el.addEventListener('click',function(e){var
 function val(k){return k in S.o?S.o[k]:(k==='delData'?!S.keepData:S[k])}
 function tg(key,title,sub,danger){return '<button class="row tg'+(danger?' danger':'')+'" role="switch" data-o="'+key+'" aria-checked="'+val(key)+'"><span class="k"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="sw"></span></button>'}
 function chk(key,label){return '<button class="chk" role="checkbox" data-o="'+key+'" aria-checked="'+S.o[key]+'"><i>'+ic('check')+'</i>'+label+'</button>'}
-var RECENT=[['Character refs','2 hours ago',IMG.map],['Moodboard, kitchen','Yesterday',IMG.scratch],['Card sketches','3 days ago',IMG.gif]];
-var TEMPLATES=[['Mood board',12],['Branding and identity',16],['UI and UX design',18],['Filmmaking',10]];
-function recentHtml(){return RECENT.map(function(r){return '<button class="rec" data-act="board"><span class="th" style="background-image:url('+r[2]+')"></span><span><b>'+r[0]+'</b><small>'+r[1]+'</small></span>'+ic('arrow-right')+'</button>'}).join('')}
-var CHECKS=[['Install files','All 1,203 files present'],['Settings file','Readable, no errors'],['Boards folder','Found and writable'],['Autosave and recovery','3 old recovery files, 14 MB'],['"Open with" entries','35 file types registered'],['Graphics','Hardware acceleration is on']];
 
 function pages(){
   var sc=S.scene;
@@ -340,30 +329,19 @@ function pages(){
       '<div class="row"><span class="k"><b>Install for</b></span><span class="opt" id="scope"><button data-scope="1" aria-pressed="'+S.o.perUser+'">Just me</button><button data-scope="0" aria-pressed="'+!S.o.perUser+'">All users</button></span></div>'+
       '<div class="row"><span class="k"><b>Folder</b></span><span class="v" id="pathv">'+esc(folder())+'</span><button class="tx chg" data-act="browse">Change</button></div>'+
       '<div class="row"><span class="k"><b>Shortcuts</b></span><span>'+chk('start','Start Menu')+chk('desktop','Desktop')+'</span></div>'+
-      tg('openWith','"Open with" menu','35 file types. Kanvaz never becomes your default app.')+
+      tg('openWith','"Open with" menu','38 file types. Kanvaz never becomes your default app.')+
       tg('autoUpdate','Quiet updates','Install updates in the background. Off by default.')+'</div>'+
      '<p class="quiet">'+ic('shield-alert')+'<span>Windows may call Kanvaz an unknown publisher. Choose <b>More info</b>, then <b>Run anyway</b>. <button class="tx" data-act="why">Why?</button></span></p>'},
    {n:'Installing',h:'<div class="big"><span id="pct">0</span><small>%</small></div><div class="line-p"><i id="bar"></i></div><div class="status"><span id="stat">Starting</span><span id="mb">0 of '+SIZE+' MB</span></div>'},
    {n:'Done',h:'<h1>Kanvaz is installed.</h1><p class="sub">Open it now, or find it in the Start Menu any time.</p>'+
-     '<div class="rows">'+tg('launch','Open Kanvaz when I close setup','')+'</div>'+
-     '<p class="quiet">'+ic('stethoscope')+'<span>If anything misbehaves later, the Doctor in this window checks the install. <button class="tx" data-go="doctor">Open the Doctor</button></span></p>'}];
-  if(sc==='launcher')return[{n:'Launcher',h:'<h1>Kanvaz 9.9.0</h1><p class="sub" id="upd">You are up to date. <button class="tx" data-act="notes">What&rsquo;s new in 9.9.0</button></p>'+
-     '<div class="rhead"><span class="cap">Recent boards</span><span class="vt" role="group" aria-label="Board view"><button data-view="list" aria-pressed="'+(S.rview==='list')+'" aria-label="List">'+ic('list')+'</button><button data-view="grid" aria-pressed="'+(S.rview==='grid')+'" aria-label="Grid">'+ic('layout-grid')+'</button></span></div>'+
-     '<div id="recs" class="'+(S.rview==='grid'?'rgrid':'')+'" style="'+(S.rview==='grid'?'':'border-top:1px solid var(--line)')+'">'+recentHtml()+'</div>'+
-     '<div class="rhead" style="margin-top:12px"><span class="cap">Start from a template</span><button class="tx" data-act="tpls">All 14</button></div>'+
-     '<div class="tpl">'+TEMPLATES.map(function(t){return '<button data-act="tpl">'+t[0]+'<small>'+t[1]+' cards</small></button>'}).join('')+'</div>'}];
-  if(sc==='doctor')return[{n:'Doctor',h:'<h1>Check this install</h1><p class="sub">Nothing changes unless you press Clean up. Nothing is sent anywhere.</p>'+
-     '<div style="border-top:1px solid var(--line)" id="checks">'+CHECKS.map(function(c,i){return '<div class="chk-row" id="c'+i+'"><span class="st">'+ic('check')+'</span><span><b>'+c[0]+'</b><small>'+c[1]+'</small></span></div>'}).join('')+'</div>'+
-     '<div class="mailbox" id="mailbox"><div><div class="mail"><b>To:</b> atharva.patil.cg@gmail.com  <a class="tx" href="'+URLS.mail+'">Open in my email app</a>\n<b>Subject:</b> Kanvaz 9.9.0 problem\n\n(write here)\n\nFilled in for you, nothing is sent until you press send:\nVersion 9.9.0, Windows 11 (example)\nDoctor result: 1 warning, 5 passed</div></div></div>'}];
+     '<div class="rows">'+tg('launch','Open Kanvaz when I close setup','')+'</div>'}];
   if(sc==='uninstall')return[
    {n:'Remove',h:'<h1>Remove Kanvaz?</h1><p class="sub">This is everything that will be removed. Nothing else on your computer changes.</p>'+
-     '<div class="rows"><div class="row"><span class="k"><b>App files</b></span><span class="v">'+SIZE+' MB</span></div><div class="row"><span class="k"><b>Shortcuts</b></span><span class="v">Start Menu, Desktop</span></div><div class="row"><span class="k"><b>Registry keys Kanvaz created</b><small>Never another app\'s keys.</small></span><span class="v">about 52</span></div><div class="row"><span class="k"><b>Caches and temp files</b></span><span class="v">38 MB</span></div>'+
-     tg('delData','Also delete my boards and settings','214 MB. This cannot be undone.',true)+'</div>'},
+     '<div class="rows"><div class="row"><span class="k"><b>App files</b></span><span class="v">'+SIZE+' MB</span></div><div class="row"><span class="k"><b>Shortcuts</b></span><span class="v">Start Menu, Desktop</span></div>'+
+     tg('delData','Also delete my boards and settings','Your boards, settings and recovery files. This cannot be undone.',true)+'</div>'},
    {n:'Removing',h:'<div class="big"><span id="pct">0</span><small>%</small></div><div class="line-p"><i id="bar"></i></div><div class="status"><span id="stat">Starting</span><span id="mb">0 MB freed</span></div>'},
-   {n:'Done',h:'<h1>Kanvaz is removed.</h1><p class="sub" id="doneTxt"></p><p class="quiet">'+ic('history')+'<span>A removal log was saved to your temp folder, so you can check what was deleted.</span></p>'}];
-  return[{n:'Welcome',h:'<span class="kick">Welcome</span><h1>Pick a look, then start</h1><p class="sub">You can change all of this later in Settings.</p>'+
-     '<div class="themes">'+[['system','Match Windows'],['dark','Dark'],['light','Light']].map(function(t){return '<button class="thm" data-th="'+t[0]+'" aria-pressed="'+(S.theme===t[0])+'"><div class="shot">'+(t[0]==='system'?'<img src="'+IMG.dark+'" alt=""><img class="b" src="'+IMG.light+'" alt="">':'<img src="'+(t[0]==='dark'?IMG.dark:IMG.light)+'" alt="">')+'</div><div class="nm">'+t[1]+(t[0]==='dark'?'<small>default</small>':'')+'</div></button>'}).join('')+'</div>'+
-     '<div class="rows">'+tg('checkUpd','Check for updates when I open Kanvaz','Off by default. Kanvaz stays offline until you say otherwise.')+tg('sample','Start with a sample board','A few example cards to try things on.')+'</div>'}];
+   {n:'Done',h:'<h1>Kanvaz is removed.</h1><p class="sub" id="doneTxt"></p>'}];
+  return[];
 }
 
 /* ---------- shell ---------- */
@@ -377,8 +355,7 @@ function build(){
 }
 function renderTop(){
   var sc=S.scene,h='';
-  if(sc==='launcher'||sc==='doctor')h='<nav class="nav" id="nav"><button data-go="launcher" aria-current="'+(sc==='launcher')+'">Launcher</button><button data-go="doctor" aria-current="'+(sc==='doctor')+'">Doctor</button><span class="ul" id="ul"></span></nav>';
-  else if(cur.length>1)h='<div class="steps" id="steps" aria-label="Progress">'+cur.map(function(p,i){var c=i<S.page?'dn':(i===S.page?'nw':'');return '<span class="'+c+'"'+(i===S.page?' aria-current="step"':'')+'>'+(i<S.page?ic('check'):'<b>0'+(i+1)+'</b>')+p.n+'</span>'}).join('')+'<i class="ul" id="ul"></i></div>';
+  if(cur.length>1)h='<div class="steps" id="steps" aria-label="Progress">'+cur.map(function(p,i){var c=i<S.page?'dn':(i===S.page?'nw':'');return '<span class="'+c+'"'+(i===S.page?' aria-current="step"':'')+'>'+(i<S.page?ic('check'):'<b>0'+(i+1)+'</b>')+p.n+'</span>'}).join('')+'<i class="ul" id="ul"></i></div>';
   topEl.innerHTML=h;
   var a=$('#nav [aria-current=true]')||$('#steps [aria-current=step]'),u=$('#ul');if(a&&u){u.style.width=a.offsetWidth+'px';u.style.transform='translateX('+a.offsetLeft+'px)'}
 }
@@ -391,19 +368,14 @@ function go(i){
 }
 function renderFoot(){
   var k=S.scene+':'+cur[S.page].n,h='';
-  if(k==='setup:Install')h='<span class="hint">'+SIZE+' MB · 182 GB free</span><span class="sp"></span><button class="btn line" data-f="cancel">Cancel</button><button class="btn" data-f="next">Install Kanvaz</button>';
+  if(k==='setup:Install')h='<span class="hint">'+(SIZE?'Needs about '+SIZE+' MB':'')+'</span><span class="sp"></span><button class="btn line" data-f="cancel">Cancel</button><button class="btn" data-f="next">Install Kanvaz</button>';
   else if(/Installing|Removing/.test(k))h='<span class="hint" id="eta"></span><span class="sp"></span><button class="btn line" data-f="cancel">Cancel</button>';
-  else if(k==='setup:Done')h='<button class="btn plain" data-act="help">Help</button><span class="sp"></span><button class="btn line" data-go="launcher">Open Launcher</button><button class="btn" data-f="done">'+(S.o.launch?'Open Kanvaz':'Close')+' '+ic('arrow-right')+'</button>';
-  else if(k==='launcher:Launcher')h='<button class="btn plain" data-act="help">Help</button><span class="sp"></span><button class="btn line" data-act="upd" id="updBtn">Check updates</button><button class="btn" data-f="done">Open Kanvaz '+ic('arrow-right')+'</button>';
-  else if(k==='doctor:Doctor')h='<button class="btn plain" data-act="issue">GitHub issue</button><button class="btn plain" data-act="copy">Copy info</button><button class="btn plain" data-act="mail">Email</button><span class="sp"></span><button class="btn" data-act="run" id="runBtn">Run checks</button>';
+  else if(k==='setup:Done')h='<button class="btn plain" data-act="help">Help</button><span class="sp"></span><button class="btn" data-f="done">'+(S.o.launch?'Open Kanvaz':'Close')+' '+ic('arrow-right')+'</button>';
   else if(k==='uninstall:Remove')h='<span class="sp"></span><button class="btn line" data-f="cancel">Keep Kanvaz</button><button class="btn danger" data-f="next">Remove Kanvaz</button>';
   else if(k==='uninstall:Done')h='<span class="sp"></span><button class="btn" data-f="done">Close</button>';
-  else if(k==='first:Welcome')h='<button class="btn plain" data-act="help">'+ic('life-buoy')+'Help</button><span class="sp"></span><button class="btn line" data-f="skip">Skip</button><button class="btn" data-f="done">Start Kanvaz '+ic('arrow-right')+'</button>';
   footEl.innerHTML=h;
 }
-function sceneTo(v){S.scene=v;$$('#sceneSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===v)});segMove($('#sceneSeg'));S.keepData=true;build()}
 document.addEventListener('click',function(e){
-  var g=e.target.closest('[data-go]');if(g&&!e.target.closest('.bench')){sceneTo(g.getAttribute('data-go'));return}
   var f=e.target.closest('#foot [data-f]');
   if(f){var a=f.getAttribute('data-f');
     if(a==='next')go(S.page+1);
@@ -411,12 +383,11 @@ document.addEventListener('click',function(e){
     else if(a==='cancel'&&HOST){HOST.cancel()}
     else if(a==='cancel'){toast(S.scene==='uninstall'?'Nothing was removed.':'Setup closed. Nothing was changed.','circle-check');timers.push(setTimeout(build,1100))}
     else if(a==='done'&&HOST){if(S.scene==='uninstall')HOST.close();else HOST.finish({launch:!!S.o.launch})}
-    else if(a==='done'){toast(S.scene==='first'?'Your board opens here.':(S.scene==='launcher'||S.o.launch)?'Kanvaz opens here.':'Setup closes.','rocket');timers.push(setTimeout(function(){sceneTo(S.scene==='setup'?'launcher':S.scene)},1300))}
-    else if(a==='skip')toast('Skipped. Defaults used.')}
+}
   if(!e.target.closest('#menu')&&!e.target.closest('[data-act=help]'))$('#menu').classList.remove('open');
   var l=e.target.closest('[data-l]');if(l)openUrl(l.getAttribute('data-l'));
 });
-$('#menu').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;this.classList.remove('open');var m=b.getAttribute('data-m');if(URLS[m])openUrl(m);else toast('Opens the Doctor.','info')});
+$('#menu').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;this.classList.remove('open');var m=b.getAttribute('data-m');if(URLS[m])openUrl(m)});
 $('#xbtn').addEventListener('click',function(){if(HOST){HOST.close();return}toast('Close only asks a question if a step is running.')});
 $('#mbtn').addEventListener('click',function(){if(HOST)HOST.minimize()});
 if(HOST){document.addEventListener('mousedown',function(e){
@@ -429,20 +400,14 @@ function bind(i){
     var t=e.target.closest('[data-o]');
     if(t){var k=t.getAttribute('data-o'),v=t.getAttribute('aria-checked')!=='true';t.setAttribute('aria-checked',v);
       if(k==='delData'){S.keepData=!v;if(v)toast('Boards and settings will be deleted. This cannot be undone.','triangle-alert')}
-      else if(k==='checkUpd'||k==='sample')S[k]=v;else S.o[k]=v;
+      S.o[k]=v;
       if(k==='launch')renderFoot();return}
     var sc=e.target.closest('[data-scope]');if(sc){S.o.perUser=sc.getAttribute('data-scope')==='1';$$('[data-scope]').forEach(function(b){b.setAttribute('aria-pressed',b===sc)});upPath();if(!S.o.perUser)toast('All users will ask Windows for permission.','shield-alert');return}
     var th=e.target.closest('.thm');if(th){S.theme=th.getAttribute('data-th');$$('.thm').forEach(function(b){b.setAttribute('aria-pressed',b===th)});board.theme();return}
-    var vw=e.target.closest('[data-view]');
-    if(vw){S.rview=vw.getAttribute('data-view');$$('[data-view]').forEach(function(b){b.setAttribute('aria-pressed',b===vw)});var rc=$('#recs');rc.className=S.rview==='grid'?'rgrid':'';rc.style.borderTop=S.rview==='grid'?'0':'1px solid var(--line)';return}
     var ac=e.target.closest('[data-act]');if(!ac)return;var a=ac.getAttribute('data-act');
     if(a==='why')openUrl('why');
     if(a==='browse'&&HOST){HOST.browse(folder()).then(function(r){if(r){S.o.folder=r;S.o.folderEdited=true;upPath()}})}
     else if(a==='browse')toast('Opens the Windows folder picker.','folder-open');
-    if(a==='board')toast('Opens that board in Kanvaz.','rocket');
-    if(a==='fix')fixIt();
-    if(a==='tpl')toast('Creates a new board from this template.','layout-template');
-    if(a==='tpls')toast('Shows all 14 templates.','layout-template');
     if(a==='notes')openUrl('notes');
   });upPath();
 }
@@ -454,21 +419,7 @@ footEl.addEventListener('click',function(e){
   if(a==='issue')openUrl('issue');
   if(a==='copy')toast('Debug info copied. Nothing was sent.','copy');
   if(a==='mail'){$('#mailbox').classList.toggle('open');if($('#mailbox').classList.contains('open'))toast('Press Open in my email app to send it. Nothing is sent by this window.','mail')}
-  if(a==='run')runDoctor();
-  if(a==='upd')checkUpd();
 });
-function checkUpd(){var b=$('#updBtn'),u=$('#upd');b.disabled=true;b.innerHTML=ic('loader-circle')+'Checking';b.querySelector('.ic').style.animation='spin .8s linear infinite';
-  timers.push(setTimeout(function(){b.disabled=false;b.textContent='Check updates';u.innerHTML='You are up to date. Checked just now. <button class="tx" data-act="notes">What&rsquo;s new in 9.9.0</button>';toast('Kanvaz 9.9.0 is the latest version.','circle-check')},1500/S.speed))}
-function runDoctor(){
-  var b=$('#runBtn');b.disabled=true;b.textContent='Checking';var sc=$('#scan');sc.classList.remove('run');void sc.offsetWidth;sc.classList.add('run');board.dim(true);
-  CHECKS.forEach(function(c,i){var el=$('#c'+i);el.className='chk-row';var old=el.querySelector('.act');if(old)old.remove();
-    timers.push(setTimeout(function(){el.classList.add('run')},i*650/S.speed));
-    timers.push(setTimeout(function(){el.classList.remove('run');var warn=i===3&&!S.fixed;el.classList.add(warn?'warn':'ok');el.querySelector('.st').innerHTML=ic(warn?'triangle-alert':'check');
-      if(warn){var a=document.createElement('button');a.className='tx act';a.setAttribute('data-act','fix');a.textContent='Clean up';el.appendChild(a)}
-      if(i===CHECKS.length-1){b.disabled=false;b.textContent='Run checks again';board.dim(false);toast(S.fixed?'All checks passed.':'5 passed, 1 warning.',S.fixed?'circle-check':'triangle-alert')}},(i+1)*650/S.speed-120))});
-}
-function fixIt(){S.fixed=true;var el=$('#c3');el.className='chk-row ok';el.querySelector('.st').innerHTML=ic('check');el.querySelector('small').textContent='Clean. 14 MB freed';var a=el.querySelector('.act');if(a)a.remove();toast('Removed 3 old recovery files.','circle-check')}
-
 /* ---------- simulated install and uninstall ---------- */
 function runHost(rem){
   var st=rem?['Removing app files','Removing shortcuts','Cleaning registry keys','Clearing caches and temp'].concat(S.keepData?[]:['Deleting your boards and settings']):['Copying files','Adding shortcuts','Registering "Open with"','Finishing up'];
@@ -488,21 +439,7 @@ function runHost(rem){
     $('#foot').innerHTML='<button class="btn plain" data-act="issue">Report on GitHub</button><span class="sp"></span><button class="btn line" data-f="cancel">Close</button><button class="btn" data-f="retry">Try again</button>'};
   HOST.start({kind:rem?'uninstall':'install',options:{perUser:!!S.o.perUser,folder:folder(),startMenu:!!S.o.start,desktop:!!S.o.desktop,openWith:!!S.o.openWith,quietUpdates:!!S.o.autoUpdate},keepData:!!S.keepData});
 }
-function run(rem){
-  if(HOST){runHost(rem);return}
-  var st=rem?['Removing app files','Removing shortcuts','Cleaning registry keys','Clearing caches and temp'].concat(S.keepData?[]:['Deleting your boards and settings']):['Copying files','Adding shortcuts','Registering "Open with"','Finishing up'];
-  var t0=performance.now(),dur=(rem?5200:8400)/S.speed,pct=$('#pct'),bar=$('#bar'),stat=$('#stat'),mb=$('#mb'),eta=$('#eta');
-  function frame(now){
-    var p=Math.min(1,(now-t0)/dur),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
-    pct.textContent=Math.round(e*100);bar.style.width=(e*100)+'%';
-    stat.textContent=st[Math.min(st.length-1,Math.floor(e*st.length))];
-    mb.textContent=rem?Math.round(e*(SIZE+38))+' MB freed':Math.round(e*SIZE)+' of '+SIZE+' MB';
-    board.prog(e);
-    if(eta){var n=Math.max(1,Math.ceil(dur*(1-p)/1000));eta.textContent=p<1?'About '+n+(n===1?' second':' seconds')+' left (mock)':''}
-    if(p<1)raf=requestAnimationFrame(frame);
-    else timers.push(setTimeout(function(){go(S.page+1);if(rem)$('#doneTxt').textContent=S.keepData?'Your boards and settings were kept, so a reinstall picks up where you left off.':'Your boards and settings were deleted too.'},700))}
-  raf=requestAnimationFrame(frame);
-}
+function run(rem){runHost(rem)}
 
 /* ---------- the board: real Kanvaz cards that arrive, align, connect and get selected ---------- */
 var board=(function(){
@@ -517,10 +454,10 @@ var board=(function(){
     {x:997,y:633,w:288,h:119,cw:150,loose:{x:206,y:388,r:-3},al:{x:206,y:320},out:{x:70,y:130}}];
   defs.forEach(function(d){d.k=d.cw/d.w;d.ch=Math.round(d.h*d.k)});
   var els=[];
-  function light(){return S.scene==='first'?S.theme!=='dark':true}
+  function light(){return true}
   function paint(){var u=IMG[light()?'light':'dark'];
     els.forEach(function(e,i){var d=defs[i];e.inner.style.backgroundImage='url('+u+')';e.inner.style.backgroundSize=(SRC.w*d.k)+'px auto';e.inner.style.backgroundPosition=(-d.x*d.k)+'px '+(-d.y*d.k)+'px'});
-    stage.classList.toggle('lt',S.scene==='first'&&S.theme==='light')}
+    stage.classList.remove('lt')}
   function reset(){
     host.innerHTML='';els=[];
     defs.forEach(function(d,i){var c=document.createElement('div');c.className='cd';var inn=document.createElement('div');inn.className='cdi';inn.style.width=d.cw+'px';inn.style.height=d.ch+'px';c.appendChild(inn);host.appendChild(c);els.push({c:c,inner:inn});
@@ -529,8 +466,8 @@ var board=(function(){
   function ease(t){return t*t*(3-2*t)}
   function lerp(x,y,t){return x+(y-x)*t}
   function mode(k){key=k;
-    if(/setup:Install$/.test(k)||/first:/.test(k)||/setup:Installing/.test(k)){aT=0;wT=0;outT=0}
-    else if(/setup:Done|launcher|doctor|uninstall:Remove$|uninstall:Removing/.test(k)){aT=1;wT=1;outT=0}
+    if(/setup:Install$/.test(k)||/setup:Installing/.test(k)){aT=0;wT=0;outT=0}
+    else if(/setup:Done|uninstall:Remove$|uninstall:Removing/.test(k)){aT=1;wT=1;outT=0}
     else if(/uninstall:Done/.test(k)){aT=1;wT=0;outT=1}
     $('#mq').classList.toggle('on',/setup:Done/.test(k));
     paint()}
@@ -576,9 +513,6 @@ var board=(function(){
   st.addEventListener('pointerleave',function(){$('#mkt').style.opacity=$('#mkl').style.opacity=0});
 })();
 
-/* ---------- bench ---------- */
-seg('sceneSeg',function(v){S.scene=v;S.keepData=true;S.fixed=false;build()});
-seg('speedSeg',function(v){S.speed=+v});
 document.addEventListener('keydown',function(e){
   var t=e.target,tag=t&&t.tagName;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -588,11 +522,9 @@ document.addEventListener('keydown',function(e){
   else if(e.key==='Escape'){
     if($('#menu').classList.contains('open')){$('#menu').classList.remove('open');return}
     var c=$('#foot [data-f=cancel]')||$('#foot [data-f=skip]');if(c)c.click()}
-  else if(!HOST&&/^[1-5]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(tag)){
-    var w=['setup','launcher','doctor','uninstall','first'][+e.key-1];var b=$('#sceneSeg [data-v='+w+']');if(b)b.click()}
 });
+(function(){var v=$('#ver');if(v){if(HOST&&HOST.version)v.textContent='v'+HOST.version;else v.style.display='none'}})();
 build();
-window.addEventListener('load',function(){['sceneSeg','speedSeg'].forEach(function(i){segMove($('#'+i))})});
 })();
 </script>
 </body>

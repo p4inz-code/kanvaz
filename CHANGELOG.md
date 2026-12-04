@@ -4,6 +4,16 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.8.10] — 2026-12-04 — The setup window shows only real values
+
+### Fixed
+- **The Windows setup window no longer shows demo values.** The 9.8.9 setup window was built from the design preview, and some of its sample content shipped with it: the header read "v9.9.0", the install size was a fixed 312 MB, the footer said "182 GB free", the uninstall page listed "about 52" registry keys, "38 MB" of caches and "214 MB" of boards, and the problem email was pre-filled with an example Windows version and a Doctor result that did not exist. The window now reads its version and size from the installer it carries, shows nothing it did not measure, and the email only contains the setup version. The Open with line now says 38 file types, which is the real count (it said 35).
+- **The Doctor and Launcher screens inside setup are gone.** After install, the Done page offered "Open the Doctor" and "Open Launcher", which opened screens full of sample data. Both are removed, and so is the preview-only scene switcher. The real Kanvaz Doctor is planned as part of the app, not the installer.
+- **A check now keeps demo data out for good.** `npm run validate` fails if the setup page contains a hard-coded version, a mock size, a scene switcher or a file-type count that does not match the installer.
+
+### Improved
+- **The release build now audits the installer on a throwaway machine.** Before a Windows build can be published it installs silently, checks the shortcuts and Open with entries, checks that no file type's default app changed, reinstalls over itself with choices turned off and checks they stay off, uninstalls and checks nothing is left, installs into a folder with a space and an accented letter, and checks a damaged setup file is refused.
+
 ## [9.8.9] — 2026-12-04 — Crop, a new Windows setup window, and two drag and paste fixes
 
 ### Added

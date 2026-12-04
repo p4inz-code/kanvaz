@@ -470,6 +470,36 @@ if (fs.existsSync(path.join(__dirname, 'doctor-engine-test.js'))) {
   console.log('  (skipped — test/doctor-engine-test.js missing)');
 }
 
+/* 5n6a. Setup window shows only real values (no demo data may ship) */
+section('5n6a. Setup window content');
+(function() {
+  var ui = path.join(__dirname, '..', 'setup', 'ui');
+  var src = fs.readFileSync(path.join(ui, '_src.html'), 'utf8');
+  var built = fs.existsSync(path.join(ui, 'index.html')) ? fs.readFileSync(path.join(ui, 'index.html'), 'utf8') : '';
+  var banned = [
+    [/\d+\.\d+\.\d+/, 'a hard-coded version number'],
+    [/mock/i, 'the word mock'],
+    [/\(example\)/i, 'an example value'],
+    [/182 GB|214 MB|about 52/, 'a made-up size or count'],
+    [/sceneSeg|Open Launcher|Run the Doctor|Open the Doctor|Checked just now/, 'a demo-only scene or control'],
+    [/C:\\Users\\you\\/, 'a fake user folder']
+  ];
+  var bad1 = [];
+  for (var bi = 0; bi < banned.length; bi++) {
+    if (banned[bi][0].test(src)) bad1.push(banned[bi][1]);
+    if (built && banned[bi][0].test(built.replace(/data:[a-z\/+-]+;base64,[A-Za-z0-9+\/=]+/g, ''))) bad1.push(banned[bi][1] + ' (built page)');
+  }
+  if (!bad1.length) ok('the setup page has no demo data: no version, size, scene switcher or fake path in the source or the built page');
+  else bad('setup page still has: ' + bad1.join(', '));
+  var nsh = fs.readFileSync(path.join(__dirname, '..', 'build', 'installer.nsh'), 'utf8');
+  var types = (nsh.match(/^  !insertmacro KANVAZ_OPEN_WITH "/gm) || []).length;
+  if (src.indexOf(types + ' file types.') !== -1) ok('the "Open with" count on the setup page is the real one (' + types + ')');
+  else bad('the setup page claims a file-type count that does not match build/installer.nsh (' + types + ')');
+  var appRs = fs.readFileSync(path.join(__dirname, '..', 'setup', 'stub', 'src', 'app.rs'), 'utf8');
+  if (/installedMb/.test(appRs) && /KZ_APP_VERSION/.test(appRs) && /KZ_APP_VERSION/.test(fs.readFileSync(path.join(__dirname, '..', 'tools', 'wrap-setup.ps1'), 'utf8'))) ok('the window takes its version and size from the build and the attached installer');
+  else bad('the setup window no longer receives its real version and size');
+})();
+
 /* 5n6. Setup window logic (Rust): attached installer, silent NSIS command, folder rules, progress, window messages */
 section('5n6. Setup window logic');
 (function() {
