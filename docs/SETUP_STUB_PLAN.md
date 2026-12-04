@@ -3,6 +3,9 @@
 *Status: updated 2026-12-04. Steps 1 to 3 are built and checked. Steps 4 to 7 are not started.
 Plans are Q&A documents, so open questions are at the end.*
 
+Safety and self-reliance (what setup promises a computer, what is built, what is still to wire and
+test) is in `docs/SETUP_HARDENING_PLAN.md`.
+
 ## What we are building
 
 Route C from `docs/PART1_SETUP_UPDATES_DOCTOR_PLAN.md`: a rounded setup window that looks

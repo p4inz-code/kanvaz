@@ -5,5 +5,6 @@ pub mod args;
 pub mod ipc;
 pub mod payload;
 pub mod progress;
+pub mod safety;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -101,6 +101,32 @@ pub fn extract(exe: &Path, dest: &Path) -> Result<Footer, PayloadError> {
     Ok(footer)
 }
 
+/// Like `extract`, but returns a read-only handle that must be kept open until the installer
+/// has finished. While it is open, Windows refuses writes to the file, so it cannot be swapped
+/// for something else between the check and the run. The file is hashed again from that handle.
+#[cfg(windows)]
+pub fn extract_locked(exe: &Path, dest: &Path) -> Result<(Footer, File), PayloadError> {
+    use std::os::windows::fs::OpenOptionsExt;
+    let footer = extract(exe, dest)?;
+    let mut locked = std::fs::OpenOptions::new().read(true).share_mode(1 /* FILE_SHARE_READ only */).open(dest)?;
+    let mut hasher = Sha256::new();
+    let mut buf = vec![0u8; 1 << 20];
+    loop {
+        let n = locked.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    let digest: [u8; 32] = hasher.finalize().into();
+    if digest != footer.sha256 {
+        drop(locked);
+        let _ = std::fs::remove_file(dest);
+        return Err(PayloadError::HashMismatch);
+    }
+    Ok((footer, locked))
+}
+
 /// Builds the final setup program: the stub, then the installer, then the footer.
 pub fn pack(stub: &Path, installer: &Path, out: &Path, installed_bytes: u64) -> Result<Footer, PayloadError> {
     let mut payload = Vec::new();
@@ -189,6 +215,22 @@ mod tests {
         zero.extend_from_slice(&footer_bytes(&Footer { payload_len: 0, installed_bytes: 1, sha256: [0; 32] }));
         write(&p, &zero);
         assert_eq!(read_footer(&mut File::open(&p).unwrap()), Err(PayloadError::BadLength));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_locked_installer_cannot_be_changed_or_deleted_while_held() {
+        let d = tempdir().unwrap();
+        let (stub, inst, out, back) = (d.path().join("s"), d.path().join("i"), d.path().join("o"), d.path().join("b"));
+        write(&stub, b"STUB");
+        write(&inst, &vec![9u8; 4096]);
+        pack(&stub, &inst, &out, 1).unwrap();
+        let (_f, held) = extract_locked(&out, &back).unwrap();
+        assert!(std::fs::OpenOptions::new().write(true).open(&back).is_err(), "writing is refused while held");
+        assert!(std::fs::remove_file(&back).is_err(), "deleting is refused while held");
+        assert_eq!(std::fs::read(&back).unwrap(), vec![9u8; 4096], "reading still works, the installer must be able to run");
+        drop(held);
+        assert!(std::fs::remove_file(&back).is_ok(), "released once setup is done with it");
     }
 
     #[test]

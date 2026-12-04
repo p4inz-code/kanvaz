@@ -1184,6 +1184,7 @@ dependencies = [
  "sha2 0.10.9",
  "tao",
  "tempfile",
+ "windows-sys 0.61.2",
  "wry",
 ]
 

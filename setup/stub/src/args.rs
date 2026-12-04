@@ -185,6 +185,10 @@ pub fn describe_exit(code: Option<i32>) -> InstallResult {
         Some(1) => InstallResult::Cancelled,
         Some(2) => InstallResult::Failed("The installer stopped before it finished.".into()),
         Some(740) => InstallResult::Failed("Installing for all users needs administrator permission. Choose \"Just me\", or run setup as administrator.".into()),
+        Some(c) if c < 0 || (c as u32) >= 0xC000_0000 => InstallResult::Failed(format!(
+            "The installer crashed (code 0x{:08X}). Try again. If it keeps happening, run setup as administrator or report it.",
+            c as u32
+        )),
         Some(c) => InstallResult::Failed(format!("The installer stopped with code {}.", c)),
         None => InstallResult::Failed("The installer was closed before it finished.".into()),
     }
@@ -309,6 +313,10 @@ mod tests {
         }
         match describe_exit(Some(99)) {
             InstallResult::Failed(m) => assert!(m.contains("99")),
+            other => panic!("{:?}", other),
+        }
+        match describe_exit(Some(-1073740791)) {
+            InstallResult::Failed(m) => assert!(m.contains("crashed") && m.contains("0xC0000409"), "{}", m),
             other => panic!("{:?}", other),
         }
         assert!(matches!(describe_exit(None), InstallResult::Failed(_)));
