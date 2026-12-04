@@ -1,8 +1,24 @@
 # Crop tool: plan (issue #26)
 
-*Status: planned, not started. The crop decision is locked: it stays
-re-editable, and video is in scope after images and GIFs. Written 2026-12-02
-against 9.8.8. Nothing here is built yet.*
+*Status: images and GIFs built locally on 2026-12-03 and checked in live Electron
+passes the same day (dialog, handles, Enter and Esc, undo, save and reload,
+export, Reset size, a crop shared across two boards in both directions, the
+dialog in the light theme, and the issue 37 toolbar stacking). The crop decision
+is locked: it stays re-editable, and video is in scope after images and GIFs.
+Video is not built.*
+
+Known edge: the frame height is per board instance, so a shared card cropped on
+one board keeps its old frame height on the others. The crop applies there too, but
+the picture is fitted to the old frame until that instance is resized or reset.
+
+What exists: `src/crop-utils.js` (pure maths, tested by `test/crop-test.js`),
+`src/crop-dialog.js` and its CSS, the persistence field, the load check, rendering
+with `object-view-box`, Reset size, the resize ratio, the eyedropper, export, the
+right-click and Command Palette entries, and the guide, README and CHANGELOG text.
+What is left: a Properties row ("Crop 60% x 80%, Reset"), video, and the
+owner's review of the dialog's look,
+which follows the current app style and is not part of the redesign preview yet.
+No key is bound to Crop, because every key must be rebindable before 9.9.0.
 
 The request (issue 26, with the reporter's Krita video): a separate crop tool for
 images — drag the corners, press Enter to confirm — and, from issue 25, cropping

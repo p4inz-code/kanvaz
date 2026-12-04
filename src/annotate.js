@@ -770,12 +770,15 @@ var KanvazAnnotate = (function() {
     var boxW = box.width, boxH = box.height;
     if (!boxW || !boxH) return null;
 
-    var fit = (typeof KanvazCards !== 'undefined' && KanvazCards.getAll) ?
-      (KanvazCards.getAll()[cardId] || {}).objectFit : null;
-    var mode = fit === 'contain' ? Math.min : Math.max;
-    var scale = mode(boxW / naturalW, boxH / naturalH);
-    var drawW = naturalW * scale, drawH = naturalH * scale;
-    var offsetX = (boxW - drawW) / 2, offsetY = (boxH - drawH) / 2;
+    var cardData = (typeof KanvazCards !== 'undefined' && KanvazCards.getAll) ?
+      (KanvazCards.getAll()[cardId] || {}) : {};
+    var fit = cardData.objectFit || null;
+    /* Issue 26: a cropped card shows only part of the picture. fullDrawRect
+       places the WHOLE picture so the cropped region lands where object-fit
+       puts it; with no crop it is the plain cover/contain math. */
+    var rect = KanvazCropUtils.fullDrawRect(boxW, boxH, naturalW, naturalH, fit, cardData.crop);
+    var drawW = rect.w, drawH = rect.h;
+    var offsetX = rect.x, offsetY = rect.y;
 
     var tmp = document.createElement('canvas');
     tmp.width = boxW;

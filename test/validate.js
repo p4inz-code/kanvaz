@@ -391,6 +391,21 @@ if (fs.existsSync(path.join(__dirname, 'preview-quality-test.js'))) {
   console.log('  (skipped — test/preview-quality-test.js missing)');
 }
 
+/* 5n2. Crop tool maths (issue 26) — validation, view box, sizes, export source rectangle, drag clamps */
+section('5n2. Crop tool maths');
+if (fs.existsSync(path.join(__dirname, 'crop-test.js'))) {
+  try {
+    var cropOut = cp.execSync('node "' + path.join(__dirname, 'crop-test.js') + '"', { encoding: 'utf8', timeout: 30000 });
+    if (/crop-test: all passed/.test(cropOut)) ok('crop rectangles are validated, dropped when malformed, and every drag stays inside the picture');
+    else { bad('crop test failed'); console.log(cropOut); }
+  } catch (e) {
+    bad('crop test crashed');
+    console.log(e.stdout || e.message);
+  }
+} else {
+  console.log('  (skipped — test/crop-test.js missing)');
+}
+
 /* 5o. HDR/EXR previews — Radiance RGBE and OpenEXR (NONE/RLE) decoding, tone-mapping, downscale */
 section('5o. HDR/EXR previews');
 if (fs.existsSync(path.join(__dirname, 'hdr-preview-test.js'))) {

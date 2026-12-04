@@ -570,6 +570,20 @@
         });
       }
 
+      /* Image and GIF: non-destructive crop (issue 26) */
+      if (card.type === 'image' || card.type === 'gif') {
+        items.push({
+          label: 'Crop…',
+          action: function() { KanvazCropDialog.open(card.id); }
+        });
+        if (card.crop) {
+          items.push({
+            label: 'Reset crop',
+            action: function() { KanvazCards.setCrop(card.id, null); }
+          });
+        }
+      }
+
       /* Video-only: playback speed */
       if (card.type === 'video') {
         items.push({

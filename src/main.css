@@ -1247,6 +1247,11 @@ body.presentation-mode-active #side-panel {
 /* ── Canvas area ── */
 #canvas-container {
   position: relative;
+  /* Own stacking context: the Scratch stroke canvas inside uses z-index
+     100000, which otherwise competes at the page level and sits above
+     the revealed auto-hide toolbar (z-index 900), swallowing its clicks
+     while a drawing tool is armed. Issue 37. */
+  isolation: isolate;
   flex: 1;
   overflow: hidden;
   background: var(--color-canvas);
@@ -3995,3 +4000,103 @@ body.presentation-mode-active .card [contenteditable] {
 body.mood-lock-active #mood-lock-pos:not(:empty) {
   display: block;
 }
+
+/* ── Crop dialog (issue 26) ── */
+.crop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99996;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-overlay);
+}
+.crop-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-2);
+  border-radius: 12px;
+  padding: 18px 20px 16px;
+  box-shadow: 0 24px 64px var(--color-shadow);
+  max-width: calc(100vw - 40px);
+}
+.crop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.crop-title { font-size: 15px; font-weight: 600; color: var(--color-text); }
+.crop-readout { font-size: 12px; color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+.crop-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border-radius: 8px;
+  background: var(--color-canvas);
+}
+.crop-frame {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  background-color: rgba(128, 128, 140, 0.16);
+  background-image:
+    linear-gradient(45deg, rgba(128, 128, 140, 0.26) 25%, transparent 25%, transparent 75%, rgba(128, 128, 140, 0.26) 75%),
+    linear-gradient(45deg, rgba(128, 128, 140, 0.26) 25%, transparent 25%, transparent 75%, rgba(128, 128, 140, 0.26) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+.crop-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.crop-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid #fff;
+  /* The huge shadow dims everything outside the crop rectangle. */
+  box-shadow: 0 0 0 9999px rgba(8, 8, 12, 0.62);
+  cursor: move;
+}
+.crop-guide { position: absolute; background: rgba(255, 255, 255, 0.35); pointer-events: none; }
+.crop-guide-v1 { left: 33.333%; top: 0; bottom: 0; width: 1px; }
+.crop-guide-v2 { left: 66.666%; top: 0; bottom: 0; width: 1px; }
+.crop-guide-h1 { top: 33.333%; left: 0; right: 0; height: 1px; }
+.crop-guide-h2 { top: 66.666%; left: 0; right: 0; height: 1px; }
+.crop-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: #fff;
+  border: 2px solid var(--color-accent);
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+/* A larger invisible grab area around every handle. */
+.crop-handle::after { content: ''; position: absolute; inset: -8px; }
+.crop-handle-nw { left: 0; top: 0; cursor: nwse-resize; }
+.crop-handle-n  { left: 50%; top: 0; cursor: ns-resize; }
+.crop-handle-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.crop-handle-e  { left: 100%; top: 50%; cursor: ew-resize; }
+.crop-handle-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.crop-handle-s  { left: 50%; top: 100%; cursor: ns-resize; }
+.crop-handle-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.crop-handle-w  { left: 0; top: 50%; cursor: ew-resize; }
+.crop-hint { margin: 10px 0 12px; font-size: 11px; color: var(--color-text-3); }
+.crop-actions { display: flex; align-items: center; gap: 8px; }
+.crop-spacer { flex: 1; }
+.crop-btn {
+  padding: 6px 14px;
+  background: none;
+  border: 1px solid var(--color-border-2);
+  border-radius: 6px;
+  color: var(--color-text-2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+}
+.crop-btn:hover:not(:disabled) { background: var(--color-surface-3); color: var(--color-text); }
+.crop-btn:disabled { opacity: 0.45; cursor: default; }
+.crop-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.crop-btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-text-inv); font-weight: 600; }
+.crop-btn-primary:hover:not(:disabled) { background: var(--color-accent-dim); color: var(--color-text-inv); }

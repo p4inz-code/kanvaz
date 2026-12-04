@@ -4,6 +4,12 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+### Added
+- **Crop for image and GIF cards.** Right-click a picture and choose Crop…, or run Crop Selected Picture from the Command Palette. The whole picture opens with a crop box: drag a corner or an edge, drag inside to move it, drag outside to draw a new one. Enter applies, Esc cancels, Reset crop clears it. The crop is not baked into the picture: the card remembers four fractions of the natural size, so you can reopen Crop and pull an edge back out, and a shared card is cropped on every board it appears on. The card frame follows the crop. Reset size and resizing use the cropped proportions, the eyedropper samples the right pixel, and Export saves only the cropped part. Video cards are not cropped yet. Issue 26.
+
+### Fixed
+- **The auto-hide toolbar can be clicked while a drawing tool is armed.** With Auto-hide toolbar on and a Scratch Board tool such as the pen selected, the revealed toolbar showed but ignored clicks, because the drawing layer sat above it. The canvas now keeps its layers to itself, so the toolbar stays on top. Issue 37.
+
 ### Docs
 - **9.9.0 grew into the frame and settings release.** The owner locked both corner defaults (Round stays, new installs get Soft), the per-card override, adjust in both Cover and Fit, and Settings split into sections with personalization merged into Appearance. All of it stays local until the owner says push. **Planning is now a Q&A, and it uses Reference Engineering.** `docs/QNA_PLAN_2026-12-02.md` answers the questions the next release depends on, with the values written down as governing rules and the missing reference named exactly. The method lives in `.agents/skills/reference-engineering/SKILL.md`, built on the author's own `reference-engineering` and `3d-ref-skills` repositories (MIT).
 - **The release after 9.8.7 is planned.** `docs/RELEASE_9.9.0_PLAN.md` sets the card frame release: larger resize handles, a corner shape and border choice, and Canva-style adjust inside the frame, plus what each later release owns. The audit queue now records 9.8.7 as shipped and issues 24, 25 and 27 as closed.

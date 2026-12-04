@@ -33,11 +33,15 @@ var KanvazCardsExport = (function() {
       if (c.type === 'image' || c.type === 'gif') {
         var img = new Image();
         img.onload = function() {
+          /* Issue 26: export is the one place a crop becomes destructive. Only
+             the cropped source rectangle is drawn, so the exported file is
+             the cropped picture, not the whole picture squeezed into the card. */
+          var src = KanvazCropUtils.sourceRect(img.naturalWidth || c.naturalW || c.w, img.naturalHeight || c.naturalH || c.h, c.crop);
           var cv = document.createElement('canvas');
-          cv.width = Math.max(1, Math.round((img.naturalWidth || c.naturalW || c.w) * scale));
-          cv.height = Math.max(1, Math.round((img.naturalHeight || c.naturalH || c.h) * scale));
+          cv.width = Math.max(1, Math.round(src.sw * scale));
+          cv.height = Math.max(1, Math.round(src.sh * scale));
           var ctx = cv.getContext('2d');
-          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          ctx.drawImage(img, src.sx, src.sy, src.sw, src.sh, 0, 0, cv.width, cv.height);
           resolve(cv);
         };
         img.onerror = function() { reject(new Error('could not decode this card\'s image data')); };

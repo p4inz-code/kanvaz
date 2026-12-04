@@ -552,7 +552,10 @@ var KanvazCards = (function() {
       if (card.objectFit !== 'contain') {
         var mediaEl = el.querySelector('img');
         if (mediaEl && mediaEl.naturalWidth && mediaEl.naturalHeight) {
-          mediaAspect = mediaEl.naturalWidth / mediaEl.naturalHeight;
+          /* Issue 26: a cropped card scales by the CROPPED region's
+             proportions, not the whole picture's. */
+          var shownSize = KanvazCropUtils.croppedSize(mediaEl.naturalWidth, mediaEl.naturalHeight, card.crop);
+          mediaAspect = shownSize.w / shownSize.h;
         }
       }
     }
@@ -1735,11 +1738,12 @@ var KanvazCards = (function() {
     var img = document.createElement('img');
     img.src = card.dataUrl;
     img.style.cssText = 'display:block;width:100%;height:100%;object-fit:' + card.objectFit + ';pointer-events:none;filter:' + getFilterCss(card) + ';';
+    applyCropToImg(img, card);
 
     img.onload = function() {
       removeSkeleton(el);
       var meta = el.querySelector('.card-bar-meta');
-      if (meta) meta.textContent = 'Image · ' + img.naturalWidth + ' × ' + img.naturalHeight;
+      if (meta) meta.textContent = 'Image · ' + cropMetaSize(img, card);
     };
     img.onerror = function() {
       removeSkeleton(el);
@@ -2156,6 +2160,66 @@ var KanvazCards = (function() {
     emitCardEvent('cardUpdate', card);
   }
 
+  /* ── Crop (issue 26) ──
+     Non-destructive: card.crop is four fractions of the picture's natural
+     size. The picture is never touched. object-view-box crops the source
+     before object-fit runs, so Cover and Contain both keep working. */
+  function applyCropToImg(img, card) {
+    if (!img) return;
+    img.style.objectViewBox = KanvazCropUtils.viewBoxCss(card.crop);
+  }
+
+  /* "1024 × 768" for the card bar, with the cropped size and a note when the
+     card is cropped. */
+  function cropMetaSize(img, card) {
+    var label = KanvazCropUtils.sizeLabel(img.naturalWidth, img.naturalHeight, card.crop);
+    return card.crop ? label + ' (cropped)' : label;
+  }
+
+  function getCrop(id) {
+    var card = cards[id];
+    return card && card.crop ? { x: card.crop.x, y: card.crop.y, w: card.crop.w, h: card.crop.h } : null;
+  }
+
+  /* Height the card needs so the cropped region fills its frame at the card's
+     current width. GIF cards keep their 24px bar below the picture. */
+  function frameHeightFor(card, natW, natH, crop) {
+    var size = KanvazCropUtils.croppedSize(natW, natH, crop);
+    var bar = (card.type === 'gif') ? 24 : 0;
+    return Math.max(40, Math.round(card.w * size.h / size.w) + bar);
+  }
+
+  /* Sets, changes or clears (null) a card's crop. The frame follows the crop
+     so the cropped picture fills it; Cover and Contain still apply. One undo
+     step. Returns true when something changed. */
+  function setCrop(id, crop) {
+    var card = cards[id];
+    if (!card || (card.type !== 'image' && card.type !== 'gif')) return false;
+    var next = KanvazCropUtils.sanitize(crop);
+    /* null clears the crop. So does a crop of the whole picture. Anything
+       else that fails validation is refused and leaves the card alone. */
+    if (crop != null && next === null && !KanvazCropUtils.isWholePicture(crop)) return false;
+    var prev = card.crop || null;
+    if (JSON.stringify(prev) === JSON.stringify(next)) return false;
+    card.crop = next;
+    var el = document.getElementById(id);
+    var img = el ? el.querySelector('img') : null;
+    applyCropToImg(img, card);
+    var natW = (img && img.naturalWidth) || card.naturalW || 0;
+    var natH = (img && img.naturalHeight) || card.naturalH || 0;
+    if (natW && natH) {
+      card.h = frameHeightFor(card, natW, natH, next);
+      if (el) el.style.height = card.h + 'px';
+      if (typeof KanvazAnnotate !== 'undefined') KanvazAnnotate.resize(id, Math.round(card.w), Math.round(card.h));
+      var meta = el ? el.querySelector('.card-bar-meta') : null;
+      if (meta && img) meta.textContent = (card.type === 'gif' ? 'GIF · ' : 'Image · ') + cropMetaSize(img, card);
+    }
+    KanvazApp.markDirty();
+    KanvazHistory.push();
+    emitCardEvent('cardUpdate', card);
+    return true;
+  }
+
   /* ── GIF card ── */
 
   function buildGifCard(el, card) {
@@ -2166,6 +2230,7 @@ var KanvazCards = (function() {
     var img = document.createElement('img');
     img.src = card.dataUrl;
     img.style.cssText = 'display:block;width:100%;height:calc(100% - 24px);object-fit:cover;cursor:pointer;filter:' + getFilterCss(card) + ';';
+    applyCropToImg(img, card);
     img.title = 'Click to pause / resume';
     img._origSrc = card.dataUrl;
     img._paused = false;
@@ -2178,7 +2243,7 @@ var KanvazCards = (function() {
          that's what's shown here rather than fabricating a duration
          field with no real data behind it. */
       var meta = el.querySelector('.card-bar-meta');
-      if (meta) meta.textContent = 'GIF · ' + img.naturalWidth + ' × ' + img.naturalHeight;
+      if (meta) meta.textContent = 'GIF · ' + cropMetaSize(img, card);
     };
     img.onerror = function() {
       removeSkeleton(el);
@@ -6246,6 +6311,10 @@ var KanvazCards = (function() {
          per-card field is added. */
       objectFit:    c.objectFit    || null,
       playbackRate: c.playbackRate || null,
+      /* Issue 26 — non-destructive crop, fractions of the picture's natural
+         size ({x,y,w,h}). Content, not instance: a shared card is cropped on
+         every board it appears on. */
+      crop:         c.crop         || null,
       audioLoop:    c.audioLoop    || false,
       colorFormat:  c.colorFormat  || null,
       muted:        c.muted        !== undefined ? c.muted : null,
@@ -6449,6 +6518,9 @@ var KanvazCards = (function() {
         }
         if (c.objectFit != null && ['cover', 'contain', 'fill', 'none', 'scale-down'].indexOf(c.objectFit) === -1) c.objectFit = null;
 
+        /* crop is written into a style string too, so it is validated as four
+           finite fractions inside the picture or dropped, never repaired. */
+        c.crop = (c.crop != null && typeof KanvazCropUtils !== 'undefined') ? KanvazCropUtils.sanitize(c.crop) : null;
         /* v3 field defaults — ensures v2.x files load cleanly */
         if (!c.tags)        c.tags        = [];
         if (!c.properties)  c.properties  = {};
@@ -7214,9 +7286,12 @@ var KanvazCards = (function() {
   function resetSize(id) {
     var card = cards[id];
     if (!card) return;
-    var w = Math.min(card.naturalW || card.w, KanvazMedia.MAX_DROP_WIDTH);
-    var ratio = w / (card.naturalW || card.w);
-    var h = Math.round((card.naturalH || card.h) * ratio);
+    /* Issue 26: Reset size starts from the CROPPED pixel size, so it never
+       quietly un-crops the card. */
+    var nat = KanvazCropUtils.croppedSize(card.naturalW || card.w, card.naturalH || card.h, card.crop);
+    var w = Math.min(nat.w, KanvazMedia.MAX_DROP_WIDTH);
+    var ratio = w / nat.w;
+    var h = Math.round(nat.h * ratio);
     card.w = w;
     card.h = h;
     var el = document.getElementById(id);
@@ -7595,6 +7670,8 @@ var KanvazCards = (function() {
     toggleObjectFit:   toggleObjectFit,
     setAdjustment:     setAdjustment,
     setTextFontSize:   setTextFontSize,
+    setCrop:           setCrop,
+    getCrop:           getCrop,
     setTextColor:      setTextColor,
     showSpeedPicker:   showSpeedPicker,
     refreshAnnotationDot: refreshAnnotationDot,

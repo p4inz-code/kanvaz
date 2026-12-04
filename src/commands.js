@@ -195,6 +195,20 @@ var KanvazCommands = (function() {
       label: 'Zoom to Selection',
       run: function() { if (typeof KanvazCanvas !== 'undefined') KanvazCanvas.zoomToSelection(); }
     });
+    /* Issue 26. No key binding on purpose: every key must be rebindable
+       before 9.9.0, so a new fixed key waits for the keymap registry. */
+    registerCommand('core.cropSelected', {
+      label: 'Crop Selected Picture',
+      run: function() {
+        var sel = typeof KanvazCards !== 'undefined' ? KanvazCards.getSelected() : null;
+        var card = sel ? KanvazCards.getCard(sel) : null;
+        if (!card || (card.type !== 'image' && card.type !== 'gif')) {
+          if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Select a picture or GIF first');
+          return;
+        }
+        if (typeof KanvazCropDialog !== 'undefined') KanvazCropDialog.open(sel);
+      }
+    });
     registerCommand('core.toggleMapView', {
       label: 'Toggle Map View', shortcut: 'M',
       /* Bug fix (9.5.0): same Scratch-overlay-left-on-top issue fixed for

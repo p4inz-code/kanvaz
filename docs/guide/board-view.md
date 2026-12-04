@@ -33,6 +33,23 @@ recognizes:
 | URL | A link-out reference card |
 | File | A reference to a file Kanvaz can't preview inline (still tracked, still linkable) |
 
+## Cropping a picture
+
+Right-click an image or GIF card and choose **Crop…**. The whole picture
+opens with a crop box on top. Drag a corner or an edge to resize the box,
+drag inside it to move it, or drag outside it to draw a new one. Press
+`Enter` to apply or `Esc` to cancel. **Reset crop** in the dialog puts the
+box back to the whole picture.
+
+A crop never changes your file. Kanvaz remembers the box as four fractions
+of the picture, so you can open Crop again later and pull an edge back out.
+The card follows the crop, so the cropped picture fills the frame. Export
+is the one place the crop is applied for real: an exported PNG, JPEG, WEBP
+or BMP contains only the cropped part.
+
+You can also run **Crop Selected Picture** from the Command Palette
+(`Ctrl+K`). Video cards cannot be cropped yet.
+
 ## Getting cards onto the board
 
 See [Import & Export](import-export.html) for every path in detail
