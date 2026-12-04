@@ -406,6 +406,51 @@ if (fs.existsSync(path.join(__dirname, 'crop-test.js'))) {
   console.log('  (skipped — test/crop-test.js missing)');
 }
 
+/* 5n3. Keymap engine (issue 31) */
+section('5n3. Keymap engine (issue 31)');
+if (fs.existsSync(path.join(__dirname, 'keymap-test.js'))) {
+  try {
+    var out_5n3 = cp.execSync('node "' + path.join(__dirname, 'keymap-test.js') + '"', { encoding: 'utf8', timeout: 60000 });
+    if (/keymap-test: all passed/.test(out_5n3)) ok('default keys are unique per scope, Caps Lock and Shift punctuation match, conflicts are refused, rebind and reset work, the text guard wins');
+    else { bad('keymap-test.js failed'); console.log(out_5n3); }
+  } catch (e) {
+    bad('keymap-test.js crashed');
+    console.log(e.stdout || e.message);
+  }
+} else {
+  console.log('  (skipped — test/keymap-test.js missing)');
+}
+
+/* 5n4. Update manifest and state machine */
+section('5n4. Update manifest and state machine');
+if (fs.existsSync(path.join(__dirname, 'update-model-test.js'))) {
+  try {
+    var out_5n4 = cp.execSync('node "' + path.join(__dirname, 'update-model-test.js') + '"', { encoding: 'utf8', timeout: 60000 });
+    if (/update-model-test: all passed/.test(out_5n4)) ok('update.json is strictly validated, versions compare correctly, an update cannot start without a safety snapshot');
+    else { bad('update-model-test.js failed'); console.log(out_5n4); }
+  } catch (e) {
+    bad('update-model-test.js crashed');
+    console.log(e.stdout || e.message);
+  }
+} else {
+  console.log('  (skipped — test/update-model-test.js missing)');
+}
+
+/* 5n5. Doctor engine */
+section('5n5. Doctor engine');
+if (fs.existsSync(path.join(__dirname, 'doctor-engine-test.js'))) {
+  try {
+    var out_5n5 = cp.execSync('node "' + path.join(__dirname, 'doctor-engine-test.js') + '"', { encoding: 'utf8', timeout: 60000 });
+    if (/doctor-engine-test: all passed/.test(out_5n5)) ok('Doctor checks run, repairs stay inside their folder, autosave and boards are never deleted, reports hide personal paths');
+    else { bad('doctor-engine-test.js failed'); console.log(out_5n5); }
+  } catch (e) {
+    bad('doctor-engine-test.js crashed');
+    console.log(e.stdout || e.message);
+  }
+} else {
+  console.log('  (skipped — test/doctor-engine-test.js missing)');
+}
+
 /* 5o. HDR/EXR previews — Radiance RGBE and OpenEXR (NONE/RLE) decoding, tone-mapping, downscale */
 section('5o. HDR/EXR previews');
 if (fs.existsSync(path.join(__dirname, 'hdr-preview-test.js'))) {
