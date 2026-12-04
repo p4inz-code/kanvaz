@@ -39,8 +39,11 @@ $main = Join-Path $Dist "Kanvaz-Setup-$Version.exe"
 Copy-Item $nsis $classic -Force
 
 Write-Host '--- attach the installer'
-& $stub --pack $stub $classic $main $installed
-if ($LASTEXITCODE -ne 0) { Fail 'pack failed' }
+# The setup program is a windowed program, so the call operator would not wait for it.
+$pk = Start-Process -FilePath $stub -ArgumentList @('--pack', "`"$stub`"", "`"$((Resolve-Path $classic).Path)`"", "`"$((Join-Path (Resolve-Path $Dist).Path (Split-Path $main -Leaf)))`"", "$installed") -Wait -PassThru
+if ($pk.ExitCode -ne 0) { Fail "pack failed with exit code $($pk.ExitCode)" }
+if (-not (Test-Path $main)) { Fail 'pack made no file' }
+Write-Host ('packed: {0:N0} bytes' -f (Get-Item $main).Length)
 Remove-Item $nsis -Force
 $nsisMap = "$nsis.blockmap"
 if (Test-Path $nsisMap) { Remove-Item $nsisMap -Force }
