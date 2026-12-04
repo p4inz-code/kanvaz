@@ -3,6 +3,56 @@
 ; Source of truth: src/openable-types.js (see that file's and this script's own
 ; header comments for why this exists as a separate, default-handler-safe path).
 
+!ifndef BUILD_UNINSTALLER
+Var kzDesktop
+Var kzStartMenu
+Var kzAssoc
+Var kzQuiet
+
+; In: $R0 = flag text such as "/DESKTOP=". Out: $R1 = the one character after it, or "" when absent.
+Function kzFlag
+  Push $R2
+  Push $R3
+  Push $R4
+  Push $R5
+  StrCpy $R1 ""
+  StrLen $R2 $R0
+  StrLen $R3 $CMDLINE
+  StrCpy $R4 0
+  kzFlagLoop:
+    IntCmp $R4 $R3 kzFlagDone kzFlagDone
+    StrCpy $R5 $CMDLINE $R2 $R4
+    StrCmp $R5 $R0 kzFlagFound
+    IntOp $R4 $R4 + 1
+    Goto kzFlagLoop
+  kzFlagFound:
+    IntOp $R4 $R4 + $R2
+    StrCpy $R1 $CMDLINE 1 $R4
+  kzFlagDone:
+  Pop $R5
+  Pop $R4
+  Pop $R3
+  Pop $R2
+FunctionEnd
+!endif
+
+!macro KANVAZ_FLAG NAME TARGET DEFAULT
+  StrCpy $R0 "/${NAME}="
+  Call kzFlag
+  ${If} $R1 == ""
+    ReadRegStr ${TARGET} SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" "Opt${NAME}"
+    ${If} ${TARGET} == ""
+      StrCpy ${TARGET} "${DEFAULT}"
+    ${EndIf}
+  ${Else}
+    ${If} $R1 != "0"
+      StrCpy $R1 "1"
+    ${EndIf}
+    StrCpy ${TARGET} $R1
+    WriteRegStr SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" "Opt${NAME}" ${TARGET}
+  ${EndIf}
+!macroend
+
 !macro KANVAZ_OPEN_WITH EXT PROGID DESCRIPTION
   WriteRegStr SHELL_CONTEXT "Software\Classes\${PROGID}" "" "${DESCRIPTION}"
   WriteRegStr SHELL_CONTEXT "Software\Classes\${PROGID}\DefaultIcon" "" "$appExe,0"
@@ -16,6 +66,20 @@
 !macroend
 
 !macro customInstall
+  !insertmacro KANVAZ_FLAG "DESKTOP" $kzDesktop "1"
+  !insertmacro KANVAZ_FLAG "STARTMENU" $kzStartMenu "1"
+  !insertmacro KANVAZ_FLAG "ASSOC" $kzAssoc "1"
+  !insertmacro KANVAZ_FLAG "QUIET" $kzQuiet "0"
+  ${If} $kzDesktop == "0"
+    Delete "$newDesktopLink"
+  ${EndIf}
+  ${If} $kzStartMenu == "0"
+    Delete "$newStartMenuLink"
+    !ifdef MENU_FILENAME
+      RMDir "$SMPROGRAMS\${MENU_FILENAME}"
+    !endif
+  ${EndIf}
+  ${If} $kzAssoc != "0"
   !insertmacro KANVAZ_OPEN_WITH "ai" "Kanvaz.Adobe" "Adobe File (opens as a card on a Kanvaz board)"
   !insertmacro KANVAZ_OPEN_WITH "indd" "Kanvaz.Adobe" "Adobe File (opens as a card on a Kanvaz board)"
   !insertmacro KANVAZ_OPEN_WITH "indt" "Kanvaz.Adobe" "Adobe File (opens as a card on a Kanvaz board)"
@@ -54,6 +118,7 @@
   !insertmacro KANVAZ_OPEN_WITH "mov" "Kanvaz.Video" "Video (opens as a card on a Kanvaz board)"
   !insertmacro KANVAZ_OPEN_WITH "mp4" "Kanvaz.Video" "Video (opens as a card on a Kanvaz board)"
   !insertmacro KANVAZ_OPEN_WITH "webm" "Kanvaz.Video" "Video (opens as a card on a Kanvaz board)"
+  ${EndIf}
 !macroend
 
 !macro customUnInstall

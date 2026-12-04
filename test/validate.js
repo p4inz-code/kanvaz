@@ -451,6 +451,23 @@ if (fs.existsSync(path.join(__dirname, 'doctor-engine-test.js'))) {
   console.log('  (skipped — test/doctor-engine-test.js missing)');
 }
 
+/* 5n6. Setup window logic (Rust): attached installer, silent NSIS command, folder rules, progress, window messages */
+section('5n6. Setup window logic');
+(function() {
+  var haveCargo = false;
+  try { cp.execSync('cargo --version', { stdio: 'ignore' }); haveCargo = true; } catch (e) { /* not installed */ }
+  if (!haveCargo) { console.log('  (skipped — cargo is not installed)'); return; }
+  try {
+    var rustOut = cp.execSync('cargo test --no-default-features --lib --manifest-path "' + path.join(__dirname, '..', 'setup', 'stub', 'Cargo.toml') + '"', { encoding: 'utf8', timeout: 600000, stdio: ['ignore', 'pipe', 'ignore'] });
+    var m = /test result: ok\. (\d+) passed; 0 failed/.exec(rustOut);
+    if (m) ok(m[1] + ' Rust tests pass: a damaged installer is refused, /D= is last and unquoted, bad folders are refused, progress never goes backwards, only our own links open');
+    else { bad('setup window Rust tests did not report a clean pass'); console.log(rustOut.slice(-800)); }
+  } catch (e) {
+    bad('setup window Rust tests failed');
+    console.log(((e.stdout || '') + '').slice(-1500) || e.message);
+  }
+})();
+
 /* 5o. HDR/EXR previews — Radiance RGBE and OpenEXR (NONE/RLE) decoding, tone-mapping, downscale */
 section('5o. HDR/EXR previews');
 if (fs.existsSync(path.join(__dirname, 'hdr-preview-test.js'))) {

@@ -1,0 +1,6 @@
+Third-party files inside the setup window (built into index.html)
+
+Icons (assets/icons): Lucide, ISC licence. https://lucide.dev
+Fonts (assets/fonts): Familjen Grotesk and IBM Plex Mono, SIL Open Font Licence 1.1.
+  https://fonts.google.com/specimen/Familjen+Grotesk  https://github.com/IBM/plex
+Logo, screenshots and the card GIF come from this repository's own assets/ folder (MIT).

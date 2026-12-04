@@ -1,0 +1,31 @@
+[package]
+name = "kanvaz-setup"
+version = "0.1.0"
+edition = "2021"
+description = "The Kanvaz setup window: a small native stub that shows the designed setup UI and runs the attached NSIS installer silently."
+license = "MIT"
+publish = false
+
+[features]
+# The window needs a GUI toolkit. The logic does not, so `cargo test --no-default-features` is fast.
+default = ["gui"]
+gui = ["dep:wry", "dep:tao", "dep:rfd", "dep:open"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+wry = { version = "0.58", optional = true }
+tao = { version = "0.38", optional = true }
+rfd = { version = "0.18", optional = true }
+open = { version = "5", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

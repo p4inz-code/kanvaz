@@ -54,6 +54,62 @@ function generate() {
   lines.push('; Source of truth: src/openable-types.js (see that file\'s and this script\'s own');
   lines.push('; header comments for why this exists as a separate, default-handler-safe path).');
   lines.push('');
+  /* Choices from the Kanvaz setup window (or any command line):
+       /DESKTOP=0|1  /STARTMENU=0|1  /ASSOC=0|1  /QUIET=0|1
+     An absent flag keeps the previous choice (read back from the install's own registry
+     key) or the default, so a silent update from the app never undoes what the person
+     picked in setup. A plain double-click of the NSIS installer sends no flags and
+     behaves exactly as before. */
+  lines.push('!ifndef BUILD_UNINSTALLER');
+  lines.push('Var kzDesktop');
+  lines.push('Var kzStartMenu');
+  lines.push('Var kzAssoc');
+  lines.push('Var kzQuiet');
+  lines.push('');
+  lines.push('; In: $R0 = flag text such as "/DESKTOP=". Out: $R1 = the one character after it, or "" when absent.');
+  lines.push('Function kzFlag');
+  lines.push('  Push $R2');
+  lines.push('  Push $R3');
+  lines.push('  Push $R4');
+  lines.push('  Push $R5');
+  lines.push('  StrCpy $R1 ""');
+  lines.push('  StrLen $R2 $R0');
+  lines.push('  StrLen $R3 $CMDLINE');
+  lines.push('  StrCpy $R4 0');
+  lines.push('  kzFlagLoop:');
+  lines.push('    IntCmp $R4 $R3 kzFlagDone kzFlagDone');
+  lines.push('    StrCpy $R5 $CMDLINE $R2 $R4');
+  lines.push('    StrCmp $R5 $R0 kzFlagFound');
+  lines.push('    IntOp $R4 $R4 + 1');
+  lines.push('    Goto kzFlagLoop');
+  lines.push('  kzFlagFound:');
+  lines.push('    IntOp $R4 $R4 + $R2');
+  lines.push('    StrCpy $R1 $CMDLINE 1 $R4');
+  lines.push('  kzFlagDone:');
+  lines.push('  Pop $R5');
+  lines.push('  Pop $R4');
+  lines.push('  Pop $R3');
+  lines.push('  Pop $R2');
+  lines.push('FunctionEnd');
+  lines.push('!endif');
+  lines.push('');
+  lines.push('!macro KANVAZ_FLAG NAME TARGET DEFAULT');
+  lines.push('  StrCpy $R0 "/${NAME}="');
+  lines.push('  Call kzFlag');
+  lines.push('  ${If} $R1 == ""');
+  lines.push('    ReadRegStr ${TARGET} SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" "Opt${NAME}"');
+  lines.push('    ${If} ${TARGET} == ""');
+  lines.push('      StrCpy ${TARGET} "${DEFAULT}"');
+  lines.push('    ${EndIf}');
+  lines.push('  ${Else}');
+  lines.push('    ${If} $R1 != "0"');
+  lines.push('      StrCpy $R1 "1"');
+  lines.push('    ${EndIf}');
+  lines.push('    StrCpy ${TARGET} $R1');
+  lines.push('    WriteRegStr SHELL_CONTEXT "${INSTALL_REGISTRY_KEY}" "Opt${NAME}" ${TARGET}');
+  lines.push('  ${EndIf}');
+  lines.push('!macroend');
+  lines.push('');
   lines.push('!macro KANVAZ_OPEN_WITH EXT PROGID DESCRIPTION');
   lines.push('  WriteRegStr SHELL_CONTEXT "Software\\Classes\\${PROGID}" "" "${DESCRIPTION}"');
   lines.push('  WriteRegStr SHELL_CONTEXT "Software\\Classes\\${PROGID}\\DefaultIcon" "" "$appExe,0"');
@@ -68,7 +124,23 @@ function generate() {
   lines.push('');
 
   var groupKeys = Object.keys(openable.GROUPS).sort();   /* stable order -> stable diffs */
-  var installLines = ['!macro customInstall'];
+  var installLines = [
+    '!macro customInstall',
+    '  !insertmacro KANVAZ_FLAG "DESKTOP" $kzDesktop "1"',
+    '  !insertmacro KANVAZ_FLAG "STARTMENU" $kzStartMenu "1"',
+    '  !insertmacro KANVAZ_FLAG "ASSOC" $kzAssoc "1"',
+    '  !insertmacro KANVAZ_FLAG "QUIET" $kzQuiet "0"',
+    '  ${If} $kzDesktop == "0"',
+    '    Delete "$newDesktopLink"',
+    '  ${EndIf}',
+    '  ${If} $kzStartMenu == "0"',
+    '    Delete "$newStartMenuLink"',
+    '    !ifdef MENU_FILENAME',
+    '      RMDir "$SMPROGRAMS\\${MENU_FILENAME}"',
+    '    !endif',
+    '  ${EndIf}',
+    '  ${If} $kzAssoc != "0"'
+  ];
   /* electron-builder's own built-in APP_UNASSOCIATE (used for .kanvaz, the
      one real fileAssociations entry) only removes the OpenWithProgids entry
      and the ProgID key — verified live (install, inspect the registry,
@@ -89,6 +161,7 @@ function generate() {
       uninstallLines.push('  !insertmacro KANVAZ_OPEN_WITH_REMOVE "' + exts[ei] + '" "' + id + '"');
     }
   }
+  installLines.push('  ${EndIf}');
   installLines.push('!macroend');
   uninstallLines.push('!macroend');
 
