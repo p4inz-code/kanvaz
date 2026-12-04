@@ -5,8 +5,8 @@ name: Beta build
 # as a release on this repo. Run it from the Actions tab on Fridays:
 #   Actions, Beta build, Run workflow, version like 9.9.0-beta.1.
 # Needs one secret on this repo: BETA_REPO_TOKEN, a fine-grained token that can write
-# Contents on kanvaz-beta and nothing else. See docs/BETA_PROGRAM.md. Stray spaces and
-# line breaks from pasting the token are removed before use.
+# Contents on kanvaz-beta and nothing else. See docs/BETA_PROGRAM.md. Anything extra from
+# pasting (spaces, line breaks, terminal escape codes) is dropped: only the token is used.
 on:
   workflow_dispatch:
     inputs:
@@ -35,7 +35,7 @@ jobs:
           if ! [[ "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+-(beta|rc)\.[0-9]+$ ]]; then
             echo "Version must look like 9.9.0-beta.1 (got '${{ inputs.version }}')"; exit 1
           fi
-          export GH_TOKEN="$(printf '%s' "$GH_TOKEN" | tr -d '[:space:]')"
+          export GH_TOKEN="$(printf '%s' "$GH_TOKEN" | grep -oE 'github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9]+' | head -n 1)"
           if [ -z "$GH_TOKEN" ]; then
             echo "The BETA_REPO_TOKEN secret is missing. See docs/BETA_PROGRAM.md."; exit 1
           fi
@@ -45,7 +45,7 @@ jobs:
       - name: Create or reuse the pre-release
         shell: bash
         run: |
-          export GH_TOKEN="$(printf '%s' "$GH_TOKEN" | tr -d '[:space:]')"
+          export GH_TOKEN="$(printf '%s' "$GH_TOKEN" | grep -oE 'github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9]+' | head -n 1)"
           tag="v${{ inputs.version }}"
           if gh release view "$tag" --repo "$BETA_REPO" >/dev/null 2>&1; then
             echo "Release $tag already exists, files will be replaced."
@@ -112,7 +112,7 @@ jobs:
             if command -v sha256sum >/dev/null 2>&1; then sha256sum "$f" >> "$out"; else shasum -a 256 "$f" >> "$out"; fi
           done
           cat "$out"
-          export GH_TOKEN="$(printf '%s' "$GH_TOKEN" | tr -d '[:space:]')"
+          export GH_TOKEN="$(printf '%s' "$GH_TOKEN" | grep -oE 'github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9]+' | head -n 1)"
           gh release upload "v${{ inputs.version }}" "${renamed[@]}" "$out" --repo "$BETA_REPO" --clobber
         env:
           GH_TOKEN: ${{ secrets.BETA_REPO_TOKEN }}
