@@ -427,6 +427,21 @@ section('5n3d. Trackpad scroll gesture and PDF export');
   } catch (e) { bad(name + ' crashed'); console.log(e.stdout || e.message); }
 });
 
+/* 5n3e. Every Settings row is findable by search */
+section('5n3e. Settings search covers every row');
+(function() {
+  var ui = fs.readFileSync(path.join(SRC, 'ui.js'), 'utf8');
+  var start = ui.indexOf('var rows = [');
+  var rowsBlock = ui.slice(start, ui.indexOf('    ];', start));
+  var labels = [], re = /label: '([^']+)'/g, m;
+  while ((m = re.exec(rowsBlock)) !== null) labels.push(m[1]);
+  var idxStart = ui.indexOf('var SETTINGS_SEARCH_INDEX = [');
+  var idxBlock = ui.slice(idxStart, ui.indexOf('];', idxStart));
+  var missing = labels.filter(function(l) { return idxBlock.indexOf("'" + l + "'") === -1; });
+  if (labels.length > 15 && !missing.length) ok('all ' + labels.length + ' Settings rows are in the search index');
+  else bad('Settings rows missing from the search index: ' + missing.join('; '));
+})();
+
 /* 5n3c. Installer flag reader (found by the CI smoke test: it never read a flag) */
 section('5n3c. Installer flag reader');
 (function() {

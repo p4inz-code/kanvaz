@@ -700,6 +700,7 @@ var KanvazUI_Extended = (function() {
   var SETTINGS_SEARCH_INDEX = [
     'Theme', 'Show minimap', 'Grid lines', 'Grid style', 'Card shadows', 'Animations',
     'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture',
+    'Hide title & border on image cards', 'Default preview quality (3D, PDF, Adobe files)', 'Ctrl+left-drag zooms (tablets without a wheel)',
     'Show Home Screen on startup', 'Confirm before delete',
     'Left-drag empty canvas to pan', 'Auto-hide toolbar (hover top edge to reveal)',
     'Double-click canvas creates note', 'Snap to grid (move & resize)', 'Snap increment',
@@ -775,7 +776,7 @@ var KanvazUI_Extended = (function() {
      flat section fragments (two of which were single-setting orphans:
      "Window" had only alwaysOnTop, "Smart Search" had only its enable
      toggle) into docs/SETTINGS_UX_PLAN.md's structure: Appearance /
-     General / Canvas & Input / Files & Search, plus Plugins (kept
+     Appearance / Canvas & Input / Files and boards, plus Plugins (kept
      top-level — regular users install plugins, it's not a developer
      feature) and a collapsible Advanced section, closed by default so a
      casual user never sees FPS overlays and reset buttons ahead of
@@ -952,9 +953,6 @@ var KanvazUI_Extended = (function() {
           KanvazUI.toast(KanvazPreviewQuality.HIGH_WARNING, 'warning');
         }
       } },
-      { section: 'General' },
-      { key: 'openOnStartup',   label: 'Show Home Screen on startup', type: 'toggle' },
-      { key: 'confirmDelete',   label: 'Confirm before delete', type: 'toggle' },
       { section: 'Canvas & Input' },
       { key: 'leftDragPan',     label: 'Left-drag empty canvas to pan', type: 'toggle' },
       { key: 'ctrlDragZoom',    label: 'Ctrl+left-drag zooms (tablets without a wheel)', type: 'toggle' },
@@ -967,7 +965,9 @@ var KanvazUI_Extended = (function() {
       { key: 'gridSnapEnabled', label: 'Snap to grid (move & resize)', type: 'toggle' },
       { key: 'gridSnapIncrement', label: 'Snap increment', type: 'select', options: [['minor','Minor (24px)'],['major','Major (120px)']] },
       { key: 'alwaysOnTop',     label: 'Always on top (default: on)', type: 'toggle' },
-      { section: 'Files & Search' },
+      { section: 'Files and boards' },
+      { key: 'openOnStartup',   label: 'Show Home Screen on startup', type: 'toggle' },
+      { key: 'confirmDelete',   label: 'Confirm before delete', type: 'toggle' },
       { key: 'autosaveInterval',label: 'Autosave (seconds)',    type: 'number', min: 10, max: 300 },
       { key: 'defaultCardW',    label: 'Default card width (px)',type: 'number', min: 80, max: 1200 },
       { key: 'smartSearchEnabled', label: 'Smart Search (on-device NLP, off by default)', type: 'toggle' }
