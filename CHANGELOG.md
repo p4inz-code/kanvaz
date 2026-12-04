@@ -4,6 +4,13 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+### Improved
+- **Resize handles are easier to see and grab.** Corner handles are rounded squares, edge handles are bars instead of dots, and every handle grabs from 6 px beyond its visible dot (the card frame clips the part that sits outside it). The visible handle is at least 14 px on screen at any zoom, grows to 1.25 on hover and 1.4 while dragging, and keeps its cursor per direction. This is the follow-up to issue 25's own handles fix.
+- **Cards can have square, soft or round corners.** Settings, Appearance, Corner shape. An existing board keeps Round; a fresh install starts on Soft. An image or GIF card border is now a choice too: None, Hairline or Accent. Both are one custom property and one painted border, so switching either never rebuilds a card or moves a board.
+
+### Docs
+- **The 9.9.0 so-far log is written down.** `docs/SESSION_HANDOFF_2026-12-03.md` records what the 2026-12-03 pass built, what was checked and what was not, the macOS build refusal, two settings bugs left alone on purpose, and the order the rest of 9.9.0 has to follow. `docs/AGENT_GUIDE.md` points at it first and now asks the next agent to read every plan and report before changing code.
+
 ## [9.8.9] — 2026-12-04 — Crop, a new Windows setup window, and two drag and paste fixes
 
 ### Added

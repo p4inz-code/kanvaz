@@ -5385,26 +5385,27 @@ var KanvazCards = (function() {
   /* ── Resize handles — pure DOM markers, no listeners (delegated) ── */
 
   function buildResizeHandles(el) {
-    /* -7.5px keeps the handle's center at the same point relative to
-       the card edge as the old 8px/-5.5px handle did (center = offset +
-       size/2 = -1.5px past the edge either way) — audit fix made the
-       handle itself bigger (12px, easier to grab) without shifting it. */
-    /* Bug bounty fix: half-offsets used to be a flat -7.5px (half of
-       the old fixed 12px handle) — now that .resize-handle's own size
-       scales with the card (clamp(10px,3.2cqw,20px), see main.css), a
-       fixed offset would leave the handle visibly off-center on the
-       edge at any size other than the one -7.5px happened to match.
-       calc() against the exact same clamp() keeps it centered on the
-       border at every size. */
-    var HALF_OFFSET = 'calc(clamp(10px, 3.2cqw, 20px) * -0.5)';
+    /* 9.9.0: every offset is expressed against the exact size the CSS
+       uses, so a handle stays centered on the card edge at every size
+       instead of only at the one a fixed pixel value happened to match.
+       Corners are clamp(14px,3.6cqw,22px) squares (half offset), edge
+       bars are 4px across by clamp(16px,4cqw,26px) along (half of the
+       long side, plus half of the 4px bar across). Centering transforms
+       live in main.css next to each data-handle, not inline, so hover and
+       drag scaling can grow a handle without losing its centering. */
+    var HANDLE_SIZE = 'clamp(14px, 3.6cqw, 22px)';
+    var EDGE_LENGTH = 'clamp(16px, 4cqw, 26px)';
+    var HALF_OFFSET = 'calc(' + HANDLE_SIZE + ' * -0.5)';
+    var EDGE_OFFSET = 'calc(' + EDGE_LENGTH + ' * -0.5)';
+    var BAR_OFFSET = '-2px';
     var positions = [
       { name: 'tl', style: 'top:' + HALF_OFFSET + ';left:' + HALF_OFFSET + ';cursor:nw-resize;' },
-      { name: 'tc', style: 'top:' + HALF_OFFSET + ';left:50%;transform:translateX(-50%);cursor:n-resize;' },
+      { name: 'tc', style: 'top:' + EDGE_OFFSET + ';left:50%;cursor:n-resize;' },
       { name: 'tr', style: 'top:' + HALF_OFFSET + ';right:' + HALF_OFFSET + ';cursor:ne-resize;' },
-      { name: 'ml', style: 'top:50%;left:' + HALF_OFFSET + ';transform:translateY(-50%);cursor:w-resize;' },
-      { name: 'mr', style: 'top:50%;right:' + HALF_OFFSET + ';transform:translateY(-50%);cursor:e-resize;' },
+      { name: 'ml', style: 'top:50%;left:' + BAR_OFFSET + ';cursor:w-resize;' },
+      { name: 'mr', style: 'top:50%;right:' + BAR_OFFSET + ';cursor:e-resize;' },
       { name: 'bl', style: 'bottom:' + HALF_OFFSET + ';left:' + HALF_OFFSET + ';cursor:sw-resize;' },
-      { name: 'bc', style: 'bottom:' + HALF_OFFSET + ';left:50%;transform:translateX(-50%);cursor:s-resize;' },
+      { name: 'bc', style: 'bottom:' + EDGE_OFFSET + ';left:50%;cursor:s-resize;' },
       { name: 'br', style: 'bottom:' + HALF_OFFSET + ';right:' + HALF_OFFSET + ';cursor:se-resize;' }
     ];
 
@@ -6314,11 +6315,11 @@ var KanvazCards = (function() {
          has to be kept in sync by hand whenever a new persisted
          per-card field is added. */
       objectFit:    c.objectFit    || null,
-      playbackRate: c.playbackRate || null,
       /* Issue 26 — non-destructive crop, fractions of the picture's natural
          size ({x,y,w,h}). Content, not instance: a shared card is cropped on
          every board it appears on. */
       crop:         c.crop         || null,
+      playbackRate: c.playbackRate || null,
       audioLoop:    c.audioLoop    || false,
       colorFormat:  c.colorFormat  || null,
       muted:        c.muted        !== undefined ? c.muted : null,
@@ -6521,10 +6522,10 @@ var KanvazCards = (function() {
           c.urlPreview.image = null;
         }
         if (c.objectFit != null && ['cover', 'contain', 'fill', 'none', 'scale-down'].indexOf(c.objectFit) === -1) c.objectFit = null;
-
         /* crop is written into a style string too, so it is validated as four
            finite fractions inside the picture or dropped, never repaired. */
         c.crop = (c.crop != null && typeof KanvazCropUtils !== 'undefined') ? KanvazCropUtils.sanitize(c.crop) : null;
+
         /* v3 field defaults — ensures v2.x files load cleanly */
         if (!c.tags)        c.tags        = [];
         if (!c.properties)  c.properties  = {};
@@ -7673,9 +7674,9 @@ var KanvazCards = (function() {
     isOnionSkinOn:     isOnionSkinOn,
     toggleObjectFit:   toggleObjectFit,
     setAdjustment:     setAdjustment,
-    setTextFontSize:   setTextFontSize,
     setCrop:           setCrop,
     getCrop:           getCrop,
+    setTextFontSize:   setTextFontSize,
     setTextColor:      setTextColor,
     showSpeedPicker:   showSpeedPicker,
     refreshAnnotationDot: refreshAnnotationDot,

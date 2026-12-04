@@ -143,7 +143,7 @@ var KanvazUI_Extended = (function() {
   var lastSettingsContainer = null;
   var currentPluginsListEl = null;
 
-  var SETTINGS_VERSION = 4;
+  var SETTINGS_VERSION = 5;
 
   var SETTINGS_DEFAULTS = {
     _version:         SETTINGS_VERSION,
@@ -157,6 +157,15 @@ var KanvazUI_Extended = (function() {
        Applied as injected CSS in applySettings(), never by rebuilding
        cards, so flipping it takes effect on every open board at once. */
     hideImageChrome:  false,
+    /* 9.9.0 — corner shape for every card frame. 'soft' is the default
+       for a fresh install; every existing settings.json gets pinned to
+       'round' by the v4 to v5 migration below, so an update never moves
+       a single corner on a board someone already has. */
+    cardCorners:      'soft',
+    /* 9.9.0 — the border around image and GIF cards. 'hairline' is what
+       every card has today, 'none' and 'accent' are the new choices.
+       Painted as a border, never an outline, so a card never moves. */
+    imageBorder:      'hairline',
     dotGridVisible:   true,
     /* 'reference' (default, general-purpose moodboard grid) | '3d'
        (colored X/Y origin axis lines, like a 3D modeling app's ground
@@ -248,6 +257,16 @@ var KanvazUI_Extended = (function() {
          entirely — same "drop the dead key, don't leave it sitting in
          settings.json forever" reasoning as topModeAutoOnTop above. */
       delete s.windowOpacity;
+      return s;
+    }},
+    { from: 4, to: 5, migrate: function(s) {
+      /* v4→v5 (9.9.0): corner shape arrived with Soft as the default
+         for new installs. Anyone who already has settings.json keeps the
+         Round corners their boards show today, and an image border that
+         was never a setting starts at the hairline every image card
+         already has. Neither changes a pixel on their board. */
+      s.cardCorners = 'round';
+      if (s.imageBorder === undefined) s.imageBorder = 'hairline';
       return s;
     }}
   ];
@@ -386,6 +405,24 @@ var KanvazUI_Extended = (function() {
 
     if (!settings.cardShadows) {
       css += '.card { box-shadow: none !important; }\n';
+    }
+
+    /* 9.9.0 — corner shape is one custom property on the document root
+       (the only thing that ever read --radius-card was the card frame and
+       its own 3D children, which derive from it with calc()), so changing
+       it never rebuilds a card and never moves a board. An image border is
+       painted as a border, never an outline, so that never moves one
+       either; the hideImageChrome block below intentionally comes after
+       this so hiding the chrome wins over the accent choice. */
+    var cornerRadius = settings.cardCorners === 'square' ? '0px'
+                     : settings.cardCorners === 'soft'   ? '6px'
+                     : '14px';
+    if (settingsLoaded) document.documentElement.style.setProperty('--radius-card', cornerRadius);   /* before the file is read, keep the stylesheet's value so an existing install never flashes a different shape */
+
+    if (settings.imageBorder === 'none') {
+      css += '.card-image, .card-gif { border-color: transparent !important; }\n';
+    } else if (settings.imageBorder === 'accent') {
+      css += '.card-image, .card-gif { border-color: var(--color-accent) !important; }\n';
     }
 
     /* Issue 24 — image and GIF cards only. A transparent border rather
@@ -657,6 +694,7 @@ var KanvazUI_Extended = (function() {
      auto-expanded on jump — see jumpToSettingRow(). */
   var SETTINGS_SEARCH_INDEX = [
     'Theme', 'Show minimap', 'Grid lines', 'Grid style', 'Card shadows', 'Animations',
+    'Corner shape', 'Image card border',
     'Show Home Screen on startup', 'Confirm before delete',
     'Left-drag empty canvas to pan', 'Auto-hide toolbar (hover top edge to reveal)',
     'Double-click canvas creates note', 'Snap to grid (move & resize)', 'Snap increment',
@@ -770,6 +808,16 @@ var KanvazUI_Extended = (function() {
       ] },
       { key: 'cardShadows',     label: 'Card shadows',          type: 'toggle' },
       { key: 'hideImageChrome', label: 'Hide title & border on image cards', type: 'toggle' },
+      { key: 'cardCorners',     label: 'Corner shape',          type: 'select', options: [
+        ['soft',   'Soft'],
+        ['round',  'Round'],
+        ['square', 'Square']
+      ] },
+      { key: 'imageBorder',     label: 'Image card border',     type: 'select', options: [
+        ['hairline', 'Hairline (default)'],
+        ['none',     'None'],
+        ['accent',   'Accent']
+      ] },
       { key: 'animationsOn',    label: 'Animations',            type: 'toggle' },
       /* Preview Quality used to be a whole section with this one row in it —
          the last of the single-setting orphans this reorganisation set out

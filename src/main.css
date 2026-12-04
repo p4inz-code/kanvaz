@@ -2000,28 +2000,62 @@ body.presentation-mode-active #side-panel {
 }
 
 /* Card resize handles */
-/* 12px, up from 8px (audit fix — hard to grab precisely, especially on
-   corners). Kept centered at the same point relative to the card edge
-   as before (see buildResizeHandles()'s matching offset update in
-   cards.js) so this is purely bigger/easier to hit, not repositioned. */
+/* 9.9.0: corners are rounded squares, edges are bars, and every handle
+   grabs from 6px past its visible dot. The card frame's own overflow
+   clips whatever sits outside it, so most of that extra area lands on
+   the inside of the edge, where the pointer actually is.
+   The visible size still scales with the card through the same clamp()
+   used for every other size-sensitive card element, with a 14px floor so
+   a handle is never smaller than 14px on screen. `--handle-scale` drives
+   the hover and drag growth so a centered edge bar keeps its centering
+   transform while it grows. See buildResizeHandles() in cards.js for the
+   matching offsets. */
 .resize-handle {
+  --handle-scale: 1;
   position: absolute;
-  /* Bug bounty fix: "make unique and better and bigger handles for
-     resize and make em like they will get big or small when card
-     itself gets resized accordingly" — was a flat 12px regardless of
-     card size (tiny, easy-to-miss target on a large card). Same
-     clamp()-driven container-query scaling already used for every
-     other size-sensitive element on a card (tag chips, scrub bar, …). */
-  width: clamp(10px, 3.2cqw, 20px);
-  height: clamp(10px, 3.2cqw, 20px);
+  width: clamp(14px, 3.6cqw, 22px);
+  height: clamp(14px, 3.6cqw, 22px);
   background: var(--color-accent);
-  border-radius: 50%;
-  border: clamp(1.5px, 0.4cqw, 2.5px) solid var(--color-bg);
+  border-radius: 2px;
+  border: 2px solid var(--color-bg);
   box-shadow: 0 0 0 1px rgba(var(--color-accent-rgb), 0.4);
   opacity: 0;
   z-index: 10;
   cursor: nwse-resize;
   transition: opacity 0.12s, transform 0.12s;
+}
+
+/* Hit area: 6px past the visible dot on every side, so a 14px corner
+   still grabs as a 26px target. The card's overflow clips the part that
+   falls outside the frame. */
+.resize-handle::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+/* Edge handles read as bars across the edge instead of single dots. */
+.resize-handle[data-handle="tc"],
+.resize-handle[data-handle="bc"] {
+  width: 4px;
+  height: clamp(16px, 4cqw, 26px);
+  left: 50%;
+  transform: translateX(-50%) scale(var(--handle-scale));
+}
+
+.resize-handle[data-handle="ml"],
+.resize-handle[data-handle="mr"] {
+  width: clamp(16px, 4cqw, 26px);
+  height: 4px;
+  top: 50%;
+  transform: translateY(-50%) scale(var(--handle-scale));
+}
+
+.resize-handle[data-handle="tl"],
+.resize-handle[data-handle="tr"],
+.resize-handle[data-handle="bl"],
+.resize-handle[data-handle="br"] {
+  transform: scale(var(--handle-scale));
 }
 
 .card.selected .resize-handle,
@@ -2032,14 +2066,14 @@ body.presentation-mode-active #side-panel {
 
 .card.selected .resize-handle:hover,
 .card:hover .resize-handle:hover {
-  transform: scale(1.4);
+  --handle-scale: 1.25;
 }
 
 /* The specific handle being dragged (not just hovered) grows further
-   still, for the duration of the drag — clear feedback on which one is
+   still, for the duration of the drag: clear feedback on which one is
    live, independent of where the pointer has since moved to. */
 .resize-handle.active {
-  transform: scale(1.6);
+  --handle-scale: 1.4;
 }
 
 /* Pin indicator */
