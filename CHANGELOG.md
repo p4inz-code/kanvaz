@@ -16,6 +16,9 @@ All notable changes to Kanvaz are documented here.
 ### Improved
 - **The release build now audits the installer on a throwaway machine.** Before a Windows build can be published it installs silently, checks the shortcuts and Open with entries, checks that no file type's default app changed, reinstalls over itself with choices turned off and checks they stay off, uninstalls and checks nothing is left, installs into a folder with a space and an accented letter, and checks a damaged setup file is refused.
 
+### Thanks
+- Thank you to [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel) and [@rad14-dev](https://github.com/rad14-dev) (Rag), the first two people in the Kanvaz beta lab. Gabriel's reports are behind the GIF drag and middle-click paste fixes in 9.8.9, and both of them tested the setup window before it went out.
+
 ## [9.8.9] — 2026-12-04 — Crop, a new Windows setup window, and two drag and paste fixes
 
 ### Added
