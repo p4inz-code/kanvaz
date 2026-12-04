@@ -135,7 +135,7 @@ It also stays on top of your other apps. Always on top is on by default and re-r
 
 | | |
 |---|---|
-| One canvas for everything | 3D models, images, GIFs, video, audio, notes, colors, URLs and file pointers. Arrange them freely and annotate on top. Each file holds several boards, each with its own view state. |
+| One canvas for everything | 3D models, images, GIFs, video, audio, notes, colors, URLs and file pointers. Arrange them freely, crop pictures without changing the file, and annotate on top. Each file holds several boards, each with its own view state. |
 | Shared cards | The same card can sit on more than one board. Edit it on either and the change is there the next time you open the other. |
 | Smart Search | On-device fuzzy search with lemmatizing, so "cars" finds "car". Fully offline, off by default, about 4.5 MB, no native dependencies. |
 | Annotation tools | Pen, highlighter, line, arrow, rectangle, ellipse, text, pixel measure and an eyedropper that samples real pixel color, with a custom color picker and per-stroke opacity. |
@@ -163,6 +163,8 @@ Refern is ahead today on hierarchical tags, color-hex search, image-to-image vis
 Kosmik, a cloud-synced competitor in the same space, shut down in 2026 and told its users to export their data before they lost access. A `.kanvaz` board is a file on your disk. You can read it with or without the app still existing, which is why "no cloud" is a design decision here and not a slogan.
 
 Kanvaz is a side project with no fixed roadmap, driven mostly by feedback. Found a bug or want a feature? [Open an issue](https://github.com/p4inz-code/kanvaz/issues) or email atharva.patil.cg@gmail.com. Both get read. Updates ship most weeks, and the [CHANGELOG](CHANGELOG.md) explains the reasoning behind each one.
+
+Want to help test? The [Kanvaz beta lab](https://github.com/p4inz-code/kanvaz-beta) is open to everyone. A test build goes up most Fridays, and you can report what you find by Monday, before the weekend release. You can also apply there to become a beta tester or a contributor, by issue, email or Discord.
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 

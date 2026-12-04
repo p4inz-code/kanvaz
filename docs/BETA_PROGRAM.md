@@ -6,16 +6,14 @@ GitHub, in a private repository, and nobody needs Discord.
 
 ## How it fits together
 
-- **`p4inz-code/kanvaz-beta`** is a private repo. Only invited people can see it. It
-  holds the weekly test builds as pre-releases, the tester guide and checklist, and
-  the issue forms for reports.
-- **`.github/workflows/beta-build.yml`** in this repo builds a test version and sends it
-  to the private repo. Nothing from it is published here.
-- Testers are invited to the private repo only. They never get access to this one's
-  settings or secrets.
-
-A branch of this public repo cannot be private, and Discussions on a public repo are
-public, which is why the private repo exists.
+- **`p4inz-code/kanvaz-beta`** is a public repo, the beta lab. Anyone can download a test
+  build, file a bug and apply to be a tester or a contributor, by issue, email or Discord.
+  It holds the weekly test builds as pre-releases, the guide and checklist, and the issue
+  forms (weekly report, bug report, apply to join).
+- **`.github/workflows/beta-build.yml`** in this repo builds a test version and sends it to
+  the beta lab. Nothing from it is published as a release here.
+- Because the lab is public, reports and screenshots are public. Its README tells testers
+  to leave out private images, and to email anything sensitive.
 
 ## One-time setup (owner)
 
@@ -25,12 +23,18 @@ public, which is why the private repo exists.
    write. Set an expiry and note it in your calendar.
 2. In this repo, Settings, Secrets and variables, Actions, add a repository secret named
    `BETA_REPO_TOKEN` with that token.
-3. Invite each tester to `kanvaz-beta` from Settings, Collaborators. Triage lets them
-   label and close issues and nothing else. Read is enough for someone who only tests.
+3. Optional: give trusted people the Triage role on `kanvaz-beta`, so they can label and
+   close issues. Testers need no access at all.
 
    ```powershell
    gh api repos/p4inz-code/kanvaz-beta/collaborators/USERNAME -X PUT -f permission=triage
    ```
+
+## Applications
+
+People apply with the "Apply to join" issue form, by email, or on Discord. Read them,
+answer kindly and quickly, and say plainly what you are offering. Close the issue when it
+is settled. Do not share an applicant's email in public.
 
 ## The weekly routine
 
@@ -48,5 +52,5 @@ unknown publisher warning and the guide in `kanvaz-beta` tells them what to do.
 ## Rules
 
 - Never put a real release tag (`vX.Y.Z` with no suffix) through this workflow.
-- A tester's report is private. Do not copy it to a public issue without asking.
+- Reports in the lab are public. Emailed reports are private, so do not copy them anywhere without asking.
 - Rotate `BETA_REPO_TOKEN` when it expires or when a tester leaves.

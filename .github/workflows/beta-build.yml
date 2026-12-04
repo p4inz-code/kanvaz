@@ -1,8 +1,8 @@
 name: Beta build
 
-# Builds a test version of Kanvaz and sends it to the PRIVATE tester repo
+# Builds a test version of Kanvaz and sends it to the public beta lab repo
 # (p4inz-code/kanvaz-beta) as a pre-release. Nothing from this workflow is published
-# on the public repo. Run it from the Actions tab on Fridays:
+# as a release on this repo. Run it from the Actions tab on Fridays:
 #   Actions, Beta build, Run workflow, version like 9.9.0-beta.1.
 # Needs one secret on this repo: BETA_REPO_TOKEN, a fine-grained token that can write
 # Contents on kanvaz-beta and nothing else. See docs/BETA_PROGRAM.md.
@@ -25,7 +25,7 @@ env:
 
 jobs:
   release:
-    name: Create the private pre-release
+    name: Create the beta pre-release
     runs-on: ubuntu-latest
     steps:
       - name: Check the version and the token
@@ -88,7 +88,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
           USE_HARD_LINKS: false
 
-      - name: Checksums and upload to the private repo
+      - name: Checksums and upload to the beta lab
         shell: bash
         run: |
           cd dist
