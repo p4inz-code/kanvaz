@@ -1,6 +1,6 @@
 # Keyboard help and rebindable shortcuts
 
-*Status: the #30 help button shipped in 9.8.8. Rebindable shortcuts (#31) are
+*Status: the #30 help button shipped in 9.8.8. Rebindable shortcuts (#31) are built on the beta/9.9.0 branch: the registry, the dispatcher, Map View, Scratch Board and the Settings editor.
 still planned for 9.9.0 and not started. This is the plan the owner asked for
 after issues #30 and #31.*
 

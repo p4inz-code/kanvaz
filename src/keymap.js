@@ -194,6 +194,21 @@ var KanvazKeymap = (function() {
     add('core.nudgeFar' + DIRS[d][0],  'Nudge ' + DIRS[d][0].toLowerCase() + ' 10 px',  'Nudge', 'card', 'Shift+' + DIRS[d][1], { repeat: true });
   }
 
+  /* Box-select mode (Board View) and Map View keys. */
+  add('core.marquee', 'Box-select mode', 'View', 'board', 'V');
+  add('map.escape',          'Close search, clear selection, cancel a wire', 'Map View', 'map', 'Escape');
+  add('map.resetView',       'Reset view',                'Map View', 'map', '0');
+  add('map.inspector',       'Open connections',          'Map View', 'map', 'C');
+  add('map.fitSelection',    'Fit selection',             'Map View', 'map', 'Shift+F');
+  add('map.fitAll',          'Fit all',                   'Map View', 'map', 'F');
+  add('map.cluster',         'Group by tag',              'Map View', 'map', 'G');
+  add('map.deleteConnections', 'Remove the selected node connections', 'Map View', 'map', 'Delete');
+
+  /* Scratch Board: V flips between Select and the last drawing tool, 1 to 7 pick a tool. */
+  add('scratch.select', 'Select tool', 'Scratch Board', 'scratch', 'V');
+  var SCRATCH_TOOLS = ['Pen', 'Highlighter', 'Line', 'Arrow', 'Rectangle', 'Ellipse', 'Eraser'];
+  for (var s = 0; s < SCRATCH_TOOLS.length; s++) add('scratch.tool' + (s + 1), SCRATCH_TOOLS[s], 'Scratch Board', 'scratch', String(s + 1));
+
   /* Presentation Mode: read-only, so only the way out and stepping between cards. */
   add('presentation.exit', 'Leave Presentation Mode', 'Presentation', 'presentation', 'Escape');
   add('presentation.prev', 'Previous card',           'Presentation', 'presentation', 'ArrowLeft');

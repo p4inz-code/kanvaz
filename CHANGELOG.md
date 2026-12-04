@@ -4,6 +4,9 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+### Added
+- **Every keyboard key can be rebound.** Settings, Keyboard shortcuts lists every action with its key: click a key, press the new combination, and Reset puts one back. A key that another action already uses is refused with the name of that action. Board View, Map View, Scratch Board, Presentation Mode and MoodLock are all in it, and the Keyboard shortcuts screen and the Command Palette show your keys instead of the defaults. Text editing keys such as Ctrl+C and Ctrl+V, and mouse gestures, stay fixed. Escape cannot be assigned. Issue 31.
+
 ### Improved
 - **Resize handles are easier to see and grab.** Corner handles are rounded squares, edge handles are bars instead of dots, and every handle grabs from 6 px beyond its visible dot (the card frame clips the part that sits outside it). The visible handle is at least 14 px on screen at any zoom, grows to 1.25 on hover and 1.4 while dragging, and keeps its cursor per direction. This is the follow-up to issue 25's own handles fix.
 - **Cards can have square, soft or round corners.** Settings, Appearance, Corner shape. An existing board keeps Round; a fresh install starts on Soft. An image or GIF card border is now a choice too: None, Hairline or Accent. Both are one custom property and one painted border, so switching either never rebuilds a card or moves a board.

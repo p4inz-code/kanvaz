@@ -869,7 +869,12 @@ var KanvazCanvas = (function() {
        ui.js's closeAll(), which calls setMarqueeMode(false)) also exits
        it, same convention as every other modal-ish state in this app. */
     window.addEventListener('keydown', function(e) {
-      if ((e.key === 'v' || e.key === 'V') && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      var vAct = (typeof KanvazShortcuts !== 'undefined') ? KanvazShortcuts.getKeymap().resolve(e, { scratch: true }) : null;
+      var vScratch = typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive();
+      /* In Scratch the select toggle is its own action, in Board View it is the box-select mode. */
+      var vHit = vScratch ? vAct === 'scratch.select' : (KanvazShortcuts.getKeymap().resolve(e, {}) === 'core.marquee');
+      if (vHit) {
         /* Bug fix (found live): "V" while Scratch Board is open did
            nothing useful — Board view's own marquee-select toggle below
            doesn't mean anything there (Scratch's own canvas-authority
@@ -895,10 +900,11 @@ var KanvazCanvas = (function() {
     window.addEventListener('keydown', function(e) {
       if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
       if (typeof KanvazScratchBoard === 'undefined' || !KanvazScratchBoard.isActive()) return;
-      var n = parseInt(e.key, 10);
-      if (n >= 1 && n <= 7 && KanvazScratchBoard.TOOLS[n - 1]) {
+      var tAct = (typeof KanvazShortcuts !== 'undefined') ? KanvazShortcuts.getKeymap().resolve(e, { scratch: true }) : null;
+      var tm = tAct && /^scratch\.tool([1-7])$/.exec(tAct);
+      if (tm && KanvazScratchBoard.TOOLS[Number(tm[1]) - 1]) {
         e.preventDefault();
-        KanvazScratchBoard.setTool(KanvazScratchBoard.TOOLS[n - 1]);
+        KanvazScratchBoard.setTool(KanvazScratchBoard.TOOLS[Number(tm[1]) - 1]);
       }
     });
 

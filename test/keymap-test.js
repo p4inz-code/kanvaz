@@ -183,11 +183,12 @@ function testResolveAndGuards() {
   assert.strictEqual(km.resolve(ev('ArrowLeft', { shift: true, repeat: true }), board), 'core.nudgeFarLeft');
   /* Map View only sees global actions; Presentation and MoodLock only their own. */
   assert.strictEqual(km.resolve(ev('m', {}), { map: true }), 'core.mapView');
-  assert.strictEqual(km.resolve(ev('0', {}), { map: true }), null, 'board zoom keys are Board View only');
+  assert.strictEqual(km.resolve(ev('0', {}), { map: true }), 'map.resetView', '0 is the Map View reset, not the board zoom');
+  assert.strictEqual(km.resolve(ev('=', {}), { map: true }), null, 'board zoom keys are Board View only');
   assert.strictEqual(km.resolve(ev('s', { ctrl: true }), { presentation: true }), 'core.saveBoard', 'always keys are the dispatcher\'s call');
   assert.strictEqual(km.resolve(ev('m', {}), { presentation: true }), null);
   assert.strictEqual(km.resolve(ev('p', {}), { moodlock: true, hasSelection: true }), null);
-  assert.strictEqual(km.resolve(ev('3', {}), { scratch: true }), null, 'Scratch owns the number keys');
+  assert.strictEqual(km.resolve(ev('3', {}), { scratch: true }), 'scratch.tool3', 'Scratch owns the number keys');
 }
 
 function testLabels() {

@@ -799,7 +799,7 @@ var KanvazUI_Extended = (function() {
 
     var hint = document.createElement('div');
     hint.style.cssText = 'color:var(--color-text-3);font-size:12px;line-height:1.45;margin-bottom:8px;';
-    hint.textContent = 'Click a key, then press the new combination. Esc cancels. Text editing keys, mouse gestures and the Map View and Scratch Board keys are not rebindable yet.';
+    hint.textContent = 'Click a key, then press the new combination. Esc cancels. Text editing keys (Ctrl+C, Ctrl+V and friends) and mouse gestures are fixed by the system.';
     panel.appendChild(hint);
 
     var capturing = null;   /* { stop: function } */
@@ -1953,6 +1953,7 @@ var KanvazUI_Extended = (function() {
       for (var lr = 0; lr < groups[lg].items.length; lr++) {
         var liveIds = LIVE[groups[lg].items[lr][0]];
         if (liveIds) groups[lg].items[lr][0] = liveLabel(liveIds, groups[lg].items[lr][0]);
+        else if (groups[lg].items[lr][0] === 'Ctrl+drag / V') groups[lg].items[lr][0] = 'Ctrl+drag / ' + liveLabel(['core.marquee'], 'V');
       }
     }
 

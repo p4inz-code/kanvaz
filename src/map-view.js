@@ -2704,7 +2704,11 @@ var KanvazMapView = (function() {
   function handleKey(e) {
     if (!active) return false;
 
-    if (e.key === 'Escape') {
+    /* Which Map View action is this key? Read from the keymap, so a rebind applies here too. */
+    var act = (typeof KanvazShortcuts !== 'undefined') ? KanvazShortcuts.getKeymap().resolve(e, { map: true }) : null;
+    if (!act || act.indexOf('map.') !== 0) return false;
+
+    if (act === 'map.escape') {
       if (searchBar) { hideSearchBar(); return true; }
       if (Object.keys(multiSelected).length) { clearMultiSelect(); return true; }
       if (wireFrom) { cancelWire(); return true; }
@@ -2714,34 +2718,34 @@ var KanvazMapView = (function() {
       if (selectedNode) { selectNode(null); return true; }
     }
 
-    if (e.key === '0' && !e.ctrlKey && !e.shiftKey) {
+    if (act === 'map.resetView') {
       resetView(); return true;
     }
 
-    if ((e.key === 'c' || e.key === 'C') && selectedNode) {
+    if (act === 'map.inspector' && selectedNode) {
       if (typeof KanvazInspector !== 'undefined') KanvazInspector.open(selectedNode);
       return true;
     }
 
-    if ((e.key === 'f' || e.key === 'F') && e.shiftKey) {
+    if (act === 'map.fitSelection') {
       e.preventDefault();
       fitToSelection(KanvazCards.getAll());
       return true;
     }
 
-    if (e.key === 'f' || e.key === 'F') {
+    if (act === 'map.fitAll') {
       e.preventDefault();
       fitAll(KanvazCards.getAll());
       return true;
     }
 
-    if (e.key === 'g' || e.key === 'G') {
+    if (act === 'map.cluster') {
       e.preventDefault();
       toggleClusterByTag();
       return true;
     }
 
-    if (e.key === 'Delete' && selectedNode) {
+    if (act === 'map.deleteConnections' && selectedNode) {
       var removed = KanvazConnections.removeAllFor(selectedNode);
       if (removed > 0) {
         KanvazHistory.push();
