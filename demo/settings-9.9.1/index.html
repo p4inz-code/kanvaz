@@ -61,6 +61,19 @@ button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .val{font:12px var(--mono);width:34px;text-align:right}
 .swg{display:flex;gap:4px}.swg button{width:22px;height:22px;border:1px solid var(--line2)}.swg button.on{outline:2px solid var(--acc);outline-offset:1px}
 .kc{font:12px var(--mono);border:1px solid var(--line2);border-bottom-width:3px;padding:3px 10px;background:var(--s3)}
+
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:0 6px 6px 6px;overflow:hidden;background:var(--s2)}
+.seg button{padding:5px 12px;color:var(--ink2);border-right:1px solid var(--line)}.seg button:last-child{border-right:0}.seg button:hover{color:var(--ink)}.seg button.on{background:var(--accbg);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.tl{display:flex;gap:8px}.tl button{width:92px;padding:6px 6px 5px;border:1px solid var(--line2);background:var(--s2);color:var(--ink2);text-align:center;font-size:12px;border-radius:0 6px 6px 6px}
+.tl button:hover{border-color:var(--ink3);color:var(--ink)}.tl button.on{border-color:var(--acc);color:var(--ink);box-shadow:0 0 0 1px var(--acc)}
+.tl .th{height:42px;margin-bottom:5px;border:1px solid var(--line);background:var(--bg);position:relative;overflow:hidden}
+.tl .th i{position:absolute;left:22px;top:9px;width:46px;height:24px;background:var(--s1);border:1px solid var(--line2)}
+.rst{width:24px;height:24px;display:grid;place-items:center;color:var(--ink3);border-radius:4px}.rst:hover{color:var(--ink);background:var(--s3)}
+.preset{display:flex;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.preset button{flex:1;text-align:left;padding:10px 12px;border:1px solid var(--line2);background:var(--s2);border-radius:0 8px 8px 8px}
+.preset button:hover{border-color:var(--ink3)}.preset b{display:block;font-weight:600}.preset small{color:var(--ink3);font-size:12px}
+.preset .sw2{display:flex;gap:3px;margin-bottom:8px}.preset .sw2 i{width:16px;height:16px;border:1px solid var(--line2)}
+.mf{display:flex;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid var(--line);color:var(--ink3);font-size:12px}.mf .ok{color:var(--ink2);display:flex;gap:6px;align-items:center}.mf .sp{flex:1}
 .tip{color:var(--ink3);font-size:12px;margin-top:8px}
 </style></head><body>
 <div class="app" id="app">
@@ -86,25 +99,27 @@ function dd(k,items){var c=items.filter(function(x){return x[0]===S[k]})[0];retu
 function sw(k){return '<button class="sw'+(S[k]?" on":"")+'" data-sw="'+k+'" aria-label="toggle"></button>'}
 function sl(k){var n=Math.round(S[k]/100*30),h="";for(var i=0;i<31;i++)h+='<i class="'+(i%5===0?"mj ":"")+(i<=n?"on":"")+(i===n?" ld":"")+'"></i>';return '<div class="sl" data-sl="'+k+'"><div class="tk">'+h+'</div></div><span class="val">'+Math.round(S[k])+'%</span>'}
 function sws(k,list){return '<div class="swg">'+list.map(function(c){return '<button data-sc="'+k+'" data-v="'+c+'" class="'+(S[k]===c?"on":"")+'" style="background:'+(c==="auto"?"repeating-linear-gradient(45deg,var(--line2) 0 3px,transparent 3px 6px)":c)+'" title="'+c+'"></button>'}).join("")+'</div>'}
+function seg(k,items){return '<div class="seg" role="radiogroup">'+items.map(function(x){return '<button role="radio" aria-checked="'+(S[k]===x[0])+'" class="'+(S[k]===x[0]?"on":"")+'" data-k="'+k+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function tiles(k,items,kind){return '<div class="tl" role="radiogroup">'+items.map(function(x){var inner=kind==="corner"?'<i style="border-radius:'+({soft:"0 10px 10px 10px",round:"12px",square:"0"}[x[0]])+'"></i>':kind==="grid"?'<span style="position:absolute;inset:0;background-image:'+(x[0]==="ruled"?"linear-gradient(var(--line2) 1px,transparent 1px)":"linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px)")+';background-size:'+(x[0]==="game"?"16px 16px":"10px 10px")+'"></span>':'';return '<button role="radio" aria-checked="'+(S[k]===x[0])+'" class="'+(S[k]===x[0]?"on":"")+'" data-k="'+k+'" data-v="'+x[0]+'"><div class="th">'+inner+'</div>'+x[1]+'</button>'}).join("")+'</div>'}
 function btn(t,i){return '<button class="btn">'+(i?ic(i,14):"")+t+'</button>'}
 function ACCL(){return S.theme==="l"?["#2b7fd4","#1f9d6a","#b87800","#b3261e","#6a4fd9"]:["#9d7fff","#5ed3a0","#e0a82e","#f0505a","#4aa3ff"]}
 /* [category, group, name, helper, key, control] . Status in docs/SETTINGS_CUSTOMIZATION_9.9.1.md */
 var R=[
-["look","Theme","Theme","Dark, light or a plugin theme","theme",function(){return dd("theme",[["d","Dark"],["l","Light"]])}],
+["look","Theme","Theme","Dark, light or a plugin theme","theme",function(){return seg("theme",[["d","Dark"],["l","Light"]])}],
 ["look","Theme","Accent colour","One colour for selection and buttons, set per theme","accent",function(){return sws("accent",ACCL())}],
-["look","Theme","Density","How much room controls get","density",function(){return dd("density",[["c","Comfortable"],["k","Compact"]])}],
+["look","Theme","Density","How much room controls get","density",function(){return seg("density",[["c","Comfortable"],["k","Compact"]])}],
 ["look","Theme","Text size","Scales every label in the window","txt",function(){return sl("txt")}],
-["look","Surfaces","Corner shape","The top-left corner stays square on cards","corner",function(){return dd("corner",[["soft","Soft"],["round","Round"],["square","Square"]])}],
+["look","Surfaces","Corner shape","The top-left corner stays square on cards","corner",function(){return tiles("corner",[["soft","Soft"],["round","Round"],["square","Square"]],"corner")}],
 ["look","Surfaces","Card shadows","","shadow",function(){return sw("shadow")}],
 ["look","Motion","Animations","","anim",function(){return sw("anim")}],
 ["canvas","Grid","Grid lines","","gl",function(){return sw("gl")}],
-["canvas","Grid","Grid style","","gs",function(){return dd("gs",[["ref","Reference"],["ruled","Ruled lines"],["game","Game Dev tiles"]])}],
+["canvas","Grid","Grid style","","gs",function(){return tiles("gs",[["ref","Reference"],["ruled","Ruled"],["game","Tiles"]],"grid")}],
 ["canvas","Grid","Grid colour","Auto follows the theme","gc",function(){return sws("gc",["auto","#9d7fff","#5ed3a0","#e0a82e","#f0505a"])}],
 ["canvas","Grid","Background colour","","bg",function(){return sws("bg",["auto","#102030","#1d1530","#14241c","#2a1a1a"])}],
 ["canvas","Snap","Snap to grid","When you move or resize cards","snap",function(){return sw("snap")}],
 ["canvas","Zoom and pan","Drag-zoom speed","Ctrl and middle-drag","dz",function(){return sl("dz")}],
 ["canvas","Zoom and pan","Ctrl+scroll zoom speed","","wz",function(){return sl("wz")}],
-["canvas","Zoom and pan","Scroll gesture","Trackpad pans and the wheel zooms, or always zoom","scroll",function(){return dd("scroll",[["auto","Automatic"],["zoom","Always zoom"]])}],
+["canvas","Zoom and pan","Scroll gesture","Trackpad pans and the wheel zooms, or always zoom","scroll",function(){return seg("scroll",[["auto","Automatic"],["zoom","Always zoom"]])}],
 ["canvas","Zoom and pan","Left-drag on empty canvas pans","","lpan",function(){return sw("lpan")}],
 ["canvas","Cards","Double-click creates a note","","dbl",function(){return sw("dbl")}],
 ["draw","Defaults","Stroke colour","Used by every new stroke","dcol",function(){return sws("dcol",ACCL())}],
@@ -112,7 +127,7 @@ var R=[
 ["draw","Defaults","Arrow head","How new arrows end","ahead",function(){return dd("ahead",[["open","Open"],["tri","Sharp triangle"],["dot","Dot"],["none","None"]])}],
 ["draw","Tool keys","Number keys 1 to 8","1 Pen, 2 Highlighter, 3 Line, 4 Arrow, 5 Rectangle, 6 Ellipse, 7 Eraser, 8 Triangle, diamond, star","tools",function(){return dd("tools",[["std","Kanvaz default"],["classic","Kanvaz classic (1 to 7)"]])}],
 ["menus","Island","Island tools","Hide tools, add up to four of your own","",function(){return btn("Edit","pencil")}],
-["menus","Right-click menu","Menu type","A circular menu or the plain list","rcm",function(){return dd("rcm",[["radial","Radial"],["list","List"]])}],
+["menus","Right-click menu","Menu type","A circular menu or the plain list","rcm",function(){return seg("rcm",[["radial","Radial"],["list","List"]])}],
 ["menus","Right-click menu","Radial slots","Eight slots, set per card type","",function(){return btn("Edit slots","pencil")}],
 ["menus","Right-click menu","Radial size","","rcs",function(){return sl("rcs")}],
 ["cards","Defaults","Card width","For new pictures and notes","card",function(){return dd("card",[["400","Small, 400"],["600","Normal, 600"],["800","Large, 800"]])}],
@@ -120,7 +135,7 @@ var R=[
 ["cards","Defaults","Hide title and border on image cards","","hide",function(){return sw("hide")}],
 ["cards","Pictures","Preview quality","For 3D, PDF and Adobe files","pq",function(){return dd("pq",[["low","Low, fastest"],["med","Medium"],["hi","High"]])}],
 ["cards","Pictures","When you crop a picture","","crop",function(){return dd("crop",[["s","The card shrinks to the crop"],["k","The card keeps its size"]])}],
-["keys","Keys","Key set","Every key can be changed below","keys",function(){return dd("keys",[["def","Kanvaz default"],["classic","Kanvaz classic"]])}],
+["keys","Keys","Key set","Every key can be changed below","keys",function(){return seg("keys",[["def","Default"],["classic","Classic"]])}],
 ["keys","Keys","Change a key","Search an action, press the new key, swap on a clash","",function(){return btn("Open key list","keyboard")}],
 ["keys","Keys","Reset all keys","","",function(){return btn("Reset","rotate-ccw")}],
 ["files","Startup","Show Home Screen on startup","Off means Kanvaz opens straight to a board","home",function(){return sw("home")}],
@@ -131,10 +146,10 @@ var R=[
 ["acc","Vision","Reduce motion","Turns off every animation, also follows the system","rm",function(){return sw("rm")}],
 ["acc","Vision","High contrast","Stronger borders and text","hc",function(){return sw("hc")}],
 ["acc","Vision","Focus ring","Thickness of the keyboard focus ring","focus",function(){return dd("focus",[["2","Normal, 2 px"],["3","Thick, 3 px"]])}],
-["win","Window","Title bar","Show it, hide it when idle, or remove it and move its buttons to the side panel","tb",function(){return dd("tb",[["s","Always show"],["a","Auto-hide"],["r","Remove"]])}],
+["win","Window","Title bar","Show it, hide it when idle, or remove it and move its buttons to the side panel","tb",function(){return seg("tb",[["s","Show"],["a","Auto-hide"],["r","Remove"]])}],
 ["win","Window","Always on top","","top",function(){return sw("top")}],
 ["win","Updates","Check for updates","Only when you ask, or on a timer you set","upd",function(){return sw("upd")}],
-["win","Updates","Channel","Stable releases, or test builds from the beta lab","chan",function(){return dd("chan",[["stable","Stable"],["beta","Beta"]])}],
+["win","Updates","Channel","Stable releases, or test builds from the beta lab","chan",function(){return seg("chan",[["stable","Stable"],["beta","Beta"]])}],
 ["adv","Settings file","Export or import settings","Move your set-up to another computer","",function(){return btn("Export")+btn("Import")}],
 ["adv","Settings file","Reset every setting","Keeps your boards, resets only settings","",function(){return btn("Reset all","rotate-ccw")}],
 ["adv","Tools","Run the Doctor","Checks this install","",function(){return btn("Open","stethoscope")}],
@@ -146,8 +161,9 @@ function draw(){var rows=R.filter(function(x){return q?(x[2]+" "+x[3]).toLowerCa
  $("#win").innerHTML='<div class="cats"><h2>Settings</h2>'+CAT.map(function(c){return '<button class="cat'+(!q&&cat===c[0]?" on":"")+'" data-c="'+c[0]+'">'+ic(c[2],17)+c[1]+'<small>'+cnt[c[0]]+'</small></button>'}).join("")+'<div class="foot">Kanvaz v9.9.1 (sample)<br>Settings save as you change them.</div></div>'
  +'<div class="mid"><div class="sb">'+ic("search",16)+'<input id="q" placeholder="Search every setting" value="'+esc(q)+'"><kbd>Ctrl K</kbd><button class="x" data-close aria-label="Close">'+ic("x",16)+'</button></div><div class="list">'
  +'<div class="sum"><div><b>'+rows.length+'</b>'+(q?"matches":"settings here")+'</div><div><b>'+ord.length+'</b>groups</div><div><b>'+nch+'</b>changed from default</div>'+(nch?'<button class="btn" data-reset style="margin-left:auto;align-self:center">'+ic("rotate-ccw",14)+'Reset all</button>':'')+'</div>'
- +ord.map(function(g){var sh=!q&&shut[g];return '<button class="grp'+(sh?" shut":"")+'" data-g="'+g+'">'+ic("chevron-down",14)+g+'<small>'+gs[g].length+'</small></button>'+(sh?"":gs[g].map(function(x){return '<div class="rw'+(q?" hit":"")+(changed(x[4])?" chg":"")+'"><div class="t"><b>'+x[2]+'</b>'+(x[3]?'<small>'+x[3]+'</small>':"")+'</div><div class="c">'+x[5]()+'</div></div>'}).join(""))}).join("")
- +(rows.length?"":'<p class="note" style="padding:24px 0">Nothing matches. Try a shorter word.</p>')+'</div></div>'
+ +(!q&&cat==="look"?'<div class="preset" role="group" aria-label="Look presets"><button data-preset="studio"><div class="sw2"><i style="background:#0e0e10"></i><i style="background:#22222c"></i><i style="background:#9d7fff"></i></div><b>Studio</b><small>Dark, purple, soft corners</small></button><button data-preset="paper"><div class="sw2"><i style="background:#f0f0f4"></i><i style="background:#fff"></i><i style="background:#2b7fd4"></i></div><b>Paper</b><small>Light, blue, square corners</small></button><button data-preset="night"><div class="sw2"><i style="background:#0e0e10"></i><i style="background:#14241c"></i><i style="background:#5ed3a0"></i></div><b>Night shift</b><small>Dark, green, compact</small></button></div>':'')
+ +ord.map(function(g){var sh=!q&&shut[g];return '<button class="grp'+(sh?" shut":"")+'" data-g="'+g+'">'+ic("chevron-down",14)+g+'<small>'+gs[g].length+'</small></button>'+(sh?"":gs[g].map(function(x){return '<div class="rw'+(q?" hit":"")+(changed(x[4])?" chg":"")+'"><div class="t"><b>'+x[2]+'</b>'+(x[3]?'<small>'+x[3]+'</small>':"")+'</div><div class="c">'+x[5]().replace('aria-label="toggle"','role="switch" aria-label="'+x[2]+'"')+(changed(x[4])?'<button class="rst" data-rs="'+x[4]+'" aria-label="Reset '+x[2]+'" title="Reset to default">'+ic("rotate-ccw",14)+'</button>':'')+'</div></div>'}).join(""))}).join("")
+ +(rows.length?"":'<p class="note" style="padding:24px 0">Nothing matches. Try a shorter word.</p>')+'</div><div class="mf"><span class="ok">'+ic("circle-check",14)+'All changes saved</span><span class="sp"></span><span>'+nch+' changed from default</span></div></div>'
  +'<div class="side"><b>Preview</b><div class="pv"><canvas class="grid" id="gridpv"></canvas><div class="bcard" id="pvc">Note</div></div><span class="note">Your board changes at the same time. There is no Apply button.</span></div>';
  apply();var i=$("#q");if(q&&document.activeElement!==i){i.focus();i.setSelectionRange(q.length,q.length)}}
 function paintGrid(cv){var w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w;cv.height=h;var c=cv.getContext("2d");c.clearRect(0,0,w,h);if(!S.gl)return;
@@ -162,12 +178,14 @@ function apply(){document.documentElement.setAttribute("data-theme",S.theme==="l
  document.documentElement.style.setProperty("--tr",S.anim?"1":"0");
  setTimeout(function(){paintGrid($("#gridmain"));var g=$("#gridpv");g&&paintGrid(g)},0)}
 document.addEventListener("click",function(e){var t=e.target;var d=t.closest(".dd>button");if(d){var o=d.parentNode.classList.contains("open");document.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open")});if(!o)d.parentNode.classList.add("open");return}
- var it=t.closest(".dd .l button");if(it){S[it.dataset.k]=it.dataset.v;draw();return}
+ var it=t.closest(".dd .l button,.seg button,.tl button");if(it){S[it.dataset.k]=it.dataset.v;draw();return}
  document.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open")});
  var c=t.closest(".cat");if(c){cat=c.dataset.c;q="";draw();return}
  var g=t.closest(".grp");if(g){shut[g.dataset.g]=!shut[g.dataset.g];draw();return}
  var s=t.closest("[data-sw]");if(s){S[s.dataset.sw]=!S[s.dataset.sw];draw();return}
  var sc=t.closest("[data-sc]");if(sc){S[sc.dataset.sc]=sc.dataset.v;draw();return}
+ var rs=t.closest("[data-rs]");if(rs){S[rs.dataset.rs]=D[rs.dataset.rs];draw();return}
+ var pr=t.closest("[data-preset]");if(pr){var PR={studio:{theme:"d",accent:"#9d7fff",corner:"soft",density:"c"},paper:{theme:"l",accent:"#2b7fd4",corner:"square",density:"c"},night:{theme:"d",accent:"#5ed3a0",corner:"soft",density:"k"}}[pr.dataset.preset];Object.keys(PR).forEach(function(k){S[k]=PR[k]});draw();return}
  if(t.closest("[data-reset]")){S=JSON.parse(JSON.stringify(D));draw();return}
  if(t.closest("[data-close]")){var w=$("#win");w.style.display=w.style.display==="none"?"":"none";document.querySelector(".scrim").style.display=w.style.display;return}});
 document.addEventListener("input",function(e){if(e.target.id==="q"){q=e.target.value;draw()}});
