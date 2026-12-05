@@ -22,6 +22,7 @@ phone or WhatsApp.
 | 2 | Dialog and focus parts | One dialog helper with role, label, focus trap, Escape and focus return, used by the island editor, About, Shortcuts, Doctor and the message boxes. One `:focus-visible` ring for everything (A2, A3) | audit | M |
 | 3 | Shapes and arrows | Resize after rotate (counter-rotated handles), separate fill colour, fill opacity (beta issue 4), arrow head size and thickness, head shapes (open, sharp filled triangle, dot, none), then curved arrows with a bend handle (issue 45). **Beta 1.** | issues | L |
 | 3b | Frames that earn their place | Fix the rename bug (see below). Wrap the selected cards in a frame in one step. Inline rename on double click. Colour, tint fill, border style (dashed, solid, none), label size and position. Lock a frame. Fit the frame to the cards inside it. Zoom to a frame. Export one frame as a picture. Present frame by frame in Presentation Mode. Frames listed in Layers. | owner, 2026-12-06 | L |
+| 3c | Crop keeps the picture in place | Cropping from the left or top moves the picture (issue 46). Cause to confirm: the 9.9.0 "card shrinks to the crop" code changes the card size but never moves the card, so a left or top crop shifts what you see. Fix: shift the card by the amount cut from the left and top, at the same scale, so the kept part stays exactly where it was. Same in "keeps its size" mode. Add width and height boxes to the crop dialog. | issue 46 | S |
 | 4 | Settings window | The approved full window: rail, summary, foldable groups, search with highlight, live preview, Reset all, "changed" tags, Auto shown for grid and background colour (C1), title bar option Show, Auto-hide, Remove with its buttons moved to the side panel (issue 44), Shortcuts rewritten as one clear list (T4, T8) | design 9 | L |
 | 5 | Rotation | Rotate picture and file cards with a handle and an angle box in Properties, Shift snaps to 15 degrees, saved in the board, old Kanvaz reads the card unrotated (issue 38) | issue | M |
 | 6 | Keys | The industry default key set plus the "Kanvaz classic" preset and the first-run switch. Every key stays rebindable. **Beta 2.** | plan | M |
@@ -149,3 +150,7 @@ passes end to end with no demo data and an installer that works.
 - All frames listed in Layers so a big board is easy to jump around.
 
 **Live proof:** wrap five cards, recolour, drag the frame and all five follow, export the frame, undo each step, save and reopen, and an old board with plain frames still opens with the same look.
+
+## Crop bug (issue 46, owner already replied)
+
+Crop an image from the left handle to the middle and apply: the image moves. Cropping from the right does not. **Live proof:** crop from each of the four sides and each corner, in both crop modes, on an image and a GIF, on a rotated card, then check the kept part has not moved by even one pixel (compare screenshots), undo and redo, save and reopen, and clear the crop. Add this as a test case in `test/crop-test.js` (position of the kept region before and after). Do not reply on the issue, the owner did.
