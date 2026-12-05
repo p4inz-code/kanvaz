@@ -10,7 +10,7 @@ Anything marked "9.9.1" is designed here and built after the release.*
 |---|---|---|
 | 1 | Where do New, Open, Import and Save go? | The right side of the title bar, beside Settings, Help and the avatar. Not the left, so Kanvaz does not copy every other app. Industry standard layout otherwise, friendly and free |
 | 2 | Where does the search bar appear? | Directly under the island, centred, sliding down |
-| 3 | How does motion work? | One shared system, with the Animations switch also following Windows Reduce motion |
+| 3 | How does motion work? | One shared system in `src/motion.css`, with the Animations switch also following Windows Reduce motion. Built |
 | 4 | Which layout changes ship today? | Slim title bar, rounded canvas with a margin, Tab hides every panel, handles that scale with zoom |
 | 5 | Hand and Frame? | Both, today |
 | 6 | Industry-standard default keys? | 9.9.1, with a "Kanvaz classic" preset |
@@ -45,7 +45,7 @@ Public pages only. Nothing is copied.
 Gabriel's other references were given in Discord and are not in the repo. When the owner pastes
 them, each gets one paragraph here under the same headings.
 
-## Layout, locked for 9.9.0
+## Layout, locked for 9.9.0 (all of it built and live-tested in beta.6)
 
 ```
 +--------------------------------------------------------------------------------+
@@ -84,7 +84,7 @@ Rules:
 - Only `transform` and `opacity` animate, so nothing causes layout work on a big board.
 - The Animations switch in Settings turns every token to 0 ms. Windows Reduce motion does the
   same when the switch is on its default, so a person who asked their OS for less motion gets it
-  without hunting for a setting. The row is called Reduce motion, and "on" means no motion.
+  without hunting for a setting. The row stays called Animations (turn it off for no motion), so existing settings keep working.
 - No animation ever delays an action. A click acts at once, and the motion plays around it.
 
 ## Tools in the island
