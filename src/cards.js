@@ -2251,8 +2251,17 @@ var KanvazCards = (function() {
     var natW = (img && img.naturalWidth) || card.naturalW || 0;
     var natH = (img && img.naturalHeight) || card.naturalH || 0;
     if (natW && natH) {
-      card.h = frameHeightFor(card, natW, natH, next);
-      if (el) el.style.height = card.h + 'px';
+      var cropSettings = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
+      if (cropSettings && cropSettings.cropMode === 'keep') {
+        /* beta lab issue 2: the card keeps exactly the size the person set. */
+      } else {
+        /* Default: the card shrinks to the cropped part at the same scale, so the picture is not enlarged. */
+        var bar = (card.type === 'gif') ? 24 : 0;
+        var pw = prev ? prev.w : 1, ph = prev ? prev.h : 1, nw = next ? next.w : 1, nh = next ? next.h : 1;
+        card.w = Math.max(40, Math.round(card.w * nw / pw));
+        card.h = Math.max(40, Math.round((card.h - bar) * nh / ph) + bar);
+        if (el) { el.style.width = card.w + 'px'; el.style.height = card.h + 'px'; }
+      }
       if (typeof KanvazAnnotate !== 'undefined') KanvazAnnotate.resize(id, Math.round(card.w), Math.round(card.h));
       var meta = el ? el.querySelector('.card-bar-meta') : null;
       if (meta && img) meta.textContent = (card.type === 'gif' ? 'GIF · ' : 'Image · ') + cropMetaSize(img, card);

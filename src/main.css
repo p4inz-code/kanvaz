@@ -4232,3 +4232,17 @@ body.mood-lock-active #mood-lock-pos:not(:empty) {
 .ssb-f input[type="number"] { width: 52px; height: 26px; background: var(--color-canvas); border: 1px solid var(--color-border-2); border-radius: var(--radius-md); color: var(--color-text); padding: 0 6px; text-align: right; font: 12px var(--font-mono, Consolas, monospace); }
 .ssb-f input[type="number"]:focus { border-color: var(--color-accent); outline: none; }
 .ssb .scratch-color-swatch { width: 22px; height: 22px; }
+
+/* ── Customise the island (9.9.0) ── */
+.island-user-hidden { display: none !important; }
+.island-custom { width: auto; padding: 0 10px; font: 600 11px var(--font-ui); color: var(--color-text-2); }
+.isl-ov { position: fixed; inset: 0; z-index: 100005; background: var(--color-overlay); display: flex; align-items: center; justify-content: center; }
+.isl-box { width: 460px; max-width: 92vw; max-height: 86vh; overflow: auto; background: var(--color-surface); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; padding: 18px 20px 14px; color: var(--color-text);
+  box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 6px 14px rgba(0,0,0,.3), 0 22px 44px rgba(0,0,0,.4); }
+.isl-box h2 { font-size: 15px; margin: 0 0 6px; }
+.isl-box h3 { font-size: 12px; margin: 14px 0 6px; color: var(--color-text-2); font-weight: 600; }
+.isl-box p { margin: 0; color: var(--color-text-2); font-size: 12px; line-height: 1.5; }
+.isl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.isl-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
+.isl-mine { justify-content: space-between; border-top: 1px solid var(--color-border); }
+.isl-ft { display: flex; justify-content: space-between; margin-top: 16px; }

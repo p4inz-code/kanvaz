@@ -199,6 +199,11 @@ var KanvazUI_Extended = (function() {
     dragZoomSpeed:    5,
     /* Issue 43: how fast Ctrl+scroll wheel zooms, as a multiple of the old fine step. */
     wheelZoomSpeed:   3,
+    /* Beta lab issue 2: 'shrink' (the card shrinks to the cropped part at the same scale) or 'keep' (the card keeps its size). */
+    cropMode:         'shrink',
+    /* 9.9.0: default island tools the person hid (button ids) and up to four command ids they added. */
+    islandHidden:     [],
+    islandCustom:     [],
     doubleClickCreatesNote: false,
     leftDragPan:      true,
     /* Issue 27 — for drawing tablets, whose pen button sends
@@ -703,7 +708,7 @@ var KanvazUI_Extended = (function() {
      auto-expanded on jump — see jumpToSettingRow(). */
   var SETTINGS_SEARCH_INDEX = [
     'Theme', 'Show minimap', 'Grid lines', 'Grid style', 'Card shadows', 'Animations',
-    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture', 'Drag-zoom speed (Ctrl+middle-drag)', 'Ctrl+scroll zoom speed',
+    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture', 'Drag-zoom speed (Ctrl+middle-drag)', 'Ctrl+scroll zoom speed', 'When you crop a picture', 'Island tools',
     'Kanvaz Doctor (check this install)', 'Hide title & border on image cards', 'Default preview quality (3D, PDF, Adobe files)', 'Ctrl+left-drag zooms (tablets without a wheel)',
     'Show Home Screen on startup', 'Confirm before delete',
     'Left-drag empty canvas to pan', 'Auto-hide toolbar (hover top edge to reveal)',
@@ -967,6 +972,8 @@ var KanvazUI_Extended = (function() {
       ] },
       { key: 'dragZoomSpeed', label: 'Drag-zoom speed (Ctrl+middle-drag)', type: 'slider', min: 1, max: 8, step: 0.5 },
       { key: 'wheelZoomSpeed', label: 'Ctrl+scroll zoom speed', type: 'slider', min: 1, max: 8, step: 0.5 },
+      { label: 'Island tools', type: 'button', buttonLabel: 'Customise', action: function() { if (typeof KanvazIsland !== 'undefined') KanvazIsland.openCustomise(); } },
+      { key: 'cropMode', label: 'When you crop a picture', type: 'select', options: [['shrink', 'The card shrinks to the crop'], ['keep', 'The card keeps its size']] },
       { key: 'doubleClickCreatesNote', label: 'Double-click canvas creates note', type: 'toggle' },
       { key: 'gridSnapEnabled', label: 'Snap to grid (move & resize)', type: 'toggle' },
       { key: 'gridSnapIncrement', label: 'Snap increment', type: 'select', options: [['minor','Minor (24px)'],['major','Major (120px)']] },
