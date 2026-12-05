@@ -1,0 +1,12 @@
+Kanvaz logo and screenshots (embedded in the demo, and in source/assets)
+  From the Kanvaz project, MIT licence.
+  Copyright (c) 2026 Atharva Patil | P4inz | P4inz Interactive Labs
+
+Icons (Lucide), ISC licence. https://lucide.dev
+
+Fonts: Familjen Grotesk and IBM Plex Mono, SIL Open Font Licence 1.1.
+  https://fonts.google.com/specimen/Familjen+Grotesk   https://github.com/IBM/plex
+
+Everything else in this folder
+  Copyright (c) 2026 Atharva Patil | P4inz | P4inz Interactive Labs.
+  Shared for design review only.

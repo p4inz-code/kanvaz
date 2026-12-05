@@ -1,0 +1,92 @@
+KANVAZ INSTALLER: DESIGN SPEC v5.2 (locked)
+============================================
+Reference for rebuilding the design. The demo's _src.html is the exact source.
+
+PALETTE: PORCELAIN (the only one)
+  page background   #e6e5ee      (outside the window, demo only)
+  window            #fbfbfe
+  board stage       #eeedf6
+  ink (main text)   #15152a      17.3 : 1 on window
+  mute (secondary)  #5d5c76       6.2 : 1
+  faint (hints)     #69687b       5.3 : 1 (4.7 : 1 on the stage)
+  line (hairlines)  rgba(21,21,51,.10)  (#1515331a)
+  accent            #5b49e8       5.7 : 1 on window. Button text on accent: #ffffff (5.9 : 1)
+  ok #4fd6a0   warn #ffb25e   danger #ff6b7d (danger button text #2b0509)
+
+TYPE
+  Text and headlines  Familjen Grotesk (variable 400 to 700), SIL OFL
+  Numbers, paths, labels  IBM Plex Mono 400 and 500, SIL OFL
+  Headline   48 px / 0.98, weight 600, tracking -0.045em
+  Install %  168 px / 0.86, weight 500, tracking -0.07em, tabular numbers
+  Subline    16 px / 1.45, max 34 characters wide, colour mute
+  Row title  15.5 px / 500      Row hint 13 px, colour faint
+  Button     15.5 px / 600      Tabs and steps 14.5 to 15 px / 500
+  Mono       13 px              Rulers 11 px, legal bar 12 px (the only exceptions)
+  Sentence case everywhere. No tracked capitals. Curly quotes in the copy.
+
+LAYOUT
+  Window 980 x 620, radius 14, one hairline border. Left board 440 wide, right side
+  flexible. Bottom legal bar 38 high across both. Side padding 36. Primary button
+  46 high, radius 10. Switch 36 x 20. Hairline rows, 44 minimum height.
+  Board: 24 px minor grid and 120 px major grid, rulers 20 px, status bar 30 px.
+
+COMPONENTS (one of each, reused)
+  Change button: outlined small button (8 px radius, 1 px border) with an accent hover.
+  Text links: underlined in a visible accent tint. List or grid toggle: two-icon segment.
+  Template chip: pill with the template name and its card count.
+  Primary button (accent fill), line button (hairline), plain button (text), danger
+  button (Remove only), switch, checkbox, two-way option, row, step strip, tab strip,
+  list row with thumbnail, check row with status circle, menu, toast.
+
+MOTION
+  Ease out   cubic-bezier(.16,1,.3,1) for entrances and layout
+  Spring     CSS linear() curve with about 15 % overshoot for switches, tabs, cards
+  Window in 0.8 s. Page content rises 10 px over 0.7 s. Pages fade 0.2 to 0.3 s.
+  Board cards arrive with a 1.1 s spring, 130 ms apart.
+  Alignment: cards move loose to grid with eased smoothing (about 4 per second).
+  Guides flash only while cards move. Wires draw in after about 55 % progress.
+  Selection box appears on the Done page with a 0.9 s spring.
+  Doctor: a scan line crosses the board in 2.6 s while the checks run.
+  Uninstall: cards drift outward and fade as progress rises.
+  No looping idle animation. Everything respects prefers-reduced-motion.
+
+BOARD STATES
+  Setup page 1        cards loose, no wires
+  Installing          cards align with progress, wires draw in
+  Done                aligned, wired, selection box "5 cards selected"
+  Launcher, Doctor    aligned and wired. Doctor dims the cards during checks
+  Uninstall           aligned until Removing, then drifting out
+  First run           loose. Dark or Light chooses which real screenshot is used
+
+SCREENS AND COPY
+  Setup 1   "Install Kanvaz". "A free, offline board for your references. It takes
+            about a minute." Rows: Install for, Folder, Shortcuts, "Open with" menu
+            (35 file types), Quiet updates (off). Windows publisher note. Buttons:
+            Cancel, Install Kanvaz.
+  Setup 2   Big percentage, thin progress line, one status line.
+  Setup 3   "Kanvaz is installed." Switch: open when I close setup. Buttons: Help,
+            Open Launcher, Open Kanvaz.
+  Launcher  "Kanvaz 9.9.0", update status, recent boards (list or grid toggle), a
+            "Start from a template" row (Mood board, Branding and identity, UI and UX
+            design, Filmmaking, and "All 14"). Buttons: Help, Check updates, Open Kanvaz.
+  Doctor    "Check this install". Six checks. Buttons: GitHub issue, Copy info, Email,
+            Run checks. Support email: atharva.patil.cg@gmail.com (Email opens a prefilled message).
+  Uninstall "Remove Kanvaz?" with a list of what goes. Red switch to also delete boards
+            and settings. Buttons: Keep Kanvaz, Remove Kanvaz.
+  First run "Pick a look, then start". Theme: Match Windows, Dark (default), Light.
+            Updates on launch off. Sample board on. Buttons: Help, Skip, Start Kanvaz.
+
+BEHAVIOUR RULES
+  Enter runs the main button but never a destructive one. Esc cancels, keeps or skips.
+  Quiet updates are off by default and the page says why they matter. Update checks on
+  launch are off by default. Nothing is sent anywhere without a click.
+  The Windows "unknown publisher" note stays until the app is code signed. Signing waits for funding.
+
+BRAND AND CREDIT
+  Real Kanvaz logo and tagline "Infinite canvas. Endless ideas." on every screen.
+  Legal bar on every screen: "© 2026 Atharva Patil | P4inz | P4inz Interactive Labs",
+  MIT licence link, github.com/p4inz-code/kanvaz.
+
+ACCESSIBILITY
+  Text contrast 4.5 : 1 or better. Visible focus ring on every control. Every control
+  and picture is named. The decorative board is hidden from screen readers.

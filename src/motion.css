@@ -146,22 +146,11 @@ body.hand-tool #canvas-world .card { pointer-events: none; }
 .upd-btn.primary { background: var(--color-accent); color: var(--color-bg); border-color: transparent; font-weight: 600; }
 .upd-btn.quiet { background: none; border-color: transparent; color: var(--color-text-2); }
 /* A tick scale instead of a smooth bar: it measures, it does not glide. */
-.upd-ticks { display: flex; align-items: flex-end; justify-content: space-between; height: 16px; margin-top: 12px; }
-.upd-ticks i { width: 3px; height: 7px; background: var(--color-border-2); border-radius: 0; transition: background var(--motion-fast) steps(1, end), height var(--motion-fast) steps(1, end); }
-.upd-ticks i.major { height: 11px; }
-.upd-ticks i.on { background: var(--color-text-2); }
-.upd-ticks i.on.major { background: var(--color-text); }
-.upd-ticks i.lead { background: var(--color-accent); height: 16px; }
-.upd-ticks.indeterminate i { animation: upd-step 1.6s steps(1, end) infinite; }
-.upd-ticks.indeterminate i:nth-child(8n+1) { animation-delay: 0ms; }
-.upd-ticks.indeterminate i:nth-child(8n+2) { animation-delay: 200ms; }
-.upd-ticks.indeterminate i:nth-child(8n+3) { animation-delay: 400ms; }
-.upd-ticks.indeterminate i:nth-child(8n+4) { animation-delay: 600ms; }
-.upd-ticks.indeterminate i:nth-child(8n+5) { animation-delay: 800ms; }
-.upd-ticks.indeterminate i:nth-child(8n+6) { animation-delay: 1000ms; }
-.upd-ticks.indeterminate i:nth-child(8n+7) { animation-delay: 1200ms; }
-.upd-ticks.indeterminate i:nth-child(8n+8) { animation-delay: 1400ms; }
-@keyframes upd-step { 0% { background: var(--color-accent); height: 16px; } 12.5% { background: var(--color-border-2); height: 7px; } 100% { background: var(--color-border-2); height: 7px; } }
+.upd-line { height: 3px; margin-top: 12px; background: var(--color-border-2); position: relative; overflow: hidden; }
+.upd-line i { position: absolute; inset: 0; background: var(--color-accent); transform-origin: left center; transform: scaleX(0); transition: transform 160ms linear; }
+.upd-line.indeterminate i { transform: scaleX(.25); animation: upd-slide 1.2s steps(12, end) infinite; }
+@keyframes upd-slide { from { left: -25%; } to { left: 100%; } }
+.upd-speed { font: 600 12px var(--font-mono, Consolas, monospace); color: var(--color-text); }
 
 .update-overlay {
   position: fixed; inset: 0; z-index: 100002; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -171,4 +160,4 @@ body.hand-tool #canvas-world .card { pointer-events: none; }
 .update-overlay.on { opacity: 1; pointer-events: auto; }
 .upd-o-title { font-size: 18px; font-weight: 600; color: var(--color-text); }
 .upd-o-sub { font-size: 13px; color: var(--color-text-2); }
-.update-overlay .upd-ticks { width: 240px; }
+.update-overlay .upd-line { width: 240px; }

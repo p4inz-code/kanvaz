@@ -14,7 +14,8 @@ var KanvazUpdateFormat = (function() {
   function speed(bps) {
     bps = Number(bps);
     if (!isFinite(bps) || bps <= 0) return '';
-    return bytes(bps) + '/s';
+    var mb = bps / (1024 * 1024);
+    return (mb < 10 ? mb.toFixed(1) : String(Math.round(mb))) + ' MB/s';
   }
 
   /* "about 14 seconds left", "about 2 minutes left", or "" when it cannot be said yet. */

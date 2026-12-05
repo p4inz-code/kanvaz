@@ -517,7 +517,7 @@ section('5n3j. Update card and contrast');
   var ui = fs.readFileSync(path.join(SRC, 'update-ui.js'), 'utf8');
   if (/quitAndInstall\(true, true\)/.test(main) && /cancel-update-download/.test(main) && /bytesPerSecond/.test(main)) ok('updates install silently and relaunch, can be cancelled, and report real download speed');
   else bad('the update backend lost silent install, cancel or real progress numbers');
-  if (/upd-ticks/.test(ui) && /Save and restart/.test(ui) && /role', 'progressbar/.test(ui)) ok('the update card has a measured progress scale and asks about unsaved work before restarting');
+  if (/upd-line/.test(ui) && /Save and restart/.test(ui) && /role', 'progressbar/.test(ui)) ok('the update card has a one-line progress bar and asks about unsaved work before restarting');
   else bad('the update card lost its progress scale or the unsaved-work step');
 })();
 
@@ -947,6 +947,23 @@ section('9j. Help button and official plugin identity');
 
   if (/LEGACY_OFFICIAL_PLUGIN_IDS/.test(loaderSrc) && /studio\.p4inz\.theme-creator/.test(loaderSrc)) ok('installed old plugin folders migrate to the current studio id');
   else bad('old studio.northbyte.* installs would be left behind as duplicates');
+})();
+
+/* 5n7. No Windows-made parts (P4INZ_RULES.md rule 1). parts.js upgrades every select, colour input and
+   number box; this section keeps new code from bringing the system boxes back. */
+section('5n7. Our own parts only');
+(function() {
+  var html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
+  if (/parts\.js/.test(html) && /parts\.css/.test(html)) ok('index.html loads parts.js and parts.css'); else bad('parts.js or parts.css is not loaded');
+  var offenders = [];
+  fs.readdirSync(SRC).forEach(function(f) {
+    if (!/\.js$/.test(f)) return;
+    var t = fs.readFileSync(path.join(SRC, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    if (/(^|[^.\w])(alert|confirm|prompt)\s*\(/.test(t) && f !== 'main.js') offenders.push(f);
+  });
+  if (!offenders.length) ok('no alert, confirm or prompt calls in src'); else bad('system boxes used in: ' + offenders.join(', '));
+  var mainT = fs.readFileSync(path.join(SRC, 'main.js'), 'utf8');
+  if (!/dialog\.showMessageBox\(/.test(mainT) && !/dialog\.showErrorBox\(/.test(mainT)) ok('main.js has no system message or error boxes'); else bad('main.js still opens a system message or error box');
 })();
 
 section('10. Version consistency');

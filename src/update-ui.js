@@ -61,26 +61,21 @@ var KanvazUpdateUI = (function() {
     setTimeout(function() { if (c.parentNode && !c.classList.contains('on')) c.parentNode.removeChild(c); if (card === c && !c.classList.contains('on')) card = null; }, 320);
   }
 
-  /* Progress is a tick scale, like a ruler: forty ticks, every fifth one taller, filling a whole tick at a
-     time, with the leading tick in the accent colour. It measures, it does not glide. */
-  var TICKS = 40;
-
-  function setTicks(wrap, pct) {
-    var ticks = wrap.children;
-    var filled = Math.floor((pct / 100) * TICKS);
-    for (var i = 0; i < ticks.length; i++) {
-      ticks[i].className = (i % 5 === 0 ? 'major ' : '') + (i < filled ? 'on' : '') + (i === filled - 1 ? ' lead' : '');
-    }
+  /* Progress is one line: a thin track with a solid fill that follows each progress event (a short linear
+     transition keeps it reactive without gliding on its own). The speed is shown beside it in MB/s. */
+  function setLine(wrap, pct) {
+    var f = wrap.firstChild;
+    f.style.transform = 'scaleX(' + (pct / 100) + ')';
     wrap.setAttribute('aria-valuenow', String(pct));
   }
 
   function bar(pct, indeterminate) {
-    var wrap = el('div', 'upd-ticks' + (indeterminate ? ' indeterminate' : ''));
+    var wrap = el('div', 'upd-line' + (indeterminate ? ' indeterminate' : ''));
     wrap.setAttribute('role', 'progressbar');
     wrap.setAttribute('aria-valuemin', '0');
     wrap.setAttribute('aria-valuemax', '100');
-    for (var i = 0; i < TICKS; i++) wrap.appendChild(el('i'));
-    if (!indeterminate) setTicks(wrap, pct);
+    wrap.appendChild(el('i'));
+    if (!indeterminate) setLine(wrap, pct);
     return wrap;
   }
 
@@ -109,10 +104,10 @@ var KanvazUpdateUI = (function() {
     var pct = F.percent(p);
     var title = 'Downloading Kanvaz ' + (version || 'update') + '… ' + pct + '%';
     var c = ensure();
-    var existingBar = c.querySelector('.upd-ticks');
+    var existingBar = c.querySelector('.upd-line');
     if (existingBar && c.querySelector('.upd-title') && c.dataset.mode === 'downloading') {
-      /* Update in place so the ticks fill without the card being rebuilt on every step. */
-      setTicks(existingBar, pct);
+      /* Update in place so the line fills without the card being rebuilt on every step. */
+      setLine(existingBar, pct);
       c.querySelector('.upd-title').textContent = title;
       var detail = c.querySelector('.upd-body');
       if (detail) detail.textContent = F.line(p) || 'Starting…';

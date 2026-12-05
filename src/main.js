@@ -57,6 +57,48 @@ var shownUncaughtDialog = false;
    with one still running. Module-level scope makes it reachable from
    both places; runBlenderConvert's push/splice calls still work exactly
    the same via closure over this same array. */
+
+/* Kanvaz's own message box (rule 1 of P4INZ_RULES.md: nothing made by the operating system). A small frameless
+   window drawn in our design. opts: { title, message, detail, buttons:[labels], defaultId, cancelId, danger }.
+   Resolves to the index of the button pressed (cancelId when closed). The page is a data URL with no preload and
+   no node access, and tells the main process which button was pressed through the window title. */
+function kzEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function kzBox(parent, opts) {
+  return new Promise(function(resolve) {
+    var done = false;
+    var Q = String.fromCharCode(39);
+    var buttons = opts.buttons && opts.buttons.length ? opts.buttons : ['OK'];
+    var defId = typeof opts.defaultId === 'number' ? opts.defaultId : buttons.length - 1;
+    var cancelId = typeof opts.cancelId === 'number' ? opts.cancelId : 0;
+    var btns = buttons.map(function(b, i) {
+      return '<button data-i="' + i + '" class="' + (i === defId ? (opts.danger ? 'd' : 'p') : '') + '">' + kzEsc(b) + '</button>';
+    }).join('');
+    var html = '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src ' + Q + 'none' + Q + '; style-src ' + Q + 'unsafe-inline' + Q + '; script-src ' + Q + 'unsafe-inline' + Q + '">' +
+      '<style>*{box-sizing:border-box;margin:0}html,body{height:100%;background:#13131a;color:#dcdce8;font:13px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;overflow:hidden}' +
+      'body{border:1px solid #3a3a48;display:flex;flex-direction:column;padding:18px 20px 14px}' +
+      'h1{font-size:14px;font-weight:600;margin-bottom:6px}p{color:#b6b6cc;white-space:pre-wrap}.dt{color:#8a8aac;font-size:12px;margin-top:8px;white-space:pre-wrap;overflow:auto;max-height:120px}' +
+      '.ft{margin-top:auto;display:flex;gap:8px;justify-content:flex-end;padding-top:14px}' +
+      'button{height:30px;padding:0 14px;background:#2a2a35;color:#dcdce8;border:1px solid #3a3a48;border-radius:6px;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.4)}button:hover{border-color:#8a8aac}button:active{transform:translateY(1px);box-shadow:none}' +
+      'button.p{background:#9d7fff;color:#0e0e10;border-color:transparent;font-weight:600}button.d{background:#f0505a;color:#0e0e10;border-color:transparent;font-weight:600}button:focus-visible{outline:2px solid #9d7fff;outline-offset:1px}</style>' +
+      '<h1>' + kzEsc(opts.title || 'Kanvaz') + '</h1><p>' + kzEsc(opts.message || '') + '</p>' + (opts.detail ? '<div class="dt">' + kzEsc(opts.detail) + '</div>' : '') +
+      '<div class="ft">' + btns + '</div>' +
+      '<script>var b=document.querySelectorAll("button");b[' + defId + ']&&b[' + defId + '].focus();document.addEventListener("click",function(e){var t=e.target.closest("button");if(t)document.title="kz:"+t.dataset.i});' +
+      'document.addEventListener("keydown",function(e){if(e.key==="Escape")document.title="kz:' + cancelId + '"})<\/script>';
+    var win = new BrowserWindow({
+      width: 460, height: opts.detail ? 300 : 190, parent: parent || undefined, modal: !!parent, frame: false, resizable: false, minimizable: false, maximizable: false,
+      show: false, backgroundColor: '#13131a', skipTaskbar: !!parent,
+      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: true }
+    });
+    function finish(i) { if (done) return; done = true; resolve(i); try { if (!win.isDestroyed()) win.destroy(); } catch (e) { /* gone */ } }
+    win.once('ready-to-show', function() { win.show(); });
+    win.webContents.on('page-title-updated', function(ev, t) { if (/^kz:\d+$/.test(t)) finish(parseInt(t.slice(3), 10)); });
+    win.webContents.setWindowOpenHandler(function() { return { action: 'deny' }; });
+    win.webContents.on('will-navigate', function(ev) { ev.preventDefault(); });
+    win.on('closed', function() { finish(cancelId); });
+    win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+  });
+}
+
 var liveBlenderProcs = [];
 function killLiveBlenderProcs() {
   for (var i = 0; i < liveBlenderProcs.length; i++) {
@@ -68,7 +110,7 @@ process.on('uncaughtException', function(err) {
   logCrash('uncaughtException', err && err.message, err && err.stack);
   if (!shownUncaughtDialog && app.isReady()) {
     shownUncaughtDialog = true;
-    dialog.showErrorBox('Kanvaz hit an unexpected error', ((err && err.message) || 'Unknown error') + '\n\nDetails were saved to crash.log in the Kanvaz data folder. Save your board, then restart if things look wrong.');
+    kzBox(null, { title: 'Kanvaz hit an unexpected error', message: ((err && err.message) || 'Unknown error') + '\n\nDetails were saved to crash.log in the Kanvaz data folder. Save your board, then restart if things look wrong.', buttons: ['OK'], defaultId: 0, cancelId: 0, danger: true });
   }
 });
 process.on('unhandledRejection', function(reason) {
@@ -3098,16 +3140,16 @@ function registerIPC() {
     var manifest = plugin.manifest;
     var permText = pluginLoader.describePermissions(manifest.permissions);
 
-    return dialog.showMessageBox(mainWindow, {
-      type: 'question',
+    return kzBox(mainWindow, {
       buttons: ['Cancel', 'Approve & Enable'],
       defaultId: 0,
       cancelId: 0,
       title: 'Enable "' + manifest.name + '"?',
       message: '"' + manifest.name + '" (v' + manifest.version + ') wants to: ' + permText + '.' +
         (plugin.changedSinceApproval ? ' Its files have changed since you last approved it.' : ''),
-      detail: 'Only approve this if you trust where it came from — like a browser extension, an approved plugin runs with the same access to your computer as Kanvaz itself, not just what\'s listed above. Kanvaz read this permission list directly from the plugin\'s own files, not from anything already running in the app.'
-    }).then(function(result) {
+      detail: 'Only approve this if you trust where it came from. Like a browser extension, an approved plugin runs with the same access to your computer as Kanvaz itself, not just what is listed above. Kanvaz read this permission list directly from the plugin own files, not from anything already running in the app.'
+    }).then(function(response) {
+      var result = { response: response };
       if (result.response !== 1) {
         return { ok: true, approved: false };
       }

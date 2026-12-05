@@ -1,0 +1,60 @@
+/* parts.css — the look of Kanvaz's own form parts (see parts.js). One sharp corner, layered menu shadow,
+   a settle reveal. Nothing here is drawn by the operating system. */
+:root { --kz-lift: 0 0 0 1px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.35), 0 6px 14px rgba(0,0,0,.30), 0 22px 44px rgba(0,0,0,.38); }
+
+.kz-dd {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 90px; max-width: 100%;
+  height: 28px; padding: 0 8px 0 10px; font: inherit; color: var(--color-text); text-align: left; cursor: pointer;
+  background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: var(--radius-md);
+  box-shadow: 0 1px 2px rgba(0,0,0,.3);
+}
+.kz-dd > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kz-dd:hover { border-color: var(--color-text-3); }
+.kz-dd.open, .kz-dd:focus-visible { border-color: var(--color-accent); outline: none; }
+.kz-dd:disabled { opacity: .45; cursor: default; }
+.kz-dd-arrow { width: 6px; height: 6px; border-right: 1.5px solid var(--color-text-2); border-bottom: 1.5px solid var(--color-text-2); transform: rotate(45deg) translate(-1px, -1px); flex-shrink: 0; }
+
+.kz-dd-list {
+  position: fixed; z-index: 100010; overflow: auto; padding: 4px;
+  background: var(--color-surface-3); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px;
+  box-shadow: var(--kz-lift); clip-path: inset(0 0 100% 0); transition: clip-path 200ms var(--motion-ease, cubic-bezier(.2,.8,.2,1));
+}
+.kz-dd-list.on { clip-path: inset(-30px -30px -30px -30px); }
+.kz-dd-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 18px; padding: 6px 10px; border: 0; border-radius: 4px; background: none; color: var(--color-text-2); font: inherit; text-align: left; cursor: default; white-space: nowrap; }
+.kz-dd-item.cur { color: var(--color-text); }
+.kz-dd-item.cur::after { content: ""; width: 6px; height: 6px; background: var(--color-accent); flex-shrink: 0; }
+.kz-dd-item.hv, .kz-dd-item:hover { background: var(--color-accent); color: var(--color-text-inv); }
+.kz-dd-item.hv::after, .kz-dd-item:hover::after { background: var(--color-text-inv); }
+.kz-dd-item:disabled { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .kz-dd-list { transition: none; } }
+
+/* check box: a square with one cut corner and a tick */
+input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; width: 15px; height: 15px; margin: 0; flex-shrink: 0; cursor: pointer; position: relative; vertical-align: middle;
+  background: var(--color-surface-2); border: 1px solid var(--color-text-3); border-radius: 0 3px 3px 3px;
+}
+input[type="checkbox"]:hover { border-color: var(--color-text); }
+input[type="checkbox"]:checked { background: var(--color-accent); border-color: var(--color-accent); }
+input[type="checkbox"]:checked::after { content: ""; position: absolute; left: 3.5px; top: 2px; width: 6px; height: 3px; border-left: 2px solid var(--color-text-inv); border-bottom: 2px solid var(--color-text-inv); transform: rotate(-45deg); }
+input[type="checkbox"]:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+input[type="checkbox"]:disabled { opacity: .4; cursor: default; }
+
+/* slider: a thin line, a square handle */
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 18px; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--color-border-2); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 8px; height: 14px; margin-top: -6px; background: var(--color-accent); border: 0; border-radius: 0; }
+input[type="range"]:hover::-webkit-slider-thumb { background: var(--color-text); }
+input[type="range"]:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* number box: no spin arrows, drag cursor, draggable label */
+input[type="number"].kz-num { -moz-appearance: textfield; cursor: ew-resize; }
+input[type="number"].kz-num:focus { cursor: text; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.kz-drag-label { cursor: ew-resize; user-select: none; }
+.kz-drag-label:hover { color: var(--color-text); }
+body.kz-scrub, body.kz-scrub * { cursor: ew-resize !important; user-select: none !important; }
+
+/* colour input: a plain square swatch, the picker is ours */
+input[type="color"] { -webkit-appearance: none; appearance: none; padding: 0; border: 1px solid var(--color-border-2); background: none; cursor: pointer; border-radius: 0 3px 3px 3px; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanvaz design preview: panel backgrounds</title>
+<style>
+  :root {
+    --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --ease: cubic-bezier(.2, .7, .2, 1); --spring: cubic-bezier(.34, 1.4, .64, 1);
+    --canvas: #0b0b0e; --panel-rgb: 23, 23, 31; --text: #ededf2; --text-2: #a9a9b8; --text-3: #6f6f82; --line: rgba(255,255,255,.09); --hi: rgba(255,255,255,.07); --well: rgba(255,255,255,.06);
+    --accent: #7c5cfc; --scrim: 0,0,0; --tint: .5; --dim: 0; --vig: 0;
+  }
+  :root[data-theme="light"] { --canvas: #f2f2f7; --panel-rgb: 247, 247, 251; --text: #1c1c24; --text-2: #565668; --text-3: #8a8a9a; --line: rgba(0,0,0,.1); --hi: rgba(255,255,255,.6); --well: rgba(0,0,0,.055); --scrim: 255,255,255; }
+  :root[data-theme="grey"]  { --canvas: #2a2a2c; --panel-rgb: 52, 52, 55; --text: #e6e6e8; --text-2: #b4b4ba; --text-3: #85858d; --line: rgba(255,255,255,.11); --well: rgba(255,255,255,.07); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; font: 13px/1.4 var(--font); color: var(--text); background: #000; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* picture layers. Window mode: one wall behind everything. Panels mode: every panel carries its own crop. The canvas is always opaque. */
+  #wall { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: rgb(var(--panel-rgb)); }
+  .pic { position: absolute; background-repeat: no-repeat; opacity: 0; transition: opacity .5s var(--ease), filter .25s var(--ease); }
+  .pic.on { opacity: 1; }
+  #wall .scrim, .pbg .scrim { position: absolute; inset: 0; background: rgba(var(--scrim), var(--dim)); transition: background .25s; pointer-events: none; }
+  #wall .vig { position: absolute; inset: 0; opacity: var(--vig); transition: opacity .3s; background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(var(--scrim), .5) 100%); pointer-events: none; }
+  .pbg { position: absolute; inset: 0; overflow: hidden; z-index: -2; display: none; }
+  body.panels .pbg { display: block; } body.panels #wall .pic { display: none; }
+
+  .app { position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: 36px 44px 1fr 26px; grid-template-columns: 52px 300px 1fr; }
+  .chrome { position: relative; isolation: isolate; box-shadow: inset 0 1px 0 var(--hi); }
+  .chrome::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(var(--panel-rgb), var(--tint)); transition: background .3s var(--ease); }
+  .titlebar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+  .titlebar b { font-weight: 600; } .titlebar .dots { margin-left: auto; display: flex; gap: 14px; color: var(--text-2); }
+  .toolbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+  .toolbar .tb { padding: 6px 10px; border-radius: 8px; color: var(--text-2); transition: background .15s, color .15s; }
+  .toolbar .tb:hover { background: var(--hi); color: var(--text); }
+  .toolbar .tb.on { background: color-mix(in srgb, var(--accent) 26%, transparent); color: var(--text); }
+  .toolbar .sp { flex: 1; }
+  .rail { border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 10px; }
+  .rail i { width: 30px; height: 30px; border-radius: 9px; background: var(--well); transition: transform .2s var(--spring); } .rail i:hover { transform: scale(1.1); }
+  .rail i.on { background: color-mix(in srgb, var(--accent) 38%, transparent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .side { border-right: 1px solid var(--line); padding: 16px 16px 22px; overflow: auto; scrollbar-width: thin; }
+  .status { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; padding: 0 12px; border-top: 1px solid var(--line); color: var(--text-2); font: 11px var(--mono); box-shadow: none; }
+  .status .fps { margin-left: auto; color: var(--text); }
+
+  .canvas { position: relative; background: var(--canvas); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line), inset 0 12px 28px -18px rgba(0,0,0,.55);
+    background-image: radial-gradient(color-mix(in srgb, var(--text) 15%, transparent) 1px, transparent 1.3px); background-size: 24px 24px; }
+  .card { position: absolute; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--canvas); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .card .bar { display: flex; justify-content: space-between; padding: 5px 9px; font-size: 11px; color: var(--text-2); }
+  .card img { display: block; width: 100%; height: calc(100% - 24px); object-fit: cover; object-position: top left; }
+  .banner { position: absolute; left: 16px; top: 14px; padding: 6px 11px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 18%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); font-size: 11.5px; }
+  .previewbar { position: absolute; right: 14px; top: 12px; }
+
+  /* ---- the settings panel, with custom controls ---- */
+  .sec { margin: 0 0 6px; font: 700 10.5px var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+  .group { margin: 0 0 20px; }
+  .field { padding: 11px 0 0; }
+  .field .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .field .head label { color: var(--text-2); font-weight: 500; }
+  .field .head .v { font: 500 11.5px var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+  .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0 0; }
+  .line label { color: var(--text-2); font-weight: 500; }
+
+  /* segmented control with a sliding pill */
+  .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 11px; background: var(--well); }
+  .seg button { position: relative; z-index: 1; border: 0; background: transparent; padding: 6px 4px; cursor: pointer; color: var(--text-2); border-radius: 8px; font-weight: 500; transition: color .2s; }
+  .seg button.on { color: var(--text); }
+  .seg .ind { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 8px; background: rgb(var(--panel-rgb)); box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 0 0 1px var(--line); transition: transform .32s var(--spring), width .32s var(--spring); }
+
+  /* custom slider: slim rail, soft thumb, a value bubble while you drag */
+  .slider { position: relative; height: 22px; cursor: pointer; touch-action: none; outline: none; }
+  .slider .rail2 { position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 4px; background: var(--well); }
+  .slider .fill { position: absolute; left: 0; top: 9px; height: 4px; border-radius: 4px; background: var(--accent); transition: background .3s; }
+  .slider .thumb { position: absolute; top: 2px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.08); transition: transform .2s var(--spring), box-shadow .2s; }
+  .slider:hover .thumb { transform: scale(1.12); }
+  .slider.drag .thumb { transform: scale(1.22); box-shadow: 0 2px 8px rgba(0,0,0,.5), 0 0 0 5px color-mix(in srgb, var(--accent) 28%, transparent); }
+  .slider .tip { position: absolute; bottom: 26px; transform: translateX(-50%) translateY(4px) scale(.9); opacity: 0; pointer-events: none; padding: 2px 7px; border-radius: 7px; background: #15151d; color: #fff; font: 600 11px var(--mono); transition: opacity .15s, transform .2s var(--spring); white-space: nowrap; }
+  .slider.drag .tip { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  .slider:focus-visible .thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+  /* switch: the knob stretches while pressed */
+  .sw { width: 38px; height: 22px; border-radius: 11px; background: var(--well); position: relative; cursor: pointer; border: 0; padding: 0; flex: none; box-shadow: inset 0 0 0 1px var(--line); transition: background .25s var(--ease), box-shadow .25s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 9px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: left .28s var(--spring), width .18s var(--ease); }
+  .sw:active::after { width: 21px; }
+  .sw.on { background: var(--accent); box-shadow: none; } .sw.on::after { left: 19px; } .sw.on:active::after { left: 14px; }
+
+  /* picture thumbnails */
+  .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .thumbs button { height: 50px; border-radius: 11px; border: 0; background-size: cover; background-position: center; cursor: pointer; padding: 0; position: relative; transition: transform .25s var(--spring), box-shadow .25s; box-shadow: inset 0 0 0 1px var(--line); }
+  .thumbs button:hover { transform: translateY(-2px) scale(1.02); }
+  .thumbs button.on { box-shadow: 0 0 0 2px rgb(var(--panel-rgb)), 0 0 0 4px var(--accent); }
+  .thumbs button.none { background: repeating-linear-gradient(45deg, transparent 0 6px, var(--line) 6px 7px); }
+  .thumbs button span { position: absolute; left: 5px; bottom: 4px; font: 600 9px var(--mono); background: rgba(0,0,0,.62); color: #fff; padding: 1px 5px; border-radius: 5px; }
+  .file { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; padding: 9px 10px; border-radius: 11px; border: 1px dashed var(--line); cursor: pointer; color: var(--text-2); transition: border-color .2s, color .2s, background .2s; }
+  .file:hover { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+  /* the picture map: shows what each panel will show, and you drag the picture inside it */
+  .mm { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: rgb(var(--panel-rgb)); box-shadow: inset 0 0 0 1px var(--line); cursor: grab; touch-action: none; }
+  .mm.drag { cursor: grabbing; }
+  .mm .reg { position: absolute; overflow: hidden; } .mm .reg .pic { opacity: 1; }
+  .mm .cv { position: absolute; background: var(--canvas); border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+  .mm .cv::after { content: "canvas"; position: absolute; inset: 0; display: grid; place-items: center; font: 600 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+  .mm .grab { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); padding: 2px 8px; border-radius: 99px; background: rgba(0,0,0,.55); color: #fff; font-size: 10px; pointer-events: none; opacity: .9; }
+
+  .note { margin-top: 12px; padding: 10px 12px; border-radius: 11px; font-size: 12px; line-height: 1.45; background: var(--well); color: var(--text-2); }
+  .note b { color: var(--text); } .note.ok b { color: #5fd38d; } .note.fix b { color: #ffb86b; }
+  .chip { display: none; margin-top: 10px; padding: 8px 10px 8px 12px; border-radius: 11px; background: color-mix(in srgb, var(--accent) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); font-size: 12px; align-items: center; justify-content: space-between; gap: 8px; animation: pop .35s var(--spring); }
+  .chip.show { display: flex; } .chip button { border: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-weight: 600; transition: transform .15s var(--spring); } .chip button:active { transform: scale(.94); }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
+  .pbtn { border: 0; background: color-mix(in srgb, rgb(var(--panel-rgb)) 85%, transparent); box-shadow: inset 0 0 0 1px var(--line); border-radius: 9px; padding: 6px 11px; cursor: pointer; color: var(--text-2); transition: background .15s, color .15s; }
+  .pbtn:hover { color: var(--text); } .pbtn.on { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--text); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-right: 7px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); transition: background .3s; }
+
+  .home { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; justify-content: center; padding: 0 12%; background: rgba(var(--panel-rgb), calc(var(--tint) * .35)); }
+  body.homeOn .app { visibility: hidden; } body.homeOn .home { visibility: visible; }
+  .home.show { display: flex; } .home h1 { font: 600 40px Georgia, serif; margin: 0 0 6px; } .home p { color: var(--text-2); margin: 0 0 18px; }
+  .home .tiles { display: flex; gap: 12px; } .home .tiles div { padding: 18px 22px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); background: rgba(var(--panel-rgb), .7); backdrop-filter: blur(10px); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="wall"><div class="pic" id="w1"></div><div class="pic" id="w2"></div><div class="scrim"></div><div class="vig"></div></div>
+
+<div class="app">
+  <div class="titlebar chrome" data-reg="title"><i class="pbg"><i class="pic"></i><i class="scrim"></i></i><b>Kanvaz</b><span style="color:var(--text-2)">Board 1</span><span class="dots"><span>&ndash;</span><span>&#9633;</span><span>&times;</span></span></div>
+  <div class="toolbar chrome" data-reg="tool"><i class="pbg"><i class="pic"></i><i class="scrim"></i></i><span class="tb">New</span><span class="tb">Open</span><span class="tb">Import</span><span class="tb">Save</span><span class="sp"></span><span class="tb on">Board</span><span class="tb">Map</span><span class="tb">Scratch</span></div>
+  <div class="rail chrome" data-reg="rail"><i class="pbg"><i class="pic"></i><i class="scrim"></i></i><i></i><i></i><i></i><i></i><i class="on"></i></div>
+
+  <aside class="side chrome" id="side" data-reg="side"><i class="pbg"><i class="pic"></i><i class="scrim"></i></i>
+    <div class="group">
+      <div class="sec">Appearance</div>
+      <div class="field"><div class="seg" id="themeSeg" data-key="theme"><span class="ind"></span><button data-v="dark" class="on">Dark</button><button data-v="grey">Grey</button><button data-v="light">Light</button></div></div>
+    </div>
+
+    <div class="group">
+      <div class="sec">Panel picture</div>
+      <div class="field">
+        <div class="thumbs" id="thumbs">
+          <button class="none on" data-src="none" title="Theme color"><span>None</span></button>
+          <button data-src="bg-dusk.jpg" style="background-image:url(bg-dusk.jpg)"><span>Dusk</span></button>
+          <button data-src="bg-ink.jpg" style="background-image:url(bg-ink.jpg)"><span>Ink</span></button>
+          <button data-src="bg-paper.jpg" style="background-image:url(bg-paper.jpg)"><span>Paper</span></button>
+          <button data-src="bg-sunset.jpg" style="background-image:url(bg-sunset.jpg)" title="Bright and busy: the hard case"><span>Bright</span></button>
+          <button data-src="bg-drift.gif" data-gif="1" style="background-image:url(bg-drift.gif)"><span>GIF</span></button>
+        </div>
+        <label class="file">Choose image or GIF&hellip;<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+        <div class="chip" id="chip"><span id="chipText"></span><button id="chipBtn">Switch</button></div>
+      </div>
+    </div>
+
+    <div class="group" id="adjust">
+      <div class="sec">Place it</div>
+      <div class="field"><div class="seg" id="layoutSeg" data-key="layout"><span class="ind"></span><button data-v="window" class="on">Whole window</button><button data-v="panels">Each panel</button></div></div>
+      <div class="field"><div class="mm" id="mm"><div class="grab">Drag to move the picture</div></div></div>
+      <div class="field"><div class="seg" id="fitSeg" data-key="fit"><span class="ind"></span><button data-v="cover" class="on">Fill</button><button data-v="contain">Fit</button><button data-v="tile">Tile</button></div></div>
+      <div class="field"><div class="head"><label>Zoom</label><span class="v" id="zoomV">100%</span></div><div class="slider" id="zoom" data-min="100" data-max="300" data-val="100" data-fmt="%" role="slider" tabindex="0"></div></div>
+    </div>
+
+    <div class="group">
+      <div class="sec">Look</div>
+      <div class="field"><div class="head"><label>Blur</label><span class="v" id="blurV">Clear</span></div><div class="slider" id="blur" data-min="0" data-max="40" data-val="0" role="slider" tabindex="0"></div></div>
+      <div class="field"><div class="head"><label>Dim</label><span class="v" id="dimV">20</span></div><div class="slider" id="dim" data-min="0" data-max="80" data-val="20" role="slider" tabindex="0"></div></div>
+      <div class="field"><div class="head"><label>Panel tint</label><span class="v" id="tintV">50</span></div><div class="slider" id="tint" data-min="10" data-max="95" data-val="50" role="slider" tabindex="0"></div></div>
+      <div class="line"><label>Soft vignette</label><button class="sw" id="vig" aria-label="Soft vignette"></button></div>
+      <div class="line"><label><span class="dot"></span>Match accent to picture</label><button class="sw on" id="match" aria-label="Match accent"></button></div>
+    </div>
+
+    <div class="group">
+      <div class="sec">Behaviour</div>
+      <div class="line"><label>Keep text readable</label><button class="sw on" id="auto" aria-label="Keep text readable"></button></div>
+      <div class="line"><label>Static only (no GIF motion)</label><button class="sw" id="static" aria-label="Static only"></button></div>
+      <div class="line"><label>Pause in the background</label><button class="sw on" id="pause" aria-label="Pause in background"></button></div>
+      <div class="note" id="read">Pick a picture to see the readability check.</div>
+      <div class="note" id="cost" style="margin-top:8px">Canvas, cards and the 3D viewer are never touched by the background.</div>
+    </div>
+  </aside>
+
+  <main class="canvas" id="canvas">
+    <div class="banner">Canvas stays clean: the background never reaches it</div>
+    <div class="previewbar"><button class="pbtn" id="homeBtn">Preview Home Screen</button></div>
+    <div class="card" style="left:6%;top:18%;width:42%;height:46%"><div class="bar"><span>board-sample.png</span><span>IMAGE</span></div><img src="board-sample.png" alt=""></div>
+    <div class="card" style="left:54%;top:30%;width:34%;height:40%"><div class="bar"><span>reference-02</span><span>IMAGE</span></div><img src="board-sample.png" alt="" style="object-position:right bottom"></div>
+    <div class="home" id="home"><h1>Good evening</h1><p>Start a new board or continue where you left off.</p><div class="tiles"><div>New board</div><div>Open from computer</div><div>Browse templates</div></div></div>
+  </main>
+
+  <div class="status chrome" data-reg="status"><i class="pbg"><i class="pic"></i><i class="scrim"></i></i><span>Cards 2</span><span>Zoom 100%</span><span id="srcLabel">Background: none</span><span class="fps" id="fps">fps -</span></div>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement, body = document.body, $ = function (id) { return document.getElementById(id); };
+  var wall = [$('w1'), $('w2')], front = 0;
+  var S = { src: 'none', isGif: false, iw: 1920, ih: 1080, layout: 'window', fit: 'cover', zoom: 100, fx: .5, fy: .5, dim: 20, blur: 0, tint: 50, vig: false, match: true, auto: true, staticOnly: false, pauseBg: true, theme: 'dark', frozen: false };
+  var url = null, stillUrl = null, stats = null, fx = { dim: 20, tint: 50 };
+  var REGS = { title: 0, tool: 1, rail: 2, side: 3, status: 4 };
+
+  /* ---------- colour maths ---------- */
+  var themeVals = { dark: { panel: [23, 23, 31], text: [237, 237, 242], scrim: 0 }, grey: { panel: [52, 52, 55], text: [230, 230, 232], scrim: 0 }, light: { panel: [247, 247, 251], text: [28, 28, 36], scrim: 255 } };
+  function chan(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function lum(r, g, b) { return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b); }
+  function contrast(a, b) { var hi = Math.max(a, b), lo = Math.min(a, b); return (hi + 0.05) / (lo + 0.05); }
+  function hsl2rgb(h, s, l) { s /= 100; l /= 100; var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l), f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); }; return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))]; }
+  function analyse(src, cb) {
+    var im = new Image(); im.onload = function () {
+      var w = 64, h = 36, c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(im, 0, 0, w, h); var d = x.getImageData(0, 0, w, h).data, ls = [], bins = new Array(36).fill(0);
+      for (var i = 0; i < d.length; i += 4) {
+        var r = d[i], g = d[i + 1], b = d[i + 2]; ls.push(lum(r, g, b));
+        var mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx / 255, s = mx ? (mx - mn) / mx : 0; if (s < 0.28 || v < 0.28) continue;
+        var hh = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; hh = ((hh * 60) + 360) % 360; bins[Math.floor(hh / 10) % 36] += s * v;
+      }
+      ls.sort(function (a, b) { return a - b; }); var best = 0; for (var k = 1; k < 36; k++) if (bins[k] > bins[best]) best = k;
+      cb({ iw: im.naturalWidth, ih: im.naturalHeight, p50: ls[Math.floor(ls.length * 0.5)], p92: ls[Math.floor(ls.length * 0.92)], hue: bins[best] > 0 ? best * 10 + 5 : null });
+    }; im.src = src;
+  }
+
+  /* ---------- placing the picture: one routine for the wall, every panel, and the map ---------- */
+  function place(el, W, H, blurPx) {
+    var pad = Math.round(blurPx * 2), Wp = W + pad * 2, Hp = H + pad * 2, iw = S.iw, ih = S.ih, z = S.zoom / 100, bw, bh, x, y;
+    el.style.left = -pad + 'px'; el.style.top = -pad + 'px'; el.style.width = Wp + 'px'; el.style.height = Hp + 'px';
+    if (S.fit === 'tile') { var t = Math.min(Wp / 2.2, 320) * z; bw = t; bh = t * ih / iw; el.style.backgroundRepeat = 'repeat'; el.style.backgroundSize = bw + 'px ' + bh + 'px'; el.style.backgroundPosition = (-(bw - Wp % bw) * S.fx) + 'px ' + (-(bh - Hp % bh) * S.fy) + 'px'; return; }
+    var base = S.fit === 'cover' ? Math.max(Wp / iw, Hp / ih) : Math.min(Wp / iw, Hp / ih); bw = iw * base * z; bh = ih * base * z;
+    x = (Wp - bw) * S.fx; y = (Hp - bh) * S.fy; el.style.backgroundRepeat = 'no-repeat'; el.style.backgroundSize = bw + 'px ' + bh + 'px'; el.style.backgroundPosition = x + 'px ' + y + 'px';
+  }
+  function img() { return url ? 'url("' + ((S.isGif && (S.staticOnly || S.frozen) && stillUrl) ? stillUrl : url) + '")' : 'none'; }
+  function layoutAll() {
+    var b = S.blur, im = img();
+    wall.forEach(function (w) { w.style.filter = b ? 'blur(' + b + 'px)' : 'none'; });
+    var cur = wall[front]; if (url) { cur.style.backgroundImage = im; place(cur, innerWidth, innerHeight, b); }
+    [].forEach.call(document.querySelectorAll('.chrome'), function (c) {
+      var pic = c.querySelector('.pic'), r = c.getBoundingClientRect(); pic.style.filter = b ? 'blur(' + b + 'px)' : 'none';
+      if (url) { pic.style.backgroundImage = im; /* each panel shows its own crop of the picture, placed against ITS OWN box */ place(pic, r.width, r.height, b); pic.classList.add('on'); } else pic.classList.remove('on');
+    });
+    drawMap();
+  }
+  /* the map: a small copy of the window, with the canvas cut out */
+  var mm = $('mm');
+  function drawMap() {
+    [].forEach.call(mm.querySelectorAll('.reg,.cv'), function (n) { n.remove(); });
+    var Wm = mm.clientWidth, Hm = mm.clientHeight, k = Wm / innerWidth, g = $('canvas').getBoundingClientRect();
+    var rects = { title: [0, 0, innerWidth, 36], tool: [0, 36, innerWidth, 44], rail: [0, 80, 52, innerHeight - 106], side: [52, 80, 300, innerHeight - 106], status: [0, innerHeight - 26, innerWidth, 26] };
+    function mk(cls, r) { var d = document.createElement('div'); d.className = cls; d.style.left = r[0] * k + 'px'; d.style.top = r[1] * k + 'px'; d.style.width = r[2] * k + 'px'; d.style.height = r[3] * k + 'px'; mm.insertBefore(d, mm.querySelector('.grab')); return d; }
+    if (url && S.layout === 'window') {   /* one picture across the whole map */
+      var full = mk('reg', [0, 0, innerWidth, innerHeight]), p = document.createElement('div'); p.className = 'pic on'; full.appendChild(p); p.style.backgroundImage = img(); place(p, Wm, Hm, 0);
+    } else if (url) {
+      Object.keys(rects).forEach(function (key) { var r = rects[key], reg = mk('reg', r), p = document.createElement('div'); p.className = 'pic on'; reg.appendChild(p); p.style.backgroundImage = img(); place(p, r[2] * k, r[3] * k, 0); });
+    }
+    var cv = mk('cv', [g.left, g.top, g.width, g.height]);
+    var scr = document.createElement('div'); scr.style.cssText = 'position:absolute;inset:0;background:rgba(var(--scrim),' + (fx.dim / 100) + ');pointer-events:none'; if (url) mm.insertBefore(scr, cv);
+  }
+  var dragging = null;
+  mm.addEventListener('pointerdown', function (e) { if (!url) return; dragging = { x: e.clientX, y: e.clientY, fx: S.fx, fy: S.fy }; mm.classList.add('drag'); mm.setPointerCapture(e.pointerId); });
+  mm.addEventListener('pointermove', function (e) {
+    if (!dragging) return; var Wm = mm.clientWidth, Hm = mm.clientHeight, base = S.fit === 'cover' ? Math.max(Wm / S.iw, Hm / S.ih) : Math.min(Wm / S.iw, Hm / S.ih), bw = S.iw * base * S.zoom / 100, bh = S.ih * base * S.zoom / 100;
+    var spanX = Wm - bw, spanY = Hm - bh;   /* how far the picture can travel */
+    if (Math.abs(spanX) > 1) S.fx = Math.max(0, Math.min(1, dragging.fx + (e.clientX - dragging.x) / spanX));
+    if (Math.abs(spanY) > 1) S.fy = Math.max(0, Math.min(1, dragging.fy + (e.clientY - dragging.y) / spanY));
+    layoutAll();
+  });
+  mm.addEventListener('pointerup', function () { dragging = null; mm.classList.remove('drag'); });
+
+  /* ---------- readability and accent ---------- */
+  function recompute() {
+    var t = themeVals[S.theme], tl = lum.apply(null, t.text), pl = lum.apply(null, t.panel), sl = lum(t.scrim, t.scrim, t.scrim), dim = S.dim, tint = S.tint;
+    root.style.setProperty('--vig', S.vig && url && S.layout === 'window' ? 1 : 0);
+    if (!url || !stats) { setLook(0, 100); $('read').className = 'note'; $('read').innerHTML = 'No background: panels use the theme color.'; root.style.removeProperty('--accent'); $('chip').classList.remove('show'); layoutAll(); return; }
+    function ratio(d, tn) { var wl = stats.p92 * (1 - d / 100) + sl * (d / 100), under = pl * (tn / 100) + wl * (1 - tn / 100); return contrast(tl, under); }
+    var r = ratio(dim, tint);
+    if (S.auto) { while (r < 4.5 && dim < Math.max(S.dim, 40)) { dim += 2; r = ratio(dim, tint); } while (r < 4.5 && tint < 88) { tint += 2; r = ratio(dim, tint); } while (r < 4.5 && dim < 80) { dim += 2; r = ratio(dim, tint); } while (r < 4.5 && tint < 96) { tint += 1; r = ratio(dim, tint); } }
+    setLook(dim, tint);
+    var changed = dim !== S.dim || tint !== S.tint;
+    $('read').className = 'note ' + (changed ? 'fix' : (r >= 4.5 ? 'ok' : ''));
+    $('read').innerHTML = changed ? '<b>Dim raised to ' + dim + '% and tint to ' + tint + '%</b> so text stays readable (contrast ' + r.toFixed(1) + ':1, needs 4.5:1).' : (r >= 4.5 ? '<b>Text is readable.</b> Contrast ' + r.toFixed(1) + ':1 against the brightest part of this picture.' : '<b>Text may be hard to read</b> (' + r.toFixed(1) + ':1). Turn on Keep text readable.');
+    if (S.match && stats.hue !== null) { var L = S.theme === 'light' ? 42 : 66, rgb = hsl2rgb(stats.hue, 72, L), g = 0; while (contrast(lum.apply(null, rgb), pl) < 3 && g++ < 30) { L += S.theme === 'light' ? -2 : 2; rgb = hsl2rgb(stats.hue, 72, Math.max(8, Math.min(92, L))); } root.style.setProperty('--accent', 'rgb(' + rgb.join(',') + ')'); } else root.style.removeProperty('--accent');
+    var wantLight = stats.p50 > 0.42, isLight = S.theme === 'light';
+    if (wantLight !== isLight && Math.abs(stats.p50 - 0.42) > 0.08) { $('chipText').textContent = wantLight ? 'A light picture. Light theme suits it.' : 'A dark picture. Dark theme suits it.'; $('chip').dataset.to = wantLight ? 'light' : 'dark'; $('chip').classList.add('show'); } else $('chip').classList.remove('show');
+    layoutAll();
+  }
+  function setLook(d, t) { fx.dim = d; fx.tint = t; root.style.setProperty('--dim', (d / 100).toFixed(2)); root.style.setProperty('--tint', (t / 100).toFixed(2)); }
+
+  /* ---------- sources ---------- */
+  function stillOf(src, cb) { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); cb(c.toDataURL('image/png')); }; im.src = src; }
+  function setSource(src, isGif) {
+    S.src = src || 'none'; S.isGif = !!isGif; url = src; stillUrl = null; stats = null;
+    if (!src) { wall[front].classList.remove('on'); recompute(); $('srcLabel').textContent = 'Background: none'; return; }
+    analyse(src, function (st) { stats = st; S.iw = st.iw; S.ih = st.ih; var next = wall[1 - front]; next.style.backgroundImage = img(); place(next, innerWidth, innerHeight, S.blur); next.classList.add('on'); wall[front].classList.remove('on'); front = 1 - front; recompute(); });
+    if (isGif) stillOf(src, function (u) { stillUrl = u; layoutAll(); });
+    $('srcLabel').textContent = 'Background: ' + (isGif ? 'GIF' : 'picture');
+  }
+  [].forEach.call(document.querySelectorAll('#thumbs button'), function (b) { b.onclick = function () { [].forEach.call(document.querySelectorAll('#thumbs button'), function (x) { x.classList.remove('on'); }); b.classList.add('on'); var s = b.getAttribute('data-src'); setSource(s === 'none' ? null : s, !!b.getAttribute('data-gif')); }; });
+  $('file').onchange = function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) { $('cost').innerHTML = '<b>That file type is not allowed.</b> Use png, jpg, webp or gif.'; return; }
+    if (f.size > (f.type === 'image/gif' ? 15 : 8) * 1048576) { $('cost').innerHTML = '<b>Too large.</b> Pictures up to 8 MB, GIFs up to 15 MB.'; return; }
+    [].forEach.call(document.querySelectorAll('#thumbs button'), function (x) { x.classList.remove('on'); });
+    setSource(URL.createObjectURL(f), f.type === 'image/gif'); $('cost').textContent = 'Loaded ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB). The real app copies it into your profile folder so moving the original never breaks it.';
+  };
+
+  /* ---------- custom controls ---------- */
+  function segInit(seg, onPick) {
+    var ind = seg.querySelector('.ind'), btns = [].slice.call(seg.querySelectorAll('button'));
+    function move() { var on = seg.querySelector('button.on'); if (!on) return; ind.style.width = on.offsetWidth + 'px'; ind.style.transform = 'translateX(' + (on.offsetLeft - 3) + 'px)'; }
+    btns.forEach(function (b) { b.onclick = function () { btns.forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); move(); onPick(b.getAttribute('data-v')); }; });
+    seg.__move = move; requestAnimationFrame(move);
+  }
+  segInit($('themeSeg'), function (v) { S.theme = v; if (v === 'dark') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', v); recompute(); });
+  segInit($('layoutSeg'), function (v) { S.layout = v; body.classList.toggle('panels', v === 'panels'); recompute(); });
+  segInit($('fitSeg'), function (v) { S.fit = v; recompute(); });
+
+  function sliderInit(el, onVal) {
+    var min = +el.dataset.min, max = +el.dataset.max, val = +el.dataset.val, rail = document.createElement('div'), fill = document.createElement('div'), thumb = document.createElement('div'), tip = document.createElement('div');
+    rail.className = 'rail2'; fill.className = 'fill'; thumb.className = 'thumb'; tip.className = 'tip'; [rail, fill, thumb, tip].forEach(function (n) { el.appendChild(n); });
+    el.setAttribute('aria-valuemin', min); el.setAttribute('aria-valuemax', max);
+    function set(v, silent) { val = Math.max(min, Math.min(max, Math.round(v))); var p = (val - min) / (max - min) * 100; fill.style.width = p + '%'; thumb.style.left = p + '%'; tip.style.left = p + '%'; tip.textContent = val; el.setAttribute('aria-valuenow', val); if (!silent) onVal(val); }
+    function fromEvent(e) { var r = el.getBoundingClientRect(); set(min + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (max - min)); }
+    el.addEventListener('pointerdown', function (e) { el.classList.add('drag'); el.setPointerCapture(e.pointerId); fromEvent(e); });
+    el.addEventListener('pointermove', function (e) { if (el.classList.contains('drag')) fromEvent(e); });
+    el.addEventListener('pointerup', function () { el.classList.remove('drag'); });
+    el.addEventListener('keydown', function (e) { var st = e.shiftKey ? 10 : 1; if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { set(val + st); e.preventDefault(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { set(val - st); e.preventDefault(); } });
+    set(val, true);
+  }
+  sliderInit($('blur'), function (v) { S.blur = v; $('blurV').textContent = v === 0 ? 'Clear' : (v < 10 ? 'Soft' : (v < 22 ? 'Blurred' : 'Heavy')) + ' · ' + v; layoutAll(); });
+  sliderInit($('dim'), function (v) { S.dim = v; $('dimV').textContent = v; recompute(); });
+  sliderInit($('tint'), function (v) { S.tint = v; $('tintV').textContent = v; recompute(); });
+  sliderInit($('zoom'), function (v) { S.zoom = v; $('zoomV').textContent = v + '%'; layoutAll(); });
+
+  function sw(id, key, after) { var el = $(id); el.onclick = function () { S[key] = !S[key]; el.classList.toggle('on', S[key]); (after || recompute)(); }; }
+  sw('auto', 'auto'); sw('static', 'staticOnly', function () { layoutAll(); $('srcLabel').textContent = 'Background: ' + (S.isGif ? (S.staticOnly ? 'GIF (still)' : 'GIF (playing)') : (url ? 'picture' : 'none')); }); sw('pause', 'pauseBg'); sw('vig', 'vig'); sw('match', 'match');
+  $('chipBtn').onclick = function () { var to = $('chip').dataset.to; [].forEach.call($('themeSeg').querySelectorAll('button'), function (b) { if (b.getAttribute('data-v') === to) b.click(); }); };
+  $('homeBtn').onclick = function () { $('home').classList.toggle('show'); body.classList.toggle('homeOn'); $('homeBtn').classList.toggle('on'); };
+  $('home').onclick = function () { $('home').classList.remove('show'); body.classList.remove('homeOn'); $('homeBtn').classList.remove('on'); };
+  window.addEventListener('blur', function () { if (S.pauseBg && S.isGif) { S.frozen = true; layoutAll(); } });
+  window.addEventListener('focus', function () { S.frozen = false; layoutAll(); });
+  window.addEventListener('resize', function () { layoutAll(); [$('themeSeg'), $('layoutSeg'), $('fitSeg')].forEach(function (s) { s.__move(); }); });
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { S.staticOnly = true; $('static').classList.add('on'); }
+
+  var n = 0, t0 = performance.now(); (function loop(t) { n++; if (t - t0 >= 500) { $('fps').textContent = 'fps ' + Math.round(n * 1000 / (t - t0)); n = 0; t0 = t; } requestAnimationFrame(loop); })(t0);
+  window.__demo = { S: S, setSource: setSource, fx: fx, layoutAll: layoutAll };
+})();
+</script>
+</body>
+</html>
