@@ -93,3 +93,24 @@
   border: 1px solid var(--color-border);
 }
 .focus-canvas #canvas-container { margin: 0; border-radius: 0; border-color: transparent; transition: margin var(--motion-slow) var(--motion-ease), border-radius var(--motion-slow) var(--motion-ease); }
+
+/* Hand tool: cards ignore the pointer so a drag pans the board. */
+#canvas-container.hand-tool { cursor: grab; }
+#canvas-container.hand-tool.grabbing { cursor: grabbing; }
+body.hand-tool #canvas-world .card { pointer-events: none; }
+
+/* Frame: a labelled dashed box that sits behind the other cards. */
+.card.card-frame {
+  background: transparent;
+  border: 2px dashed var(--color-border-2);
+  box-shadow: none;
+  z-index: 0;
+}
+.card.card-frame .text-body {
+  font-size: 13px !important;
+  font-weight: 600;
+  padding: 8px 12px;
+  color: var(--color-text-3);
+  resize: none;
+}
+.card.card-frame.selected { border-color: var(--color-accent); }

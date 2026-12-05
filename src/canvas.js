@@ -34,6 +34,7 @@ var KanvazCanvas = (function() {
   var panOriginY = 0;
 
   var spaceDown = false;
+  var handMode = false;   /* the Hand tool: a left-drag pans, even over cards */
 
   /* Marquee (rubber-band) multi-select — Ctrl+left-drag on empty canvas,
      or a plain left-drag while "V" mode is toggled on (V has no other
@@ -817,7 +818,7 @@ var KanvazCanvas = (function() {
          mousedown handler bails out early on e.altKey specifically so
          this reaches here instead of starting a card drag/resize). */
       var shouldPan = (e.button === 1)
-        || (e.button === 0 && spaceDown)
+        || (e.button === 0 && (spaceDown || handMode))
         || (e.button === 0 && e.altKey)
         || (e.button === 0 && isEmptyTarget && leftDragEnabled);
 
@@ -1125,6 +1126,15 @@ var KanvazCanvas = (function() {
 
   /* ── Viewport info for minimap ── */
 
+  function setHandTool(on) {
+    handMode = !!on;
+    var c = document.getElementById('canvas-container');
+    if (c) c.classList.toggle('hand-tool', handMode);
+    document.body.classList.toggle('hand-tool', handMode);
+  }
+
+  function isHandTool() { return handMode; }
+
   function getViewport() {
     return {
       tx: tx,
@@ -1155,6 +1165,8 @@ var KanvazCanvas = (function() {
     screenToWorld:  screenToWorld,
     worldToScreen:  worldToScreen,
     getViewport:    getViewport,
+    setHandTool:    setHandTool,
+    isHandTool:     isHandTool,
     getScale:       function() { return scale; },
     getTx:          function() { return tx; },
     getTy:          function() { return ty; },

@@ -8,6 +8,9 @@ All notable changes to Kanvaz are documented here.
 - Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the Kanvaz beta lab. They tested the early builds, reported what broke and answered every follow-up question, and several fixes in this release exist because of them.
 
 ### Added
+- **Hand and Frame in the tool tray.** Hand (or Shift+H) makes a drag pan the board even when you start on a card. Frame drops a labelled dashed box behind your cards: drag it and every card fully inside it comes along, resize it and rename it like a card, undo works. Frames save with the board.
+- **Home Screen shortcuts to the essentials.** Check for updates, What's new (opens the release notes for your version) and Kanvaz Doctor sit next to Show Shortcuts. The Home Screen is the launcher.
+- **A "Kanvaz Doctor" entry in the Windows Start Menu.** It starts Kanvaz straight into the Doctor (`Kanvaz.exe --doctor`), for when a board will not load. It follows your Start Menu choice in setup, and the installer audit checks it.
 - **One slim title bar, and a bigger canvas.** The second toolbar row is gone. Undo and redo sit beside the board name, and New, Open, Import and Save are small icons on the right with Help and your avatar. The canvas gains the height of the old row and is now a rounded surface with a thin margin.
 - **Tab hides every panel.** Press Tab and the side panel, the island and the title bar buttons fade away so the canvas has the whole window. Press it again to bring them back. The key is rebindable.
 - **The search bar opens under the island.** `/` and Ctrl+F drop it down from the island instead of over it, and it follows the island if the toolbar changes size.

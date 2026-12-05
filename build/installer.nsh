@@ -119,10 +119,27 @@ FunctionEnd
   !insertmacro KANVAZ_OPEN_WITH "mp4" "Kanvaz.Video" "Video (opens as a card on a Kanvaz board)"
   !insertmacro KANVAZ_OPEN_WITH "webm" "Kanvaz.Video" "Video (opens as a card on a Kanvaz board)"
   ${EndIf}
+  ${If} $kzStartMenu != "0"
+    !ifdef MENU_FILENAME
+      CreateShortCut "$SMPROGRAMS\${MENU_FILENAME}\Kanvaz Doctor.lnk" "$appExe" "--doctor" "$appExe" 0
+    !else
+      CreateShortCut "$SMPROGRAMS\Kanvaz Doctor.lnk" "$appExe" "--doctor" "$appExe" 0
+    !endif
+  ${If} $kzStartMenu == "0"
+    Delete "$SMPROGRAMS\Kanvaz Doctor.lnk"
+    !ifdef MENU_FILENAME
+      Delete "$SMPROGRAMS\${MENU_FILENAME}\Kanvaz Doctor.lnk"
+    !endif
+  ${EndIf}
+  ${EndIf}
 !macroend
 
 !macro customUnInstall
   DeleteRegKey SHELL_CONTEXT "Software\Classes\.kanvaz"
+  Delete "$SMPROGRAMS\Kanvaz Doctor.lnk"
+  !ifdef MENU_FILENAME
+    Delete "$SMPROGRAMS\${MENU_FILENAME}\Kanvaz Doctor.lnk"
+  !endif
   ${ifNot} ${isUpdated}
     DeleteRegKey SHELL_CONTEXT "Software\Kanvaz\SetupChoices"
     DeleteRegKey /ifempty SHELL_CONTEXT "Software\Kanvaz"

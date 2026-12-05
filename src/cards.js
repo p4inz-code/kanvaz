@@ -336,7 +336,19 @@ var KanvazCards = (function() {
        each member independently mid-group-move would distort the
        group's relative spacing rather than preserve it. */
     var groupOrigins = null;
-    if (multiSelectedIds.length > 1 && multiSelectedIds.indexOf(card.id) !== -1) {
+    /* A frame takes along every other card that sits fully inside it. */
+    if (card.frame && !(multiSelectedIds.length > 1 && multiSelectedIds.indexOf(card.id) !== -1)) {
+      groupOrigins = {};
+      groupOrigins[card.id] = { x: card.x, y: card.y };
+      for (var fid in cards) {
+        var fc = cards[fid];
+        if (!fc || fc.id === card.id || fc.pinned) continue;
+        if (fc.x >= card.x && fc.y >= card.y && fc.x + fc.w <= card.x + card.w && fc.y + fc.h <= card.y + card.h) {
+          groupOrigins[fid] = { x: fc.x, y: fc.y };
+        }
+      }
+    }
+    if (!groupOrigins && multiSelectedIds.length > 1 && multiSelectedIds.indexOf(card.id) !== -1) {
       groupOrigins = {};
       for (var gi = 0; gi < multiSelectedIds.length; gi++) {
         var gid = multiSelectedIds[gi];
@@ -1132,6 +1144,37 @@ var KanvazCards = (function() {
      directly, not a boxed textarea. Resize handles, tag bar, and pin
      indicator still work exactly like every other card type; only the
      name-strip/badge chrome (buildCardBar) is skipped. */
+  /* A Frame is a labelled dashed box. It is a text card with frame:true, so it saves, resizes, undoes and
+     renames like one, and it sits behind every other card. Dragging a frame also moves the cards that are
+     fully inside it (see startDrag). */
+  function createFrame(x, y) {
+    var id = nextId();
+    var card = {
+      id:       id,
+      type:     'text',
+      frame:    true,
+      dataUrl:  null,
+      name:     'Frame',
+      path:     null,
+      x:        x,
+      y:        y,
+      w:        480,
+      h:        320,
+      z:        0,
+      pinned:   false,
+      text:     'Frame',
+      annotations: []
+    };
+    cards[id] = card;
+    renderCard(card);
+    selectCard(id);
+    updateEmptyState();
+    updateCount();
+    if (typeof KanvazHistory !== 'undefined' && KanvazHistory.push) KanvazHistory.push();
+    KanvazApp.markDirty();
+    return card;
+  }
+
   function createTextCard(x, y) {
     var id = nextId();
     var size = sizeFor('text', 220, 80);
@@ -2854,6 +2897,7 @@ var KanvazCards = (function() {
        drag moves the card like any other type, real editing only after
        an explicit double-click. */
     ta.readOnly = true;
+    if (card.frame) { el.classList.add('card-frame'); ta.placeholder = 'Frame name'; }
 
     /* Mini floating toolbar (font-size stepper + color swatch), shown only
        while actively editing this card's text — direct request, decided
@@ -5511,6 +5555,7 @@ var KanvazCards = (function() {
   function bringToFront(id) {
     var card = cards[id];
     if (!card) return;
+    if (card.frame) return;   /* a frame stays behind the cards it holds */
     card.z = ++zCounter;
     var el = document.getElementById(id);
     if (el) el.style.zIndex = card.z;
@@ -6392,6 +6437,7 @@ var KanvazCards = (function() {
          neither field keeps rendering exactly as before. */
       fontSize:  c.fontSize  || null,
       textColor: c.textColor || null,
+      frame:     !!c.frame,
       /* 9.5.2 — Map View per-node note, direct request ("like a comment
          reply... don't show it always"). Independent of a connection's
          own `note` field (connections.js) — this belongs to the NODE
@@ -6559,6 +6605,7 @@ var KanvazCards = (function() {
         if (c.sharedId === undefined) c.sharedId = null;
         if (!c.fontSize)  c.fontSize  = null;
         if (!c.textColor) c.textColor = null;
+        if (!c.frame) c.frame = false;
         if (!c.mapNote)   c.mapNote   = null;
 
         cards[c.id] = c;
@@ -7609,6 +7656,7 @@ var KanvazCards = (function() {
     createFromDataUrl: createFromDataUrl,
     createNote:        createNote,
     createTextCard:    createTextCard,
+    createFrame:       createFrame,
     createColorCard:   createColorCard,
     createUrlCard:     createUrlCard,
     createFileRefCard: createFileRefCard,

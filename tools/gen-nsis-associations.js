@@ -152,6 +152,7 @@ function generate() {
   /* The person's setup choices live in their own key, because an update runs the old uninstaller
      first and that wipes the install key. Only a real uninstall (not an update) removes them. */
   var uninstallLines = ['!macro customUnInstall', '  DeleteRegKey SHELL_CONTEXT "Software\\Classes\\.kanvaz"',
+    '  Delete "$SMPROGRAMS\\Kanvaz Doctor.lnk"', '  !ifdef MENU_FILENAME', '    Delete "$SMPROGRAMS\\${MENU_FILENAME}\\Kanvaz Doctor.lnk"', '  !endif',
     '  ${ifNot} ${isUpdated}', '    DeleteRegKey SHELL_CONTEXT "Software\\Kanvaz\\SetupChoices"', '    DeleteRegKey /ifempty SHELL_CONTEXT "Software\\Kanvaz"', '  ${endIf}'];
   for (var gi = 0; gi < groupKeys.length; gi++) {
     var key = groupKeys[gi];
@@ -164,6 +165,21 @@ function generate() {
       uninstallLines.push('  !insertmacro KANVAZ_OPEN_WITH_REMOVE "' + exts[ei] + '" "' + id + '"');
     }
   }
+  installLines.push('  ${EndIf}');
+  /* The Start Menu entry "Kanvaz Doctor" starts the app straight into the Doctor, for when a board will not
+     load. It follows the Start Menu choice: no Start Menu shortcuts, no Doctor entry. */
+  installLines.push('  ${If} $kzStartMenu != "0"');
+  installLines.push('    !ifdef MENU_FILENAME');
+  installLines.push('      CreateShortCut "$SMPROGRAMS\\${MENU_FILENAME}\\Kanvaz Doctor.lnk" "$appExe" "--doctor" "$appExe" 0');
+  installLines.push('    !else');
+  installLines.push('      CreateShortCut "$SMPROGRAMS\\Kanvaz Doctor.lnk" "$appExe" "--doctor" "$appExe" 0');
+  installLines.push('    !endif');
+  installLines.push('  ${If} $kzStartMenu == "0"');
+  installLines.push('    Delete "$SMPROGRAMS\\Kanvaz Doctor.lnk"');
+  installLines.push('    !ifdef MENU_FILENAME');
+  installLines.push('      Delete "$SMPROGRAMS\\${MENU_FILENAME}\\Kanvaz Doctor.lnk"');
+  installLines.push('    !endif');
+  installLines.push('  ${EndIf}');
   installLines.push('  ${EndIf}');
   installLines.push('!macroend');
   uninstallLines.push('!macroend');

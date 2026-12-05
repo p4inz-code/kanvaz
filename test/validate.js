@@ -485,6 +485,24 @@ section('5n3h. Title bar, motion and focus mode');
   else bad('the Tab focus action or its styles are missing');
 })();
 
+/* 5n3i. Hand, Frame and the Doctor launch flag */
+section('5n3i. Hand, Frame and --doctor');
+(function() {
+  var cards = fs.readFileSync(path.join(SRC, 'cards.js'), 'utf8');
+  var canvas = fs.readFileSync(path.join(SRC, 'canvas.js'), 'utf8');
+  var island = fs.readFileSync(path.join(SRC, 'island.js'), 'utf8');
+  var main = fs.readFileSync(path.join(SRC, 'main.js'), 'utf8');
+  var gen = fs.readFileSync(path.join(__dirname, '..', 'build', 'installer.nsh'), 'utf8');
+  if (/function createFrame\(/.test(cards) && /frame:     !!c\.frame/.test(cards) && /if \(!c\.frame\) c\.frame = false/.test(cards) && /if \(card\.frame\) return;/.test(cards)) ok('Frame is created, saved, restored with a default and kept behind other cards');
+  else bad('Frame creation, saving or stacking is missing');
+  if (/card\.frame && !\(multiSelectedIds/.test(cards)) ok('dragging a frame carries the cards inside it');
+  else bad('a frame no longer carries the cards inside it');
+  if (/function setHandTool/.test(canvas) && /spaceDown \|\| handMode/.test(canvas) && /island-hand/.test(island)) ok('the Hand tool pans over cards and is wired into the island');
+  else bad('the Hand tool is not wired');
+  if (/parseLaunchFlags\(process\.argv\.slice\(1\)\)\.doctor/.test(main) && /Kanvaz Doctor\.lnk/.test(gen)) ok('--doctor opens the Doctor and the installer writes the Start Menu entry');
+  else bad('the --doctor flag or its Start Menu entry is missing');
+})();
+
 /* 5n3e. Every Settings row is findable by search */
 section('5n3e. Settings search covers every row');
 (function() {

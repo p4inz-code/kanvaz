@@ -24,6 +24,7 @@ var KanvazIsland = (function() {
   function refreshTitles() {
     var map = [
       ['scratch-tool-select', 'Select', 'scratch.select'],
+      ['island-hand', 'Hand: drag to pan', 'core.handTool'],
       ['scratch-tool-pen', 'Pen', 'scratch.tool1'],
       ['scratch-tool-highlighter', 'Highlighter', 'scratch.tool2'],
       ['scratch-tool-line', 'Line', 'scratch.tool3'],
@@ -64,6 +65,13 @@ var KanvazIsland = (function() {
     else island.classList.toggle('open', open);
   }
 
+  function setHand(on) {
+    KanvazCanvas.setHandTool(on);
+    var b = el('island-hand');
+    if (b) b.classList.toggle('scratch-tool-active', !!on);
+    if (on && typeof KanvazScratchBoard !== 'undefined') KanvazScratchBoard.setTool('select');
+  }
+
   function viewCenterWorld() {
     var c = el('canvas-container');
     var r = c.getBoundingClientRect();
@@ -99,6 +107,21 @@ var KanvazIsland = (function() {
       KanvazCards.createNote(p.x - 120, p.y - 80);
     });
 
+    var frame = el('island-frame');
+    if (frame) frame.addEventListener('click', function() {
+      var p = viewCenterWorld();
+      KanvazCards.createFrame(p.x - 240, p.y - 160);
+    });
+
+    var hand = el('island-hand');
+    if (hand) hand.addEventListener('click', function() { setHand(!KanvazCanvas.isHandTool()); });
+
+    /* Picking Select or any draw tool puts the Hand down. */
+    var toolBtns = document.querySelectorAll('.scratch-tool-btn[data-tool]');
+    for (var tb = 0; tb < toolBtns.length; tb++) {
+      toolBtns[tb].addEventListener('click', function() { setHand(false); });
+    }
+
     var pic = el('island-picture');
     if (pic) pic.addEventListener('click', function() {
       var b = el('btn-import');
@@ -117,6 +140,6 @@ var KanvazIsland = (function() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  return { toggleTray: toggleTray, onViewChange: onViewChange, refreshTitles: refreshTitles, setOpen: setOpen };
+  return { setHand: setHand, toggleTray: toggleTray, onViewChange: onViewChange, refreshTitles: refreshTitles, setOpen: setOpen };
 
 })();

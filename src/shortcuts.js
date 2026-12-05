@@ -122,6 +122,9 @@ var KanvazShortcuts = (function() {
       document.body.classList.toggle('focus-canvas');
       if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) setTimeout(KanvazCanvas.drawGrid, 340);
     },
+    'core.handTool': function() {
+      if (typeof KanvazIsland !== 'undefined') KanvazIsland.setHand(!KanvazCanvas.isHandTool());
+    },
     'core.tools': function() {
       if (typeof KanvazIsland !== 'undefined') KanvazIsland.toggleTray();
     },

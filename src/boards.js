@@ -2300,6 +2300,21 @@ var KanvazBoards = (function() {
         if (typeof KanvazDoctor !== 'undefined') KanvazDoctor.open();
       };
       tipBanner.appendChild(doctorBtn);
+      var updBtn = document.createElement('button');
+      updBtn.textContent = 'Check for updates';
+      updBtn.style.cssText = doctorBtn.style.cssText;
+      updBtn.onclick = function() {
+        if (typeof KanvazBridge !== 'undefined' && KanvazBridge.checkForUpdates) KanvazBridge.checkForUpdates();
+        if (typeof KanvazUI !== 'undefined' && KanvazUI.toast) KanvazUI.toast('Checking for updates…');
+      };
+      tipBanner.appendChild(updBtn);
+      var newBtn = document.createElement('button');
+      newBtn.textContent = "What's new";
+      newBtn.style.cssText = doctorBtn.style.cssText;
+      newBtn.onclick = function() {
+        if (typeof KanvazBridge !== 'undefined' && KanvazBridge.openExternal) KanvazBridge.openExternal('https://github.com/p4inz-code/kanvaz/releases/tag/v' + VERSION);
+      };
+      tipBanner.appendChild(newBtn);
       rightCol.appendChild(tipBanner);
 
       /* Footer branding — three-part credit, same order used everywhere

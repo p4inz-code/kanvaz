@@ -73,6 +73,7 @@ function Check($name, $ok, $detail) {
 }
 $desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Kanvaz.lnk'
 $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Kanvaz.lnk'
+$doctorLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Kanvaz Doctor.lnk'
 function ProgIds { @(Get-ChildItem 'HKCU:\Software\Classes' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like 'Kanvaz.*' }) }
 function UninstallEntry { @(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue | Where-Object { (Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).DisplayName -like 'Kanvaz*' }) }
 function PngDefault { (Get-ItemProperty 'HKCU:\Software\Classes\.png' -ErrorAction SilentlyContinue).'(default)' }
@@ -96,6 +97,7 @@ try {
   Check 'default install: the app is there' (Test-Path (Join-Path $a 'Kanvaz.exe')) ''
   Check 'default install: Desktop shortcut' (Test-Path $desktop) ''
   Check 'default install: Start Menu shortcut' (Test-Path $startMenu) ''
+  Check 'default install: Kanvaz Doctor Start Menu entry' (Test-Path $doctorLink) ''
   Check 'default install: Open with entries written' ((ProgIds).Count -ge 5) "found $((ProgIds).Count)"
   Check 'default install: .png default handler untouched' ((PngDefault) -eq $pngBefore) 'Kanvaz became the default for .png'
   Check 'default install: one uninstall entry' ((UninstallEntry).Count -eq 1) "found $((UninstallEntry).Count)"
@@ -105,10 +107,12 @@ try {
   Check 'unticking on a reinstall exits 0' ($code -eq 0) "exit $code"
   Check 'reinstall with Desktop off removes that shortcut' (-not (Test-Path $desktop)) ''
   Check 'reinstall with Start Menu off removes that shortcut' (-not (Test-Path $startMenu)) ''
+  Check 'reinstall with Start Menu off removes the Doctor entry too' (-not (Test-Path $doctorLink)) ''
   $code = RunSetup $main @('/S', '/currentuser', "/D=$a")
   Check 'a later update with no flags exits 0' ($code -eq 0) "exit $code"
   Check 'a later update does not bring the Desktop shortcut back' (-not (Test-Path $desktop)) ''
   Check 'a later update does not bring the Start Menu shortcut back' (-not (Test-Path $startMenu)) ''
+  Check 'a later update does not bring the Doctor entry back' (-not (Test-Path $doctorLink)) ''
   Check 'still one uninstall entry after updates' ((UninstallEntry).Count -eq 1) "found $((UninstallEntry).Count)"
 
   # C. uninstall leaves nothing of ours behind

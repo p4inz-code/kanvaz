@@ -599,6 +599,16 @@ if (!gotLock) {
       linkCtl = null;
     }
 
+    /* `Kanvaz.exe --doctor` (the Start Menu entry "Kanvaz Doctor") opens the Doctor window once the
+       app has drawn, for when a board will not load. */
+    if (doctorEngine.parseLaunchFlags(process.argv.slice(1)).doctor && mainWindow) {
+      mainWindow.webContents.once('did-finish-load', function() {
+        setTimeout(function() {
+          if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.executeJavaScript('window.KanvazDoctor && KanvazDoctor.open()').catch(function() {});
+        }, 2000);
+      });
+    }
+
     if (startupFile && mainWindow) {
       mainWindow.webContents.once('did-finish-load', function() {
         mainWindow.webContents.send('open-file-from-argv', startupFile);
@@ -668,6 +678,9 @@ if (!gotLock) {
     if (!mainWindow) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
+    if (doctorEngine.parseLaunchFlags(argv.slice(1)).doctor) {
+      mainWindow.webContents.executeJavaScript('window.KanvazDoctor && KanvazDoctor.open()').catch(function() {});
+    }
     var filePath = findKanvazArg(argv, workingDirectory);
     if (filePath) mainWindow.webContents.send('open-file-from-argv', filePath);
     else {
@@ -1965,9 +1978,15 @@ function registerIPC() {
     } catch (e) { /* not reported */ }
     if (process.platform === 'win32') {
       env.openWithRegistered = function() {
-        var out = require('child_process').execFileSync('reg', ['query', 'HKCU\\Software\\Classes', '/f', 'Kanvaz.', '/k'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
-        var m = out.match(/Classes\\Kanvaz\.[A-Za-z]+\s*$/gm);
-        return m ? m.length : 0;
+        try {
+          var out = require('child_process').execFileSync('reg', ['query', 'HKCU\\Software\\Classes', '/f', 'Kanvaz.', '/k'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+          var m = out.match(/Classes\\Kanvaz\.[A-Za-z]+\s*$/gm);
+          return m ? m.length : 0;
+        } catch (e) {
+          /* reg exits 1 when nothing matches. On an installed copy that means none are registered. */
+          if (app.isPackaged && e && e.status === 1) return 0;
+          throw e;
+        }
       };
     }
     return env;

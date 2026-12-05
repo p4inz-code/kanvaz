@@ -21,7 +21,9 @@ Click the **>** at the right end of the toolbar, or press `T`. The tray slides o
 | Tool | What it does |
 |---|---|
 | Select | Back to normal: click, move and select cards. `V` or `Esc` gets you here |
+| Hand | Drag to pan the board, even if you start on a card. `Shift+H` |
 | New note | Adds a note card in the middle of the view |
+| Frame | A labelled dashed box behind your cards. Drag it and the cards fully inside it move with it |
 | Add a picture | Opens the import dialog |
 | Pen | Freehand drawing |
 | Highlighter | A wider, see-through stroke |
