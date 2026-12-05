@@ -980,7 +980,7 @@ var KanvazUI_Extended = (function() {
       ] },
       { key: 'dragZoomSpeed', label: 'Drag-zoom speed (Ctrl+middle-drag)', type: 'slider', min: 1, max: 8, step: 0.5 },
       { key: 'wheelZoomSpeed', label: 'Ctrl+scroll zoom speed', type: 'slider', min: 1, max: 8, step: 0.5 },
-      { label: 'Island tools', type: 'button', buttonLabel: 'Customise', action: function() { if (typeof KanvazIsland !== 'undefined') KanvazIsland.openCustomise(); } },
+      { label: 'Island tools', type: 'button', buttonLabel: 'Edit', action: function() { if (typeof KanvazIsland !== 'undefined') KanvazIsland.openCustomise(); } },
       { key: 'cropMode', label: 'When you crop a picture', type: 'select', options: [['shrink', 'The card shrinks to the crop'], ['keep', 'The card keeps its size']] },
       { key: 'doubleClickCreatesNote', label: 'Double-click canvas creates note', type: 'toggle' },
       { key: 'gridSnapEnabled', label: 'Snap to grid (move & resize)', type: 'toggle' },

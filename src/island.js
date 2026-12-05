@@ -133,6 +133,7 @@ var KanvazIsland = (function() {
     if (document.getElementById('island-custom-overlay')) return;
     var st = islandSettings();
     var hidden = st.hidden.slice(), custom = st.custom.slice();
+    var picking = false, query = '';
     var ov = document.createElement('div');
     ov.id = 'island-custom-overlay';
     ov.className = 'isl-ov';
@@ -141,58 +142,88 @@ var KanvazIsland = (function() {
     ov.appendChild(box);
 
     function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); document.removeEventListener('keydown', onKey, true); }
-    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); if (picking) { picking = false; render(); } else close(); } }
     function commit() { saveIsland(hidden, custom); render(); }
+    function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
 
     function render() {
       box.innerHTML = '';
-      var h = document.createElement('h2'); h.textContent = 'Customise the island'; box.appendChild(h);
-      var p = document.createElement('p'); p.textContent = 'Show or hide the default tools, and add up to ' + MAX_CUSTOM + ' of your own. Any command from the Command Palette can be a button.'; box.appendChild(p);
+      var head = mk('div', 'isl-head');
+      head.appendChild(mk('h2', '', 'Island'));
+      head.appendChild(mk('p', '', 'Click a tool to show or hide it. Fill up to ' + MAX_CUSTOM + ' slots with any command.'));
+      box.appendChild(head);
 
-      var h3 = document.createElement('h3'); h3.textContent = 'Default tools'; box.appendChild(h3);
-      var grid = document.createElement('div'); grid.className = 'isl-grid';
+      /* A live strip of the island: every default tool, one click to hide or show it. */
+      var strip = mk('div', 'isl-strip');
       for (var di = 0; di < DEFAULT_TOOLS.length; di++) (function(t) {
-        var lab = document.createElement('label'); lab.className = 'isl-row';
-        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = hidden.indexOf(t[0]) === -1;
-        cb.addEventListener('change', function() {
+        var src = el(t[0]);
+        var b = mk('button', 'isl-tool' + (hidden.indexOf(t[0]) !== -1 ? ' off' : ''));
+        b.type = 'button';
+        b.title = t[1] + (hidden.indexOf(t[0]) !== -1 ? ' (hidden, click to show)' : ' (click to hide)');
+        b.innerHTML = src ? src.innerHTML : t[1];
+        b.setAttribute('aria-pressed', hidden.indexOf(t[0]) === -1 ? 'true' : 'false');
+        b.addEventListener('click', function() {
           var at = hidden.indexOf(t[0]);
-          if (cb.checked && at > -1) hidden.splice(at, 1);
-          if (!cb.checked && at === -1) hidden.push(t[0]);
-          saveIsland(hidden, custom);
+          if (at > -1) hidden.splice(at, 1); else hidden.push(t[0]);
+          commit();
         });
-        lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + t[1]));
-        grid.appendChild(lab);
+        strip.appendChild(b);
       })(DEFAULT_TOOLS[di]);
-      box.appendChild(grid);
+      box.appendChild(strip);
+      box.appendChild(mk('div', 'isl-cap', hidden.length ? hidden.length + ' hidden' : 'All default tools shown'));
 
-      var h4 = document.createElement('h3'); h4.textContent = 'Your tools (' + custom.length + ' of ' + MAX_CUSTOM + ')'; box.appendChild(h4);
-      for (var ci = 0; ci < custom.length; ci++) (function(cid, idx) {
-        var cmd = KanvazCommands.getCommand(cid);
-        var row = document.createElement('div'); row.className = 'isl-row isl-mine';
-        var nm = document.createElement('span'); nm.textContent = cmd ? cmd.label : cid; row.appendChild(nm);
-        var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn'; rm.textContent = 'Remove';
-        rm.addEventListener('click', function() { custom.splice(idx, 1); commit(); });
-        row.appendChild(rm);
-        box.appendChild(row);
-      })(custom[ci], ci);
-      if (custom.length < MAX_CUSTOM) {
-        var add = document.createElement('div'); add.className = 'isl-row';
-        var sel = document.createElement('select');
-        var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Add a command'; sel.appendChild(o0);
-        var cmds = KanvazCommands.getPaletteCommands().slice().sort(function(a, b) { return a.label < b.label ? -1 : 1; });
-        for (var mi = 0; mi < cmds.length; mi++) {
-          if (custom.indexOf(cmds[mi].id) !== -1) continue;
-          var o = document.createElement('option'); o.value = cmds[mi].id; o.textContent = cmds[mi].label; sel.appendChild(o);
+      box.appendChild(mk('h3', '', 'Your tools, ' + custom.length + ' of ' + MAX_CUSTOM));
+      var slots = mk('div', 'isl-slots');
+      for (var si = 0; si < MAX_CUSTOM; si++) (function(idx) {
+        var cid = custom[idx], cmd = cid ? KanvazCommands.getCommand(cid) : null;
+        if (cid) {
+          var f = mk('div', 'isl-slot full');
+          f.appendChild(mk('span', 'isl-slot-name', cmd ? cmd.label : cid));
+          var x = mk('button', 'isl-x', '\u00d7'); x.type = 'button'; x.title = 'Remove';
+          x.addEventListener('click', function() { custom.splice(idx, 1); commit(); });
+          f.appendChild(x);
+          slots.appendChild(f);
+        } else {
+          var e = mk('button', 'isl-slot empty', '+'); e.type = 'button'; e.title = 'Add a command';
+          e.addEventListener('click', function() { picking = true; query = ''; render(); });
+          slots.appendChild(e);
         }
-        sel.addEventListener('change', function() { if (sel.value) { custom.push(sel.value); commit(); } });
-        add.appendChild(sel);
-        box.appendChild(add);
+      })(si);
+      box.appendChild(slots);
+
+      if (picking && custom.length < MAX_CUSTOM) {
+        var pick = mk('div', 'isl-pick');
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.className = 'isl-search'; inp.placeholder = 'Search commands'; inp.value = query;
+        var list = mk('div', 'isl-list');
+        function fill() {
+          list.innerHTML = '';
+          var q = query.toLowerCase(), n = 0;
+          var cmds = KanvazCommands.getPaletteCommands().slice().sort(function(a, b) { return a.label < b.label ? -1 : 1; });
+          for (var mi = 0; mi < cmds.length && n < 60; mi++) {
+            var c = cmds[mi];
+            if (custom.indexOf(c.id) !== -1 || (q && c.label.toLowerCase().indexOf(q) === -1)) continue;
+            (function(c) {
+              var r = mk('button', 'isl-item', c.label); r.type = 'button';
+              if (c.shortcut) r.appendChild(mk('kbd', '', c.shortcut));
+              r.addEventListener('click', function() { custom.push(c.id); picking = false; commit(); });
+              list.appendChild(r);
+            })(c);
+            n++;
+          }
+          if (!n) list.appendChild(mk('div', 'isl-cap', 'No command matches.'));
+        }
+        inp.addEventListener('input', function() { query = inp.value; fill(); });
+        pick.appendChild(inp); pick.appendChild(list);
+        box.appendChild(pick);
+        fill();
+        setTimeout(function() { inp.focus(); }, 0);
       }
 
-      var ft = document.createElement('div'); ft.className = 'isl-ft';
-      var rs = document.createElement('button'); rs.type = 'button'; rs.className = 'btn'; rs.textContent = 'Reset to default';
-      rs.addEventListener('click', function() { hidden = []; custom = []; commit(); });
-      var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'btn primary'; dn.textContent = 'Done';
+      var ft = mk('div', 'isl-ft');
+      var rs = mk('button', 'btn', 'Reset to default'); rs.type = 'button';
+      rs.addEventListener('click', function() { hidden = []; custom = []; picking = false; commit(); });
+      var dn = mk('button', 'btn primary', 'Done'); dn.type = 'button';
       dn.addEventListener('click', close);
       ft.appendChild(rs); ft.appendChild(dn);
       box.appendChild(ft);
@@ -257,7 +288,9 @@ var KanvazIsland = (function() {
     if (zoomDisplay) zoomDisplay.addEventListener('click', function() { KanvazCanvas.zoomReset(); });
 
     island.addEventListener('contextmenu', function(e) { e.preventDefault(); openCustomise(); });
-    if (typeof KanvazCommands !== 'undefined') KanvazCommands.registerCommand('island.customise', { label: 'Customise the island', run: openCustomise });
+    var more = el('island-more');
+    if (more) more.addEventListener('click', openCustomise);
+    if (typeof KanvazCommands !== 'undefined') KanvazCommands.registerCommand('island.customise', { label: 'Edit the island tools', run: openCustomise });
     if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded) KanvazUI_Extended.whenSettingsLoaded().then(applyCustomisation);
     refreshTitles();
     /* Bindings can change in Settings, so titles are refreshed when the tray opens too. */
