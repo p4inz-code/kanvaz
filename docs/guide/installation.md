@@ -6,7 +6,7 @@ description: "Download, install, verify, update and uninstall Kanvaz on Windows,
 
 # Installation & updates
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.8.10.*
 
 Kanvaz needs no account, no sign-in, and makes no network call on first launch. Pick the file for your system from the [latest release](https://github.com/p4inz-code/kanvaz/releases/latest).
 
@@ -14,12 +14,17 @@ Kanvaz needs no account, no sign-in, and makes no network call on first launch. 
 
 | Your system | Download | Notes |
 |---|---|---|
-| Windows | `Kanvaz-Setup-<version>.exe` | The installer. Recommended: Start Menu shortcut, "Open with" registration for supported files, and update checks. |
+| Windows | `Kanvaz-Setup-<version>.exe` | The installer. Recommended: Start Menu shortcut, "Open with" registration for supported files, and update checks. It opens a small setup window (see below). |
+| | `Kanvaz-Setup-<version>-classic.exe` | The same installer with the standard Windows pages instead of the setup window. Use it if the window gives you trouble. |
 | | `Kanvaz-<version>.exe` | Portable build. Run it from anywhere, nothing is installed. |
 | | `Kanvaz-<version>-win.zip` | The unpacked app. Unzip it anywhere and run `Kanvaz.exe`. Nothing is installed and nothing is unpacked into a temporary folder when it starts, so it is the best choice if your antivirus objects to the portable `.exe`. |
 | macOS, Apple Silicon (M1 and newer) | `Kanvaz-<version>-arm64.dmg` | Open it and drag Kanvaz into Applications. |
 | macOS, Intel | `Kanvaz-<version>.dmg` | Same steps. There is no `-x64` in this name. |
 | Linux | `Kanvaz-<version>.AppImage` | `chmod +x` it and run it. No install step. |
+
+## The Windows setup window
+
+Run `Kanvaz-Setup-<version>.exe` and a small window opens. You choose whether to install for just you or for all users, the folder, whether to add Start Menu and Desktop shortcuts, whether to add the "Open with" entries (Kanvaz never becomes the default app for any file type), and whether updates may install quietly. It checks there is enough free space first, shows real progress, and if you cancel or something fails it removes the folder it created. It does not download anything. The choices you make are remembered, so an update never brings back a shortcut you turned off. Updates started from inside Kanvaz install silently, with no window.
 
 Not sure which Mac you have? Apple menu → About This Mac. A chip named "Apple ..." means Apple Silicon; "Intel" means Intel.
 
