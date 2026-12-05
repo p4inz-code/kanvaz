@@ -347,6 +347,37 @@ var KanvazCanvas = (function() {
     gridCanvas.height = container.clientHeight;
   }
 
+  /* A custom grid colour (Settings, Grid colour) as "r, g, b", or null for the automatic one. */
+  function customGridRgb() {
+    if (typeof KanvazUI_Extended === 'undefined' || !KanvazUI_Extended.getSettings) return null;
+    var s = KanvazUI_Extended.getSettings();
+    var hex = s && s.gridColor;
+    if (typeof hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(hex)) return null;
+    var n = parseInt(hex.slice(1), 16);
+    return ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255);
+  }
+
+  /* True once there is anything on the board (cards or strokes). The extra emphasis lines go then, so
+     nothing pulls the eye away from the work. */
+  function boardHasContent() {
+    var cardsN = (typeof KanvazCards !== 'undefined' && KanvazCards.getAllIds) ? KanvazCards.getAllIds().length : 0;
+    var strokesN = (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.getStrokeCount) ? KanvazScratchBoard.getStrokeCount() : 0;
+    return cardsN + strokesN > 0;
+  }
+
+  /* Ruled style: horizontal lines only, like writing paper. */
+  function drawRuledGrid(w, h, alpha, isLight) {
+    var spacing = 32 * scale;
+    if (spacing < 6) return;
+    var oy = ((ty % spacing) + spacing) % spacing;
+    var lineColor = customGridRgb() || (isLight ? '0, 0, 0' : '255, 255, 255');
+    gridCtx.lineWidth = 1;
+    gridCtx.strokeStyle = 'rgba(' + lineColor + ', ' + ((isLight ? 0.18 : 0.16) * alpha) + ')';
+    gridCtx.beginPath();
+    for (var y = oy; y < h; y += spacing) { gridCtx.moveTo(0, y + 0.5); gridCtx.lineTo(w, y + 0.5); }
+    gridCtx.stroke();
+  }
+
   function getGridStyle() {
     if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) {
       var s = KanvazUI_Extended.getSettings();
@@ -370,7 +401,7 @@ var KanvazCanvas = (function() {
     var lineAlpha = (isLight ? 0.24 : 0.22) * alpha * fade;
     if (fade <= 0.01) return;
 
-    var lineColor = isLight ? '0, 0, 0' : '255, 255, 255';
+    var lineColor = customGridRgb() || (isLight ? '0, 0, 0' : '255, 255, 255');
     gridCtx.lineWidth = 1;
     gridCtx.strokeStyle = 'rgba(' + lineColor + ', ' + lineAlpha + ')';
     gridCtx.beginPath();
@@ -493,12 +524,16 @@ var KanvazCanvas = (function() {
       drawGameDevGrid(w, h, alpha, isLight);
       return;
     }
+    if (gridStyle === 'ruled') {
+      drawRuledGrid(w, h, alpha, isLight);
+      return;
+    }
 
     /* Origin offset so grid moves with pan */
     var ox = ((tx % spacing) + spacing) % spacing;
     var oy = ((ty % spacing) + spacing) % spacing;
 
-    var lineColor = isLight ? '0, 0, 0' : '255, 255, 255';
+    var lineColor = customGridRgb() || (isLight ? '0, 0, 0' : '255, 255, 255');
     var minorAlpha = (isLight ? 0.10 : 0.09) * alpha;
     var majorAlpha = (isLight ? 0.22 : 0.20) * alpha;
 
@@ -540,6 +575,7 @@ var KanvazCanvas = (function() {
     var superMajorFade = 1.0;
     if (superMajorSpacing < 40) superMajorFade = Math.max(0, (superMajorSpacing - 24) / (40 - 24));
     superMajorAlpha *= superMajorFade;
+    if (boardHasContent()) superMajorAlpha = 0;
 
     gridCtx.lineWidth = 1;
 

@@ -170,6 +170,9 @@ var KanvazUI_Extended = (function() {
        default. Read by shortcuts.js through KanvazKeymap. */
     keybindings:      {},
     dotGridVisible:   true,
+    /* 9.9.0: '' means automatic. A hex colour overrides the grid lines and the canvas background. */
+    gridColor:        '',
+    canvasBgColor:    '',
     /* 'reference' (default, general-purpose moodboard grid) | '3d'
        (colored X/Y origin axis lines, like a 3D modeling app's ground
        plane) | 'gamedev' (uniform single-weight tile grid, no major/
@@ -405,6 +408,8 @@ var KanvazUI_Extended = (function() {
     /* Grid */
     var grid = document.getElementById('canvas-grid');
     if (grid) grid.style.display = settings.dotGridVisible ? '' : 'none';
+    var bgBoard = document.getElementById('canvas-container');
+    if (bgBoard) bgBoard.style.backgroundColor = (typeof settings.canvasBgColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(settings.canvasBgColor)) ? settings.canvasBgColor : '';
     if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) KanvazCanvas.drawGrid();
     if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.redraw) KanvazScratchBoard.redraw();
 
@@ -708,7 +713,7 @@ var KanvazUI_Extended = (function() {
      auto-expanded on jump — see jumpToSettingRow(). */
   var SETTINGS_SEARCH_INDEX = [
     'Theme', 'Show minimap', 'Grid lines', 'Grid style', 'Card shadows', 'Animations',
-    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture', 'Drag-zoom speed (Ctrl+middle-drag)', 'Ctrl+scroll zoom speed', 'When you crop a picture', 'Island tools',
+    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture', 'Drag-zoom speed (Ctrl+middle-drag)', 'Ctrl+scroll zoom speed', 'When you crop a picture', 'Island tools', 'Grid colour', 'Background colour',
     'Kanvaz Doctor (check this install)', 'Hide title & border on image cards', 'Default preview quality (3D, PDF, Adobe files)', 'Ctrl+left-drag zooms (tablets without a wheel)',
     'Show Home Screen on startup', 'Confirm before delete',
     'Left-drag empty canvas to pan', 'Auto-hide toolbar (hover top edge to reveal)',
@@ -934,8 +939,11 @@ var KanvazUI_Extended = (function() {
       { key: 'gridStyle',       label: 'Grid style',            type: 'select', options: [
         ['reference', 'Reference (default)'],
         ['3d',        '3D — origin axes'],
-        ['gamedev',   'Game Dev — tile grid']
+        ['gamedev',   'Game Dev — tile grid'],
+        ['ruled',     'Ruled lines']
       ] },
+      { key: 'gridColor',       label: 'Grid colour',           type: 'color' },
+      { key: 'canvasBgColor',   label: 'Background colour',     type: 'color' },
       { key: 'cardShadows',     label: 'Card shadows',          type: 'toggle' },
       { key: 'hideImageChrome', label: 'Hide title & border on image cards', type: 'toggle' },
       { key: 'cardCorners',     label: 'Corner shape',          type: 'select', options: [
@@ -1098,6 +1106,22 @@ var KanvazUI_Extended = (function() {
             }
           };
           el.appendChild(inp);
+
+        } else if (row.type === 'color') {
+          var cw = document.createElement('div');
+          cw.style.cssText = 'display:flex;align-items:center;gap:8px;flex-shrink:0;';
+          var ci = document.createElement('input');
+          ci.type = 'color';
+          ci.style.cssText = 'width:34px;height:24px;';
+          var isHex = typeof settings[row.key] === 'string' && /^#[0-9a-fA-F]{6}$/.test(settings[row.key]);
+          ci.value = isHex ? settings[row.key] : '#7c7c90';
+          ci.addEventListener('change', function() { settings[row.key] = ci.value; saveSettings(); rb.style.visibility = 'visible'; });
+          var rb = document.createElement('button');
+          rb.type = 'button'; rb.textContent = 'Auto';
+          rb.style.cssText = 'background:none;border:1px solid var(--color-border-2);border-radius:6px;color:var(--color-text-2);font-size:11px;padding:3px 8px;cursor:pointer;visibility:' + (isHex ? 'visible' : 'hidden') + ';';
+          rb.addEventListener('click', function() { settings[row.key] = ''; saveSettings(); rb.style.visibility = 'hidden'; });
+          cw.appendChild(ci); cw.appendChild(rb);
+          el.appendChild(cw);
 
         } else if (row.type === 'slider') {
           var sw = document.createElement('div');

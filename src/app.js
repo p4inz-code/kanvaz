@@ -1800,6 +1800,8 @@ var KanvazApp = (function() {
        don't need — or want — Board's file-drop hint bleeding through. */
     var otherViewActive =
       (typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive && KanvazMapView.isActive());
+    /* Drawn strokes count as content too: nothing is shown to someone who is already working. */
+    if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.getStrokeCount && KanvazScratchBoard.getStrokeCount() > 0) isEmpty = false;
     if (isEmpty && !otherViewActive) {
       el.classList.remove('hidden');
     } else {

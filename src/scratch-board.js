@@ -1148,7 +1148,13 @@ var KanvazScratchBoard = (function() {
      commit points markDirty() always was (stroke finish, clear, background
      changes) — never mid-drag, matching every other undo step in the app
      (one push per gesture, not per frame). */
+  function refreshEmptyAndGrid() {
+    if (typeof KanvazApp !== 'undefined' && KanvazApp.updateEmptyState && typeof KanvazCards !== 'undefined') KanvazApp.updateEmptyState(KanvazCards.getAllIds().length === 0);
+    if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) KanvazCanvas.drawGrid();
+  }
+
   function markDirty() {
+    refreshEmptyAndGrid();
     if (typeof KanvazApp !== 'undefined' && KanvazApp.markDirty) KanvazApp.markDirty();
     if (typeof KanvazHistory !== 'undefined' && KanvazHistory.push) KanvazHistory.push();
   }
@@ -1306,6 +1312,7 @@ var KanvazScratchBoard = (function() {
     gridAccentColor = typeof state.gridAccentColor === 'string' ? state.gridAccentColor : null;
     strokes = sanitizeStrokes(state.strokes);
     selected = [];
+    setTimeout(refreshEmptyAndGrid, 0);
     var bgSwatch = document.getElementById('scratch-bgcolor-swatch');
     if (bgSwatch) bgSwatch.value = bgColor;
     updateBgStyleBtn();
