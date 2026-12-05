@@ -102,7 +102,7 @@ comes from. Nothing is copied from any of them.
 | # | Question | Options | Recommended | Answer |
 |---|---|---|---|---|
 | I1 | Beta cadence | One beta per step / A beta per day / Weekly | One per step | Recommended applies unless changed |
-| I2 | Who tests | Owner then Gabriel and Rag / Public call in Discord / All three | All three, in that order | Recommended applies unless changed |
+| I2 | Who tests | Owner then Gabriel and Rad / Public call in Discord / All three | All three, in that order | Recommended applies unless changed |
 | I3 | Release gate | Owner says "official" / A checklist then owner / Auto after 3 days quiet | Checklist then owner | Checklist, then the owner says official (owner) |
 | I4 | Update path | Auto-download off, notify only (today) / Download in the background | Notify only | Recommended applies unless changed |
 | I5 | Crash reports | Doctor report only, manual / Opt-in automatic | Manual, nothing sent | Recommended applies unless changed |

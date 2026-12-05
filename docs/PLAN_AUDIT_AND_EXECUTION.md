@@ -81,7 +81,7 @@ fixes, the stronger network helper, the bug hunt page, and the plugin API upgrad
 
 1. The owner locks its design on the board, or sends changes and we redraw.
 2. The step is built and the checks above pass.
-3. A beta goes up. The owner, then Gabriel and Rag, try it.
+3. A beta goes up. The owner, then Gabriel and Rad, try it.
 4. The owner says "go" for that step or sends fixes.
 5. Only when every step is done does the owner say "official".
 

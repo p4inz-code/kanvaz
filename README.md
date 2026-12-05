@@ -116,7 +116,7 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 14 starter tem
 
 A floating toolbar over the canvas now holds Board and Map, zoom, fit and crop, and a `>` that slides out every tool: Select, Hand, New note, Frame, Add a picture, and the pen, highlighter, line, arrow, rectangle, ellipse and eraser. Drawing is a tool on the board now, so Scratch Board is no longer a separate view. The second toolbar row is gone: New, Open, Import and Save are small icons on the right of one slim title bar, the canvas is bigger, and Tab hides every panel. Every keyboard key can be changed in Settings, a trackpad scroll pans and a pinch zooms, boards export as PDF, and the new Kanvaz Doctor checks your install and repairs settings and old temp files. Everything moves with one set of animations that the Animations switch and Windows Reduce motion turn off.
 
-Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the beta lab, for testing early builds and reporting what they found.
+Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rad) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the beta lab, for testing early builds and reporting what they found.
 
 ## What makes Kanvaz different
 

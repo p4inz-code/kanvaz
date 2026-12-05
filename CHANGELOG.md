@@ -7,7 +7,7 @@ All notable changes to Kanvaz are documented here.
 ## [9.9.0] — 2026-12-05 — The island toolbar, drawing on the board, the Doctor and a slimmer layout
 
 ### Thanks
-- Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the Kanvaz beta lab. They tested the early builds, reported what broke and answered every follow-up question, and several fixes in this release exist because of them.
+- Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rad) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the Kanvaz beta lab. They tested the early builds, reported what broke and answered every follow-up question, and many of the fixes and features in this release exist because of them. Thank you both.
 
 ### Added
 - **PDFs show again.** The viewer rejected every PDF because it looked for a `destroy` method that this PDF library does not have, so a PDF card stayed on "Loading PDF" for good. It is fixed, a PDF now appears in about half a second, and a new check keeps it fixed.
@@ -55,9 +55,15 @@ All notable changes to Kanvaz are documented here.
 - **The 9.9.0 so-far log is written down.** `docs/SESSION_HANDOFF_2026-12-03.md` records what the 2026-12-03 pass built, what was checked and what was not, the macOS build refusal, two settings bugs left alone on purpose, and the order the rest of 9.9.0 has to follow. `docs/AGENT_GUIDE.md` points at it first and now asks the next agent to read every plan and report before changing code.
 
 ### Not in this release
-- Selecting and moving drawn strokes, rotating things, more shapes, and rich text (issues 38, 39, 41 and 42) come later, in that order.
+- Rich text (issue 41) and rotating picture cards (issue 38; drawn shapes already turn) come after this release.
 - The industry-standard default key set, with a "Kanvaz classic" preset to keep today's keys, is planned for 9.9.1. Every key can already be changed.
 - The full Home Screen redesign, per-card title bar and corner overrides, adjust picture inside the frame, and theme packs are planned after 9.9.1.
+
+### What is next
+
+- 9.9.1 is the last major release of this month. It is a polish release: a redesigned Settings screen, new features and fixes.
+- Want more features, or a Kanvaz made only for you? Email me at [atharva.patil.cg@gmail.com](mailto:atharva.patil.cg@gmail.com), or use the contact page on my [portfolio](https://atharvapatil.tech). You can also find me on [GitHub](https://github.com/p4inz-code) and in the [Discord](https://discord.gg/8UKt8s5FbW).
+- I do not use WhatsApp and I do not share a phone number. If something is truly urgent, Instagram is fine, and the link is on my portfolio.
 
 ## [9.8.10] — 2026-12-04 — The setup window shows only real values
 
@@ -72,7 +78,7 @@ All notable changes to Kanvaz are documented here.
 - **The release build now audits the installer on a throwaway machine.** Before a Windows build can be published it installs silently, checks the shortcuts and Open with entries, checks that no file type's default app changed, reinstalls over itself with choices turned off and checks they stay off, uninstalls and checks nothing is left, installs into a folder with a space and an accented letter, and checks a damaged setup file is refused.
 
 ### Thanks
-- Thank you to [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel) and [@rad14-dev](https://github.com/rad14-dev) (Rag), the first two people in the Kanvaz beta lab. Gabriel's reports are behind the GIF drag and middle-click paste fixes in 9.8.9, and both of them tested the setup window before it went out.
+- Thank you to [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel) and [@rad14-dev](https://github.com/rad14-dev) (Rad), the first two people in the Kanvaz beta lab. Gabriel's reports are behind the GIF drag and middle-click paste fixes in 9.8.9, and both of them tested the setup window before it went out.
 
 ## [9.8.9] — 2026-12-04 — Crop, a new Windows setup window, and two drag and paste fixes
 

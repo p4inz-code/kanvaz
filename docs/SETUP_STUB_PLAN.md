@@ -51,7 +51,7 @@ The four rounded corners are left out of the comparison because they sit on a di
 background in the two modes. The difference is a thin line in the animated board, not layout.
 
 The error state (a red notice, Close, Try again, Report on GitHub) is new and was not in
-the reviewed design. It is built from the existing components. Rag should look at it.
+the reviewed design. It is built from the existing components. Rad should look at it.
 
 ## The host API (what the stub provides)
 
@@ -140,4 +140,4 @@ already has a stage line for this.
 1. Is a plain-pages fallback acceptable when WebView2 is missing? Suggested: yes.
 2. Should the window show a download size and a "Verify" link for the checksum? Suggested:
    no, the Finish page already links the guide.
-3. The error state wording and look: Rag's call.
+3. The error state wording and look: Rad's call.
