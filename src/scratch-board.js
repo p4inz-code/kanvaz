@@ -503,7 +503,7 @@ var KanvazScratchBoard = (function() {
     return Math.sqrt((p.x - px) * (p.x - px) + (p.y - py) * (p.y - py));
   }
 
-  function strokeSegmentsLocal(s) {
+  function strokeSegmentsLocalRaw(s) {
     var pts = s.points;
     if (!pts || pts.length < 1) return [];
     if (s.tool === 'pen' || s.tool === 'highlighter') {
@@ -541,7 +541,34 @@ var KanvazScratchBoard = (function() {
       }
       return esegs;
     }
+    if (s.tool === 'triangle' || s.tool === 'diamond' || s.tool === 'star') {
+      var o = [];
+      var bx = Math.min(a.x, b.x), by = Math.min(a.y, b.y), bw = Math.abs(b.x - a.x), bh = Math.abs(b.y - a.y), mx = bx + bw / 2, my = by + bh / 2, poly;
+      if (s.tool === 'triangle') poly = [{ x: mx, y: by }, { x: bx + bw, y: by + bh }, { x: bx, y: by + bh }];
+      else if (s.tool === 'diamond') poly = [{ x: mx, y: by }, { x: bx + bw, y: my }, { x: mx, y: by + bh }, { x: bx, y: my }];
+      else {
+        poly = [];
+        for (var si = 0; si < 10; si++) {
+          var rr = si % 2 ? 0.45 : 1, an = -Math.PI / 2 + si * Math.PI / 5;
+          poly.push({ x: mx + Math.cos(an) * (bw / 2) * rr, y: my + Math.sin(an) * (bh / 2) * rr });
+        }
+      }
+      for (var pi = 0; pi < poly.length; pi++) o.push([poly[pi], poly[(pi + 1) % poly.length]]);
+      return o;
+    }
     return [];
+  }
+
+  /* Segments in canvas pixels, turned by the stroke's angle about the centre of its box. */
+  function strokeSegmentsLocal(s) {
+    var segs = strokeSegmentsLocalRaw(s);
+    if (!s.angle || !segs.length) return segs;
+    var c = worldToLocal(strokeCenterWorld(s)), out = [];
+    for (var i = 0; i < segs.length; i++) {
+      var p = rotPt(segs[i][0].x, segs[i][0].y, c.x, c.y, s.angle), q = rotPt(segs[i][1].x, segs[i][1].y, c.x, c.y, s.angle);
+      out.push([p, q]);
+    }
+    return out;
   }
 
   function eraseAt(localX, localY) {
@@ -888,6 +915,7 @@ var KanvazScratchBoard = (function() {
     if (!container) return;
     container.addEventListener('pointerdown', function(e) {
       if (!active || currentTool !== 'select' || e.button !== 0 || !strokes.length) return;
+      if (e.target && e.target.closest && e.target.closest('#island, #stroke-style-bar, button, input, select, textarea, [contenteditable="true"]')) return;
       if (typeof KanvazCanvas.isHandTool === 'function' && KanvazCanvas.isHandTool()) return;
       var lp = localPoint(e), h = hitHandle(lp), additive = e.ctrlKey || e.metaKey || e.shiftKey;
       if (h) {
@@ -994,6 +1022,9 @@ var KanvazScratchBoard = (function() {
     col.addEventListener('input', function() { apply('c', col.value, false); });
     col.addEventListener('change', function() { apply('c', col.value, true); });
     bar.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
+    bar.addEventListener('click', function(e) {
+      if (e.target.closest && e.target.closest('[data-tool]') && typeof KanvazIsland !== 'undefined' && KanvazIsland.setHand) KanvazIsland.setHand(false);
+    });
   }
 
   function syncStyleBar() {
@@ -1413,6 +1444,14 @@ var KanvazScratchBoard = (function() {
     var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (var i = 0; i < strokes.length; i++) {
       var pts = strokes[i].points;
+      if (strokes[i].angle && pts.length) {
+        var rb = strokeBBox(strokes[i]), rc = strokeCenterWorld(strokes[i]);
+        var corners = [[rb.minx, rb.miny], [rb.maxx, rb.miny], [rb.maxx, rb.maxy], [rb.minx, rb.maxy]];
+        for (var ci = 0; ci < 4; ci++) {
+          var rp = rotPt(corners[ci][0], corners[ci][1], rc.x, rc.y, strokes[i].angle);
+          if (rp.x < minX) minX = rp.x; if (rp.y < minY) minY = rp.y; if (rp.x > maxX) maxX = rp.x; if (rp.y > maxY) maxY = rp.y;
+        }
+      }
       for (var j = 0; j < pts.length; j++) {
         if (pts[j].x < minX) minX = pts[j].x;
         if (pts[j].y < minY) minY = pts[j].y;

@@ -291,7 +291,7 @@ var KanvazIsland = (function() {
     var more = el('island-more');
     if (more) more.addEventListener('click', openCustomise);
     if (typeof KanvazCommands !== 'undefined') KanvazCommands.registerCommand('island.customise', { label: 'Edit the island tools', run: openCustomise });
-    if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded) KanvazUI_Extended.whenSettingsLoaded().then(applyCustomisation);
+    if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded) KanvazUI_Extended.whenSettingsLoaded().then(function() { applyCustomisation(); setTimeout(applyCustomisation, 3000); });
     refreshTitles();
     /* Bindings can change in Settings, so titles are refreshed when the tray opens too. */
     onViewChange();

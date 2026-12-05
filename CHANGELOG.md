@@ -10,6 +10,7 @@ All notable changes to Kanvaz are documented here.
 - Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the Kanvaz beta lab. They tested the early builds, reported what broke and answered every follow-up question, and several fixes in this release exist because of them.
 
 ### Added
+- **Properties follow you live.** X, Y, W, H, custom values and number settings change the card the moment you type or drag, with one undo step at the end. Number boxes can be dragged by the box or by their name.
 - **Select, move, rotate and resize drawn strokes and shapes.** In the Select tool, click a stroke to select it, drag to move it, drag a corner to resize it, and drag the round handle above to rotate it (Shift snaps to 15 degrees). Delete removes it. Closes #38 and #39.
 - **More shapes, fill and a style bar.** Triangle, diamond and star join the rectangle and ellipse. A small bar under the island sets fill, thickness, angle and colour for the armed tool or the selected stroke. Closes #42.
 - **The island can be changed.** The three dots at the end of the island open a small editor: click a tool to hide or show it, and fill up to four slots with any Command Palette command. Settings, Island tools opens the same editor.

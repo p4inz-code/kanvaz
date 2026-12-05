@@ -1802,6 +1802,7 @@ var KanvazApp = (function() {
       (typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive && KanvazMapView.isActive());
     /* Drawn strokes count as content too: nothing is shown to someone who is already working. */
     if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.getStrokeCount && KanvazScratchBoard.getStrokeCount() > 0) isEmpty = false;
+    if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) KanvazCanvas.drawGrid();
     if (isEmpty && !otherViewActive) {
       el.classList.remove('hidden');
     } else {

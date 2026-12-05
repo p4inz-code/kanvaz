@@ -79,6 +79,7 @@ var KanvazProperties = (function() {
   function makeScrubbable(labelEl, input, opts) {
     opts = opts || {};
     labelEl.style.cursor = 'ew-resize';
+    labelEl._kzDrag = true;   /* parts.js leaves labels that already scrub alone */
     labelEl.addEventListener('mousedown', function(e) {
       if (e.button !== 0) return;
       e.preventDefault();
@@ -517,11 +518,20 @@ var KanvazProperties = (function() {
       input.disabled = !!disabled;
       if (disabled) input.style.opacity = '0.5';
       input.onfocus = function() { input.style.borderColor = INPUT_FOCUS_BORDER; };
-      input.onblur = function() {
-        input.style.borderColor = 'var(--color-border)';
+      input.onblur = function() { input.style.borderColor = 'var(--color-border)'; };
+      /* Live: the card follows every keystroke and every scrub step. The history step is taken once, when the
+         value is committed (Enter, leaving the box, or the end of a scrub). */
+      input.addEventListener('input', function() {
+        var n = parseFloat(input.value);
+        if (!isFinite(n)) return;
+        var patch = {};
+        patch[key] = n;
+        KanvazCards.setTransform(cardId, patch, false);
+      });
+      input.addEventListener('change', function() {
         var n = parseFloat(input.value);
         if (isFinite(n)) onCommit(n);
-      };
+      });
       input.addEventListener('keydown', function(e) {
         if (e.key === 'Enter') input.blur();
       });
@@ -1680,11 +1690,17 @@ var KanvazProperties = (function() {
         valInput.value = val;
         valInput.style.cssText = INPUT_CSS;
         valInput.onfocus = function() { valInput.style.borderColor = INPUT_FOCUS_BORDER; };
+        var valBefore = card.properties[key];
+        valInput.addEventListener('input', function() {
+          card.properties[key] = valInput.value.trim();
+          KanvazApp.markDirty();
+        });
         valInput.onblur = function() {
           valInput.style.borderColor = 'var(--color-border)';
           var newVal = valInput.value.trim();
-          if (newVal !== card.properties[key]) {
-            card.properties[key] = newVal;
+          card.properties[key] = newVal;
+          if (newVal !== valBefore) {
+            valBefore = newVal;
             KanvazApp.markDirty();
             KanvazHistory.push();
           }

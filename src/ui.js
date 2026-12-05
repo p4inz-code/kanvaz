@@ -1097,14 +1097,16 @@ var KanvazUI_Extended = (function() {
           inp.max  = row.max;
           inp.value = settings[row.key];
           inp.style.cssText = 'width:72px;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:6px;color:var(--color-text);padding:4px 8px;font-size:12px;font-family:var(--font-mono);text-align:right;outline:none;';
-          inp.onchange = function() {
+          var applyNumber = function(clampBox) {
             var v = parseInt(inp.value);
             if (!isNaN(v)) {
               settings[row.key] = Math.max(row.min, Math.min(row.max, v));
-              inp.value = settings[row.key];
+              if (clampBox) inp.value = settings[row.key];
               saveSettings();
             }
           };
+          inp.oninput = function() { applyNumber(false); };   /* live while typing or dragging */
+          inp.onchange = function() { applyNumber(true); };
           el.appendChild(inp);
 
         } else if (row.type === 'color') {
@@ -1133,7 +1135,7 @@ var KanvazUI_Extended = (function() {
           var ro = document.createElement('span');
           ro.style.cssText = 'width:28px;text-align:right;font:12px var(--font-mono);color:var(--color-text-2);';
           ro.textContent = rng.value;
-          rng.oninput = function() { settings[row.key] = Number(rng.value); ro.textContent = rng.value; };
+          rng.oninput = function() { settings[row.key] = Number(rng.value); ro.textContent = rng.value; saveSettings(); };
           rng.onchange = function() { settings[row.key] = Number(rng.value); saveSettings(); };
           sw.appendChild(rng); sw.appendChild(ro);
           el.appendChild(sw);

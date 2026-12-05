@@ -224,7 +224,7 @@ var KanvazShortcuts = (function() {
     var isTextInput = tag === 'INPUT' && NON_TEXT_INPUT_TYPES.indexOf(activeEl.type) === -1;
     /* A focused <select> counts as a text field too, so ArrowUp/Down cycle its options instead
        of nudging a card hidden behind the panel. */
-    var inText = (tag === 'TEXTAREA' || isTextInput || tag === 'SELECT');
+    var inText = (tag === 'TEXTAREA' || isTextInput || tag === 'SELECT' || !!(activeEl && activeEl.classList && activeEl.classList.contains('kz-dd')));
 
     var app = typeof KanvazApp !== 'undefined' ? KanvazApp : null;
     var presenting = !!(app && app.isPresentationModeActive && app.isPresentationModeActive());
@@ -246,8 +246,13 @@ var KanvazShortcuts = (function() {
     }
 
     var mapIsActive = mapActive();
-    var hasSelection = !!(typeof KanvazCards !== 'undefined' && KanvazCards.getSelected()) || !!(typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.hasSelection && KanvazScratchBoard.hasSelection());
+    var hasSelection = !!(typeof KanvazCards !== 'undefined' && KanvazCards.getSelected());
     var id = keymap.resolve(e, { inText: inText, map: mapIsActive, hasSelection: hasSelection });
+    /* A selected stroke only enables Delete (whatever it is bound to), not the other card keys. */
+    if (!id && !hasSelection && typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.hasSelection && KanvazScratchBoard.hasSelection()) {
+      var strokeId = keymap.resolve(e, { inText: inText, map: mapIsActive, hasSelection: true });
+      if (strokeId === 'core.deleteSelected') id = strokeId;
+    }
 
     /* Ctrl+D inside a note or any card's text box duplicates that card (typing never uses
        Ctrl+D, and clicking a text card puts the cursor in it, so this must work while typing). */
