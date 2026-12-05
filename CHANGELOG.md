@@ -10,6 +10,9 @@ All notable changes to Kanvaz are documented here.
 - Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the Kanvaz beta lab. They tested the early builds, reported what broke and answered every follow-up question, and several fixes in this release exist because of them.
 
 ### Added
+- **PDFs show again.** The viewer rejected every PDF because it looked for a `destroy` method that this PDF library does not have, so a PDF card stayed on "Loading PDF" for good. It is fixed, a PDF now appears in about half a second, and a new check keeps it fixed.
+- **The drawing layer sits below the tools.** The style bar and the colour picker were underneath the drawing layer, so clicking them drew on the board instead. The drawing layer is now above the cards and below every menu, picker, dialog and the island.
+- **A better download bar.** The update progress line now has a ruler scale under it (0, 25, 50, 75, 100) and a marker that rides the end of the line and shows the live speed in MB/s and the percent.
 - **A new shape is selected the moment you draw it.** The tool goes back to Select, so you can move, resize, rotate or restyle it at once. Clicking a shape now follows its real outline (a star's points, a triangle's slopes), not its box.
 - **PDFs open faster.** The file travels to the viewer as raw bytes instead of a base64 copy, and the PDF library loads while Kanvaz is idle.
 - **A tidier About screen.** It says "A reference board for creative artists", states what Kanvaz does and does not do in three short lines, and shows the same one-line download progress, with the speed, while an update downloads.

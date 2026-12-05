@@ -63,10 +63,18 @@ var KanvazUpdateUI = (function() {
 
   /* Progress is one line: a thin track with a solid fill that follows each progress event (a short linear
      transition keeps it reactive without gliding on its own). The speed is shown beside it in MB/s. */
-  function setLine(wrap, pct) {
+  function setLine(wrap, pct, speedText) {
     var f = wrap.firstChild;
     f.style.transform = 'scaleX(' + (pct / 100) + ')';
     wrap.setAttribute('aria-valuenow', String(pct));
+    /* The head rides the end of the line like a marker on a ruler and carries the live speed. */
+    var head = wrap.querySelector('.upd-head');
+    if (head) {
+      head.style.left = pct + '%';
+      head.classList.toggle('flip', pct > 78);
+      var lab = head.firstChild;
+      if (lab) lab.textContent = (speedText ? speedText + '  ' : '') + pct + '%';
+    }
   }
 
   function bar(pct, indeterminate) {
@@ -75,8 +83,22 @@ var KanvazUpdateUI = (function() {
     wrap.setAttribute('aria-valuemin', '0');
     wrap.setAttribute('aria-valuemax', '100');
     wrap.appendChild(el('i'));
+    if (!indeterminate) {
+      var head = el('b', 'upd-head');
+      head.appendChild(el('span'));
+      wrap.appendChild(head);
+    }
     if (!indeterminate) setLine(wrap, pct);
-    return wrap;
+    /* A measuring scale under the line: ticks every 5 percent, a taller one every 25, numbered. */
+    var meter = el('div', 'upd-meter');
+    meter.appendChild(wrap);
+    if (!indeterminate) {
+      var scale = el('div', 'upd-scale');
+      var marks = ['0', '25', '50', '75', '100'];
+      for (var mi = 0; mi < marks.length; mi++) scale.appendChild(el('span', '', marks[mi]));
+      meter.appendChild(scale);
+    }
+    return meter;
   }
 
   /* ── States ── */
@@ -107,7 +129,7 @@ var KanvazUpdateUI = (function() {
     var existingBar = c.querySelector('.upd-line');
     if (existingBar && c.querySelector('.upd-title') && c.dataset.mode === 'downloading') {
       /* Update in place so the line fills without the card being rebuilt on every step. */
-      setLine(existingBar, pct);
+      setLine(existingBar, pct, F.speed(p.bytesPerSecond));
       c.querySelector('.upd-title').textContent = title;
       var detail = c.querySelector('.upd-body');
       if (detail) detail.textContent = F.line(p) || 'Starting…';

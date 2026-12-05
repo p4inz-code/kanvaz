@@ -966,6 +966,16 @@ section('5n7. Our own parts only');
   if (!/dialog\.showMessageBox\(/.test(mainT) && !/dialog\.showErrorBox\(/.test(mainT)) ok('main.js has no system message or error boxes'); else bad('main.js still opens a system message or error box');
 })();
 
+section('5n8. Layering and PDFs');
+(function() {
+  var css = fs.readFileSync(path.join(SRC, 'main.css'), 'utf8');
+  var m = /#scratch-strokes-canvas\s*\{[^}]*z-index:\s*(\d+)/.exec(css);
+  var bar = /\.ssb\s*\{[^}]*z-index:\s*(\d+)/.exec(css);
+  if (m && bar && +m[1] < 20000 && +bar[1] > +m[1]) ok('the drawing layer sits below menus and the island, and the style bar sits above it'); else bad('the drawing layer is above something it must stay under');
+  var cardsSrc = fs.readFileSync(path.join(SRC, 'cards.js'), 'utf8');
+  if (!/isRealDoc\s*=\s*[^;]*destroy/.test(cardsSrc) && /releasePdfDoc/.test(cardsSrc)) ok('a PDF document is recognised by getPage, not by a destroy method this pdf.js build does not have'); else bad('PDF documents are checked with destroy(), which this pdf.js build lacks, so no PDF would ever show');
+})();
+
 section('10. Version consistency');
 var pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 var v = pkg.version;

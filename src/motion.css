@@ -146,7 +146,18 @@ body.hand-tool #canvas-world .card { pointer-events: none; }
 .upd-btn.primary { background: var(--color-accent); color: var(--color-bg); border-color: transparent; font-weight: 600; }
 .upd-btn.quiet { background: none; border-color: transparent; color: var(--color-text-2); }
 /* A tick scale instead of a smooth bar: it measures, it does not glide. */
-.upd-line { height: 3px; margin-top: 12px; background: var(--color-border-2); position: relative; overflow: hidden; }
+.upd-meter { margin-top: 26px; }
+.upd-line { height: 3px; margin-top: 0; background: var(--color-border-2); position: relative; overflow: visible; }
+.upd-scale { display: flex; justify-content: space-between; margin-top: 3px; height: 14px; font: 10px var(--font-mono, Consolas, monospace); color: var(--color-text-3);
+  background-image: repeating-linear-gradient(90deg, var(--color-border-2) 0 1px, transparent 1px 5%); background-size: 100% 4px; background-repeat: no-repeat; padding-top: 6px; }
+.upd-scale span:first-child { margin-left: 0; }
+.upd-head { position: absolute; top: -5px; width: 0; height: 13px; border-left: 1.5px solid var(--color-accent); transition: left 160ms linear; pointer-events: none; }
+.upd-head::before, .upd-head::after { content: ""; position: absolute; left: -1.5px; width: 6px; height: 1.5px; background: var(--color-accent); }
+.upd-head::before { top: 0; }
+.upd-head::after { bottom: 0; }
+.upd-head span { position: absolute; bottom: 16px; left: -2px; white-space: nowrap; font: 600 11px var(--font-mono, Consolas, monospace); color: var(--color-text); }
+.upd-head.flip span { left: auto; right: -2px; }
+.upd-head.flip::before, .upd-head.flip::after { left: auto; right: -1.5px; }
 .upd-line i { position: absolute; inset: 0; background: var(--color-accent); transform-origin: left center; transform: scaleX(0); transition: transform 160ms linear; }
 .upd-line.indeterminate i { transform: scaleX(.25); animation: upd-slide 1.2s steps(12, end) infinite; }
 @keyframes upd-slide { from { left: -25%; } to { left: 100%; } }

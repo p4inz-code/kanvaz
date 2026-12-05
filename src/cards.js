@@ -3496,17 +3496,23 @@ var KanvazCards = (function() {
      both this and the 3D renderers' pixel ratio from one place. */
   var pdfPreviewRerender = {};
 
+  /* This pdf.js build has no PDFDocumentProxy.destroy(); the loading task owns the worker and the decoded
+     pages. Releases whichever one exists. */
+  function releasePdfDoc(doc) {
+    if (!doc) return;
+    try {
+      if (typeof doc.destroy === 'function') doc.destroy();
+      else if (doc.loadingTask && typeof doc.loadingTask.destroy === 'function') doc.loadingTask.destroy();
+    } catch (e) { console.warn('[Kanvaz] pdf.js document dispose failed:', e); }
+  }
+
   function disposePdfPreview(id) {
     pdfPreviewGen[id] = (pdfPreviewGen[id] || 0) + 1;
     delete pdfPreviewRerender[id];
     var doc = pdfPreviewDocs[id];
     if (!doc) return;
     delete pdfPreviewDocs[id];
-    if (typeof doc.destroy !== 'function') {
-      console.warn('[Kanvaz] pdf.js document dispose skipped: stored value for card ' + id + ' has no destroy() — was never a real pdf.js document.');
-      return;
-    }
-    try { doc.destroy(); } catch (e) { console.warn('[Kanvaz] pdf.js document dispose failed:', e); }
+    releasePdfDoc(doc);
   }
 
   function buildPdfPreview(el, card) {
@@ -3662,9 +3668,9 @@ var KanvazCards = (function() {
          real pdf.js PDFDocumentProxy, but never trust an async result
          blindly) gets the same treatment instead of being stored. */
       var stale = !document.body.contains(el) || pdfPreviewGen[card.id] !== myGen;
-      var isRealDoc = doc && typeof doc.destroy === 'function';
+      var isRealDoc = !!doc && typeof doc.getPage === 'function';
       if (stale || !isRealDoc) {
-        if (isRealDoc) doc.destroy();
+        if (isRealDoc) releasePdfDoc(doc);
         else if (doc) console.warn('[Kanvaz] pdf.js load for card ' + card.id + ' resolved with an unexpected object; not stored.');
         return;
       }
