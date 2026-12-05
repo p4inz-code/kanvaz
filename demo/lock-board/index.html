@@ -292,7 +292,7 @@ kbd{font:11px var(--mono);color:var(--ink3)}
 .dfoot{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
 
 /* ---- settings redesign ---- */
-.sx{display:grid;grid-template-columns:200px 1fr 260px;height:560px;width:min(1040px,100%);margin:0 auto;overflow:hidden}
+.sx{display:grid;grid-template-columns:220px 1fr 300px;height:min(78vh,720px);width:min(1280px,100%);margin:0 auto;overflow:hidden}
 .sx .rail{border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
 .sx .rail h5{font-size:15px;padding:2px 8px 10px}
 .sx .cat{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:5px;color:var(--ink2);width:100%;text-align:left;position:relative}
@@ -303,7 +303,7 @@ kbd{font:11px var(--mono);color:var(--ink3)}
 .sx .sbar{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--ink3)}
 .sx .sbar input{flex:1;background:none;border:0;outline:0;color:var(--ink)}
 .sx .list{overflow:auto;padding:4px 18px 18px;flex:1}
-.sx .grp{font-size:11px;color:var(--ink3);margin:16px 0 4px;display:flex;align-items:center;gap:8px}.sx .grp::after{content:"";flex:1;border-top:1px solid var(--line)}
+.sx .grp{font-size:12px;font-weight:600;color:var(--ink2);margin:14px 0 2px;display:flex;align-items:center;gap:8px;cursor:pointer;width:100%;text-align:left;padding:6px 0}.sx .grp:hover{color:var(--ink)}.sx .grp::after{content:"";flex:1;border-top:1px solid var(--line)}.sx .grp .lu{transition:transform var(--fast)}.sx .grp.shut .lu{transform:rotate(-90deg)}.sx .grp small{font:11px var(--mono);color:var(--ink3);font-weight:400}.sx .sum{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink2);font-size:12px}.sx .sum b{font:600 18px var(--font);color:var(--ink);display:block}
 .sx .rw{display:flex;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .sx .rw .t{flex:1;min-width:0}.sx .rw .t b{font-weight:500;display:block}.sx .rw .t small{color:var(--ink3);display:block;font-size:12px}
 .sx .rw .c{flex-shrink:0;display:flex;align-items:center;gap:8px}
@@ -617,6 +617,7 @@ INIT.doctor=function(){var CK=[["board","Boards folder","ok","Found and writable
 
 
 /* ============ 10 settings redesign ============ */
+var SXG={"Theme":"Look","Corner shape":"Look","Card shadows":"Look","Animations":"Motion","Grid lines":"Grid","Grid colour":"Grid","Background colour":"Grid","Drag-zoom speed":"Zoom","Ctrl+scroll zoom speed":"Zoom","Default thickness":"Shapes","Crop changes the card":"Pictures","Island tools":"Island","Side panel key":"Keys","Show Home Screen on startup":"Start","Check for updates":"Updates","Title bar":"Window","Run the Doctor":"Tools"};var SXOPEN={};
 var SXC=[["look","Appearance","palette"],["canvas","Canvas and input","mouse-pointer-2"],["draw","Drawing","pen"],["island","Island and keys","sliders-horizontal"],["files","Files and updates","folder-open"],["adv","Advanced","settings"]];
 var SXR=[
  ["look","Theme","Dark, light or a plugin theme",function(){return ddHTML("sx-theme",[["d","Dark"],["l","Light"]],"d",140)}],
@@ -636,16 +637,18 @@ var SXR=[
  ["files","Check for updates","",function(){return swHTML("sx-up","",true)}],
  ["adv","Title bar","Show, auto-hide, or remove it and move its buttons to the side panel",function(){return ddHTML("sx-tb",[["s","Always show"],["a","Auto-hide"],["r","Remove"]],"a",160)}],
  ["adv","Run the Doctor","Checks this install",function(){return '<button class="btn">'+ic("stethoscope",14)+'Open</button>'}]];
-PAGES.settings=function(){return '<p class="lead">A calmer Settings, built from our own parts: a category rail, one search that filters every row and highlights the match, grouped rows with a short sentence under the name, and a side preview that reacts to what you change. It is a draft for the owner to mark up. Lands in 9.9.1. The Title bar row answers issue 44.</p><div class="stage"><div class="panel sx" id="sx"></div></div><p class="note">Drawn from the usual category-rail plus search pattern. No settings screenshot exists in the OutlineDesk repo, so please point me at the exact reference to follow and I will match it in our language, not copy it.</p>'};
+PAGES.settings=function(){return '<p class="lead">Settings as a full window, not a side strip. A category rail on the left. In the middle, a summary first, then groups you can fold (the way the OutlineDesk panel folds its sections), each row with a short line under its name. One search filters every row and highlights the match. On the right, a preview that follows what you change. Lands in 9.9.1. The Title bar row answers issue 44.</p><div class="stage"><div class="panel sx" id="sx"></div></div><p class="note">Reference used: the OutlineDesk right panel (tabs on top, folding sections with a chevron, a summary block first). Kept: folding sections and summary first. Changed to our language: one sharp corner, tick scales, no rounded cards.</p>'};
 INIT.settings=function(r){var cat="look",q="";
  function draw(){var rows=SXR.filter(function(x){return q?(x[1]+" "+x[2]).toLowerCase().indexOf(q.toLowerCase())>-1:x[0]===cat});
   var counts={};SXR.forEach(function(x){counts[x[0]]=(counts[x[0]]||0)+1});
   $("#sx").innerHTML='<div class="rail"><h5>Settings</h5>'+SXC.map(function(c){return '<button class="cat'+(!q&&cat===c[0]?" on":"")+'" data-c="'+c[0]+'">'+ic(c[2],16)+c[1]+'<small>'+counts[c[0]]+'</small></button>'}).join("")+'</div>'
-  +'<div class="mid"><div class="sbar">'+ic("search",16)+'<input id="sxq" placeholder="Search every setting" value="'+esc(q)+'"><kbd>Ctrl K</kbd></div><div class="list">'+(q?'<div class="grp">'+rows.length+' match'+(rows.length===1?"":"es")+'</div>':'<div class="grp">'+SXC.filter(function(c){return c[0]===cat})[0][1]+'</div>')
-  +rows.map(function(x){return '<div class="rw'+(q?" hit":"")+'"><div class="t"><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':"")+'</div><div class="c">'+x[3]()+'</div></div>'}).join("")+(rows.length?"":'<p class="note" style="padding:20px 0">Nothing matches. Try a shorter word.</p>')+'</div></div>'
+  +'<div class="mid"><div class="sbar">'+ic("search",16)+'<input id="sxq" placeholder="Search every setting" value="'+esc(q)+'"><kbd>Ctrl K</kbd></div><div class="list">'
+  +(q?'<div class="sum"><div><b>'+rows.length+'</b>match'+(rows.length===1?"":"es")+'</div></div>':'<div class="sum"><div><b>'+rows.length+'</b>settings here</div><div><b>'+Object.keys(rows.reduce(function(a,x){a[SXG[x[1]]]=1;return a},{})).length+'</b>groups</div><div><b>0</b>changed from default</div></div>')
+  +(function(){var gs={},order=[];rows.forEach(function(x){var g=SXG[x[1]]||"Other";if(!gs[g]){gs[g]=[];order.push(g)}gs[g].push(x)});return order.map(function(g){var shut=!q&&SXOPEN[g]===false;return '<button class="grp'+(shut?" shut":"")+'" data-g="'+g+'">'+ic("chevron-down",14)+g+'<small>'+gs[g].length+'</small></button>'+(shut?"":gs[g].map(function(x){return '<div class="rw'+(q?" hit":"")+'"><div class="t"><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':"")+'</div><div class="c">'+x[3]()+'</div></div>'}).join(""))}).join("")})()
+  +(rows.length?"":'<p class="note" style="padding:20px 0">Nothing matches. Try a shorter word.</p>')+'</div></div>'
   +'<div class="side"><b>Preview</b><div class="pv" id="pv"><div class="cardp" id="cp1"></div></div><span class="note" style="margin:0">Changes show here and on your board at once. No Apply button.</span></div>';
   $$("[data-sl]",r).forEach(function(e){slInit(r,e.dataset.sl)});var i=$("#sxq");if(q){i.focus();i.setSelectionRange(q.length,q.length)}}
- draw();r.addEventListener("click",function(e){var c=e.target.closest(".cat");if(c){cat=c.dataset.c;q="";draw()}});
+ draw();r.addEventListener("click",function(e){var c=e.target.closest(".cat");if(c){cat=c.dataset.c;q="";draw();return}var g=e.target.closest(".grp");if(g){SXOPEN[g.dataset.g]=SXOPEN[g.dataset.g]===false;draw()}});
  r.addEventListener("input",function(e){if(e.target.id==="sxq"){q=e.target.value;draw()}});
  r.addEventListener("ddchange",function(e){if(e.detail.id==="sx-corner"){$("#cp1").style.borderRadius={soft:"0 10px 10px 10px",round:"14px",square:"0"}[e.detail.v]}})};
 
