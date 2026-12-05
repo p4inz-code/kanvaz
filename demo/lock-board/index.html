@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Kanvaz designs to lock</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Design lock board. Every design that is not locked yet, one tab each, all interactive. Nothing here is saved
+   to a server: the owner's lock and change notes stay in this browser and can be copied. Sample files and
+   names are sample content. The thumbnails are real Kanvaz screenshots. Built by the rules in DESIGN_RULES.md:
+   one sharp corner on panels, tick scales for anything that measures, crop marks only on the selected thing,
+   no gradients, no glow, no pills, no hover lift, no bounce. */
+:root{
+  --bg:#0d0e13;--s1:#13141b;--s2:#191a23;--s3:#20212c;--hover:rgba(255,255,255,.05);--sel:rgba(139,123,255,.14);
+  --ink:#e8e8f0;--ink2:#aaa9bd;--ink3:#8c8ba6;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);
+  --acc:#9d7fff;--accink:#0d0e13;--ok:#5ed3a0;--warn:#e0a82e;--bad:#f0505a;--r:6px;--card:0 8px 8px 8px;
+  --fast:120ms;--base:200ms;--ease:cubic-bezier(.2,.8,.2,1);
+  --font:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace
+}
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line2)}::-webkit-scrollbar-track{background:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:13px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:0ms!important;animation-duration:0ms!important}}
+.hide{display:none!important}
+.shell{display:grid;grid-template-columns:260px 1fr;height:100%}
+.nav{background:var(--s1);border-right:1px solid var(--line);padding:16px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.nav h1{font-size:15px;font-weight:600;padding:2px 10px 4px}
+.nav p{color:var(--ink3);padding:0 10px 12px;font-size:12px}
+.tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 10px;border-radius:var(--r);color:var(--ink2);position:relative}
+.tab:hover{background:var(--hover);color:var(--ink)}
+.tab.on{background:var(--sel);color:var(--ink)}
+.tab.on::before{content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:2px;background:var(--acc)}
+.tab .no{font:11px var(--mono);color:var(--ink3);width:20px}
+.tab .st{margin-left:auto;font:11px var(--mono)}
+.st.l{color:var(--ok)}.st.c{color:var(--warn)}.st.o{color:var(--ink3)}
+.dec{margin-top:auto;border-top:1px solid var(--line);padding:12px 8px 0;display:grid;gap:8px}
+.btn{height:28px;padding:0 12px;border-radius:var(--r);background:var(--s2);border:1px solid var(--line2);transition:background var(--fast),border-color var(--fast)}
+.btn:hover{background:var(--hover);border-color:var(--ink3)}
+.btn.p{background:var(--acc);color:var(--accink);border-color:transparent;font-weight:600}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.btn.warn{border-color:var(--warn);color:var(--warn)}
+.main{overflow:auto;padding:22px 30px 60px}
+.head{display:flex;align-items:flex-end;gap:16px;margin-bottom:6px}
+.head h2{font-size:20px;font-weight:600}
+.head span{font:12px var(--mono);color:var(--ink3);margin-left:auto}
+.lead{color:var(--ink2);max-width:760px;margin-bottom:16px}
+.stage{background:var(--s1);border:1px solid var(--line);border-radius:var(--card);padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px;opacity:.35;pointer-events:none}
+.stage>*{position:relative}
+.verdict{display:flex;gap:8px;align-items:center;margin-top:10px}
+.verdict textarea{flex:1;height:54px;background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);padding:8px 10px;resize:vertical;outline:0}
+.verdict textarea:focus{border-color:var(--acc)}
+.note{color:var(--ink3);font-size:12px;margin-top:8px}
+.panel{background:var(--s2);border:1px solid var(--line2);border-radius:var(--card)}
+.mono{font-family:var(--mono)}
+.tick{display:flex;align-items:flex-end;justify-content:space-between;height:16px}
+.tick i{width:2px;height:7px;background:var(--line2)}.tick i.mj{height:11px}.tick i.on{background:var(--ink2)}.tick i.ld{background:var(--acc);height:16px}
+.crop{position:relative}
+.crop::before,.crop::after,.crop>.c3,.crop>.c4{content:"";position:absolute;width:9px;height:9px;border:0 solid var(--acc)}
+.crop::before{left:-5px;top:-5px;border-left-width:1.5px;border-top-width:1.5px}
+.crop::after{right:-5px;top:-5px;border-right-width:1.5px;border-top-width:1.5px}
+.crop>.c3{left:-5px;bottom:-5px;border-left-width:1.5px;border-bottom-width:1.5px}
+.crop>.c4{right:-5px;bottom:-5px;border-right-width:1.5px;border-bottom-width:1.5px}
+
+/* ---- file window ---- */
+.fw{width:min(920px,100%);height:520px;display:grid;grid-template-rows:44px 1fr 52px;margin:0 auto}
+.fw .bar{display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid var(--line)}
+.ib{width:28px;height:28px;border-radius:var(--r);color:var(--ink2);display:grid;place-items:center}
+.ib:hover:not([disabled]){background:var(--hover);color:var(--ink)}.ib[disabled]{opacity:.35}
+.crumbs{flex:1;display:flex;align-items:center;height:28px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:0 4px;overflow:hidden}
+.crumbs button{padding:0 8px;height:22px;border-radius:4px;color:var(--ink2);white-space:nowrap}
+.crumbs button:hover{background:var(--hover);color:var(--ink)}
+.crumbs b{width:1px;height:12px;background:var(--line2);transform:skewX(-20deg)}
+.fw .search{width:190px;height:28px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:0 10px;outline:0}
+.fw .body{display:grid;grid-template-columns:170px 1fr 220px;min-height:0}
+.places{border-right:1px solid var(--line);padding:8px 6px;overflow:auto}
+.places .lbl{font-size:11px;color:var(--ink3);padding:8px 8px 4px}
+.pl{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:5px 8px;border-radius:5px;color:var(--ink2)}
+.pl:hover{background:var(--hover)}.pl.on{background:var(--sel);color:var(--ink)}
+.files{overflow:auto;position:relative}
+.files table{width:100%;border-collapse:collapse}
+.files th{position:sticky;top:0;background:var(--s2);text-align:left;font-size:11px;font-weight:500;color:var(--ink3);padding:6px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+.files th.s{color:var(--ink)}
+.files td{padding:5px 10px;border-bottom:1px solid var(--line);color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.files tr{cursor:default}.files tr:hover td{background:var(--hover)}
+.files tr.sel td{background:var(--sel);color:var(--ink)}
+.files td.n{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.ico{width:18px;height:14px;border:1.5px solid var(--ink3);border-radius:0 3px 3px 3px;flex-shrink:0}
+.ico.f{border-color:var(--acc)}
+.th{width:34px;height:22px;object-fit:cover;border:1px solid var(--line2);flex-shrink:0}
+.gridv{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;padding:12px}
+.gi{padding:8px;border:1px solid transparent;border-radius:var(--card);text-align:center;color:var(--ink2)}
+.gi:hover{background:var(--hover)}.gi.sel{background:var(--sel);border-color:var(--acc);color:var(--ink)}
+.gi .pv{height:64px;display:grid;place-items:center;margin-bottom:6px}.gi .pv img{max-width:100%;max-height:64px;border:1px solid var(--line2)}
+.gi span{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prev{border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.prev .frame{aspect-ratio:4/3;border:1px solid var(--line2);display:grid;place-items:center;color:var(--ink3);background:var(--bg);position:relative}
+.prev .frame img{max-width:100%;max-height:100%}
+.prev .fn{font:11px var(--mono);color:var(--ink3);display:flex;justify-content:space-between}
+.prev dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px}.prev dt{color:var(--ink3)}.prev dd{color:var(--ink2);text-align:right}
+.fw .foot{display:flex;align-items:center;gap:8px;padding:0 12px;border-top:1px solid var(--line)}
+.fw .foot label{color:var(--ink3);font-size:12px}
+.fw .foot input.nm{flex:1;height:28px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:0 10px;outline:0}
+.fw .foot input.nm:focus{border-color:var(--acc)}
+.modes{display:inline-flex;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+.modes button{padding:4px 12px;color:var(--ink3)}.modes button.on{background:var(--s3);color:var(--ink)}
+
+/* ---- components ---- */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.cc{border:1px solid var(--line);border-radius:var(--card);background:var(--s2);padding:14px;display:grid;gap:10px;align-content:start}
+.cc h4{font-size:12px;font-weight:600;color:var(--ink2)}
+.dd{position:relative}
+.dd>button{width:100%;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r)}
+.dd>button:hover{border-color:var(--ink3)}
+.dd .list{position:absolute;left:0;right:0;top:32px;background:var(--s3);border:1px solid var(--line2);border-radius:var(--card);padding:3px;z-index:5;clip-path:inset(0 0 100% 0);transition:clip-path var(--base) var(--ease)}
+.dd.open .list{clip-path:inset(0 0 0 0)}
+.dd .list button{display:flex;width:100%;justify-content:space-between;padding:5px 8px;border-radius:4px;color:var(--ink2);text-align:left}
+.dd .list button:hover,.dd .list button.on{background:var(--hover);color:var(--ink)}
+.dd .list button.cur::after{content:"";width:6px;height:6px;background:var(--acc);align-self:center}
+.sw{display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.sw i{width:34px;height:16px;border:1px solid var(--line2);background:var(--bg);position:relative;border-radius:0 3px 3px 3px;transition:background var(--fast)}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;background:var(--ink3);transition:transform var(--fast) steps(3,end),background var(--fast)}
+.sw.on i{background:var(--sel);border-color:var(--acc)}.sw.on i::after{transform:translateX(18px);background:var(--acc)}
+.cb{display:inline-flex;gap:10px;align-items:center;cursor:pointer}
+.cb i{width:14px;height:14px;border:1px solid var(--ink3);border-radius:0 3px 3px 3px;display:grid;place-items:center}
+.cb.on i{background:var(--acc);border-color:var(--acc)}.cb.on i::after{content:"";width:6px;height:3px;border-left:2px solid var(--accink);border-bottom:2px solid var(--accink);transform:rotate(-45deg) translate(1px,-1px)}
+.step{display:flex;align-items:center;gap:8px}
+.step label{width:70px;color:var(--ink2);cursor:ew-resize;user-select:none;border-bottom:1px dotted var(--ink3)}
+.step .v{display:flex;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+.step .v button{width:24px;color:var(--ink2)}.step .v button:hover{background:var(--hover)}
+.step .v input{width:56px;text-align:center;background:var(--bg);border:0;outline:0;font-family:var(--mono)}
+.slider{position:relative;height:30px;cursor:pointer;user-select:none}
+.slider .t{position:absolute;left:0;right:0;top:6px}
+.slider .k{position:absolute;top:22px;font:11px var(--mono);color:var(--ink3)}
+.slider .h{position:absolute;top:2px;width:2px;height:20px;background:var(--acc)}
+.tipdemo{display:flex;gap:10px}
+.tip{position:fixed;background:var(--s3);border:1px solid var(--line2);border-radius:var(--card);padding:5px 9px;font-size:12px;z-index:60;pointer-events:none;display:flex;gap:10px;align-items:center;clip-path:inset(0 100% 0 0);transition:clip-path var(--base) var(--ease)}
+.tip.on{clip-path:inset(0 0 0 0)}
+.tip kbd{font:11px var(--mono);color:var(--ink3);border-left:1px solid var(--line2);padding-left:10px}
+.cpick{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px}
+.sv{position:relative;height:130px;cursor:crosshair;border:1px solid var(--line2)}
+.sv .dot{position:absolute;width:14px;height:14px;margin:-7px;border:1.5px solid #fff;mix-blend-mode:difference;pointer-events:none}
+.hue{display:flex;gap:10px;align-items:stretch;min-width:0}
+.hue .strip{width:18px;height:130px;position:relative;cursor:pointer;border:1px solid var(--line2)}
+.dlg{width:100%;max-width:420px;background:var(--s2);border:1px solid var(--line2);border-radius:var(--card);padding:16px}
+.dlg h5{font-size:14px;margin-bottom:6px}.dlg p{color:var(--ink2)}.dlg .ft{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.menu{background:var(--s3);border:1px solid var(--line2);border-radius:var(--card);padding:3px;width:200px}
+.menu div{display:flex;justify-content:space-between;padding:5px 8px;border-radius:4px;color:var(--ink2)}.menu div:hover{background:var(--hover);color:var(--ink)}.menu kbd{font:11px var(--mono);color:var(--ink3)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}
+
+/* ---- update ---- */
+.ucards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
+.uc{background:var(--s2);border:1px solid var(--line2);border-radius:8px;padding:14px 16px 12px}
+.uc .t{font-weight:600}.uc .b{color:var(--ink2);margin-top:4px;font-size:12px;font-variant-numeric:tabular-nums}.uc .r{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.upd{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:200px;border:1px solid var(--line)}
+
+/* ---- draw ---- */
+.canvasD{position:relative;height:340px;background:var(--bg);border:1px solid var(--line2);overflow:hidden}
+.islandD{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--s2);border:1px solid var(--line2);border-radius:10px;padding:3px}
+.styleD{position:absolute;left:50%;top:56px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--s2);border:1px solid var(--line2);border-radius:var(--card);padding:6px 12px;font-size:12px}
+.sh{position:absolute;left:50%;top:60%;width:120px;height:90px;margin:-45px 0 0 -60px}
+.rot{position:absolute;left:50%;top:-30px;width:12px;height:12px;margin-left:-6px;border:1.5px solid var(--acc);border-radius:50%;background:var(--bg)}
+.rot::after{content:"";position:absolute;left:5px;top:12px;width:1.5px;height:18px;background:var(--acc)}
+.hd{position:absolute;width:8px;height:8px;background:var(--bg);border:1.5px solid var(--acc)}
+.shapes{display:flex;gap:6px}
+.shapes button{width:34px;height:30px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--ink2);border-radius:0 5px 5px 5px}
+.shapes button.on{border-color:var(--acc);color:var(--ink);background:var(--sel)}
+.sdv{display:flex;align-items:center;gap:8px}.sdv input[type=range]{display:none}
+.swatch{width:18px;height:18px;border:1px solid var(--line2)}
+
+/* ---- rich text ---- */
+.rt{width:min(520px,100%);margin:0 auto}
+.rtbar{display:flex;align-items:center;gap:2px;background:var(--s3);border:1px solid var(--line2);border-radius:var(--card);padding:3px;width:max-content;margin-bottom:8px}
+.rtbar button{min-width:28px;height:26px;border-radius:4px;color:var(--ink2)}.rtbar button:hover{background:var(--hover);color:var(--ink)}.rtbar button.on{background:var(--sel);color:var(--ink)}
+.rtbar hr{width:1px;height:16px;border:0;background:var(--line2);margin:0 4px}
+.rtbox{min-height:150px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--card);padding:14px 16px;outline:0;line-height:1.5}
+.rtbox:focus{border-color:var(--acc)}
+.rtbox ul{padding-left:20px}.rtbox ul.cl{list-style:none;padding-left:0}.rtbox ul.cl li::before{content:"";display:inline-block;width:12px;height:12px;border:1px solid var(--ink3);margin-right:8px;vertical-align:-2px;border-radius:0 3px 3px 3px}
+
+/* ---- doctor ---- */
+.doc{width:min(620px,100%);margin:0 auto;padding:20px 24px}
+.doc h5{font-size:16px;font-weight:600}.doc .sub{color:var(--ink3);margin:4px 0 14px}
+.chk{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.chk .m{width:66px;font:11px var(--mono);padding-top:2px;display:flex;gap:6px;align-items:center}
+.chk .m i{width:8px;height:8px;flex-shrink:0}
+.chk .ok{color:var(--ok)}.chk .ok i{background:var(--ok);border-radius:50%}
+.chk .wr{color:var(--warn)}.chk .wr i{background:var(--warn);transform:rotate(45deg)}
+.chk .bd{color:var(--bad)}.chk .bd i{background:var(--bad);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.chk b{font-weight:500}.chk small{display:block;color:var(--ink3)}
+.sum{display:flex;gap:2px;margin:10px 0 4px}.sum i{flex:1;height:6px}
+.links a{color:var(--acc);display:block;padding:3px 0}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="nav" id="nav"></nav>
+<main class="main" id="main"></main>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+var A="../../assets/";
+var IMGS={showcase:A+"screenshot-showcase-dark-v9.6.0.png",cards:A+"screenshot-cards-v7.9.0.png",light:A+"screenshot-showcase-light-v9.6.0.png",scratch:A+"screenshot-scratchboard-v9.6.0.png",map:A+"screenshot-mapview-v9.6.0.png",layers:A+"screenshot-layers-v7.22.0.png"};
+function $(s,r){return (r||document).querySelector(s)}function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var DESIGNS=[
+ ["file","File window (Open, Import, Save)"],["parts","Our own controls (replace the Windows ones)"],["update","Update card and Updating screen"],
+ ["draw","Select, rotate, shapes and the style bar"],["text","Rich text bar"],["doctor","Doctor window"],["links","Already built or in other previews"]];
+var STATE=JSON.parse(localStorage.getItem("kzlock")||"{}");
+function save(){localStorage.setItem("kzlock",JSON.stringify(STATE))}
+var cur="file";
+function navDraw(){var h='<h1>Designs to lock</h1><p>Open each one, try it, then Lock it or write what to change.</p>';
+ DESIGNS.forEach(function(d,i){var s=(STATE[d[0]]||{}).v;h+='<button class="tab'+(cur===d[0]?" on":"")+'" data-t="'+d[0]+'"><span class="no">'+String(i+1).padStart(2,"0")+'</span>'+d[1]+'<span class="st '+(s==="locked"?"l":s==="changes"?"c":"o")+'">'+(s==="locked"?"locked":s==="changes"?"changes":"open")+'</span></button>'});
+ h+='<div class="dec"><button class="btn p" id="copy">Copy my decisions</button><span class="note" id="cn">Copies one text block to paste to Claude.</span></div>';$("#nav").innerHTML=h}
+function verdict(id){var st=STATE[id]||{};return '<div class="verdict"><button class="btn ok" data-lock="'+id+'">Lock this design</button><button class="btn warn" data-chg="'+id+'">Needs changes</button><textarea data-note="'+id+'" placeholder="What should change? Plain words are fine.">'+esc(st.n||"")+'</textarea></div>'}
+function show(id){clearInterval(window.__r);clearInterval(INIT.u);cur=id;navDraw();var d=DESIGNS.filter(function(x){return x[0]===id})[0];var h='<div class="head"><h2>'+d[1]+'</h2><span>'+String(DESIGNS.indexOf(d)+1).padStart(2,"0")+' of '+DESIGNS.length+'</span></div>'+PAGES[id]()+(id==="links"?"":verdict(id));$("#main").innerHTML=h;INIT[id]&&INIT[id]()}
+document.addEventListener("click",function(e){var t=e.target;var tab=t.closest("[data-t]");if(tab){show(tab.dataset.t);return}
+ var l=t.closest("[data-lock]");if(l){STATE[l.dataset.lock]=Object.assign(STATE[l.dataset.lock]||{},{v:"locked"});save();navDraw();l.textContent="Locked";return}
+ var c=t.closest("[data-chg]");if(c){STATE[c.dataset.chg]=Object.assign(STATE[c.dataset.chg]||{},{v:"changes"});save();navDraw();c.textContent="Marked";return}
+ if(t.id==="copy"){var out="My decisions on the Kanvaz designs:\n";DESIGNS.forEach(function(d){var s=STATE[d[0]]||{};out+="- "+d[1]+": "+(s.v==="locked"?"LOCKED":s.v==="changes"?"CHANGES":"not decided")+(s.n?" | "+s.n:"")+"\n"});(navigator.clipboard?navigator.clipboard.writeText(out):Promise.reject()).then(function(){$("#cn").textContent="Copied."}).catch(function(){$("#cn").textContent="Select and copy:\n"+out});return}
+});
+document.addEventListener("input",function(e){var n=e.target.closest("[data-note]");if(n){STATE[n.dataset.note]=Object.assign(STATE[n.dataset.note]||{},{n:n.value});save()}});
+
+/* ---------- 1 file window ---------- */
+var FS={"This PC":{d:{"Desktop":{d:{"Dusk concept.kanvaz":["kanvaz",24,"2 h ago"],"notes.txt":["txt",1,"Yesterday"]}},"Documents":{d:{"Boards":{d:{"Character refs.kanvaz":["kanvaz",41,"Yesterday"],"Kitchen moodboard.kanvaz":["kanvaz",18,"3 days ago"],"Logo research.kanvaz":["kanvaz",57,"Last week"],"Card sketches.kanvaz":["kanvaz",12,"Last week"]}},"Contracts":{d:{"Brief v2.pdf":["pdf",420,"Last week"]}}}},"Pictures":{d:{"Reference":{d:{"showcase.png":["img",2300,"Today",IMGS.showcase],"cards.png":["img",1800,"Today",IMGS.cards],"light.png":["img",2100,"2 d ago",IMGS.light],"scratch.png":["img",1500,"Last week",IMGS.scratch],"map.png":["img",1900,"Last week",IMGS.map],"layers.png":["img",1600,"2 w ago",IMGS.layers]}},"Screenshots":{d:{}}}},"Downloads":{d:{"model.glb":["3d",14800,"Today"],"clip.mp4":["vid",38200,"Yesterday"]}},"Local disk (C:)":{d:{}},"Data (D:)":{d:{}}}}};
+var fw={mode:"open",path:["This PC","Pictures","Reference"],hist:[],fwd:[],view:"list",sort:"n",dir:1,sel:[],q:"",type:"All supported",hidden:false};
+function node(p){var n=FS["This PC"];for(var i=1;i<p.length;i++){n=n.d[p[i]]}return n}
+function sz(k){return k>=1024?(k/1024).toFixed(1)+" MB":k+" KB"}
+function entries(){var n=node(fw.path),out=[];Object.keys(n.d).forEach(function(k){var v=n.d[k];out.push(v.d?{n:k,folder:true}:{n:k,t:v[0],s:v[1],m:v[2],img:v[3]})});
+ if(fw.q)out=out.filter(function(x){return x.n.toLowerCase().indexOf(fw.q.toLowerCase())>-1});
+ var tf={"All supported":null,"Kanvaz boards":["kanvaz"],"Pictures":["img"],"3D models":["3d"],"Video":["vid"]}[fw.type];if(tf&&fw.mode!=="save")out=out.filter(function(x){return x.folder||tf.indexOf(x.t)>-1});
+ out.sort(function(a,b){if(a.folder!==b.folder)return a.folder?-1:1;var k=fw.sort,x=k==="n"?a.n.toLowerCase():k==="s"?(a.s||0):(a.t||""),y=k==="n"?b.n.toLowerCase():k==="s"?(b.s||0):(b.t||"");return(x<y?-1:x>y?1:0)*fw.dir});return out}
+var PAGES={},INIT={};
+PAGES.file=function(){return '<p class="lead">One window for Open, Import and Save, built in our design. It does everything the Windows one does (folders, back, forward, up, a path bar, places, search, sort, list and grid, multi-select, new folder, a file type filter, a name field for Save) and adds a preview of the selected file, which Windows does not give. Try the three modes.</p><div class="stage"><div style="display:flex;gap:10px;align-items:center;margin:0 auto 12px;width:min(920px,100%)"><span class="note" style="margin:0">Opened from:</span><div class="modes" id="fm"><button data-m="open">Open a board</button><button data-m="import">Import pictures</button><button data-m="save">Save board as</button></div></div><div class="panel fw" id="fw"></div></div><p class="note">Sample files only. The path bar shows each folder as a segment with a slanted divider, not an arrow. The preview shows a frame number and the file facts. The top-left corner is square, like every panel.</p>'};
+function fwDraw(){var e=entries(),sel=fw.sel,one=sel.length===1?e.filter(function(x){return x.n===sel[0]})[0]:null;
+ var ico=function(x){return x.img?'<img class="th" src="'+x.img+'" alt="">':'<span class="ico'+(x.folder?" f":"")+'"></span>'};
+ var th=function(k,l){return '<th data-s="'+k+'" class="'+(fw.sort===k?"s":"")+'">'+l+(fw.sort===k?(fw.dir>0?" &#8593;":" &#8595;"):"")+'</th>'};
+ var body=fw.view==="list"?'<table><thead><tr>'+th("n","Name")+th("m","Modified")+th("t","Type")+th("s","Size")+'</tr></thead><tbody>'+e.map(function(x){return '<tr data-f="'+esc(x.n)+'" class="'+(sel.indexOf(x.n)>-1?"sel":"")+'"><td class="n">'+ico(x)+esc(x.n)+'</td><td>'+(x.m||"")+'</td><td>'+(x.folder?"Folder":x.t==="kanvaz"?"Kanvaz board":x.t==="img"?"Picture":x.t)+'</td><td>'+(x.folder?"":sz(x.s))+'</td></tr>'}).join("")+'</tbody></table>':'<div class="gridv">'+e.map(function(x){return '<div class="gi'+(sel.indexOf(x.n)>-1?" sel":"")+'" data-f="'+esc(x.n)+'"><div class="pv">'+(x.img?'<img src="'+x.img+'" alt="">':'<span class="ico'+(x.folder?" f":"")+'" style="width:44px;height:34px"></span>')+'</div><span>'+esc(x.n)+'</span></div>'}).join("")+'</div>';
+ if(!e.length)body='<p class="note" style="padding:24px">'+(fw.q?"Nothing matches your search.":"This folder is empty.")+'</p>';
+ var crumbs=fw.path.map(function(p,i){return '<button data-c="'+i+'">'+esc(p)+'</button>'+(i<fw.path.length-1?'<b></b>':"")}).join("");
+ var prev=one?(one.folder?'<div class="frame">Folder</div><div class="fn"><span>FOLDER</span></div>':'<div class="frame">'+(one.img?'<img src="'+one.img+'" alt="">':'No preview')+'</div><div class="fn"><span>FRAME '+String(e.indexOf(one)+1).padStart(2,"0")+' / '+String(e.length).padStart(2,"0")+'</span><span>'+(one.t||"").toUpperCase()+'</span></div><dl><dt>Name</dt><dd>'+esc(one.n)+'</dd><dt>Size</dt><dd>'+sz(one.s)+'</dd><dt>Modified</dt><dd>'+one.m+'</dd></dl>'):(sel.length>1?'<div class="frame">'+sel.length+' selected</div>':'<div class="frame">Select a file</div>');
+ var place=function(n,p){return '<button class="pl'+(fw.path.join("/")===p.join("/")?" on":"")+'" data-p="'+p.join("|")+'"><span class="ico"></span>'+n+'</button>'};
+ var okLabel=fw.mode==="save"?"Save":fw.mode==="import"?"Import"+(sel.length>1?" "+sel.length:""):"Open";
+ $("#fw").innerHTML='<div class="bar"><button class="ib" data-nav="back" '+(fw.hist.length?"":"disabled")+' aria-label="Back">&#8592;</button><button class="ib" data-nav="fwd" '+(fw.fwd.length?"":"disabled")+' aria-label="Forward">&#8594;</button><button class="ib" data-nav="up" '+(fw.path.length>1?"":"disabled")+' aria-label="Up">&#8593;</button><div class="crumbs">'+crumbs+'</div><input class="search" id="fq" placeholder="Search this folder" value="'+esc(fw.q)+'"><div class="modes" id="fv"><button data-v="list" class="'+(fw.view==="list"?"on":"")+'">List</button><button data-v="grid" class="'+(fw.view==="grid"?"on":"")+'">Grid</button></div></div>'
+ +'<div class="body"><div class="places"><div class="lbl">Places</div>'+place("Desktop",["This PC","Desktop"])+place("Documents",["This PC","Documents"])+place("Pictures",["This PC","Pictures"])+place("Downloads",["This PC","Downloads"])+'<div class="lbl">Drives</div>'+place("Local disk (C:)",["This PC","Local disk (C:)"])+place("Data (D:)",["This PC","Data (D:)"])+'</div><div class="files" id="ff">'+body+'</div><div class="prev">'+prev+'</div></div>'
+ +'<div class="foot"><label>'+(fw.mode==="save"?"File name":"Selected")+'</label><input class="nm" id="fname" value="'+esc(fw.mode==="save"?"Untitled board.kanvaz":sel.join(", "))+'" '+(fw.mode==="save"?"":"readonly")+'><div class="dd" id="ftype" style="width:170px"><button type="button"><span>'+fw.type+'</span><span>&#9662;</span></button><div class="list" style="top:auto;bottom:32px;clip-path:inset(100% 0 0 0)">'+["All supported","Kanvaz boards","Pictures","3D models","Video"].map(function(t){return '<button data-ty="'+t+'" class="'+(t===fw.type?"cur":"")+'">'+t+'</button>'}).join("")+'</div></div><button class="btn" data-x>Cancel</button><button class="btn p" data-ok '+(fw.mode==="save"||sel.length?"":"disabled")+'>'+okLabel+'</button></div>'}
+function go(p){fw.hist.push(fw.path);fw.fwd=[];fw.path=p;fw.sel=[];fw.q="";fwDraw()}
+INIT.file=function(){fwDraw();$("#fm").addEventListener("click",function(e){var m=e.target.closest("[data-m]");if(m){fw.mode=m.dataset.m;fw.sel=[];fwDraw();$$("#fm button").forEach(function(b){b.classList.toggle("on",b.dataset.m===fw.mode)})}});$$("#fm button").forEach(function(b){b.classList.toggle("on",b.dataset.m===fw.mode)});var f=$("#fw");f.addEventListener("click",function(e){var t=e.target;
+ var c=t.closest("[data-c]");if(c){go(fw.path.slice(0,+c.dataset.c+1));return}
+ var p=t.closest("[data-p]");if(p){go(p.dataset.p.split("|"));return}
+ var n=t.closest("[data-nav]");if(n){var k=n.dataset.nav;if(k==="back"&&fw.hist.length){fw.fwd.push(fw.path);fw.path=fw.hist.pop()}else if(k==="fwd"&&fw.fwd.length){fw.hist.push(fw.path);fw.path=fw.fwd.pop()}else if(k==="up"&&fw.path.length>1){fw.hist.push(fw.path);fw.path=fw.path.slice(0,-1)}fw.sel=[];fwDraw();return}
+ var s=t.closest("[data-s]");if(s){var k2=s.dataset.s;if(fw.sort===k2)fw.dir*=-1;else{fw.sort=k2;fw.dir=1}fwDraw();return}
+ var v=t.closest("#fv [data-v]");if(v){fw.view=v.dataset.v;fwDraw();return}
+ var m=t.closest("[data-m]");if(m){fw.mode=m.dataset.m;fw.sel=[];fwDraw();return}
+ var ty=t.closest("[data-ty]");if(ty){fw.type=ty.dataset.ty;$("#ftype").classList.remove("open");fwDraw();return}
+ var dd=t.closest("#ftype>button");if(dd){$("#ftype").classList.toggle("open");return}
+ var row=t.closest("[data-f]");if(row){var nm=row.dataset.f,ent=entries().filter(function(x){return x.n===nm})[0];if(e.ctrlKey||e.metaKey||e.shiftKey){if(fw.mode==="save"&&!ent.folder)return;var i=fw.sel.indexOf(nm);if(i>-1)fw.sel.splice(i,1);else fw.sel.push(nm)}else fw.sel=[nm];fwDraw();return}
+ if(t.closest("[data-ok]")){alert_("In the app this "+(fw.mode==="save"?"saves":"opens")+" "+(fw.mode==="save"?$("#fname").value:fw.sel.join(", ")));return}
+ if(t.closest("[data-x]")){fw.sel=[];fwDraw()}});
+ f.addEventListener("dblclick",function(e){var row=e.target.closest("[data-f]");if(!row)return;var ent=entries().filter(function(x){return x.n===row.dataset.f})[0];if(ent&&ent.folder)go(fw.path.concat(ent.n))});
+ f.addEventListener("input",function(e){if(e.target.id==="fq"){fw.q=e.target.value;var pos=e.target.selectionStart;fwDraw();var q=$("#fq");q.focus();q.setSelectionRange(pos,pos)}})};
+function alert_(m){var t=$("#tip");t.textContent=m;t.style.left="50%";t.style.top="12px";t.style.transform="translateX(-50%)";t.classList.add("on");clearTimeout(alert_.t);alert_.t=setTimeout(function(){t.classList.remove("on")},2400)}
+
+/* ---------- 2 parts ---------- */
+PAGES.parts=function(){return '<p class="lead">Everything the Windows parts did, drawn by us. Try each one. Switches and check boxes are square with one cut corner. The slider is a tick scale. The hint opens with a clipped reveal, not a fade. The drop-down opens with a clipped reveal from its button.</p><div class="stage"><div class="cgrid">'
+ +'<div class="cc"><h4>Drop-down</h4><div class="dd" id="d1"><button type="button"><span>Soft</span><span>&#9662;</span></button><div class="list">'+["Soft","Round","Square","One sharp corner"].map(function(x,i){return '<button class="'+(i===0?"cur":"")+'">'+x+'</button>'}).join("")+'</div></div><span class="note">Arrow keys move, Enter picks, Esc closes. Long lists get a search field.</span></div>'
+ +'<div class="cc"><h4>Switch and check box</h4><label class="sw on" id="s1"><i></i>Animations</label><label class="cb on" id="c1"><i></i>Confirm before delete</label><label class="cb" id="c2"><i></i>Show hidden files</label></div>'
+ +'<div class="cc"><h4>Number box (drag the label)</h4><div class="step" id="st1"><label>Width</label><div class="v"><button type="button" data-d="-1">-</button><input value="240" aria-label="Width"><button type="button" data-d="1">+</button></div></div><span class="note">Drag the word left or right to scrub. Shift is fine, Ctrl is coarse. Click to type.</span></div>'
+ +'<div class="cc"><h4>Slider (a tick scale)</h4><div class="slider" id="sl1"><div class="tick t" id="slt"></div><div class="h" id="slh"></div><span class="k" id="slk" style="left:0">50%</span></div></div>'
+ +'<div class="cc"><h4>Hover hint</h4><div class="tipdemo"><button class="btn" data-tip="Fit all cards" data-kbd="F">Fit</button><button class="btn" data-tip="Toggle the tool tray" data-kbd="Shift+Tab">Tray</button><button class="btn" data-tip="Save board" data-kbd="Ctrl+S">Save</button></div></div>'
+ +'<div class="cc"><h4>Colour picker</h4><div class="cpick"><div class="sv crop" id="sv"><span class="dot" id="svd"></span><i class="c3"></i><i class="c4"></i></div><div class="hue"><div class="strip" id="hs"><div class="tick" style="position:absolute;left:-14px;top:0;bottom:0;flex-direction:column;align-items:flex-end;height:auto;width:10px" id="hticks"></div></div><div style="display:grid;gap:8px;align-content:start;flex:1"><div class="swatch" id="swp" style="width:100%;height:34px"></div><input id="hex" class="mono" style="height:28px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:0 8px;outline:0;color:var(--ink)" value="#9D7FFF" aria-label="Hex colour"></div></div></div><span class="note">Crop marks show the picked point. The hue scale has ticks every 30 degrees.</span></div>'
+ +'<div class="cc"><h4>Message box (replaces the Windows one)</h4><div class="dlg"><h5>This board has unsaved changes</h5><p>Save it before closing? Your autosave copy is kept either way.</p><div class="ft"><button class="btn">Do not save</button><button class="btn">Cancel</button><button class="btn p">Save</button></div></div></div>'
+ +'<div class="cc"><h4>Right-click menu</h4><div class="menu"><div>Open <kbd>Enter</kbd></div><div>Duplicate <kbd>Ctrl D</kbd></div><div>Rename <kbd>F2</kbd></div><hr><div>Show in folder</div><div>Remove from this list</div></div></div>'
+ +'</div></div>'};
+INIT.parts=function(){
+ var dd=$("#d1");dd.firstChild.onclick=function(){dd.classList.toggle("open")};$$("#d1 .list button").forEach(function(b){b.onclick=function(){$$("#d1 .list button").forEach(function(x){x.classList.remove("cur")});b.classList.add("cur");$("#d1>button span").textContent=b.textContent;dd.classList.remove("open")}});
+ ["s1","c1","c2"].forEach(function(id){$("#"+id).onclick=function(){this.classList.toggle("on")}});
+ var st=$("#st1"),inp=$("input",st);st.addEventListener("click",function(e){var d=e.target.closest("[data-d]");if(d)inp.value=(+inp.value)+(+d.dataset.d)});
+ $("label",st).onmousedown=function(e){var x0=e.clientX,v0=+inp.value;function mv(ev){var f=ev.shiftKey?.2:ev.ctrlKey?5:1;inp.value=Math.round(v0+(ev.clientX-x0)*f)}function up(){document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",up)}document.addEventListener("mousemove",mv);document.addEventListener("mouseup",up)};
+ var sl=$("#sl1"),t=$("#slt");for(var i=0;i<41;i++){t.appendChild(document.createElement("i")).className=i%5===0?"mj":""}function setS(p){p=Math.max(0,Math.min(1,p));$$("#slt i").forEach(function(x,i){x.className=(i%5===0?"mj ":"")+(i<=Math.round(p*40)?"on":"")+(i===Math.round(p*40)?" ld":"")});$("#slh").style.left=(p*100)+"%";var k=$("#slk");k.textContent=Math.round(p*100)+"%";k.style.left="calc("+(p*100)+"% - 14px)"}setS(.5);
+ sl.onmousedown=function(e){function mv(ev){var r=sl.getBoundingClientRect();setS((ev.clientX-r.left)/r.width)}mv(e);document.addEventListener("mousemove",mv);document.addEventListener("mouseup",function u(){document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",u)})};
+ var hh=0,ss=.6,vv=1;function hsv2hex(h,s,v){var f=function(n){var k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};var c=[f(5),f(3),f(1)].map(function(x){return Math.round(x*255).toString(16).padStart(2,"0")});return"#"+c.join("").toUpperCase()}
+ var hs=$("#hs");hs.style.background="linear-gradient(to bottom,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)";var ht=$("#hticks");for(var j=0;j<13;j++){var tk=document.createElement("i");tk.style.cssText="width:"+(j%2?5:9)+"px;height:1px;background:var(--ink3)";ht.appendChild(tk)}ht.style.justifyContent="space-between";
+ function paint(){var c=hsv2hex(hh,ss,vv);var sv=$("#sv");sv.style.background="linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,"+hsv2hex(hh,1,1)+")";$("#svd").style.left=(ss*100)+"%";$("#svd").style.top=((1-vv)*100)+"%";$("#swp").style.background=c;$("#hex").value=c}paint();
+ $("#sv").onmousedown=function(e){var sv=this;function mv(ev){var r=sv.getBoundingClientRect();ss=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));vv=1-Math.max(0,Math.min(1,(ev.clientY-r.top)/r.height));paint()}mv(e);document.addEventListener("mousemove",mv);document.addEventListener("mouseup",function u(){document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",u)})};
+ hs.onmousedown=function(e){function mv(ev){var r=hs.getBoundingClientRect();hh=Math.max(0,Math.min(359,((ev.clientY-r.top)/r.height)*360));paint()}mv(e);document.addEventListener("mousemove",mv);document.addEventListener("mouseup",function u(){document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",u)})};
+ var tip=$("#tip");$$("[data-tip]").forEach(function(b){b.onmouseenter=function(){var r=b.getBoundingClientRect();tip.innerHTML=esc(b.dataset.tip)+(b.dataset.kbd?"<kbd>"+esc(b.dataset.kbd)+"</kbd>":"");tip.style.transform="";tip.style.left=r.left+"px";tip.style.top=(r.bottom+8)+"px";tip.classList.add("on")};b.onmouseleave=function(){tip.classList.remove("on")}})};
+
+/* ---------- 3 update ---------- */
+function ticks(p,n){n=n||40;var f=Math.floor(p/100*n),h="";for(var i=0;i<n;i++)h+='<i class="'+(i%5===0?"mj ":"")+(i<f?"on":"")+(i===f-1?" ld":"")+'"></i>';return '<div class="tick" style="margin-top:12px">'+h+'</div>'}
+PAGES.update=function(){return '<p class="lead">The update card walks through the whole update. Progress is a tick scale that fills a whole tick at a time, with the real size, speed and time left. Restart asks about unsaved work, then a short Updating screen shows while Kanvaz closes, installs silently and opens again by itself.</p><div class="stage"><div class="ucards"><div class="uc"><div class="t">Kanvaz 9.9.1 is available</div><div class="b">Download it now. Your boards are not touched, and nothing installs until you say so.</div><div class="r"><button class="btn">Later</button><button class="btn">What\'s new</button><button class="btn p">Download</button></div></div><div class="uc" id="udl"><div class="t" id="udt">Downloading Kanvaz 9.9.1... 0%</div><div class="b" id="udb">Starting...</div><div id="udk"></div><div class="r"><button class="btn" id="urs">Replay</button><button class="btn">Cancel</button></div></div><div class="uc"><div class="t">Kanvaz 9.9.1 is ready to install</div><div class="b">Kanvaz closes, updates and opens again by itself in a few seconds. Or keep working: it installs the next time you close Kanvaz.</div><div class="r"><button class="btn">Later</button><button class="btn p">Restart now</button></div></div><div class="uc"><div class="t">Could not update Kanvaz</div><div class="b">The connection dropped at 62 MB of 130 MB. Your boards are fine.</div><div class="r"><button class="btn">Close</button><button class="btn">Open the release page</button><button class="btn p">Try again</button></div></div><div class="upd"><div style="font-size:18px;font-weight:600">Updating Kanvaz</div><div style="color:var(--ink2)">Kanvaz closes and opens again by itself.</div><div class="tick" id="uup" style="width:240px;margin-top:6px"></div></div></div></div><p class="note">The numbers in the downloading card are a sample run. In the app they are real.</p>'};
+INIT.update=function(){var M=1048576,T=130;function run(){var p=0;clearInterval(window.__r);window.__r=setInterval(function(){p+=2.2;if(p>100)p=100;var tr=T*p/100,sp=6.1,left=Math.ceil((T-tr)/sp);$("#udt").textContent="Downloading Kanvaz 9.9.1... "+Math.round(p)+"%";$("#udb").textContent=tr.toFixed(0)+" MB of "+T+" MB, "+sp+" MB/s, "+(left<5?"a few seconds left":"about "+left+" seconds left");$("#udk").innerHTML=ticks(p);if(p>=100)clearInterval(window.__r)},240)}run();$("#urs").onclick=run;
+ var u=$("#uup"),pos=0;for(var i=0;i<40;i++)u.appendChild(document.createElement("i")).className=i%5===0?"mj":"";clearInterval(INIT.u);INIT.u=setInterval(function(){$$("#uup i").forEach(function(x,i){x.className=(i%5===0?"mj ":"")+((i%8)===pos?"ld":"")});pos=(pos+1)%8},200)};
+
+/* ---------- 4 draw ---------- */
+PAGES.draw=function(){return '<p class="lead">Select a stroke, move it, rotate it. The selection has crop marks at its corners, a handle on each corner, and one round handle above for rotating. A small bar under the island holds the shape, fill, outline colour and thickness. Try the shapes, the fill switch, the thickness and the angle.</p><div class="stage"><div class="canvasD" id="cd"><div class="islandD"><button class="ib" aria-label="Select">&#10148;</button><button class="ib">H</button><button class="ib">N</button><button class="ib" style="color:var(--acc)">P</button><button class="ib">L</button><button class="ib">R</button><button class="ib">E</button></div><div class="styleD"><div class="shapes" id="shp"></div><label class="sw on" id="fillsw"><i></i>Fill</label><div class="sdv"><span style="color:var(--ink3)">Thickness</span><div class="step"><div class="v"><button type="button" data-t="-1">-</button><input id="thk" value="3" readonly><button type="button" data-t="1">+</button></div></div></div><div class="sdv"><span style="color:var(--ink3)">Angle</span><div class="step"><div class="v"><button type="button" data-a="-15">-</button><input id="ang" value="0" readonly><button type="button" data-a="15">+</button></div></div></div><div class="swatch" id="outc" style="background:#9d7fff"></div></div><div class="sh crop" id="sh"><svg id="shape" viewBox="0 0 120 90" width="120" height="90" style="position:absolute;left:0;top:0;overflow:visible"></svg><i class="c3"></i><i class="c4"></i><span class="hd" style="left:-4px;top:-4px"></span><span class="hd" style="right:-4px;top:-4px"></span><span class="hd" style="left:-4px;bottom:-4px"></span><span class="hd" style="right:-4px;bottom:-4px"></span><span class="rot"></span></div></div></div><p class="note">Shapes: rectangle with rounded corners, triangle, diamond, star. Shift while turning snaps to 15 degrees. Ctrl+click adds more strokes to the selection.</p>'};
+INIT.draw=function(){var S={shape:"rr",fill:true,t:3,a:0},P={rr:'<rect x="4" y="4" width="112" height="82" rx="14"/>',tr:'<polygon points="60,4 116,86 4,86"/>',dm:'<polygon points="60,4 116,45 60,86 4,45"/>',st:'<polygon points="60,4 74,34 108,38 82,60 90,86 60,70 30,86 38,60 12,38 46,34"/>'};
+ $("#shp").innerHTML=Object.keys(P).map(function(k){return '<button data-s="'+k+'" class="'+(S.shape===k?"on":"")+'"><svg width="18" height="16" viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="8">'+P[k]+'</svg></button>'}).join("");
+ function draw(){$("#shape").innerHTML='<g fill="'+(S.fill?"rgba(157,127,255,.28)":"none")+'" stroke="#9d7fff" stroke-width="'+S.t+'" stroke-linejoin="round">'+P[S.shape]+'</g>';$("#sh").style.transform="rotate("+S.a+"deg)";$("#thk").value=S.t;$("#ang").value=S.a+"";$$("#shp button").forEach(function(b){b.classList.toggle("on",b.dataset.s===S.shape)});$("#fillsw").classList.toggle("on",S.fill)}draw();
+ $("#cd").addEventListener("click",function(e){var s=e.target.closest("[data-s]");if(s){S.shape=s.dataset.s}var t=e.target.closest("[data-t]");if(t)S.t=Math.max(1,Math.min(14,S.t+ +t.dataset.t));var a=e.target.closest("[data-a]");if(a)S.a=(S.a+ +a.dataset.a+360)%360;if(e.target.closest("#fillsw"))S.fill=!S.fill;draw()})};
+
+/* ---------- 5 text ---------- */
+PAGES.text=function(){return '<p class="lead">A small bar appears over the text you select: size, colour, bold, italic, underline, bullets and a checklist. The card stores the styled text and keeps the plain text too, so search and old versions of Kanvaz still read it. Select some words and try it.</p><div class="stage"><div class="rt"><div class="rtbar" id="rtb"><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button><hr><button data-c="size-">A-</button><button data-c="size+">A+</button><button data-c="color" style="color:var(--acc)">A</button><hr><button data-c="insertUnorderedList">&#8226;</button><button data-c="check">&#9744;</button></div><div class="rtbox" id="rtx" contenteditable="true"><p>Keep the silhouettes readable at thumbnail size. <b>Warm rim light</b> from the right, cool fill from the left.</p><ul><li>Check the pose at 64 px</li><li>Match the colour script</li></ul></div></div></div><p class="note">Sample text. Real cards also get Ctrl+B, Ctrl+I and Ctrl+U.</p>'};
+INIT.text=function(){var fs=16,col=["#e8e8f0","#9d7fff","#5ed3a0","#e0a82e","#f0505a"],ci=0;$("#rtb").addEventListener("mousedown",function(e){e.preventDefault()});$("#rtb").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;var c=b.dataset.c;if(c==="size+"||c==="size-"){fs=Math.max(11,Math.min(32,fs+(c==="size+"?2:-2)));document.execCommand("fontSize",false,"7");$$("#rtx font[size='7']").forEach(function(f){f.removeAttribute("size");f.style.fontSize=fs+"px"})}else if(c==="color"){ci=(ci+1)%col.length;document.execCommand("foreColor",false,col[ci]);b.style.color=col[ci]}else if(c==="check"){document.execCommand("insertUnorderedList");var u=window.getSelection().anchorNode;while(u&&u.nodeName!=="UL")u=u.parentNode;if(u)u.classList.toggle("cl")}else document.execCommand(c)})};
+
+/* ---------- 6 doctor ---------- */
+PAGES.doctor=function(){return '<p class="lead">The Doctor in our design: a result strip at the top (one block per check), state shown by a word and a different shape of marker (circle, diamond, triangle), so it never depends on colour alone. Repairs sit on the row they belong to.</p><div class="stage"><div class="panel doc"><h5>Kanvaz Doctor</h5><div class="sub">Checks this install. Nothing changes unless you press a button, and nothing is sent anywhere.</div><div class="sum"><i style="background:var(--ok)"></i><i style="background:var(--ok)"></i><i style="background:var(--ok)"></i><i style="background:var(--warn)"></i><i style="background:var(--ok)"></i><i style="background:var(--bad)"></i><i style="background:var(--line2)"></i></div><div class="mono" style="font-size:11px;color:var(--ink3);margin-bottom:10px">4 OK &nbsp; 1 CHECK &nbsp; 1 PROBLEM &nbsp; 1 SKIPPED</div><div class="chk"><div class="m ok"><i></i>OK</div><div><b>Boards folder</b><small>Found and writable</small></div></div><div class="chk"><div class="m bd"><i></i>PROBLEM</div><div style="flex:1"><b>Settings file</b><small>Is damaged. A copy is saved before it is reset.</small></div><button class="btn">Reset settings</button></div><div class="chk"><div class="m wr"><i></i>CHECK</div><div style="flex:1"><b>Autosave and recovery</b><small>1 old temp file, 5 KB. Your autosave is kept.</small></div><button class="btn">Clean up</button></div><div class="chk"><div class="m ok"><i></i>OK</div><div><b>Graphics</b><small>Hardware acceleration is on</small></div></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn p">Run checks again</button><button class="btn">Copy report</button><button class="btn">Report on GitHub</button><button class="btn" style="margin-left:auto">Close</button></div></div></div><p class="note">The results here are sample values. In the app they come from the real checks.</p>'};
+
+/* ---------- 7 links ---------- */
+PAGES.links=function(){return '<p class="lead">These are built or live in other previews. Open each one in a new tab.</p><div class="stage links"><a href="../home-redesign/index.html" target="_blank">Home Screen (interactive, with the one-sharp-corner switch)</a><a href="../kanvaz-redesign/index.html" target="_blank">The island, tool tray, panels and themes (the first redesign preview)</a><p class="note" style="margin-top:10px">Built into the app already and shown in the beta lab: the island and tray, the slim title bar, Hand and Frame, the Doctor, the update card, the Help menu.</p></div>'};
+show("file");
+</script>
+</body>
+</html>
