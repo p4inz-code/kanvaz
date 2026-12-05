@@ -69,6 +69,20 @@ Critique findings that changed it:
 - Click targets are now 24 px or more, and every control has a visible keyboard focus ring.
 - A light theme is in the preview so both can be judged.
 
+Version 3 (owner's marks): the preview is now interactive and uses real assets (the Kanvaz logo, real
+screenshots as thumbnails, the 14 real template names, the 4 official plugins with their real
+descriptions). Cards, panels and thumbnails use "one sharp corner": the top-left corner is square and
+the other three are rounded 9 px. Buttons and fields stay evenly rounded so they read as controls.
+A switch at the bottom of the preview compares One sharp, Soft and Square. If it is locked, Notched
+becomes a fourth value of the Corner shape setting and the Home Screen default; board cards in the
+app keep Soft until the owner decides.
+
+What works in the preview: search with arrow keys (Ctrl K or /), New board (Ctrl N) with a template
+choice, Import pictures (real file picker, the first picture becomes the thumbnail), Open a file, star,
+sort by name, date or cards, grid or list, tag filters, row menu (open, rename, duplicate, show in folder,
+remove from the list), hide and restore sections, Templates, Plugins on/off, a Doctor run with a
+Clean up repair, an update check, light and dark, and the corner switch.
+
 What is deliberately not there: no greeting, no emoji, no gradient, no carousel, no onboarding tour.
 
 ## Design 2: default keys (industry-standard), and the classic preset
