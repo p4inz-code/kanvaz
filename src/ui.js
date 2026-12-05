@@ -702,7 +702,7 @@ var KanvazUI_Extended = (function() {
   var SETTINGS_SEARCH_INDEX = [
     'Theme', 'Show minimap', 'Grid lines', 'Grid style', 'Card shadows', 'Animations',
     'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture', 'Drag-zoom speed (Ctrl+middle-drag)',
-    'Hide title & border on image cards', 'Default preview quality (3D, PDF, Adobe files)', 'Ctrl+left-drag zooms (tablets without a wheel)',
+    'Kanvaz Doctor (check this install)', 'Hide title & border on image cards', 'Default preview quality (3D, PDF, Adobe files)', 'Ctrl+left-drag zooms (tablets without a wheel)',
     'Show Home Screen on startup', 'Confirm before delete',
     'Left-drag empty canvas to pan', 'Auto-hide toolbar (hover top edge to reveal)',
     'Double-click canvas creates note', 'Snap to grid (move & resize)', 'Snap increment',
@@ -1031,6 +1031,9 @@ var KanvazUI_Extended = (function() {
             }
           });
         } },
+      { section: 'Support' },
+      { label: 'Kanvaz Doctor (check this install)', type: 'button', buttonLabel: 'Open',
+        action: function() { if (typeof KanvazDoctor !== 'undefined') KanvazDoctor.open(); } },
       { section: 'Reset' },
       { label: 'Reset Kanvaz (settings & cache only)', type: 'button', buttonLabel: 'Reset',
         action: function() { confirmResetAppData(); } }

@@ -21,6 +21,8 @@ var pluginLoader = require('./plugin-loader');
 var kanvazProfiles = require('./profiles');
 var netGuard = require('./net-guard');
 var pdfWriter = require('./pdf-writer');
+var doctorEngine = require('./doctor-engine');
+var os = require('os');
 var blenderDetect = require('./blender-detect');
 var blenderExport = require('./blender-export');
 var pathGuard = require('./path-guard');
@@ -1931,6 +1933,68 @@ function registerIPC() {
     } catch (e) {
       return { ok: false };
     }
+  });
+
+  /* ── IPC: Kanvaz Doctor ──
+     The engine does the checking and repairing (doctor-engine.js, tested on its own). This only
+     tells it where things are on this machine and passes back what it finds. */
+  function doctorEnv() {
+    var userData = app.getPath('userData');
+    var env = {
+      fs: fs,
+      path: path,
+      platform: process.platform,
+      now: Date.now(),
+      settingsFile: path.join(kanvazProfiles.getActiveProfileDir(userData), 'settings.json'),
+      recoveryDir: getRecoveryDir(),
+      boardsDir: app.getPath('documents'),
+      installDir: null,
+      expectedFiles: []
+    };
+    if (app.isPackaged && process.platform === 'win32') {
+      env.installDir = path.dirname(process.execPath);
+      env.expectedFiles = [path.basename(process.execPath), path.join('resources', 'app.asar')];
+    }
+    try {
+      var gpu = app.getGPUFeatureStatus();
+      if (gpu && gpu.gpu_compositing) env.gpuStatus = String(gpu.gpu_compositing);
+    } catch (e) { /* not reported */ }
+    try {
+      var st = fs.statfsSync(userData);
+      env.freeBytes = st.bavail * st.bsize;
+    } catch (e) { /* not reported */ }
+    if (process.platform === 'win32') {
+      env.openWithRegistered = function() {
+        var out = require('child_process').execFileSync('reg', ['query', 'HKCU\\Software\\Classes', '/f', 'Kanvaz.', '/k'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+        var m = out.match(/Classes\\Kanvaz\.[A-Za-z]+\s*$/gm);
+        return m ? m.length : 0;
+      };
+    }
+    return env;
+  }
+
+  ipcMain.handle('doctor-run', function() {
+    var env = doctorEnv();
+    var results = doctorEngine.runChecks(env);
+    var report = doctorEngine.buildReport(results, {
+      version: app.getVersion(),
+      platform: process.platform,
+      osRelease: os.release(),
+      electron: process.versions.electron,
+      homeDir: os.homedir(),
+      userName: (function() { try { return os.userInfo().username; } catch (e) { return ''; } })()
+    });
+    return {
+      results: results,
+      summary: doctorEngine.summary(results),
+      report: report,
+      issueUrl: doctorEngine.issueUrl('https://github.com/p4inz-code/kanvaz', 'Kanvaz ' + app.getVersion() + ' problem', report)
+    };
+  });
+
+  ipcMain.handle('doctor-repair', function(event, fixId) {
+    if (fixId !== 'cleanRecovery' && fixId !== 'resetSettings') return { ok: false, error: 'Unknown repair' };
+    return doctorEngine.repair(doctorEnv(), fixId, {});
   });
 
   /* ── IPC: Shell ── */

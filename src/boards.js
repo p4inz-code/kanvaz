@@ -2292,6 +2292,14 @@ var KanvazBoards = (function() {
         if (typeof KanvazUI !== 'undefined' && KanvazUI.showShortcuts) KanvazUI.showShortcuts();
       };
       tipBanner.appendChild(tipBtn);
+      /* The Home Screen is the launcher, so the Doctor is one click from here too. */
+      var doctorBtn = document.createElement('button');
+      doctorBtn.textContent = 'Kanvaz Doctor';
+      doctorBtn.style.cssText = tipBtn.style.cssText + 'margin-left:8px;';
+      doctorBtn.onclick = function() {
+        if (typeof KanvazDoctor !== 'undefined') KanvazDoctor.open();
+      };
+      tipBanner.appendChild(doctorBtn);
       rightCol.appendChild(tipBanner);
 
       /* Footer branding — three-part credit, same order used everywhere

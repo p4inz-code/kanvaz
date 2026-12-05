@@ -128,7 +128,7 @@ var KanvazDoctorEngine = (function() {
     var n = safe(function() { return env.openWithRegistered(); }, null);
     if (n === null) return result('openwith', '"Open with" entries', 'skip', 'Could not be checked');
     if (n === 0) return result('openwith', '"Open with" entries', 'warn', 'None registered. Run setup again to add them.');
-    return result('openwith', '"Open with" entries', 'ok', n + ' file types registered');
+    return result('openwith', '"Open with" entries', 'ok', n + ' kinds of file registered (images, video, 3D and so on)');
   }
 
   function checkGraphics(env) {

@@ -447,6 +447,26 @@ section('5n3f. Island and drawing tools');
   else bad('scratch-board.js still drives a Scratch view button');
 })();
 
+/* 5n3g. Kanvaz Doctor is wired end to end */
+section('5n3g. Kanvaz Doctor wiring');
+(function() {
+  var main = fs.readFileSync(path.join(SRC, 'main.js'), 'utf8');
+  var pre = fs.readFileSync(path.join(SRC, 'preload.js'), 'utf8');
+  var html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
+  var cmds = fs.readFileSync(path.join(SRC, 'commands.js'), 'utf8');
+  var ui = fs.readFileSync(path.join(SRC, 'ui.js'), 'utf8');
+  var app = fs.readFileSync(path.join(SRC, 'app.js'), 'utf8');
+  if (/ipcMain\.handle\('doctor-run'/.test(main) && /ipcMain\.handle\('doctor-repair'/.test(main) && /doctorRun/.test(pre) && /doctorRepair/.test(pre)) ok('main.js and preload.js carry doctor-run and doctor-repair');
+  else bad('the Doctor IPC is not wired in main.js and preload.js');
+  if (/fixId !== 'cleanRecovery' && fixId !== 'resetSettings'/.test(main)) ok('only the two named repairs can be asked for from the window');
+  else bad('doctor-repair no longer limits itself to the engine repairs');
+  if (html.indexOf('<script src="doctor.js"></script>') !== -1) ok('doctor.js is loaded by index.html');
+  else bad('doctor.js is not loaded');
+  var entries = [/registerCommand\('core\.doctor'/.test(cmds), /Kanvaz Doctor \(check this install\)/.test(ui), /KanvazDoctor\.helpMenu/.test(app)];
+  if (entries.every(Boolean)) ok('the Doctor is reachable from the Command Palette, Settings and the Help menu');
+  else bad('a Doctor entry point is missing: palette ' + entries[0] + ', settings ' + entries[1] + ', help menu ' + entries[2]);
+})();
+
 /* 5n3e. Every Settings row is findable by search */
 section('5n3e. Settings search covers every row');
 (function() {
@@ -847,9 +867,9 @@ section('9j. Help button and official plugin identity');
   var catalogSrc = fs.readFileSync(path.join(ROOT, 'official-plugins', 'catalog.json'), 'utf8');
 
   var helpButton = /<button class="toolbar-btn" id="btn-help"[^>]*>\?<\/button>/.test(htmlSrc);
-  var helpWired = /on\('btn-help',\s*function\(\)\s*\{\s*KanvazUI\.showShortcuts\(\);/.test(appSrc);
+  var helpWired = /on\('btn-help',\s*function\(\)\s*\{[\s\S]*?KanvazDoctor\.helpMenu[\s\S]*?else KanvazUI\.showShortcuts\(\);/.test(appSrc);
   var helpRow = /\['\?',\s*'This screen'\]/.test(helpUISrc);
-  if (helpButton && helpWired) ok('? button sits beside the profile avatar and opens the shortcuts screen');
+  if (helpButton && helpWired) ok('the ? button sits beside the profile avatar and opens the Help menu, which lists the shortcuts screen');
   else bad('the promised ? help button is missing or unwired');
   if (helpRow) ok('the shortcuts screen documents its own opener');
   else bad('the shortcuts screen no longer documents its own opener');

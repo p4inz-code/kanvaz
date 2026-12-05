@@ -120,6 +120,8 @@ contextBridge.exposeInMainWorld('KanvazBridge', {
   fetchTemplateContent: function(contentUrl) { return ipcRenderer.invoke('templates-catalog-fetch-item', contentUrl); },
   exportTemplateFile:   function(payload) { return ipcRenderer.invoke('templates-export-file', payload); },
   exportAIData:         function(payload) { return ipcRenderer.invoke('ai-export-save-file', payload); },
+  doctorRun:            function() { return ipcRenderer.invoke('doctor-run'); },
+  doctorRepair:         function(fixId) { return ipcRenderer.invoke('doctor-repair', fixId); },
   exportImageSave:      function(defaultName, dataUrl, format) { return ipcRenderer.invoke('export-image-save', defaultName, dataUrl, format); },
   exportImagesBatch:    function(files, format) { return ipcRenderer.invoke('export-images-batch', files, format); },
   getRecentChangelog:   function(count) { return ipcRenderer.invoke('changelog-recent', count); },

@@ -228,6 +228,10 @@ var KanvazCommands = (function() {
         if (typeof KanvazMapView !== 'undefined') KanvazMapView.toggle();
       }
     });
+    registerCommand('core.doctor', {
+      label: 'Kanvaz Doctor (check and repair this install)',
+      run: function() { if (typeof KanvazDoctor !== 'undefined') KanvazDoctor.open(); }
+    });
     registerCommand('core.toggleMarqueeSelect', {
       label: 'Toggle Box-Select Mode', shortcut: 'V',
       run: function() {

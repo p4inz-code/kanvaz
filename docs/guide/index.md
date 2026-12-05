@@ -58,6 +58,7 @@ A free, offline reference board for artists. This guide covers everything: insta
 
 - [Board View](board-view.html): cards, selection, annotations, grouping
 - [Map View](map-view.html): the connection graph between cards
+- [Kanvaz Doctor](doctor.html): check this install and repair settings or old temp files
 - [Drawing on the board](scratch-board.html): the pen, highlighter, shapes and eraser
 - [Side Panel](side-panel.html): Properties, Layers, Task Tracker, Settings
 - [Keyboard Shortcuts](shortcuts.html): the full reference
