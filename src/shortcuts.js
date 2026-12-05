@@ -130,6 +130,7 @@ var KanvazShortcuts = (function() {
     },
     'core.escape': function() {
       if (scratchActive()) KanvazScratchBoard.setTool('select');
+      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.clearSelection) KanvazScratchBoard.clearSelection();
       KanvazUI.closeAll();
       KanvazCards.deselectAll();
       if (typeof KanvazCards.isIsolateActive === 'function' && KanvazCards.isIsolateActive()) KanvazCards.toggleIsolate();
@@ -139,7 +140,11 @@ var KanvazShortcuts = (function() {
     'core.zoomOut':         function(e) { e.preventDefault(); KanvazCanvas.zoomOut(); },
     'core.zoomFit':         function(e) { e.preventDefault(); KanvazCanvas.zoomFit(); },
     'core.zoomToSelection': function(e) { e.preventDefault(); KanvazCanvas.zoomToSelection(); },
-    'core.deleteSelected':    function(e) { e.preventDefault(); KanvazCards.deleteSelected(); },
+    'core.deleteSelected':    function(e) {
+      e.preventDefault();
+      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.hasSelection && KanvazScratchBoard.hasSelection()) { KanvazScratchBoard.deleteSelected(); return; }
+      KanvazCards.deleteSelected();
+    },
     'core.duplicateSelected': function(e) { e.preventDefault(); KanvazCards.duplicateSelected(); },
     'core.togglePin':         function() { KanvazCards.togglePinSelected(); },
     'core.annotate': function() {
@@ -241,7 +246,7 @@ var KanvazShortcuts = (function() {
     }
 
     var mapIsActive = mapActive();
-    var hasSelection = !!(typeof KanvazCards !== 'undefined' && KanvazCards.getSelected());
+    var hasSelection = !!(typeof KanvazCards !== 'undefined' && KanvazCards.getSelected()) || !!(typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.hasSelection && KanvazScratchBoard.hasSelection());
     var id = keymap.resolve(e, { inText: inText, map: mapIsActive, hasSelection: hasSelection });
 
     /* Ctrl+D inside a note or any card's text box duplicates that card (typing never uses

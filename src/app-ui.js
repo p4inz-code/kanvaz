@@ -982,7 +982,7 @@
        to reveal it at all. But once an OS-native window drag starts,
        the OS owns the mouse — this renderer stops getting reliable
        mouseenter/mouseleave/mousemove events on the dragged element
-       until the drag ends. The 700ms auto-hide timer below doesn't
+       until the drag ends. The 250ms auto-hide timer below doesn't
        know a drag is in progress, so it could (and did) fire mid-drag,
        yanking #top-chrome (the actual drag region) out from under the
        user's cursor — chrome vanishes almost immediately and the
@@ -1014,7 +1014,7 @@
         var app = document.getElementById('app');
         if (app) app.classList.remove('moodlock-reveal');
         chromeRevealTimer = null;
-      }, 700);
+      }, 250);
     }
 
     function chromeDragStart() {

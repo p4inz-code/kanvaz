@@ -155,7 +155,7 @@ var KanvazKeymap = (function() {
   add('core.toggleTheme', 'Toggle theme',        'View', 'global', 'L');
   add('core.help',        'Keyboard shortcuts',  'View', 'global', '?');
   add('core.settings',    'Settings',            'View', 'global', 'S');
-  add('core.sidePanel',   'Open or close side panel', 'View', 'global', 'Insert');
+  add('core.sidePanel',   'Hide or show the side panel', 'View', 'global', '`', { aliases: ['Insert'] });
   add('core.prevSection', 'Previous panel section',   'View', 'global', 'PageUp');
   add('core.nextSection', 'Next panel section',       'View', 'global', 'PageDown');
   add('core.about',       'About',               'View', 'global', 'I');

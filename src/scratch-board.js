@@ -52,7 +52,7 @@ var KanvazScratchBoard = (function() {
      always armed and no way to turn it off, the user couldn't pan or
      select cards at all while Scratch was open — "select mode on, tools
      off; select mode off, tools on" was the explicit fix requested. */
-  var TOOLS = ['pen', 'highlighter', 'line', 'arrow', 'rect', 'ellipse', 'eraser'];
+  var TOOLS = ['pen', 'highlighter', 'line', 'arrow', 'rect', 'ellipse', 'triangle', 'diamond', 'star', 'eraser'];
   /* Direct request: the eraser needs to be visibly sized, not a fixed
      invisible hit radius — tied to currentWidth (the same slider pen/
      shapes already use) so the on-screen circle cursor (below) actually
@@ -97,7 +97,12 @@ var KanvazScratchBoard = (function() {
           points.push({ x: p.x, y: p.y });
         }
       }
-      if (points.length >= 1) out.push({ tool: tool, color: color, width: width, opacity: opacity, points: points });
+      if (points.length >= 1) {
+        var st = { tool: tool, color: color, width: width, opacity: opacity, points: points };
+        if (typeof s.angle === 'number' && isFinite(s.angle) && s.angle) st.angle = ((s.angle % 360) + 360) % 360;
+        if (s.fill === true) st.fill = true;
+        out.push(st);
+      }
     }
     return out;
   }
@@ -125,8 +130,10 @@ var KanvazScratchBoard = (function() {
     bgCtx = bgCanvas.getContext('2d');
     strokeCtx = strokeCanvas.getContext('2d');
 
+    buildStyleBar();
     bindToolbar();
     bindDrawing();
+    bindSelect();
 
     var container = document.getElementById('canvas-container');
     if (container && typeof ResizeObserver !== 'undefined') {
@@ -207,7 +214,9 @@ var KanvazScratchBoard = (function() {
       strokeCanvas.style.display = 'none';
       strokeCanvas.style.pointerEvents = 'none';
       if (eraserCursorEl) eraserCursorEl.hidden = true;
+      selected = [];
     }
+    syncStyleBar();
     syncProperties();
   }
 
@@ -389,6 +398,10 @@ var KanvazScratchBoard = (function() {
     ctx.lineWidth = style.width;
     ctx.lineCap = style.cap;
     ctx.lineJoin = 'round';
+    if (s.angle) {
+      var rc = project(strokeCenterWorld(s));
+      ctx.translate(rc.x, rc.y); ctx.rotate(s.angle * Math.PI / 180); ctx.translate(-rc.x, -rc.y);
+    }
 
     if (s.tool === 'pen' || s.tool === 'highlighter') {
       var pts = s.points;
@@ -434,10 +447,17 @@ var KanvazScratchBoard = (function() {
         ctx.stroke();
       } else if (s.tool === 'arrow') {
         drawArrow(ctx, a.x, a.y, b.x, b.y);
-      } else if (s.tool === 'rect') {
-        ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
-      } else if (s.tool === 'ellipse') {
-        drawEllipse(ctx, a.x, a.y, b.x, b.y);
+      } else if (CLOSED.indexOf(s.tool) !== -1) {
+        ctx.beginPath();
+        closedPath(ctx, s.tool, a, b);
+        if (s.fill) {
+          var ga = ctx.globalAlpha;
+          ctx.globalAlpha = ga * 0.28;
+          ctx.fillStyle = s.color;
+          ctx.fill();
+          ctx.globalAlpha = ga;
+        }
+        ctx.stroke();
       }
     }
     ctx.restore();
@@ -546,10 +566,13 @@ var KanvazScratchBoard = (function() {
     if (!strokeCtx) return;
     strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
     for (var i = 0; i < strokes.length; i++) drawOneStroke(strokeCtx, strokes[i]);
+    drawSelectionOverlay();
   }
 
   function liveStrokeShape() {
-    return { tool: currentTool, color: currentColor, width: currentWidth, opacity: currentOpacity };
+    var o = { tool: currentTool, color: currentColor, width: currentWidth, opacity: currentOpacity };
+    if (currentFill && CLOSED.indexOf(currentTool) !== -1) o.fill = true;
+    return o;
   }
 
   function drawStrokes() {
@@ -648,6 +671,347 @@ var KanvazScratchBoard = (function() {
     return raw;
   }
 
+  /* ── Select, move, rotate and resize strokes (9.9.0) ──
+     In the Select tool the stroke canvas lets every click through to the cards. A capture listener on the
+     canvas container checks whether the click lands on a stroke, or on the handles of the selected one, and only
+     then takes the click. Strokes keep an optional angle (degrees, about the centre of their box) and fill. */
+
+  var selected = [];     /* indices into strokes */
+  var gesture = null;
+  var HANDLE = 9;        /* hit radius of a handle, in screen pixels */
+  var CLOSED = ['rect', 'ellipse', 'triangle', 'diamond', 'star'];
+
+  function accentColor() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--color-accent');
+    return (v && v.trim()) || '#9D7FFF';
+  }
+  function surfaceColor() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--color-surface');
+    return (v && v.trim()) || 'rgb(26, 26, 34)';
+  }
+
+  function strokeBBox(s) {
+    var minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+    for (var i = 0; i < s.points.length; i++) {
+      var p = s.points[i];
+      if (p.x < minx) minx = p.x; if (p.x > maxx) maxx = p.x;
+      if (p.y < miny) miny = p.y; if (p.y > maxy) maxy = p.y;
+    }
+    return { minx: minx, miny: miny, maxx: maxx, maxy: maxy, w: maxx - minx, h: maxy - miny };
+  }
+  function strokeCenterWorld(s) {
+    var b = strokeBBox(s);
+    return { x: (b.minx + b.maxx) / 2, y: (b.miny + b.maxy) / 2 };
+  }
+  function rotPt(x, y, cx, cy, deg) {
+    var r = deg * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+    return { x: cx + (x - cx) * c - (y - cy) * sn, y: cy + (x - cx) * sn + (y - cy) * c };
+  }
+
+  function closedPath(ctx, tool, a, b) {
+    var x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+    var cx = x + w / 2, cy = y + h / 2;
+    if (tool === 'rect') { ctx.rect(x, y, w, h); }
+    else if (tool === 'ellipse') { ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2); }
+    else if (tool === 'triangle') { ctx.moveTo(cx, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); }
+    else if (tool === 'diamond') { ctx.moveTo(cx, y); ctx.lineTo(x + w, cy); ctx.lineTo(cx, y + h); ctx.lineTo(x, cy); ctx.closePath(); }
+    else if (tool === 'star') {
+      for (var i = 0; i < 10; i++) {
+        var r = i % 2 ? 0.45 : 1, an = -Math.PI / 2 + i * Math.PI / 5;
+        var px = cx + Math.cos(an) * (w / 2) * r, py = cy + Math.sin(an) * (h / 2) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+  }
+
+  /* The selection frame of one stroke, in canvas pixels: four corners, the centre and the rotate handle. */
+  function frameLocal(s) {
+    var b = strokeBBox(s), p1 = worldToLocal({ x: b.minx, y: b.miny }), p2 = worldToLocal({ x: b.maxx, y: b.maxy });
+    var pad = Math.ceil(strokeStyleFor(s).width / 2) + 4;
+    var x1 = p1.x - pad, y1 = p1.y - pad, x2 = p2.x + pad, y2 = p2.y + pad;
+    if (x2 - x1 < 16) { var mx = (x1 + x2) / 2; x1 = mx - 8; x2 = mx + 8; }
+    if (y2 - y1 < 16) { var my = (y1 + y2) / 2; y1 = my - 8; y2 = my + 8; }
+    var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, ang = s.angle || 0;
+    var raw = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]], corners = [];
+    for (var i = 0; i < 4; i++) corners.push(ang ? rotPt(raw[i][0], raw[i][1], cx, cy, ang) : { x: raw[i][0], y: raw[i][1] });
+    var rh = rotPt(cx, y1 - 28, cx, cy, ang);
+    return { corners: corners, c: { x: cx, y: cy }, rot: rh, ang: ang };
+  }
+
+  function drawSelectionOverlay() {
+    if (!selected.length || !strokeCtx) return;
+    var acc = accentColor(), bg = surfaceColor();
+    for (var k = 0; k < selected.length; k++) {
+      var s = strokes[selected[k]];
+      if (!s) continue;
+      var f = frameLocal(s), c = f.corners;
+      strokeCtx.save();
+      strokeCtx.strokeStyle = acc; strokeCtx.lineWidth = 1; strokeCtx.setLineDash([4, 3]);
+      strokeCtx.beginPath(); strokeCtx.moveTo(c[0].x, c[0].y);
+      for (var i = 1; i < 4; i++) strokeCtx.lineTo(c[i].x, c[i].y);
+      strokeCtx.closePath(); strokeCtx.stroke(); strokeCtx.setLineDash([]);
+      /* crop marks: a short L at every corner, drawn along the frame edges */
+      strokeCtx.lineWidth = 2;
+      for (var j = 0; j < 4; j++) {
+        var cur = c[j], nx = c[(j + 1) % 4], pv = c[(j + 3) % 4];
+        var d1 = Math.hypot(nx.x - cur.x, nx.y - cur.y) || 1, d2 = Math.hypot(pv.x - cur.x, pv.y - cur.y) || 1;
+        strokeCtx.beginPath();
+        strokeCtx.moveTo(cur.x + (nx.x - cur.x) / d1 * 9, cur.y + (nx.y - cur.y) / d1 * 9);
+        strokeCtx.lineTo(cur.x, cur.y);
+        strokeCtx.lineTo(cur.x + (pv.x - cur.x) / d2 * 9, cur.y + (pv.y - cur.y) / d2 * 9);
+        strokeCtx.stroke();
+      }
+      if (selected.length === 1) {
+        var topMid = { x: (c[0].x + c[1].x) / 2, y: (c[0].y + c[1].y) / 2 };
+        strokeCtx.lineWidth = 1.5;
+        strokeCtx.beginPath(); strokeCtx.moveTo(topMid.x, topMid.y); strokeCtx.lineTo(f.rot.x, f.rot.y); strokeCtx.stroke();
+        strokeCtx.fillStyle = bg;
+        strokeCtx.beginPath(); strokeCtx.arc(f.rot.x, f.rot.y, 5.5, 0, Math.PI * 2); strokeCtx.fill(); strokeCtx.stroke();
+        if (!f.ang) {
+          for (var h = 0; h < 4; h++) { strokeCtx.fillRect(c[h].x - 4.5, c[h].y - 4.5, 9, 9); strokeCtx.strokeRect(c[h].x - 4.5, c[h].y - 4.5, 9, 9); }
+        }
+      }
+      strokeCtx.restore();
+    }
+  }
+
+  function hitStroke(wx, wy) {
+    var vp = KanvazCanvas.getViewport(), sc = vp.scale || 1, tol = 7 / sc;
+    for (var i = strokes.length - 1; i >= 0; i--) {
+      var s = strokes[i];
+      if (!s.points.length) continue;
+      var c = strokeCenterWorld(s), q = s.angle ? rotPt(wx, wy, c.x, c.y, -s.angle) : { x: wx, y: wy };
+      var reach = tol + strokeStyleFor(s).width / 2 / sc;
+      if (CLOSED.indexOf(s.tool) !== -1 && s.points.length >= 2) {
+        var b = strokeBBox(s);
+        var inside = q.x >= b.minx - reach && q.x <= b.maxx + reach && q.y >= b.miny - reach && q.y <= b.maxy + reach;
+        if (!inside) continue;
+        if (s.fill) return i;
+        var inner = q.x > b.minx + reach && q.x < b.maxx - reach && q.y > b.miny + reach && q.y < b.maxy - reach;
+        if (!inner) return i;
+        continue;
+      }
+      var pts = s.points;
+      if (pts.length === 1) { if (Math.hypot(q.x - pts[0].x, q.y - pts[0].y) <= reach) return i; continue; }
+      for (var j = 0; j < pts.length - 1; j++) {
+        if (distToSegment(q, pts[j], pts[j + 1]) <= reach) return i;
+      }
+    }
+    return -1;
+  }
+
+  function hitHandle(lp) {
+    if (selected.length !== 1) return null;
+    var s = strokes[selected[0]];
+    if (!s) return null;
+    var f = frameLocal(s);
+    if (Math.hypot(lp.sx - f.rot.x, lp.sy - f.rot.y) <= HANDLE) return { kind: 'rotate', f: f };
+    if (!f.ang) {
+      for (var i = 0; i < 4; i++) if (Math.hypot(lp.sx - f.corners[i].x, lp.sy - f.corners[i].y) <= HANDLE) return { kind: 'resize', corner: i, f: f };
+    }
+    return null;
+  }
+
+  function snapshotPoints(s) {
+    var o = [];
+    for (var i = 0; i < s.points.length; i++) o.push({ x: s.points[i].x, y: s.points[i].y });
+    return o;
+  }
+
+  function beginGesture(kind, e, extra) {
+    var lp = localPoint(e);
+    gesture = { kind: kind, sx0: lp.sx, sy0: lp.sy, moved: false, snaps: [], angs: [], extra: extra || null };
+    for (var i = 0; i < selected.length; i++) {
+      var s = strokes[selected[i]];
+      gesture.snaps.push(snapshotPoints(s));
+      gesture.angs.push(s.angle || 0);
+    }
+    document.addEventListener('pointermove', onGestureMove, true);
+    document.addEventListener('pointerup', onGestureEnd, true);
+    document.addEventListener('pointercancel', onGestureEnd, true);
+  }
+
+  function onGestureMove(e) {
+    if (!gesture) return;
+    var lp = localPoint(e), sc = KanvazCanvas.getViewport().scale || 1, i, s;
+    if (Math.abs(lp.sx - gesture.sx0) + Math.abs(lp.sy - gesture.sy0) > 2) gesture.moved = true;
+    if (gesture.kind === 'move') {
+      var dx = (lp.sx - gesture.sx0) / sc, dy = (lp.sy - gesture.sy0) / sc;
+      if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+      for (i = 0; i < selected.length; i++) {
+        s = strokes[selected[i]];
+        for (var j = 0; j < s.points.length; j++) { s.points[j].x = gesture.snaps[i][j].x + dx; s.points[j].y = gesture.snaps[i][j].y + dy; }
+      }
+    } else if (gesture.kind === 'rotate') {
+      var f0 = gesture.extra, a0 = Math.atan2(gesture.sy0 - f0.c.y, gesture.sx0 - f0.c.x), a1 = Math.atan2(lp.sy - f0.c.y, lp.sx - f0.c.x);
+      var na = gesture.angs[0] + (a1 - a0) * 180 / Math.PI;
+      na = ((na % 360) + 360) % 360;
+      if (e.shiftKey) na = (Math.round(na / 15) * 15) % 360;
+      strokes[selected[0]].angle = Math.round(na * 10) / 10;
+    } else if (gesture.kind === 'resize') {
+      s = strokes[selected[0]];
+      var snap = gesture.snaps[0], b0 = { minx: Infinity, miny: Infinity, maxx: -Infinity, maxy: -Infinity };
+      for (i = 0; i < snap.length; i++) {
+        if (snap[i].x < b0.minx) b0.minx = snap[i].x; if (snap[i].x > b0.maxx) b0.maxx = snap[i].x;
+        if (snap[i].y < b0.miny) b0.miny = snap[i].y; if (snap[i].y > b0.maxy) b0.maxy = snap[i].y;
+      }
+      var cn = gesture.extra.corner, fixedX = (cn === 0 || cn === 3) ? b0.maxx : b0.minx, fixedY = (cn === 0 || cn === 1) ? b0.maxy : b0.miny;
+      var wp = toWorld(lp.sx, lp.sy);
+      if (e.shiftKey && b0.maxx > b0.minx && b0.maxy > b0.miny) {
+        var ar = (b0.maxx - b0.minx) / (b0.maxy - b0.miny), ddx = wp.x - fixedX, ddy = wp.y - fixedY;
+        if (Math.abs(ddx) / ar > Math.abs(ddy)) ddy = (ddy < 0 ? -1 : 1) * Math.abs(ddx) / ar; else ddx = (ddx < 0 ? -1 : 1) * Math.abs(ddy) * ar;
+        wp = { x: fixedX + ddx, y: fixedY + ddy };
+      }
+      var nminx = Math.min(fixedX, wp.x), nmaxx = Math.max(fixedX, wp.x), nminy = Math.min(fixedY, wp.y), nmaxy = Math.max(fixedY, wp.y);
+      var ow = b0.maxx - b0.minx, oh = b0.maxy - b0.miny;
+      for (i = 0; i < snap.length; i++) {
+        s.points[i].x = ow > 0.0001 ? nminx + (snap[i].x - b0.minx) / ow * (nmaxx - nminx) : snap[i].x;
+        s.points[i].y = oh > 0.0001 ? nminy + (snap[i].y - b0.miny) / oh * (nmaxy - nminy) : snap[i].y;
+      }
+    }
+    syncStyleBar();
+    requestRedraw();
+  }
+
+  function onGestureEnd() {
+    document.removeEventListener('pointermove', onGestureMove, true);
+    document.removeEventListener('pointerup', onGestureEnd, true);
+    document.removeEventListener('pointercancel', onGestureEnd, true);
+    var g = gesture;
+    gesture = null;
+    if (g && g.moved) markDirty();
+  }
+
+  function bindSelect() {
+    var container = document.getElementById('canvas-container');
+    if (!container) return;
+    container.addEventListener('pointerdown', function(e) {
+      if (!active || currentTool !== 'select' || e.button !== 0 || !strokes.length) return;
+      if (typeof KanvazCanvas.isHandTool === 'function' && KanvazCanvas.isHandTool()) return;
+      var lp = localPoint(e), h = hitHandle(lp), additive = e.ctrlKey || e.metaKey || e.shiftKey;
+      if (h) {
+        e.preventDefault(); e.stopPropagation();
+        beginGesture(h.kind, e, h.kind === 'rotate' ? h.f : { corner: h.corner });
+        return;
+      }
+      var wp = toWorld(lp.sx, lp.sy), hit = hitStroke(wp.x, wp.y);
+      if (hit < 0) {
+        if (selected.length && !additive) { selected = []; syncStyleBar(); requestRedraw(); }
+        return;
+      }
+      e.preventDefault(); e.stopPropagation();
+      var at = selected.indexOf(hit);
+      if (additive) { if (at > -1) selected.splice(at, 1); else selected.push(hit); }
+      else if (at < 0) selected = [hit];
+      if (selected.indexOf(hit) < 0) { syncStyleBar(); requestRedraw(); return; }
+      if (typeof KanvazCards !== 'undefined' && KanvazCards.deselectAll) KanvazCards.deselectAll();
+      syncStyleBar();
+      requestRedraw();
+      beginGesture('move', e);
+    }, true);
+
+    container.addEventListener('pointermove', function(e) {
+      if (!active || currentTool !== 'select' || gesture || !strokes.length || e.buttons) return;
+      var lp = localPoint(e), h = hitHandle(lp);
+      var cur = '';
+      if (h) cur = h.kind === 'rotate' ? 'grab' : 'nwse-resize';
+      else { var wp = toWorld(lp.sx, lp.sy); if (hitStroke(wp.x, wp.y) > -1) cur = 'move'; }
+      if (container.style.cursor !== cur) container.style.cursor = cur;
+    });
+  }
+
+  function hasSelection() { return selected.length > 0; }
+  function clearSelection() {
+    if (!selected.length) return;
+    selected = [];
+    syncStyleBar();
+    requestRedraw();
+  }
+  function deleteSelected() {
+    if (!selected.length) return false;
+    var idx = selected.slice().sort(function(a, b) { return b - a; });
+    for (var i = 0; i < idx.length; i++) strokes.splice(idx[i], 1);
+    selected = [];
+    syncStyleBar();
+    drawCommittedOnly();
+    markDirty();
+    return true;
+  }
+
+  /* ── The style bar: shapes, fill, thickness, angle, colour. It shows while a draw tool is armed or a stroke
+     is selected, under the island. ── */
+
+  var styleBar = null, currentFill = false;
+
+  function buildStyleBar() {
+    var container = document.getElementById('canvas-container');
+    if (!container || document.getElementById('stroke-style-bar')) return;
+    var sv = function(inner) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>'; };
+    var shapes = [
+      ['rect', 'Rectangle (5)', '<rect width="18" height="18" x="3" y="3" rx="2"/>'],
+      ['ellipse', 'Ellipse (6)', '<circle cx="12" cy="12" r="10"/>'],
+      ['triangle', 'Triangle', '<path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>'],
+      ['diamond', 'Diamond', '<path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z"/>'],
+      ['star', 'Star', '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>']
+    ];
+    var bar = document.createElement('div');
+    bar.id = 'stroke-style-bar';
+    bar.className = 'ssb';
+    bar.hidden = true;
+    var h = '<div class="ssb-shapes">';
+    for (var i = 0; i < shapes.length; i++) h += '<button type="button" class="scratch-tool-btn" data-tool="' + shapes[i][0] + '" title="' + shapes[i][1] + '">' + sv(shapes[i][2]) + '</button>';
+    h += '</div><label class="ssb-fill"><input type="checkbox" id="ssb-fill"><span>Fill</span></label>' +
+      '<label class="ssb-f"><span>Thickness</span><input type="number" id="ssb-thk" min="' + MIN_WIDTH + '" max="' + MAX_WIDTH + '" step="1"></label>' +
+      '<label class="ssb-f" id="ssb-angwrap"><span>Angle</span><input type="number" id="ssb-ang" min="0" max="359" step="1"></label>' +
+      '<input type="color" id="ssb-col" class="scratch-color-swatch" title="Outline colour">';
+    bar.innerHTML = h;
+    container.appendChild(bar);
+    styleBar = bar;
+
+    function apply(kind, v, commit) {
+      if (selected.length) {
+        for (var i = 0; i < selected.length; i++) {
+          var s = strokes[selected[i]];
+          if (!s) continue;
+          if (kind === 'w') s.width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, v));
+          else if (kind === 'a') s.angle = ((v % 360) + 360) % 360;
+          else if (kind === 'f') s.fill = !!v;
+          else if (kind === 'c') s.color = v;
+        }
+        requestRedraw();
+        if (commit) markDirty();
+      } else {
+        if (kind === 'w') setWidth(v); else if (kind === 'f') currentFill = !!v; else if (kind === 'c') setColor(v);
+      }
+    }
+    var thk = document.getElementById('ssb-thk'), ang = document.getElementById('ssb-ang'), fil = document.getElementById('ssb-fill'), col = document.getElementById('ssb-col');
+    thk.addEventListener('input', function() { var v = parseFloat(thk.value); if (isFinite(v)) apply('w', v, false); });
+    thk.addEventListener('change', function() { var v = parseFloat(thk.value); if (isFinite(v)) apply('w', v, true); });
+    ang.addEventListener('input', function() { var v = parseFloat(ang.value); if (isFinite(v)) apply('a', v, false); });
+    ang.addEventListener('change', function() { var v = parseFloat(ang.value); if (isFinite(v)) apply('a', v, true); });
+    fil.addEventListener('change', function() { apply('f', fil.checked, true); });
+    col.addEventListener('input', function() { apply('c', col.value, false); });
+    col.addEventListener('change', function() { apply('c', col.value, true); });
+    bar.addEventListener('pointerdown', function(e) { e.stopPropagation(); });
+  }
+
+  function syncStyleBar() {
+    if (!styleBar) return;
+    var show = active && (selected.length > 0 || (currentTool !== 'select' && currentTool !== 'eraser'));
+    styleBar.hidden = !show;
+    if (!show) return;
+    var s = selected.length ? strokes[selected[0]] : null;
+    var thk = document.getElementById('ssb-thk'), ang = document.getElementById('ssb-ang'), fil = document.getElementById('ssb-fill'), col = document.getElementById('ssb-col');
+    if (document.activeElement !== thk) thk.value = Math.round(s ? (s.width || DEFAULT_WIDTH) : currentWidth);
+    if (document.activeElement !== ang) ang.value = Math.round(s ? (s.angle || 0) : 0);
+    fil.checked = s ? !!s.fill : currentFill;
+    col.value = (s ? s.color : currentColor) || '#7C5CFC';
+    document.getElementById('ssb-angwrap').style.display = s ? '' : 'none';
+    var closed = s ? CLOSED.indexOf(s.tool) !== -1 : CLOSED.indexOf(currentTool) !== -1;
+    fil.parentNode.style.display = closed ? '' : 'none';
+  }
+
   function bindDrawing() {
     strokeCanvas.addEventListener('pointerdown', function(e) {
       /* Bug fix (found live): this never checked which button was
@@ -664,6 +1028,7 @@ var KanvazScratchBoard = (function() {
       var lp = localPoint(e);
       isDrawing = true;
       if (currentTool === 'eraser') {
+        selected = [];
         if (eraseAt(lp.sx, lp.sy)) { drawCommittedOnly(); markDirty(); }
       } else {
         var wp = toWorld(lp.sx, lp.sy);
@@ -842,6 +1207,7 @@ var KanvazScratchBoard = (function() {
       else btns[i].classList.remove('scratch-tool-active');
     }
     syncProperties();
+    syncStyleBar();
   }
 
   /* Diameter tracks eraserRadius() directly, so widening the width slider
@@ -939,6 +1305,7 @@ var KanvazScratchBoard = (function() {
     lineAccentColor = typeof state.lineAccentColor === 'string' ? state.lineAccentColor : null;
     gridAccentColor = typeof state.gridAccentColor === 'string' ? state.gridAccentColor : null;
     strokes = sanitizeStrokes(state.strokes);
+    selected = [];
     var bgSwatch = document.getElementById('scratch-bgcolor-swatch');
     if (bgSwatch) bgSwatch.value = bgColor;
     updateBgStyleBtn();
@@ -1055,6 +1422,7 @@ var KanvazScratchBoard = (function() {
   }
   function clearStrokes() {
     strokes = [];
+    selected = [];
     drawStrokes();
     markDirty();
     syncProperties();
@@ -1114,7 +1482,10 @@ var KanvazScratchBoard = (function() {
     getStrokesWorldBounds: getStrokesWorldBounds,
     exportRenderStrokes: exportRenderStrokes,
     clearStrokes: clearStrokes,
-    confirmClean: confirmClean
+    confirmClean: confirmClean,
+    hasSelection: hasSelection,
+    clearSelection: clearSelection,
+    deleteSelected: deleteSelected
   };
 
 })();

@@ -716,6 +716,11 @@ var KanvazCanvas = (function() {
          moves the zoom gently instead of applying a full step per
          event regardless of how small the actual input was. */
       var exponent = -e.deltaY / 100;
+      if (factor === ZOOM_FACTOR_FINE && typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) {
+        var wzs = KanvazUI_Extended.getSettings();
+        var wsp = wzs && Number(wzs.wheelZoomSpeed);
+        if (wsp > 0) exponent *= wsp;
+      }
       var newScale = scale * Math.pow(factor, exponent);
 
       setZoom(newScale, pivotX, pivotY);

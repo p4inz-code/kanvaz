@@ -196,7 +196,9 @@ var KanvazUI_Extended = (function() {
     /* 'auto': a trackpad two-finger scroll pans and a pinch or mouse wheel zooms. 'zoom': every scroll zooms (the old behaviour). */
     scrollGesture:    'auto',
     /* Issue 43: how fast Ctrl+middle-drag zooms, as a multiple of one wheel notch per 100 px. */
-    dragZoomSpeed:    '1',
+    dragZoomSpeed:    5,
+    /* Issue 43: how fast Ctrl+scroll wheel zooms, as a multiple of the old fine step. */
+    wheelZoomSpeed:   3,
     doubleClickCreatesNote: false,
     leftDragPan:      true,
     /* Issue 27 — for drawing tablets, whose pen button sends
@@ -701,7 +703,7 @@ var KanvazUI_Extended = (function() {
      auto-expanded on jump — see jumpToSettingRow(). */
   var SETTINGS_SEARCH_INDEX = [
     'Theme', 'Show minimap', 'Grid lines', 'Grid style', 'Card shadows', 'Animations',
-    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture', 'Drag-zoom speed (Ctrl+middle-drag)',
+    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture', 'Drag-zoom speed (Ctrl+middle-drag)', 'Ctrl+scroll zoom speed',
     'Kanvaz Doctor (check this install)', 'Hide title & border on image cards', 'Default preview quality (3D, PDF, Adobe files)', 'Ctrl+left-drag zooms (tablets without a wheel)',
     'Show Home Screen on startup', 'Confirm before delete',
     'Left-drag empty canvas to pan', 'Auto-hide toolbar (hover top edge to reveal)',
@@ -963,12 +965,8 @@ var KanvazUI_Extended = (function() {
         ['auto', 'Trackpad pans, wheel zooms'],
         ['zoom', 'Always zoom']
       ] },
-      { key: 'dragZoomSpeed', label: 'Drag-zoom speed (Ctrl+middle-drag)', type: 'select', options: [
-        ['1', 'Normal'],
-        ['2', 'Fast'],
-        ['3', 'Faster'],
-        ['5', 'Fastest']
-      ] },
+      { key: 'dragZoomSpeed', label: 'Drag-zoom speed (Ctrl+middle-drag)', type: 'slider', min: 1, max: 8, step: 0.5 },
+      { key: 'wheelZoomSpeed', label: 'Ctrl+scroll zoom speed', type: 'slider', min: 1, max: 8, step: 0.5 },
       { key: 'doubleClickCreatesNote', label: 'Double-click canvas creates note', type: 'toggle' },
       { key: 'gridSnapEnabled', label: 'Snap to grid (move & resize)', type: 'toggle' },
       { key: 'gridSnapIncrement', label: 'Snap increment', type: 'select', options: [['minor','Minor (24px)'],['major','Major (120px)']] },
@@ -1093,6 +1091,21 @@ var KanvazUI_Extended = (function() {
             }
           };
           el.appendChild(inp);
+
+        } else if (row.type === 'slider') {
+          var sw = document.createElement('div');
+          sw.style.cssText = 'display:flex;align-items:center;gap:8px;flex-shrink:0;';
+          var rng = document.createElement('input');
+          rng.type = 'range'; rng.min = row.min; rng.max = row.max; rng.step = row.step || 1;
+          rng.style.width = '110px';
+          rng.value = Number(settings[row.key]) || row.min;
+          var ro = document.createElement('span');
+          ro.style.cssText = 'width:28px;text-align:right;font:12px var(--font-mono);color:var(--color-text-2);';
+          ro.textContent = rng.value;
+          rng.oninput = function() { settings[row.key] = Number(rng.value); ro.textContent = rng.value; };
+          rng.onchange = function() { settings[row.key] = Number(rng.value); saveSettings(); };
+          sw.appendChild(rng); sw.appendChild(ro);
+          el.appendChild(sw);
 
         } else if (row.type === 'select') {
           var sel = document.createElement('select');
