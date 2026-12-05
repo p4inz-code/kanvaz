@@ -23,6 +23,12 @@ Every part of every screen is made by us, in our own design, colours and motion.
 - right-click menus, scroll bars, window frames, notifications;
 - file Open, Save and Import windows.
 
+This rule covers design previews, prototypes and demo pages too. A preview built with a browser
+`select`, colour input, range slider, check box, `alert` or `title` hint is rejected, because the owner
+then approves a look that the real product cannot have. Every project builds its own small set of
+custom parts (drop-down, switch, check box, number box with a draggable label, slider, colour picker,
+menu, message box, hover hint) once, and previews and the app reuse the same set.
+
 If something can only be done by the operating system today, we do not accept it quietly. We list it
 under "Exceptions" below, we plan the custom replacement, and we remove it. An exception exists only
 because the owner approved it in writing, and it is always temporary.
@@ -132,4 +138,4 @@ checklist, security review). The short list is in `docs/SKILLS_TOP5.md` where it
 
 ---
 
-*Version 1, 2026-12-05. Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*
+*Version 2, 2026-12-05 (rule 1 now covers previews and a shared custom part set, added on the owner's word). Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*

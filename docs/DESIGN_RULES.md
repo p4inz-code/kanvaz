@@ -61,6 +61,20 @@ and sizes from a single scale (12, 13, 15, 20, 28), no one-off sizes. Sentence c
    lightness as well as hue, so they stay apart for red-green colour blindness.
 4. Accent text on its own tint, and text on top of the accent colour, are checked the same way.
 
+## Added 2026-12-05 (owner decisions after the first lock board)
+
+1. Icons: Lucide (ISC licence) is the icon set. It is a real, drawn set, so the "default icon pack"
+   ban no longer applies to it. Use it at 1.75 stroke, never recoloured with more than one hue, and
+   never with a rounded filled badge behind it. Credit goes in `THIRD_PARTY_NOTICES.md`.
+2. Menus, drop-downs and dialogs get a three-layer shadow so they sit above the board like a desktop
+   menu. The shadow is black only, never coloured. The hovered row fills with the accent.
+3. Main buttons: a hard-edged light band crosses the button once on hover (about half a second, no
+   gradient). It does not loop. It is off when Animations are off.
+4. Every number in Kanvaz can be dragged by its name and by its box. Shift is fine, Ctrl is coarse,
+   a click on the box types, the arrow keys step. No number field ships without this.
+5. Update progress is a small board of tiles that settle into place, not a bar and not audio gear.
+6. Previews are built from the same custom parts as the app (see P4INZ_RULES.md rule 1).
+
 ## How we check a new screen
 
 1. Put it next to the banned list. Anything on the list goes.
