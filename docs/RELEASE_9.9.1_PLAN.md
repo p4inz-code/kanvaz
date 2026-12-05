@@ -13,7 +13,8 @@ this month: polish, new features and fixes. The owner decided the points below i
 | 4 | Title bar option | Show, auto-hide or remove, buttons move to the side panel. Closes issue 44. |
 | 5 | Default key set and the Kanvaz classic preset | Planned since 9.9.0. |
 | 6 | Guide and README | Updated for every change, with new screenshots taken from the real app. No video: video comes once everything planned is done. |
-| 7 | Audits first | The build has many new parts, so audits and testing come before the 9.9.1 tag. The checklist in `docs/AUDIT_BEFORE_9.9.0_FINAL.md` is reused. |
+| 7 | Shape fixes from beta lab issue 4 | Resize a shape after it is rotated, a fill colour separate from the outline, and a fill opacity setting. |
+| 8 | Audits first | The build has many new parts, so audits and testing come before the 9.9.1 tag. The checklist in `docs/AUDIT_BEFORE_9.9.0_FINAL.md` is reused. |
 
 ## Order
 
