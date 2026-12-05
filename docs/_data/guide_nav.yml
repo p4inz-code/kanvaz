@@ -12,7 +12,7 @@
   items:
     - { title: Board View, url: /guide/board-view.html }
     - { title: Map View, url: /guide/map-view.html }
-    - { title: Scratch Board, url: /guide/scratch-board.html }
+    - { title: Drawing on the board, url: /guide/scratch-board.html }
     - { title: Side Panel, url: /guide/side-panel.html }
     - { title: Keyboard Shortcuts, url: /guide/shortcuts.html }
     - { title: Command Palette & Smart Search, url: /guide/search-and-commands.html }
@@ -41,6 +41,7 @@
     - { title: Known limitations, url: /guide/known-limitations.html }
     - { title: System requirements, url: /guide/requirements-and-performance.html }
     - { title: Privacy and your data, url: /guide/privacy-and-your-data.html }
+    - { title: Kanvaz Doctor, url: /guide/doctor.html }
     - { title: Troubleshooting, url: /guide/troubleshooting.html }
     - { title: Glossary, url: /guide/glossary.html }
     - { title: Contact and support, url: /guide/contact.html }
