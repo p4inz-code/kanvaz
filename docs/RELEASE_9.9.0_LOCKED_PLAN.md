@@ -50,6 +50,27 @@ Preview: `demo/home-redesign/index.html` (run the `repo-root` preview and open
   Animations switch or Windows Reduce motion.
 - Simplicity rule: five sections at most, no section is required.
 
+### Home design, version 2 (after a critique pass)
+
+The first preview used gradient thumbnails, pill buttons and a hero card, which read as a template.
+Version 2 is built like working software: a 40 px top row with search (Ctrl K), a 224 px sidebar with a
+2 px active marker and counts, a 20 px title, 28 px controls on one 4 px grid, 6 px radii, 1 px
+borders, no shadows except menus, real screenshots as thumbnails, and a dense sortable table of
+recent boards (name, modified, cards, tags, star and a row menu). The accent is used only for the
+primary button, the active marker, links and focus rings.
+
+Critique findings that changed it:
+- The colour strip drew the eye first. It is now 2 px at 55 percent opacity, still the creative touch
+  from the Q&A but not a banner.
+- Small grey text failed contrast in both themes. The secondary text colours were raised so they pass
+  4.5 to 1 against their backgrounds.
+- Table headers could not be sorted and rows had only a star. Headers are buttons with a sort mark,
+  and each row has a "..." menu (open, rename, duplicate, show in folder, remove from list).
+- Click targets are now 24 px or more, and every control has a visible keyboard focus ring.
+- A light theme is in the preview so both can be judged.
+
+What is deliberately not there: no greeting, no emoji, no gradient, no carousel, no onboarding tour.
+
 ## Design 2: default keys (industry-standard), and the classic preset
 
 Rule: a key means what it means in the apps people already use (Figma, Photoshop, Blender,

@@ -1,138 +1,197 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <title>Kanvaz Home: design preview</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-/* Design preview only. Nothing here is saved or sent. The boards, dates and counts are sample content so the layout can be judged. */
+/* Design preview. The board names, dates and counts are sample content so the layout can be judged.
+   Nothing is saved or sent. Pictures are real Kanvaz screenshots from assets/. */
 :root{
-  --bg:#0c0c11;--panel:#13141c;--panel2:#1a1b26;--ink:#ecebf5;--mute:#9d9bb4;--faint:#6d6b85;--line:rgba(255,255,255,.08);
-  --acc:#8b7bff;--acc2:#a99bff;--r:14px;--ease:cubic-bezier(.2,.8,.2,1);--fast:140ms;--base:220ms;--slow:320ms
+  --bg:#0e0f14;--surface:#14151c;--raised:#1a1b24;--hover:rgba(255,255,255,.045);--sel:rgba(139,123,255,.12);
+  --ink:#e8e8f0;--ink2:#a8a7bb;--ink3:#8a89a3;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+  --acc:#8b7bff;--acc-ink:#0e0f14;--ok:#5ad1a4;--r:6px;
+  --fast:120ms;--base:200ms;--ease:cubic-bezier(.2,.8,.2,1);
+  --font:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace
 }
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+[data-theme=light]{--bg:#f5f5f8;--surface:#ffffff;--raised:#f0f0f5;--hover:rgba(20,20,40,.04);--sel:rgba(106,85,240,.10);
+  --ink:#1b1b27;--ink2:#555468;--ink3:#65647a;--line:rgba(20,20,40,.09);--line2:rgba(20,20,40,.16);--acc:#6a55f0;--acc-ink:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:13px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){*{transition-duration:0ms!important;animation-duration:0ms!important}}
-.app{display:grid;grid-template-columns:232px 1fr;height:100%}
-/* sidebar: navigation only, never content (the Notion split) */
-.side{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
-.brand{display:flex;align-items:center;gap:10px;padding:2px 10px 16px;font-weight:600;font-size:15px}
-.brand i{width:22px;height:22px;border-radius:50%;background:conic-gradient(from 200deg,#8b7bff,#5ad1c4,#8b7bff)}
-.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--mute);text-align:left;transition:background var(--fast) var(--ease),color var(--fast)}
-.nav:hover{background:rgba(255,255,255,.05);color:var(--ink)}
-.nav.on{background:rgba(139,123,255,.16);color:var(--ink)}
-.nav svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.app{display:grid;grid-template-columns:224px 1fr;grid-template-rows:40px 1fr;height:100%}
+/* title row */
+.top{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;width:200px}
+.logo i{width:16px;height:16px;border-radius:50%;background:var(--acc)}
+.search{flex:1;max-width:440px;margin:0 auto;display:flex;align-items:center;gap:8px;height:26px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);color:var(--ink3);transition:border-color var(--fast)}
+.search:hover{border-color:var(--line2)}
+.search kbd{margin-left:auto;font:11px var(--mono);color:var(--ink3);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.top .right{width:200px;display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.avatar{width:22px;height:22px;border-radius:50%;background:var(--raised);border:1px solid var(--line2);display:grid;place-items:center;font-size:11px;color:var(--ink2)}
+.tbtn{width:26px;height:26px;border-radius:var(--r);color:var(--ink2);display:grid;place-items:center;transition:background var(--fast)}
+.tbtn:hover{background:var(--hover);color:var(--ink)}
+
+/* sidebar */
+.side{background:var(--surface);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.label{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);padding:12px 10px 6px}
+.nav{position:relative;display:flex;align-items:center;gap:10px;height:28px;padding:0 10px;border-radius:var(--r);color:var(--ink2);text-align:left;transition:background var(--fast),color var(--fast)}
+.nav:hover{background:var(--hover);color:var(--ink)}
+.nav.on{background:var(--sel);color:var(--ink)}
+.nav.on::before{content:"";position:absolute;left:-8px;top:6px;bottom:6px;width:2px;border-radius:2px;background:var(--acc)}
+.nav svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.nav .n{margin-left:auto;font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .grow{flex:1}
-.status{font-size:12px;color:var(--faint);padding:10px;border-top:1px solid var(--line);margin-top:8px;display:grid;gap:6px}
-.status b{color:var(--mute);font-weight:500}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5ad1c4;margin-right:6px}
+.status{border-top:1px solid var(--line);margin:8px 2px 0;padding:10px 8px 2px;display:grid;gap:4px;font-size:12px;color:var(--ink3)}
+.status .row{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.link{color:var(--acc);text-align:left;padding:0;font-size:12px}
+.link:hover{text-decoration:underline}
+
 /* main */
-.main{overflow:auto;padding:34px 44px 60px}
-.wrap{max-width:1040px;margin:0 auto}
-h1{font-size:26px;font-weight:600;letter-spacing:-.01em}
-.sub{color:var(--mute);margin-top:4px}
-.quick{display:flex;gap:10px;margin:22px 0 30px;flex-wrap:wrap}
-.pill{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);transition:transform var(--fast) var(--ease),background var(--fast),border-color var(--fast)}
-.pill:hover{transform:translateY(-1px);border-color:rgba(139,123,255,.5)}
-.pill.primary{background:var(--acc);color:#0c0c11;border-color:transparent;font-weight:600}
-.sec{margin-top:30px}
-.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.sec-h h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600}
-.more{color:var(--faint);padding:2px 8px;border-radius:6px}
-.more:hover{background:rgba(255,255,255,.06);color:var(--ink)}
-.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform var(--base) var(--ease),border-color var(--base)}
-.card:hover{transform:translateY(-2px);border-color:rgba(139,123,255,.45)}
-.thumb{aspect-ratio:16/10;background-size:cover;background-position:center;position:relative}
-.cont .thumb{aspect-ratio:16/8}
-.card .meta{padding:12px 14px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.card .meta b{font-weight:600;display:block}
-.card .meta small{color:var(--faint)}
-.tag{font-size:11px;color:var(--acc2);background:rgba(139,123,255,.14);padding:2px 8px;border-radius:999px}
-.news{padding:18px;display:flex;flex-direction:column;gap:10px}
-.news h3{font-size:16px}
-.news ul{padding-left:18px;color:var(--mute);display:grid;gap:5px}
-.btn{padding:8px 14px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);align-self:flex-start;transition:border-color var(--fast)}
-.btn:hover{border-color:rgba(139,123,255,.5)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.list .card{display:flex;align-items:center}
-.list .thumb{width:84px;aspect-ratio:16/10;flex-shrink:0}
-.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:2px}
-.seg button{padding:4px 10px;border-radius:7px;color:var(--faint)}
-.seg button.on{background:rgba(139,123,255,.2);color:var(--ink)}
-.tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tpl .card{padding:14px;display:grid;gap:4px}
-.tpl .card i{width:30px;height:30px;border-radius:9px;background:rgba(139,123,255,.18);display:block;margin-bottom:6px}
-.tpl small{color:var(--faint)}
-.hidden{display:none}
-.menu{position:fixed;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:5;min-width:170px}
-.menu button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:7px;color:var(--mute)}
-.menu button:hover{background:rgba(255,255,255,.06);color:var(--ink)}
-.banner{position:fixed;top:10px;right:14px;font-size:11px;color:var(--faint);background:var(--panel);border:1px solid var(--line);padding:4px 10px;border-radius:999px;z-index:6}
-.fade{animation:in var(--slow) var(--ease) both}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.main{overflow:auto;padding:24px 32px 48px}
+.wrap{max-width:1080px;margin:0 auto}
+.head{display:flex;align-items:center;gap:8px}
+.head h1{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
+.btn{height:28px;padding:0 12px;border-radius:var(--r);background:var(--raised);border:1px solid var(--line2);display:inline-flex;align-items:center;gap:8px;transition:background var(--fast),border-color var(--fast),transform var(--fast) var(--ease)}
+.btn:hover{background:var(--hover);border-color:var(--ink3)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:transparent;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn kbd{font:11px var(--mono);opacity:.7}
+
+.strip{display:flex;height:2px;border-radius:2px;overflow:hidden;margin:16px 0 22px;gap:2px;opacity:.55}
+.strip i{flex:1}
+
+.two{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+.sec{margin-top:26px}
+.sec:first-child{margin-top:0}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sh h2{font-size:12px;font-weight:600;color:var(--ink2)}
+.sh .more{margin-left:auto;color:var(--ink3);width:24px;height:24px;border-radius:5px}
+.sh .more:hover{background:var(--hover);color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-left:auto}
+.seg button{height:24px;padding:0 10px;color:var(--ink3);font-size:12px}
+.seg button.on{background:var(--raised);color:var(--ink)}
+.sh .seg+.more{margin-left:4px}
+
+.cont{display:flex;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);transition:border-color var(--fast)}
+.cont:hover{border-color:var(--line2)}
+.cont img{width:132px;height:82px;object-fit:cover;border-radius:5px;border:1px solid var(--line)}
+.cont .t{flex:1;min-width:0}
+.cont .t b{display:block;font-size:14px;font-weight:600}
+.cont .t span{color:var(--ink3)}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:500;color:var(--ink3);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th button{display:inline-flex;align-items:center;gap:4px;color:inherit;font-size:11px}th button:hover{color:var(--ink)}th .sort{color:var(--ink)}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--ink2);font-variant-numeric:tabular-nums}
+tr.row{cursor:pointer;transition:background var(--fast)}
+tr.row:hover{background:var(--hover)}
+td.name{display:flex;align-items:center;gap:12px;color:var(--ink)}
+td.name img{width:48px;height:30px;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+td.name b{font-weight:500}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);margin-right:4px}
+.rowmore{color:var(--ink3);width:24px;height:24px;border-radius:4px;opacity:0;transition:opacity var(--fast)}tr.row:hover .rowmore,.rowmore:focus-visible{opacity:1}.rowmore:hover{background:var(--hover);color:var(--ink)}
+.star{color:var(--ink3);width:24px;height:24px;border-radius:4px;display:inline-grid;place-items:center}
+.star:hover,.star.on{color:#e8b84a}
+td.act{text-align:right;white-space:nowrap}
+.grid{display:none;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.gridmode table{display:none}.gridmode .grid{display:grid}
+.gc{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);cursor:pointer;transition:border-color var(--fast),transform var(--base) var(--ease)}
+.gc:hover{border-color:var(--line2);transform:translateY(-1px)}
+.gc img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--line)}
+.gc div{padding:8px 10px}.gc b{font-weight:500;display:block}.gc span{color:var(--ink3);font-size:12px}
+
+.panel{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.panel .ph{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:8px}
+.panel .ph b{font-weight:600}.panel .ph span{color:var(--ink3);font-size:12px;margin-left:auto}
+.panel ul{list-style:none;padding:6px 0}
+.panel li{padding:6px 14px;color:var(--ink2);display:flex;gap:10px}
+.panel li::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--ink3);margin-top:8px;flex-shrink:0}
+.panel .pf{padding:10px 14px;border-top:1px solid var(--line)}
+.tpl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tpl button{border:1px solid var(--line);border-radius:7px;padding:10px;text-align:left;background:var(--surface);transition:border-color var(--fast),background var(--fast)}
+.tpl button:hover{border-color:var(--line2);background:var(--raised)}
+.tpl b{display:block;font-weight:500}.tpl span{color:var(--ink3);font-size:12px}
+.hidden{display:none!important}
+.menu{position:fixed;background:var(--raised);border:1px solid var(--line2);border-radius:8px;padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.35);z-index:9;min-width:168px}
+.menu button{display:block;width:100%;text-align:left;padding:6px 10px;border-radius:5px;color:var(--ink2)}
+.menu button:hover{background:var(--hover);color:var(--ink)}
+.note{position:fixed;right:12px;bottom:10px;font-size:11px;color:var(--ink3);background:var(--surface);border:1px solid var(--line);padding:3px 10px;border-radius:999px;display:flex;gap:10px;align-items:center}
+.note button{color:var(--acc)}
+.rise{animation:rise var(--base) var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="banner">Design preview. Sample content, nothing is saved.</div>
 <div class="app">
+  <header class="top">
+    <div class="logo"><i></i>Kanvaz</div>
+    <div class="search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search boards, tags and templates<kbd>Ctrl K</kbd></div>
+    <div class="right"><button class="tbtn" title="Help" aria-label="Help"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></button><span class="avatar">M</span></div>
+  </header>
+
   <aside class="side">
-    <div class="brand"><i></i>Kanvaz</div>
     <button class="nav on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-    <button class="nav"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>All boards</button>
-    <button class="nav"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.6 6.6 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Starred</button>
-    <button class="nav"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Templates</button>
-    <button class="nav"><svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/><circle cx="12" cy="12" r="3"/></svg>Plugins</button>
+    <button class="nav"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>All boards<span class="n">23</span></button>
+    <button class="nav"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.6 6.6 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Starred<span class="n">3</span></button>
+    <div class="label">Library</div>
+    <button class="nav"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Templates<span class="n">14</span></button>
+    <button class="nav"><svg viewBox="0 0 24 24"><path d="M10 3h4v4h3a2 2 0 0 1 2 2v3h-4v2h4v3a2 2 0 0 1-2 2h-3v-4h-4v4H7a2 2 0 0 1-2-2v-3h4v-2H5V9a2 2 0 0 1 2-2h3z"/></svg>Plugins<span class="n">4</span></button>
     <div class="grow"></div>
-    <button class="nav"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Kanvaz Doctor</button>
-    <button class="nav"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg>Help and guide</button>
-    <div class="status"><span><span class="dot"></span><b>Up to date</b></span><span>Kanvaz 9.9.0</span><button class="nav" style="padding:6px 0;color:var(--acc2)">Check for updates</button></div>
+    <button class="nav"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Kanvaz Doctor</button>
+    <button class="nav"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg>Guide</button>
+    <div class="status"><div class="row"><span class="dot"></span>Up to date</div><span>Kanvaz 9.9.0</span><button class="link">Check for updates</button></div>
   </aside>
-  <main class="main"><div class="wrap fade">
-    <h1>Good evening</h1>
-    <p class="sub">Pick up where you left off, or start something new.</p>
-    <div class="quick">
-      <button class="pill primary">New board</button>
-      <button class="pill">Open a file</button>
-      <button class="pill">Import pictures</button>
-      <button class="pill">From a template</button>
+
+  <main class="main"><div class="wrap rise">
+    <div class="head"><h1>Home</h1>
+      <button class="btn">Open a file <kbd>Ctrl O</kbd></button>
+      <button class="btn">Import pictures</button>
+      <button class="btn primary">New board <kbd>Ctrl N</kbd></button>
     </div>
+    <div class="strip" id="strip" title="The colours of your recent boards"></div>
 
     <section class="sec" data-sec="continue">
-      <div class="sec-h"><h2>Continue</h2><button class="more" data-more="continue">...</button></div>
-      <div class="hero">
-        <div class="card cont"><div class="thumb" style="background-image:linear-gradient(135deg,#2a1f6b,#8b7bff 55%,#ff8a60)"></div><div class="meta"><div><b>Dusk concept board</b><small>Edited 2 hours ago, 24 cards</small></div><span class="tag">Open</span></div></div>
-        <div class="card news"><h3>What's new in 9.9.0</h3><ul><li>The island toolbar and its tool tray</li><li>Draw straight onto the board</li><li>Kanvaz Doctor in the app</li></ul><button class="btn">Read the release notes</button></div>
-      </div>
+      <div class="sh"><h2>Continue</h2></div>
+      <div class="cont"><img src="../../assets/screenshot-showcase-dark-v9.6.0.png" alt=""><div class="t"><b>Dusk concept board</b><span>Edited 2 hours ago, 24 cards, 3 tags</span></div><button class="btn primary">Open</button></div>
     </section>
 
-    <section class="sec" data-sec="recent">
-      <div class="sec-h"><h2>Recent boards</h2><div style="display:flex;gap:8px;align-items:center"><span class="seg" id="view"><button class="on" data-v="grid">Grid</button><button data-v="list">List</button></span><button class="more" data-more="recent">...</button></div></div>
-      <div class="grid" id="recents"></div>
-    </section>
-
-    <section class="sec" data-sec="starred">
-      <div class="sec-h"><h2>Starred</h2><button class="more" data-more="starred">...</button></div>
-      <div class="grid" id="starred"></div>
-    </section>
+    <div class="two">
+      <section class="sec" data-sec="recent" id="recentSec">
+        <div class="sh"><h2>Recent boards</h2><div class="seg" id="view"><button class="on" data-v="list">List</button><button data-v="grid">Grid</button></div><button class="more" data-more="recent" aria-label="Section options">...</button></div>
+        <table><thead><tr><th><button>Name</button></th><th><button class="sort">Modified <span aria-hidden="true">&#8595;</span></button></th><th><button>Cards</button></th><th>Tags</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+        <div class="grid" id="grid"></div>
+      </section>
+      <aside>
+        <section class="sec" data-sec="news"><div class="panel"><div class="ph"><b>What's new</b><span>9.9.0</span></div><ul><li>A floating toolbar with a tool tray</li><li>Draw straight onto the board</li><li>Kanvaz Doctor in the app</li><li>One slim title bar, more canvas</li></ul><div class="pf"><button class="link">Read the release notes</button></div></div></section>
+      </aside>
+    </div>
 
     <section class="sec" data-sec="templates">
-      <div class="sec-h"><h2>Start from a template</h2><button class="more" data-more="templates">...</button></div>
+      <div class="sh"><h2>Start from a template</h2><button class="more" data-more="templates" aria-label="Section options">...</button></div>
       <div class="tpl" id="tpls"></div>
     </section>
   </div></main>
 </div>
+<div class="note">Design preview. Sample content.<button id="theme">Light</button></div>
 <script>
-var boards=[["Character refs","Yesterday","linear-gradient(135deg,#1d3a4a,#5ad1c4)"],["Kitchen moodboard","3 days ago","linear-gradient(135deg,#4a2a1d,#ff8a60)"],["Card sketches","Last week","linear-gradient(135deg,#2a1f6b,#a99bff)"],["Logo research","Last week","linear-gradient(135deg,#3a1d4a,#ff4d6d)"],["Level design notes","2 weeks ago","linear-gradient(135deg,#1d4a2f,#8bd86f)"],["Poster layout","3 weeks ago","linear-gradient(135deg,#40401d,#ffd66b)"]];
-var tpls=["Mood board","Branding","UI and UX","Filmmaking","Character design","Level design"];
-function card(b,s){return '<div class="card"><div class="thumb" style="background-image:'+b[2]+'"></div><div class="meta"><div><b>'+b[0]+'</b><small>'+b[1]+'</small></div></div></div>'}
-document.getElementById('recents').innerHTML=boards.map(card).join('');
-document.getElementById('starred').innerHTML=[boards[2],boards[0]].map(card).join('');
-document.getElementById('tpls').innerHTML=tpls.map(function(t){return '<div class="card"><i></i><b>'+t+'</b><small>Template</small></div>'}).join('');
-document.querySelectorAll('#view button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#view button').forEach(function(x){x.classList.toggle('on',x===b)});var g=document.getElementById('recents');g.className=b.dataset.v==='list'?'list':'grid';g.style.gridTemplateColumns=b.dataset.v==='list'?'1fr':''}});
+var B=[["Dusk concept board","2 hours ago",24,["concept"],"screenshot-showcase-dark-v9.6.0.png",1],["Character refs","Yesterday",41,["character","anatomy"],"screenshot-cards-v7.9.0.png",1],["Kitchen moodboard","3 days ago",18,["interior"],"screenshot-showcase-light-v9.6.0.png",0],["Card sketches","Last week",12,["sketch"],"screenshot-scratchboard-v9.6.0.png",1],["Logo research","Last week",57,["brand","logo"],"screenshot-mapview-v9.6.0.png",0],["Level design notes","2 weeks ago",33,["game"],"screenshot-layers-v7.22.0.png",0]];
+var A="../../assets/";var cols=["#8b7bff","#5ad1c4","#ff8a60","#e8b84a","#ff5d7a","#6fd88c"];
+document.getElementById('strip').innerHTML=B.map(function(b,i){return '<i style="background:'+cols[i%cols.length]+'" title="'+b[0]+'"></i>'}).join('');
+document.getElementById('rows').innerHTML=B.map(function(b){return '<tr class="row"><td class="name"><img src="'+A+b[4]+'" alt=""><b>'+b[0]+'</b></td><td>'+b[1]+'</td><td>'+b[2]+'</td><td>'+b[3].map(function(t){return '<span class="tag">'+t+'</span>'}).join('')+'</td><td class="act"><button class="star'+(b[5]?' on':'')+'" aria-label="Star">'+(b[5]?'&#9733;':'&#9734;')+'</button><button class="rowmore" aria-label="Board options" data-row="1">...</button></td></tr>'}).join('');
+document.getElementById('grid').innerHTML=B.map(function(b){return '<div class="gc"><img src="'+A+b[4]+'" alt=""><div><b>'+b[0]+'</b><span>'+b[1]+', '+b[2]+' cards</span></div></div>'}).join('');
+var T=[["Mood board","12 cards"],["Branding and identity","16 cards"],["UI and UX design","18 cards"],["Filmmaking","10 cards"],["Character design","14 cards"],["Level design","15 cards"]];
+document.getElementById('tpls').innerHTML=T.map(function(t){return '<button><b>'+t[0]+'</b><span>'+t[1]+'</span></button>'}).join('');
+document.querySelectorAll('#view button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#view button').forEach(function(x){x.classList.toggle('on',x===b)});document.getElementById('recentSec').classList.toggle('gridmode',b.dataset.v==='grid')}});
+document.getElementById('theme').onclick=function(){var d=document.documentElement,l=d.dataset.theme==='dark';d.dataset.theme=l?'light':'dark';this.textContent=l?'Dark':'Light'};
 var menu=null;function closeMenu(){if(menu){menu.remove();menu=null}}
-document.addEventListener('click',function(e){var m=e.target.closest('[data-more]');if(!m){closeMenu();return}closeMenu();var s=m.dataset.more,r=m.getBoundingClientRect();menu=document.createElement('div');menu.className='menu';menu.style.top=r.bottom+6+'px';menu.style.left=Math.min(innerWidth-190,r.left-130)+'px';menu.innerHTML='<button data-h="'+s+'">Hide this section</button><button>Move up</button><button>Move down</button>';document.body.appendChild(menu);menu.querySelector('[data-h]').onclick=function(){document.querySelector('[data-sec='+s+']').classList.add('hidden');closeMenu()};e.stopPropagation()});
+document.addEventListener('click',function(e){var rm=e.target.closest('[data-row]');if(rm){closeMenu();var q=rm.getBoundingClientRect();menu=document.createElement('div');menu.className='menu';menu.style.top=q.bottom+4+'px';menu.style.left=Math.max(8,q.right-170)+'px';menu.innerHTML='<button>Open</button><button>Rename</button><button>Duplicate</button><button>Show in folder</button><button>Remove from this list</button>';document.body.appendChild(menu);e.stopPropagation();return}var m=e.target.closest('[data-more]');if(!m){closeMenu();return}closeMenu();var s=m.dataset.more,r=m.getBoundingClientRect();menu=document.createElement('div');menu.className='menu';menu.style.top=r.bottom+4+'px';menu.style.left=Math.max(8,r.right-170)+'px';menu.innerHTML='<button data-h="'+s+'">Hide this section</button><button>Move up</button><button>Move down</button>';document.body.appendChild(menu);menu.querySelector('[data-h]').onclick=function(){document.querySelector('[data-sec='+s+']').classList.add('hidden');closeMenu()};e.stopPropagation()});
 </script>
 </body>
 </html>
