@@ -1007,7 +1007,9 @@
 
     function chromeScheduleHide() {
       if (chromeDragGuard) return; /* mid window-drag — never hide the drag region out from under the user */
-      if (chromeRevealTimer) clearTimeout(chromeRevealTimer);
+      /* Issue 44: a countdown that is already running is left alone. Restarting it on every mouse move made the
+         bar wait until the mouse stopped before it hid. */
+      if (chromeRevealTimer) return;
       /* Short grace delay so moving from the hover zone straight into
          the toolbar/titlebar doesn't immediately hide it again. */
       chromeRevealTimer = setTimeout(function() {

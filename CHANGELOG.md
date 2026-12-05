@@ -4,6 +4,9 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- **The toolbar auto-hide is a plain timer.** It used to restart its countdown on every mouse move, so the bar only hid after the mouse stopped. It now hides 250 ms after the mouse leaves, moving or not (issue 44).
+
 ## [9.9.0] — 2026-12-05 — The island toolbar, drawing on the board, the Doctor and a slimmer layout
 
 ### Thanks
