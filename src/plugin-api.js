@@ -550,7 +550,6 @@ var KanvazPluginAPI = (function() {
      overlay first, leaving its full-viewport stroke canvas covering Map
      View. A plugin calling this directly hit the exact same bug. */
   function toggleMapView() {
-    if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive()) KanvazScratchBoard.setActive(false);
     if (typeof KanvazMapView !== 'undefined') KanvazMapView.toggle();
   }
 

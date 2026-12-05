@@ -67,10 +67,10 @@ Related: [Side Panel](side-panel.html), [Command Palette and Smart Search](searc
 
 1. Select the card and press `A` to open the annotation toolbar.
 2. Draw with the pen, highlighter, arrow, rectangle, ellipse or text stamp. Brush width and color are in Properties.
-3. For marks that belong to the whole board instead of one card, switch to Scratch Board.
+3. For marks that belong to the whole board instead of one card, open the tool tray (the > on the toolbar) and pick a draw tool.
 4. To send a flat image, right-click the card and choose Export as, then pick PNG, JPEG, WEBP or BMP and a scale.
 
-See [Scratch Board](scratch-board.html) and [Import and export](import-export.html).
+See [Drawing on the board](scratch-board.html) and [Import and export](import-export.html).
 
 ## 7. Plan a shot or a design with Map View
 

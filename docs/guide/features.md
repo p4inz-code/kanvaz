@@ -46,7 +46,7 @@ description: "The full Kanvaz feature list: canvas, Map View, media cards, tasks
 - Custom color picker with a recent-colors row, per-stroke opacity
 - Video frame-stepping and onion-skin ghosting for checking animation timing
 - Annotation toolbar scales with canvas zoom, so it doesn't shrink to nothing next to a zoomed-in card
-- Scratch Board: a third view (alongside Board and Map) for board-wide, not-per-card annotation: Select/Pan, Pen, Highlighter, Line, Arrow, Rectangle, Ellipse, and a real Eraser (removes whole strokes it touches, not pixel erasing), with Illustrator-style Shift-constrain (0/45/90° snap on lines/arrows, perfect square/circle on shapes), adjustable brush color/width/opacity, and a configurable background (ruled lines / plain color / grid, each with its own color). Same cards, same camera as Board view, switching to Scratch doesn't change anything about how your cards behave
+- Drawing on the board: Pen, Highlighter, Line, Arrow, Rectangle, Ellipse and a real Eraser (removes whole strokes it touches, not pixels) from the tool tray in the floating toolbar, with Shift to snap lines to 0, 45 and 90 degrees and to draw perfect squares and circles, and adjustable colour, width and opacity. The strokes sit on the board over your cards, undo and redo with everything else, and are saved with the board
 
 ## Connections
 - 7 typed relationship kinds (Related To, Inspired By, Derived From, Alternative To, Supports, Used In, References)

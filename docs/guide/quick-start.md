@@ -57,9 +57,9 @@ The fastest ways in, all covered in full in [Import & Export](import-export.html
 
 ## 5. Find your way around
 
-- Board / Map / Scratch: the three views, top center. See
+- Board and Map: the two views, in the floating toolbar at the top. The > on its right slides out the tools, including the pen. See
   [Board View](board-view.html), [Map View](map-view.html), and
-  [Scratch Board](scratch-board.html).
+  [Drawing on the board](scratch-board.html).
 - Ctrl+K: Command Palette, searches every action in the app
 - `?`: full keyboard shortcut reference (also [Keyboard Shortcuts](shortcuts.html))
 - The left rail: Properties, Layers, Tasks, Settings (see [Side Panel](side-panel.html))

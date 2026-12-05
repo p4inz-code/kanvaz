@@ -1083,6 +1083,8 @@ var KanvazMapView = (function() {
   function show() {
     init();
     active = true;
+    if (typeof KanvazScratchBoard !== 'undefined') KanvazScratchBoard.setActive(false);
+    if (typeof KanvazIsland !== 'undefined') KanvazIsland.onViewChange();
     container.style.display = '';
     var cw = document.getElementById('canvas-world');
     var cg = document.getElementById('canvas-grid');
@@ -1102,6 +1104,8 @@ var KanvazMapView = (function() {
 
   function hide() {
     active = false;
+    if (typeof KanvazScratchBoard !== 'undefined') KanvazScratchBoard.setActive(true);
+    if (typeof KanvazIsland !== 'undefined') KanvazIsland.onViewChange();
     hasRenderedOnce = false;
     cancelCameraAnim();
     cancelPreview();

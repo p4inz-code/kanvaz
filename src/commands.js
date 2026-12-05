@@ -225,7 +225,6 @@ var KanvazCommands = (function() {
          the "M" keydown handler in shortcuts.js — this Command Palette
          entry is a second, independent entry point to the same toggle. */
       run: function() {
-        if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive()) KanvazScratchBoard.setActive(false);
         if (typeof KanvazMapView !== 'undefined') KanvazMapView.toggle();
       }
     });

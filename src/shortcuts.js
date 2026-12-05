@@ -33,8 +33,10 @@ var KanvazShortcuts = (function() {
     return typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive();
   }
 
+  /* True while a draw tool (pen, line, eraser and so on) is armed. The number keys then pick tools,
+     and everything else behaves as on the plain board. */
   function scratchActive() {
-    return typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive();
+    return typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed();
   }
 
   function search() {
@@ -110,10 +112,16 @@ var KanvazShortcuts = (function() {
     'core.mapView': function() {
       /* Leave Scratch first, the way the toolbar's Map button does: Scratch's canvases do not
          belong to Map View's show/hide, so they would sit on top of it. */
-      if (scratchActive()) KanvazScratchBoard.setActive(false);
       if (typeof KanvazMapView !== 'undefined') KanvazMapView.toggle();
     },
+    'core.drawMode': function() {
+      if (typeof KanvazScratchBoard !== 'undefined') KanvazScratchBoard.toggleSelectTool();
+    },
+    'core.tools': function() {
+      if (typeof KanvazIsland !== 'undefined') KanvazIsland.toggleTray();
+    },
     'core.escape': function() {
+      if (scratchActive()) KanvazScratchBoard.setTool('select');
       KanvazUI.closeAll();
       KanvazCards.deselectAll();
       if (typeof KanvazCards.isIsolateActive === 'function' && KanvazCards.isIsolateActive()) KanvazCards.toggleIsolate();

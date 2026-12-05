@@ -217,7 +217,7 @@ var KanvazProperties = (function() {
          this same panel, matching how every other tool surface in the
          app exposes its settings here. Only takes over the empty state
          while Scratch view is actually open. */
-      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive()) {
+      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed()) {
         renderScratchBoardSection(container);
         return;
       }
@@ -360,7 +360,7 @@ var KanvazProperties = (function() {
     titleWrap.style.cssText = 'overflow:hidden;flex:1;';
     var titleRow = document.createElement('div');
     titleRow.style.cssText = 'font-weight:600;font-size:14px;';
-    titleRow.textContent = 'Scratch Board';
+    titleRow.textContent = 'Drawing';
     titleWrap.appendChild(titleRow);
     var subtitle = document.createElement('div');
     subtitle.style.cssText = 'font-size:11px;color:var(--color-text-3);margin-top:2px;';
@@ -463,24 +463,7 @@ var KanvazProperties = (function() {
     numberRow('Width', SB.getWidth(), 1, 24, function(v) { SB.setWidth(v); });
     numberRow('Opacity %', Math.round(SB.getOpacity() * 100), 10, 100, function(v) { SB.setOpacity(v / 100); });
 
-    var bgTitle = document.createElement('div');
-    bgTitle.style.cssText = SECTION_TITLE_CSS + 'margin-top:16px;';
-    bgTitle.textContent = 'Background';
-    body.appendChild(bgTitle);
-
-    var BG_LABELS = { lines: 'Ruled lines', color: 'Plain color', grid: 'Grid' };
-    var bgOptions = [];
-    for (var bi = 0; bi < SB.BG_STYLES.length; bi++) bgOptions.push([SB.BG_STYLES[bi], BG_LABELS[SB.BG_STYLES[bi]] || SB.BG_STYLES[bi]]);
-    var currentBgStyle = SB.getBgStyle();
-    selectRow('Style', bgOptions, currentBgStyle, function(v) { SB.setBgStyle(v); });
-    colorRow('Fill color', SB.getBgColor(), function(v) { SB.setBgColor(v); });
-    /* Direct request: Line color and Grid color are always two SEPARATE,
-       clearly-labeled boxes (never one box that silently means different
-       things depending on style) — the accent dot + border on colorRow
-       shows which one actually applies to the style picked above. Plain
-       color mode has neither active, since there's no line/grid to tint. */
-    colorRow('Line color', SB.getLineColor() || '#ffffff', function(v) { SB.setLineColor(v); }, currentBgStyle === 'lines');
-    colorRow('Grid color', SB.getGridColor() || '#ffffff', function(v) { SB.setGridColor(v); }, currentBgStyle === 'grid');
+    /* The old Scratch background (ruled lines, plain colour, grid) is gone: drawing happens on the board's own grid. */
 
     var clearBtn = document.createElement('button');
     clearBtn.textContent = 'Clean board';

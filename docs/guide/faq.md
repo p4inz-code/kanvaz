@@ -116,7 +116,7 @@ Select an image card and open Properties. Brightness, Contrast and Saturation sl
 
 ### Can I draw on my references?
 
-Yes. Annotate any card with pen, highlighter, line, arrow, rectangle, ellipse, text, pixel measure and an eyedropper. For board-wide sketching use the Scratch Board view. See [Scratch Board](scratch-board.html).
+Yes. Annotate any card with pen, highlighter, line, arrow, rectangle, ellipse, text, pixel measure and an eyedropper. For board-wide sketching, open the tool tray in the toolbar and pick a draw tool. See [Drawing on the board](scratch-board.html).
 
 ### How do I keep a big board organized?
 

@@ -73,8 +73,8 @@ A separate set of settings for another person using the same install. See [Profi
 
 ## S
 
-### Scratch Board
-A freeform sketch and notes layer that belongs to a board. See [Scratch Board](scratch-board.html).
+### Drawing layer
+The strokes you draw on a board with the pen and the other draw tools. They belong to the board and are saved with it. See [Drawing on the board](scratch-board.html).
 
 ### Shared card
 One card that is live-linked across several boards. See [Shared Cards](shared-cards.html).

@@ -1,48 +1,48 @@
 ---
-title: "Scratch Board"
+title: "Drawing on the board"
 layout: default
-description: "The Kanvaz Scratch Board: a freeform sketch and notes layer that lives with each board."
+description: "Draw on your Kanvaz board with the pen, highlighter, line, arrow, rectangle, ellipse and eraser, from the tool tray in the toolbar."
 ---
 
-# Scratch board
+# Drawing on the board
 
-*Verified against Kanvaz v9.8.8.*
+*Written for Kanvaz 9.9.0.*
 
-Scratch Board is a freeform sketch/annotation layer that sits **over**
-your cards: a place to scribble notes, circle something, or rough out
-an idea without creating a card for it. It's per-board and persists
-with the file.
+You can draw straight onto the board, over your cards, without making a card for it. Circle something, point an arrow at it, or rough out an idea next to your references. The drawing belongs to the board and is saved in the file.
 
-Toggle it from the toolbar (**Scratch**); your cards stay visible
-underneath so you can sketch in context.
+There is no separate mode for it. Drawing is a set of tools in the floating toolbar at the top of the canvas.
 
-![Scratch Board's toolbar over the same demo board](assets/scratch-board.png)
+## Open the tools
 
-## Tools
+Click the **>** at the right end of the toolbar, or press `T`. The tray slides out. Click it again to put it away.
 
-| Tool | Use |
+## The tools
+
+| Tool | What it does |
 |---|---|
-| Select | Pick and move existing strokes |
+| Select | Back to normal: click, move and select cards. `V` or `Esc` gets you here |
+| New note | Adds a note card in the middle of the view |
+| Add a picture | Opens the import dialog |
 | Pen | Freehand drawing |
-| Highlighter | Wider, translucent strokes for emphasis |
-| Line | Straight lines |
-| Arrow | Straight lines with an arrowhead |
-| Rectangle | Rectangle outline |
-| Ellipse | Ellipse outline |
-| Eraser | Removes strokes |
+| Highlighter | A wider, see-through stroke |
+| Line | A straight line. Hold Shift to snap to 0, 45 or 90 degrees |
+| Arrow | A line with an arrowhead |
+| Rectangle | A rectangle outline. Hold Shift for a square |
+| Ellipse | An ellipse outline. Hold Shift for a circle |
+| Eraser | Removes a whole stroke when you drag over it |
 
-A color swatch and stroke-width control sit next to the tools; the
-trash icon clears every stroke on the current board.
+Next to the tools are the stroke colour and Clean board, which removes every stroke on the board (you can undo it). Width and opacity are in Properties while a draw tool is armed.
 
-## Background style
+## Keys
 
-Scratch Board's background (plain, lined, or grid, with configurable
-accent colors) is independent of the main canvas grid in
-[Settings](settings.html), it's meant to feel like a physical notebook
-page under your reference material, not a redraw of the same grid.
+`D` arms the pen, and pressing it again goes back to Select. While a draw tool is armed, `1` to `7` pick Pen, Highlighter, Line, Arrow, Rectangle, Ellipse and Eraser. When no draw tool is armed, `1` to `9` recall your saved views as usual. Every one of these keys can be changed in Settings, Keyboard shortcuts.
+
+## Undo, Map View and old boards
+
+Strokes undo and redo with everything else, one step per stroke. Map View has nothing to draw on, so the tray is hidden there and your strokes are back when you return to Board. A board saved with the old Scratch Board opens with its strokes in place. The old Scratch background (ruled lines, plain colour, grid) is not used any more, because you draw on the board's own grid.
 
 ## Related
 
-- [Board View](board-view.html): the cards Scratch Board sketches over
-- [Keyboard Shortcuts](shortcuts.html): tools 1-7 map to number keys
-  while Scratch Board is active
+- [Board View](board-view.html): the cards you draw over
+- [Keyboard Shortcuts](shortcuts.html): the tool keys
+- [Settings](settings.html): rebind any key

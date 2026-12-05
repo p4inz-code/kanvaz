@@ -894,7 +894,7 @@ var KanvazCanvas = (function() {
     window.addEventListener('keydown', function(e) {
       if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       var vAct = (typeof KanvazShortcuts !== 'undefined') ? KanvazShortcuts.getKeymap().resolve(e, { scratch: true }) : null;
-      var vScratch = typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive();
+      var vScratch = typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed();
       /* In Scratch the select toggle is its own action, in Board View it is the box-select mode. */
       var vHit = vScratch ? vAct === 'scratch.select' : (KanvazShortcuts.getKeymap().resolve(e, {}) === 'core.marquee');
       if (vHit) {
@@ -907,8 +907,8 @@ var KanvazCanvas = (function() {
            Scratch view — that's a completely different toggle, owned by
            scratch-board.js, so it takes "V" over entirely while Scratch
            is active instead of falling through to marquee mode. */
-        if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive()) {
-          KanvazScratchBoard.toggleSelectTool();
+        if (vScratch) {
+          KanvazScratchBoard.setTool('select');
           return;
         }
         setMarqueeMode(!marqueeModeOn);
@@ -922,7 +922,7 @@ var KanvazCanvas = (function() {
        Same text-input guard as every other bare-key shortcut. */
     window.addEventListener('keydown', function(e) {
       if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
-      if (typeof KanvazScratchBoard === 'undefined' || !KanvazScratchBoard.isActive()) return;
+      if (typeof KanvazScratchBoard === 'undefined' || !KanvazScratchBoard.isToolArmed || !KanvazScratchBoard.isToolArmed()) return;
       var tAct = (typeof KanvazShortcuts !== 'undefined') ? KanvazShortcuts.getKeymap().resolve(e, { scratch: true }) : null;
       var tm = tAct && /^scratch\.tool([1-7])$/.exec(tAct);
       if (tm && KanvazScratchBoard.TOOLS[Number(tm[1]) - 1]) {

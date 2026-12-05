@@ -309,26 +309,10 @@ var KanvazApp = (function() {
     }
     on('btn-view-board', function() {
       if (typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive()) KanvazMapView.toggle();
-      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive()) KanvazScratchBoard.setActive(false);
       refreshEmptyState();
     });
     on('btn-view-map', function() {
-      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive()) KanvazScratchBoard.setActive(false);
       if (typeof KanvazMapView !== 'undefined' && !KanvazMapView.isActive()) KanvazMapView.toggle();
-      refreshEmptyState();
-    });
-    /* Scratch Board (9.5.0) — third view. Same #canvas-world/cards as
-       Board (no separate toggle() lifecycle like Map View needs), so
-       this only has to turn Map off and turn Scratch on.
-       Bug fix: this originally flipped Scratch with `!isActive()`, unlike
-       btn-view-board/btn-view-map which only ever turn their OWN view on
-       (clicking the already-active button is a no-op, standard segmented-
-       control behavior) — clicking Scratch a second time was kicking the
-       user back to Board, an inconsistent double-click trap its sibling
-       buttons don't have. Now it only ever turns Scratch on, matching them. */
-    on('btn-view-scratch', function() {
-      if (typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive()) KanvazMapView.toggle();
-      if (typeof KanvazScratchBoard !== 'undefined' && !KanvazScratchBoard.isActive()) KanvazScratchBoard.setActive(true);
       refreshEmptyState();
     });
     /* v7.x redesign — Settings moved into the left side panel; About/
@@ -1813,8 +1797,7 @@ var KanvazApp = (function() {
        their own affordances (Scratch's toolbar, Map's node layout) and
        don't need — or want — Board's file-drop hint bleeding through. */
     var otherViewActive =
-      (typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive && KanvazMapView.isActive()) ||
-      (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isActive && KanvazScratchBoard.isActive());
+      (typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive && KanvazMapView.isActive());
     if (isEmpty && !otherViewActive) {
       el.classList.remove('hidden');
     } else {

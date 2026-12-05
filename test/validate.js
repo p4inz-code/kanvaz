@@ -427,6 +427,26 @@ section('5n3d. Trackpad scroll gesture and PDF export');
   } catch (e) { bad(name + ' crashed'); console.log(e.stdout || e.message); }
 });
 
+/* 5n3f. Drawing is a tool on the board (the island), not a view */
+section('5n3f. Island and drawing tools');
+(function() {
+  var html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
+  var island = fs.readFileSync(path.join(SRC, 'island.js'), 'utf8');
+  var scratch = fs.readFileSync(path.join(SRC, 'scratch-board.js'), 'utf8');
+  if (html.indexOf('id="island"') !== -1 && html.indexOf('id="btn-island-tray"') !== -1 && html.indexOf('<script src="island.js"></script>') !== -1) ok('the island, its tray button and its script are in index.html');
+  else bad('the island markup or script is missing from index.html');
+  if (html.indexOf('btn-view-scratch') === -1) ok('there is no Scratch view button any more');
+  else bad('the Scratch view button is back');
+  var tools = ['pen', 'highlighter', 'line', 'arrow', 'rect', 'ellipse', 'eraser', 'select'];
+  var missing = tools.filter(function(t) { return html.indexOf('data-tool="' + t + '"') === -1; });
+  if (!missing.length) ok('every draw tool is in the tray');
+  else bad('tools missing from the tray: ' + missing.join(', '));
+  if (/KanvazShortcuts\.labelFor/.test(island)) ok('island tooltips read the live key bindings');
+  else bad('island tooltips no longer read the keymap');
+  if (/function setActive\(on\)/.test(scratch) && !/btn-view-scratch/.test(scratch)) ok('the drawing layer no longer drives a view button');
+  else bad('scratch-board.js still drives a Scratch view button');
+})();
+
 /* 5n3e. Every Settings row is findable by search */
 section('5n3e. Settings search covers every row');
 (function() {
@@ -783,13 +803,17 @@ section('9h. Scratch Board grid state');
   var scratchSrc = fs.readFileSync(path.join(SRC, 'scratch-board.js'), 'utf8');
   var uiSrc = fs.readFileSync(path.join(SRC, 'ui.js'), 'utf8');
   var helper = /function gridLinesEnabled\(\)[\s\S]*?dotGridVisible !== false/.test(scratchSrc);
-  var deactivate = /if \(grid\) grid\.style\.display = gridLinesEnabled\(\) \? '' : 'none';/.test(scratchSrc);
+  /* Drawing is a tool on the board now, so the drawing layer must never touch the board's grid. */
+  var saStart = scratchSrc.indexOf('function setActive(on) {');
+  var saEnd = scratchSrc.indexOf('updateToggleBtn') === -1 ? -1 : scratchSrc.indexOf('function isActive()', saStart);
+  var setActiveSrc = (saStart === -1 || saEnd === -1) ? '' : scratchSrc.slice(saStart, saEnd);
+  var deactivate = setActiveSrc.length > 0 && setActiveSrc.indexOf('canvas-grid') === -1 && setActiveSrc.indexOf('bgCanvas') === -1;
   var background = /if \(!gridLinesEnabled\(\)\) return;/.test(scratchSrc);
   var settingsRedraw = /KanvazScratchBoard\.redraw\(\)/.test(uiSrc);
   if (helper) ok('Scratch Board reads dotGridVisible through gridLinesEnabled()');
   else bad('Scratch Board no longer reads dotGridVisible — issue #32 can return');
-  if (deactivate) ok('leaving Scratch restores the grid only when Grid lines is on');
-  else bad('leaving Scratch restores the grid unconditionally — issue #32 is back');
+  if (deactivate) ok('the drawing layer never touches the board grid, so Grid lines alone decides it');
+  else bad('the drawing layer touches the board grid again, issue #32 can return');
   if (background) ok('Scratch background stops drawing lines when Grid lines is off');
   else bad('Scratch background ignores Grid lines again');
   if (settingsRedraw) ok('changing Grid lines redraws Scratch immediately');

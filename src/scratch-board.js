@@ -142,6 +142,8 @@ var KanvazScratchBoard = (function() {
     }
 
     resizeCanvases();
+    /* Board View is the default view, so the drawing layer starts on the board. */
+    setActive(true);
   }
 
   function resizeCanvases() {
@@ -166,7 +168,6 @@ var KanvazScratchBoard = (function() {
   function redraw() {
     if (!active) return;
     resizeCanvases();
-    drawBackground();
     drawStrokes();
   }
 
@@ -189,39 +190,24 @@ var KanvazScratchBoard = (function() {
 
   /* ── Show / hide ── */
 
+  /* "Active" now means the drawing layer is on the board: true in Board View, false in Map View.
+     Drawing is a tool inside Board View (the island), so this no longer hides the grid, shows a
+     separate background or opens a separate toolbar. The pen and friends only catch the pointer
+     while one of them is armed (see setTool). */
   function setActive(on) {
     if (active === on) return;
     active = on;
 
-    var grid = document.getElementById('canvas-grid');
-
     if (active) {
-      if (grid) grid.style.display = 'none';
-      /* Bug fix (found live): setting style.display = '' only REMOVES an
-         inline override, it doesn't force a value — main.css gives both
-         these canvases a base `display: none` rule (deliberately, so
-         they're hidden before this module ever runs), so clearing back
-         to '' just fell through to that stylesheet rule again and left
-         them invisible AND non-hit-testable despite `active` being true.
-         canvas-grid (below, in the deactivate branch) doesn't have this
-         problem — it has no competing stylesheet display rule, so '' does
-         correctly fall back to its natural default there. */
-      bgCanvas.style.display = 'block';
       strokeCanvas.style.display = 'block';
-      if (toolbarEl) toolbarEl.classList.add('visible');
       resizeCanvases();
+      setTool(currentTool);   /* restores whether the layer catches the pointer */
       redraw();
     } else {
-      if (grid) grid.style.display = gridLinesEnabled() ? '' : 'none';
-      bgCanvas.style.display = 'none';
       strokeCanvas.style.display = 'none';
       strokeCanvas.style.pointerEvents = 'none';
-      if (toolbarEl) toolbarEl.classList.remove('visible');
       if (eraserCursorEl) eraserCursorEl.hidden = true;
-      if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) KanvazCanvas.drawGrid();
     }
-
-    updateToggleBtn();
     syncProperties();
   }
 
@@ -239,18 +225,9 @@ var KanvazScratchBoard = (function() {
      this, in app.js's btn-view-map handler, when the switch is actually
      Scratch -> Map) — so restoring btnBoard's active class unconditionally
      on deactivate is correct for both real target views, not just Board. */
-  function updateToggleBtn() {
-    var btnBoard   = document.getElementById('btn-view-board');
-    var btnScratch = document.getElementById('btn-view-scratch');
-    if (btnBoard) {
-      if (active) btnBoard.classList.remove('view-toggle-active');
-      else btnBoard.classList.add('view-toggle-active');
-    }
-    if (btnScratch) {
-      if (active) btnScratch.classList.add('view-toggle-active');
-      else btnScratch.classList.remove('view-toggle-active');
-    }
-  }
+  /* The Board and Map buttons are kept in step by Map View itself. Nothing to do here since
+     Scratch stopped being a view. Kept so older callers do not break. */
+  function updateToggleBtn() {}
 
   /* ── Background rendering ──
      Deliberately a single-tier grid/ruled-line renderer, simpler than

@@ -100,10 +100,10 @@ Every key on this page can be rebound in Settings, Keyboard shortcuts. See [Sett
   real Ctrl/Shift key state, never the letter's case.
 - Map View has its own key handling while active; most Board-only
   shortcuts (zoom, per-card operations) are inactive there.
-- Scratch Board owns the number keys 1-7 for its own tools while
-  active, taking priority over the view-bookmark shortcuts above.
+- While a draw tool is armed, the number keys 1-7 pick the drawing tools instead
+  of recalling view bookmarks.
 
 ## Related
 
-- [Board View](board-view.html), [Map View](map-view.html), [Scratch Board](scratch-board.html)
+- [Board View](board-view.html), [Map View](map-view.html), [Drawing on the board](scratch-board.html)
 - [Side Panel](side-panel.html): what `S`, `Shift+L`, `Insert` open
