@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Kanvaz radial menu chart</title>
+<style>
+/* One picture of all eight radial menu designs, for the beta lab. Sample actions. Drawn by us, Lucide icons. */
+:root{--bg:#0e0e10;--s1:#1a1a22;--s2:#22222c;--s3:#2a2a35;--line:#2e2e3a;--line2:#3a3a48;--ink:#dcdce8;--ink2:#a0a0b8;--ink3:#8a8aac;--acc:#9d7fff;--inv:#0e0e10;--font:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}html,body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--font)}
+body{width:1800px;padding:40px 44px 36px;background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);background-size:24px 24px}
+h1{font-size:30px;font-weight:600;letter-spacing:-.01em}.sub{color:var(--ink2);font-size:16px;margin:6px 0 26px;max-width:1100px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.c{background:var(--s1);border:1px solid var(--line2);border-radius:0 10px 10px 10px;padding:16px 16px 14px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.c .no{position:absolute;left:-1px;top:-1px;width:34px;height:34px;display:grid;place-items:center;background:var(--acc);color:var(--inv);font:700 16px var(--mono)}
+.c h2{font-size:18px;font-weight:600;margin:0 0 2px 40px}.c .ref{color:var(--ink3);font-size:12px;margin:0 0 6px 40px;min-height:18px}
+.c svg.m{display:block;margin:0 auto;width:360px;height:330px}
+.c p{color:var(--ink2);font-size:13px;min-height:38px;margin-top:6px}
+.sec{fill:var(--s2);stroke:var(--line2)}.sec.hv{fill:var(--acc);stroke:var(--acc)}.tile{fill:var(--s2);stroke:var(--line2)}.tile.hv{fill:var(--acc);stroke:var(--acc)}
+text{fill:var(--ink2);font:12px var(--font)}text.hv{fill:var(--ink);font-weight:600}.ic{color:var(--ink)}.ic.hv{color:var(--inv)}
+.foot{margin-top:24px;display:flex;justify-content:space-between;align-items:flex-end;gap:30px;color:var(--ink2);font-size:15px}
+.foot b{color:var(--ink)}.foot small{display:block;color:var(--ink3);font-size:12px;margin-top:4px}
+</style></head><body>
+<h1>Kanvaz right-click menu: which one looks good?</h1>
+<div class="sub">Eight ways to draw a circular right-click menu, with quick slots you can change and the normal list menu one Shift away. Highlighted slot is the one the mouse is on. All actions are samples.</div>
+<div class="grid" id="g"></div>
+<div class="foot"><div><b>We will ship four of these.</b> Tell us your top three by number, and what you would change.<small>Every design lets you choose the eight actions, the size, and whether a flick picks. Shift plus right-click opens the plain list menu.</small></div><div style="text-align:right;color:var(--ink3);font-size:12px">Kanvaz beta lab. Sample drawing, not in the app yet.</div></div>
+<script src="icons.js"></script>
+<script>
+var A=[["Duplicate","copy"],["Delete","trash-2"],["Group","layout-grid"],["Pin","pin"],["Crop","crop"],["Annotate","pencil"],["Properties","sliders-horizontal"],["Frame","frame"]];
+var V=[["Blender pie","Blender: Pie Menus","Full wedges with an icon and a label. A short flick picks."],["Maya marking menu","Autodesk Maya: Marking Menus","Eight compass zones, words only. A trail line follows the mouse."],["Two rings","Fusion 360, Houdini","Eight actions inside, a second ring with the choices for the one you hover."],["Square dial","Krita, Unreal radial menus","Eight square tiles with one sharp corner each. The name shows on hover."],["Half fan","Windows Ink, Xbox","A fan of tiles that opens away from the nearest screen edge."],["Tick dial","Kanvaz tick-scale look","A thin ruler ring with a tick every five degrees, icons on the ring."],["Pie plus list","Blender pie plus sidebar","Four big actions, and the normal list menu beside it for the rest."],["Card centre","Figma, Procreate","The middle shows the selected card. Tabs swap the set of eight."]];
+function P(r,a){var t=a*Math.PI/180;return [r*Math.cos(t),r*Math.sin(t)]}
+function arc(r0,r1,a0,a1){var p=[P(r1,a0),P(r1,a1),P(r0,a1),P(r0,a0)];var l=a1-a0>180?1:0;return "M"+p[0]+" A"+r1+" "+r1+" 0 "+l+" 1 "+p[1]+" L"+p[2]+" A"+r0+" "+r0+" 0 "+l+" 0 "+p[3]+" Z"}
+function icon(x,y,n,s,c){return '<g class="ic '+(c||"")+'" transform="translate('+(x-s/2)+','+(y-s/2)+')">'+ic(n,s).replace("<svg",'<svg x="0" y="0"')+'</g>'}
+var SEL=1;
+function draw(v){var g='<g transform="translate('+(v===6?112:180)+','+(v===4?110:170)+') scale('+(v===6?.78:1)+')">',i,a,p,on;
+ var n=v===6?4:8,idx=v===6?[0,1,4,6]:[0,1,2,3,4,5,6,7];
+ for(i=0;i<n;i++){on=i===SEL;a=-90+i*(360/n);var it=A[idx[i]];
+  if(v===0){p=P(82,a);g+='<path class="sec'+(on?" hv":"")+'" d="'+arc(34,118,a-21.5,a+21.5)+'"/>'+icon(p[0],p[1]-8,it[1],22,on?"hv":"")+'<text class="'+(on?"hv":"")+'" x="'+p[0]+'" y="'+(p[1]+16)+'" text-anchor="middle">'+it[0]+'</text>'}
+  else if(v===1){p=P(100,a);var e=P(40,a),f=P(74,a);g+='<line x1="'+e[0]+'" y1="'+e[1]+'" x2="'+f[0]+'" y2="'+f[1]+'" stroke="var(--line2)"/><text class="'+(on?"hv":"")+'" x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" style="font-size:14px">'+it[0]+'</text>'}
+  else if(v===2){p=P(62,a);g+='<path class="sec'+(on?" hv":"")+'" d="'+arc(26,92,a-21.5,a+21.5)+'"/>'+icon(p[0],p[1],it[1],20,on?"hv":"")}
+  else if(v===3){p=P(110,a);g+='<rect class="tile'+(on?" hv":"")+'" x="'+(p[0]-22)+'" y="'+(p[1]-22)+'" width="44" height="44"/>'+icon(p[0],p[1],it[1],20,on?"hv":"")}
+  else if(v===4){a=20+i*20;p=P(134,a);g+='<rect class="tile'+(on?" hv":"")+'" x="'+(p[0]-22)+'" y="'+(p[1]-22+0)+'" width="44" height="44"/>'+icon(p[0],p[1],it[1],20,on?"hv":"")}
+  else if(v===5){p=P(126,a);g+=icon(p[0],p[1],it[1],20,"")}
+  else if(v===6){p=P(68,a);g+='<path class="sec'+(on?" hv":"")+'" d="'+arc(30,100,a-44,a+44)+'"/>'+icon(p[0],p[1]-8,it[1],24,on?"hv":"")+'<text class="'+(on?"hv":"")+'" x="'+p[0]+'" y="'+(p[1]+18)+'" text-anchor="middle">'+it[0]+'</text>'}
+  else if(v===7){p=P(90,a);g+='<path class="sec'+(on?" hv":"")+'" d="'+arc(52,122,a-21.5,a+21.5)+'"/>'+icon(p[0],p[1],it[1],20,on?"hv":"")}}
+ if(v===1){var l=P(60,-45);g+='<line x1="0" y1="0" x2="'+l[0]+'" y2="'+l[1]+'" stroke="var(--acc)" stroke-width="2"/>'}
+ if(v===2){[ -64,-90,-116].forEach(function(b,j){p=P(126,b+26-26);var mid=-45-26+j*26;var q=P(126,mid);g+='<path class="sec'+(j===1?" hv":"")+'" d="'+arc(96,158,mid-13,mid+13)+'"/><text class="'+(j===1?"hv":"")+'" x="'+q[0]+'" y="'+(q[1]+4)+'" text-anchor="middle" style="font-size:11px">'+["In place","Linked","To board"][j]+'</text>'})}
+ if(v===5){g+='<circle r="96" fill="none" stroke="var(--line2)"/>';for(var k=0;k<72;k++){var an=k*5,mj=k%9===0,p0=P(96,an),p1=P(96+(mj?12:6),an);g+='<line x1="'+p0[0]+'" y1="'+p0[1]+'" x2="'+p1[0]+'" y2="'+p1[1]+'" stroke="'+(mj?"var(--ink2)":"var(--line2)")+'"/>'}var c=P(126,-45);g+='<rect x="'+(c[0]-23)+'" y="'+(c[1]-23)+'" width="46" height="46" fill="none" stroke="var(--acc)" stroke-width="2"/><text class="hv" y="30" text-anchor="middle" style="font-size:13px">Delete</text>'}
+ if(v===3||v===4){var cp=v===3?P(110,-45):P(112,90+20);g+='<text class="hv" x="0" y="'+(v===3?30:-24)+'" text-anchor="middle" style="font-size:13px">Delete</text>'}
+ if(v===6){g+='<g transform="translate(118,-86)"><rect x="0" y="0" width="150" height="176" fill="var(--s3)" stroke="var(--line2)"/>';["Open","Rename","Bring to front","Send to back","Show in folder","Copy as picture"].forEach(function(t,j){g+=(j===2?'<rect x="4" y="'+(6+j*27)+'" width="142" height="24" fill="var(--acc)"/>':'')+'<text class="'+(j===2?"hv":"")+'" style="'+(j===2?"fill:var(--inv)":"")+'" x="14" y="'+(23+j*27)+'">'+t+'</text>'});g+='</g>'}
+ if(v===7){g+='<rect x="-36" y="-26" width="72" height="52" fill="var(--s1)" stroke="var(--line2)"/><text y="-2" text-anchor="middle" style="font-size:12px">Note</text><text y="14" text-anchor="middle" style="font-size:11px;fill:var(--ink3)">0 chars</text><g transform="translate(-90,132)"><rect width="180" height="26" fill="var(--s3)" stroke="var(--line2)"/><rect x="2" y="2" width="58" height="22" fill="rgba(157,127,255,.25)"/><text x="30" y="17" text-anchor="middle" class="hv">Actions</text><text x="90" y="17" text-anchor="middle">Arrange</text><text x="150" y="17" text-anchor="middle">Style</text></g>'}
+ g+='<circle r="4" fill="var(--acc)"/></g>';return g}
+document.getElementById("g").innerHTML=V.map(function(v,i){return '<div class="c"><div class="no">'+(i+1)+'</div><h2>'+v[0]+'</h2><div class="ref">'+v[1]+'</div><svg class="m" viewBox="0 0 360 330">'+draw(i)+'</svg><p>'+v[2]+'</p></div>'}).join("");
+</script></body></html>
