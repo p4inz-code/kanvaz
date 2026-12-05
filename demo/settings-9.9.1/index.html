@@ -23,8 +23,8 @@ button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .island{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:2px;background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);padding:3px;box-shadow:var(--lift)}
 .island i{width:32px;height:32px;display:grid;place-items:center;color:var(--ink2)}
 .status{background:var(--chrome);border-top:1px solid var(--line);color:var(--ink3);font:11px var(--mono);display:flex;align-items:center;padding:0 12px}
-.scrim{position:absolute;inset:0;background:rgba(5,6,9,.5)}
-.win{position:absolute;inset:18px;background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--lift);display:grid;grid-template-columns:230px 1fr 330px;overflow:hidden}
+.scrim{position:absolute;inset:0;background:rgba(5,6,9,.32)}
+.win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(880px,calc(100% - 60px));height:min(560px,calc(100% - 60px));background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--lift);display:grid;grid-template-columns:176px 1fr 230px;overflow:hidden}
 .cats{border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
 .cats h2{font-size:16px;padding:2px 8px 12px}
 .cat{display:flex;gap:10px;align-items:center;padding:8px;border-radius:5px;color:var(--ink2);text-align:left;position:relative}
@@ -36,11 +36,11 @@ button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sb{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);color:var(--ink3)}
 .sb input{flex:1;outline:0;cursor:text;color:var(--ink)}.sb kbd{font:11px var(--mono);border:1px solid var(--line2);padding:1px 6px}
 .x{margin-left:6px;width:28px;height:28px;display:grid;place-items:center;color:var(--ink2);border-radius:5px}.x:hover{background:var(--s3)}
-.list{flex:1;overflow:auto;padding:0 22px 24px}
-.sum{display:flex;gap:28px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--ink2);font-size:12px}.sum b{display:block;font:600 22px var(--font);color:var(--ink)}
+.list{flex:1;overflow:auto;padding:0 18px 18px}
+.sum{display:flex;gap:22px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink2);font-size:12px}.sum b{display:block;font:600 22px var(--font);color:var(--ink)}
 .grp{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:14px 0 6px;font-weight:600;color:var(--ink2)}
 .grp:hover{color:var(--ink)}.grp::after{content:"";flex:1;border-top:1px solid var(--line)}.grp.shut .lu{transform:rotate(-90deg)}.grp small{font:11px var(--mono);font-weight:400;color:var(--ink3)}
-.rw{display:flex;align-items:center;gap:18px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rw{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
 .rw .t{flex:1;min-width:0}.rw .t b{font-weight:500;display:block}.rw .t small{color:var(--ink3);font-size:12px}.rw.hit b{background:rgba(224,168,46,.3)}
 .rw .c{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .rw.chg .t b::after{content:" changed";font:10px var(--mono);color:var(--acc);margin-left:8px}
@@ -50,13 +50,13 @@ button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .note{color:var(--ink3);font-size:12px}
 .btn{height:30px;padding:0 14px;background:var(--s3);border:1px solid var(--line2);border-radius:6px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(0,0,0,.3)}.btn:hover{border-color:var(--ink3)}
 .btn.p{background:var(--acc);color:var(--inv);border-color:transparent;font-weight:600}
-.dd{position:relative}.dd>button{min-width:150px;height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;background:var(--s2);border:1px solid var(--line2);border-radius:6px}
+.dd{position:relative}.dd>button{min-width:132px;height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;background:var(--s2);border:1px solid var(--line2);border-radius:6px}
 .dd.open>button{border-color:var(--acc)}
 .dd .l{position:absolute;right:0;top:34px;min-width:100%;background:var(--s3);border:1px solid var(--line2);border-radius:var(--r);padding:4px;z-index:9;box-shadow:var(--lift);display:none}.dd.open .l{display:block}
 .dd .l button{display:flex;width:100%;gap:18px;justify-content:space-between;padding:6px 10px;border-radius:4px;color:var(--ink2);white-space:nowrap}.dd .l button:hover{background:var(--acc);color:var(--inv)}
 .sw{width:36px;height:18px;border:1px solid var(--line2);background:var(--s2);position:relative;border-radius:0 4px 4px 4px}.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;background:var(--ink3);transition:transform .12s steps(3,end)}
 .sw.on{background:var(--accbg);border-color:var(--acc)}.sw.on::after{transform:translateX(18px);background:var(--acc)}
-.sl{width:150px;height:26px;position:relative;cursor:pointer}.sl .tk{position:absolute;left:0;right:0;top:4px;display:flex;justify-content:space-between;height:14px;align-items:flex-end}
+.sl{width:110px;height:26px;position:relative;cursor:pointer}.sl .tk{position:absolute;left:0;right:0;top:4px;display:flex;justify-content:space-between;height:14px;align-items:flex-end}
 .sl .tk i{width:2px;height:6px;background:var(--line2)}.sl .tk i.mj{height:10px}.sl .tk i.on{background:var(--ink2)}.sl .tk i.ld{background:var(--acc);height:14px}
 .val{font:12px var(--mono);width:34px;text-align:right}
 .swg{display:flex;gap:4px}.swg button{width:22px;height:22px;border:1px solid var(--line2)}.swg button.on{outline:2px solid var(--acc);outline-offset:1px}
