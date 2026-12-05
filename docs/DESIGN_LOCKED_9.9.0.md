@@ -11,3 +11,11 @@ Change made at lock time: the update progress is one thin line that follows each
 speed in MB/s beside the size and time left. It replaces the tile board drawn in the first v2 pass.
 
 Anything that changes after this goes through the owner again.
+
+## Locked again, 2026-12-05 (owner: "I already approved all of these designs")
+
+All ten tabs of the lock board are approved and locked, including tab 9, the full-window Settings
+redesign (category rail, summary, foldable groups, search with highlight, live preview). Nothing on the
+board is asked for approval again. Only a change request from the owner reopens a design.
+
+Build order for the Settings window and the rest is in `docs/RELEASE_9.9.1_PLAN.md`.
