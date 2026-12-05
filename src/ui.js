@@ -195,6 +195,8 @@ var KanvazUI_Extended = (function() {
     smartSearchEnabled: false,
     /* 'auto': a trackpad two-finger scroll pans and a pinch or mouse wheel zooms. 'zoom': every scroll zooms (the old behaviour). */
     scrollGesture:    'auto',
+    /* Issue 43: how fast Ctrl+middle-drag zooms, as a multiple of one wheel notch per 100 px. */
+    dragZoomSpeed:    '1',
     doubleClickCreatesNote: false,
     leftDragPan:      true,
     /* Issue 27 — for drawing tablets, whose pen button sends
@@ -699,7 +701,7 @@ var KanvazUI_Extended = (function() {
      auto-expanded on jump — see jumpToSettingRow(). */
   var SETTINGS_SEARCH_INDEX = [
     'Theme', 'Show minimap', 'Grid lines', 'Grid style', 'Card shadows', 'Animations',
-    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture',
+    'Corner shape', 'Image card border', 'Keyboard shortcuts', 'Rebind keys', 'Scroll gesture', 'Drag-zoom speed (Ctrl+middle-drag)',
     'Hide title & border on image cards', 'Default preview quality (3D, PDF, Adobe files)', 'Ctrl+left-drag zooms (tablets without a wheel)',
     'Show Home Screen on startup', 'Confirm before delete',
     'Left-drag empty canvas to pan', 'Auto-hide toolbar (hover top edge to reveal)',
@@ -960,6 +962,12 @@ var KanvazUI_Extended = (function() {
       { key: 'scrollGesture', label: 'Scroll gesture', type: 'select', options: [
         ['auto', 'Trackpad pans, wheel zooms'],
         ['zoom', 'Always zoom']
+      ] },
+      { key: 'dragZoomSpeed', label: 'Drag-zoom speed (Ctrl+middle-drag)', type: 'select', options: [
+        ['1', 'Normal'],
+        ['2', 'Fast'],
+        ['3', 'Faster'],
+        ['5', 'Fastest']
       ] },
       { key: 'doubleClickCreatesNote', label: 'Double-click canvas creates note', type: 'toggle' },
       { key: 'gridSnapEnabled', label: 'Snap to grid (move & resize)', type: 'toggle' },

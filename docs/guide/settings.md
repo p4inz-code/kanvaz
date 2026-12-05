@@ -36,6 +36,7 @@ Command Palette → "Open Settings". Settings are per-[profile](profiles.html), 
 | Ctrl+left-drag zooms | For tablets and pens with no scroll wheel |
 | Auto-hide toolbar | Hover the top edge to reveal it, otherwise it stays hidden |
 | Scroll gesture | "Trackpad pans, wheel zooms" (the default) or "Always zoom". With the default, a two-finger scroll on a trackpad pans, a pinch zooms, and a mouse wheel zooms |
+| Drag-zoom speed | How fast Ctrl+middle-drag (or Ctrl+left-drag) zooms: Normal, Fast, Faster or Fastest |
 | Double-click canvas creates note | A quick way to drop a note card |
 | Snap to grid | Cards snap to the grid when you move or resize them |
 | Snap increment | Minor (24 px) or Major (120 px) |

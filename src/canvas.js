@@ -646,7 +646,12 @@ var KanvazCanvas = (function() {
   function updateZoomDrag(clientY) {
     /* 100px of travel equals one wheel notch (deltaY 100), so a tablet
        drag and a mouse wheel change the zoom at the same rate. */
-    var exponent = (zoomDragStartY - clientY) / 100;
+    var speed = 1;
+    if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) {
+      var zs = KanvazUI_Extended.getSettings();
+      if (zs && zs.dragZoomSpeed) speed = Number(zs.dragZoomSpeed) || 1;   /* issue 43: 1, 2, 3 or 5 times faster */
+    }
+    var exponent = (zoomDragStartY - clientY) / 100 * speed;
     setZoom(zoomDragStartScale * Math.pow(ZOOM_FACTOR, exponent), zoomDragPivotX, zoomDragPivotY);
   }
 
