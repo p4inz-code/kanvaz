@@ -1,0 +1,95 @@
+/* motion.css — one set of motion rules for the whole app.
+
+   Every slide, fade and grow uses these tokens, so the app moves in one voice and one switch turns
+   it all off. Only transform and opacity animate, so nothing here causes layout work on a big board.
+   Settings, Animations off, or Windows "Reduce motion", sets every duration to 0. An action never
+   waits for an animation: the click acts at once and the motion plays around it. */
+
+:root {
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 320ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms; }
+  * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+/* The island arrives with the app and its buttons answer the pointer. */
+@keyframes kz-island-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.island { animation: kz-island-in var(--motion-slow) var(--motion-ease) both; }
+.island .toolbar-btn,
+.island .scratch-tool-btn,
+.island .view-toggle-btn,
+#titlebar .toolbar-btn {
+  transition: background var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease),
+              transform var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
+}
+.island .scratch-tool-btn:active,
+.island .toolbar-btn:active { transform: scale(0.92); }
+
+/* The tool tray slides out and each tool follows a beat behind the one before it. */
+.island-tray { transition: max-width var(--motion-slow) var(--motion-ease), opacity var(--motion-base) var(--motion-ease); }
+.island-chev svg { transition: transform var(--motion-base) var(--motion-ease); }
+.island .island-tray > * {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity var(--motion-base) var(--motion-ease), transform var(--motion-base) var(--motion-ease);
+}
+.island.open .island-tray > * { opacity: 1; transform: none; }
+.island.open .island-tray > *:nth-child(1)  { transition-delay: 20ms; }
+.island.open .island-tray > *:nth-child(2)  { transition-delay: 40ms; }
+.island.open .island-tray > *:nth-child(3)  { transition-delay: 60ms; }
+.island.open .island-tray > *:nth-child(4)  { transition-delay: 80ms; }
+.island.open .island-tray > *:nth-child(5)  { transition-delay: 100ms; }
+.island.open .island-tray > *:nth-child(6)  { transition-delay: 120ms; }
+.island.open .island-tray > *:nth-child(7)  { transition-delay: 140ms; }
+.island.open .island-tray > *:nth-child(n+8) { transition-delay: 160ms; }
+
+/* The search bar drops from the island and the results follow. */
+@keyframes kz-search-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+#search-bar { animation: kz-search-in var(--motion-base) var(--motion-ease) both !important; }
+
+/* Overlays and dialogs fade, and the Doctor window and menus rise a little. */
+@keyframes kz-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kz-rise-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+#doctor-overlay { animation: kz-fade-in var(--motion-base) var(--motion-ease) both; }
+#doctor-overlay > div { animation: kz-rise-in var(--motion-slow) var(--motion-ease) both; }
+
+/* Tab hides every panel so the canvas has the whole window. The title bar keeps the window buttons. */
+#side-panel,
+#titlebar-actions,
+#titlebar-left,
+.island {
+  transition: opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
+}
+.focus-canvas #side-panel { display: none; }
+.focus-canvas #titlebar-actions,
+.focus-canvas #titlebar-left { opacity: 0; pointer-events: none; }
+.focus-canvas .island { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(-12px); animation: none; }
+
+/* Selection handles keep their size on screen whatever the zoom. canvas.js sets --inv-zoom on the board. */
+.resize-handle { --inv-zoom: 1; }
+#canvas-world .resize-handle { transform: scale(calc(var(--handle-scale, 1) * var(--inv-zoom, 1))); }
+#canvas-world .resize-handle[data-handle="tc"],
+#canvas-world .resize-handle[data-handle="bc"] { transform: translateX(-50%) scale(calc(var(--handle-scale, 1) * var(--inv-zoom, 1))); }
+#canvas-world .resize-handle[data-handle="ml"],
+#canvas-world .resize-handle[data-handle="mr"] { transform: translateY(-50%) scale(calc(var(--handle-scale, 1) * var(--inv-zoom, 1))); }
+
+/* The canvas is a rounded surface with a thin margin around it, so the board reads as the thing in the
+   middle of the window. */
+#canvas-container {
+  margin: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+}
+.focus-canvas #canvas-container { margin: 0; border-radius: 0; border-color: transparent; transition: margin var(--motion-slow) var(--motion-ease), border-radius var(--motion-slow) var(--motion-ease); }

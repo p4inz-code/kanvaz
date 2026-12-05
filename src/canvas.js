@@ -150,6 +150,7 @@ var KanvazCanvas = (function() {
   function applyTransform() {
     clampTranslate();
     world.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
+    world.style.setProperty('--inv-zoom', String(1 / (scale || 1)));   /* handles stay one size on screen */
     /* Keep the board on its own layer while the view moves (smooth), then drop it a moment after the last change
        so the browser re-rasterizes at the real zoom. A layer promoted with will-change keeps the pixels it was
        first drawn with, which is why images and note text stayed soft after zooming in until the pointer touched them. */

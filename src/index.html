@@ -52,6 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kanvaz</title>
   <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="motion.css">
 </head>
 <body>
 
@@ -69,7 +70,38 @@
       <span class="logo-text">Kanvaz</span>
     </div>
 
+
+    <!-- Undo and redo sit beside the board name. File actions are on the right with Settings and Help. -->
+    <div id="titlebar-left">
+      <button class="toolbar-btn" id="btn-undo" data-tooltip="Undo (Ctrl+Z)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+    </button>
+      <button class="toolbar-btn" id="btn-redo" data-tooltip="Redo (Ctrl+Y)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+    </button>
+    </div>
+
     <div id="titlebar-title">Untitled Board</div>
+
+    <!-- File actions and the app buttons, grouped on the right so the canvas gets the row that used to
+         be a second toolbar. -->
+    <div id="titlebar-actions">
+      <button class="toolbar-btn" id="btn-new" data-tooltip="New Board"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></button>
+      <button class="toolbar-btn" id="btn-open" data-tooltip="Open Board (Ctrl+O)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></button>
+      <button class="toolbar-btn" id="btn-import" data-tooltip="Import files (3D models, images, GIFs, video, audio). For a PureRef .pur board, right-click the canvas."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+      <button class="toolbar-btn" id="btn-save" data-tooltip="Save Board (Ctrl+S)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
+      <div class="titlebar-sep"></div>
+      <button class="toolbar-btn" id="btn-help" data-tooltip="Keyboard shortcuts (?)">?</button>
+      <button class="toolbar-btn" id="btn-account" data-tooltip="About, Shortcuts, Profile">K</button>
+    <div id="account-menu" class="account-menu" hidden>
+      <div class="account-menu-profile-label" id="account-menu-profile-label">Profile</div>
+      <button class="account-menu-item" id="account-menu-profiles">Manage Profiles&hellip;</button>
+      <div class="account-menu-sep"></div>
+      <button class="account-menu-item" id="account-menu-home">Home Screen</button>
+      <button class="account-menu-item" id="account-menu-about">About Kanvaz</button>
+      <button class="account-menu-item" id="account-menu-shortcuts">Shortcuts</button>
+    </div>
+    </div>
 
     <div id="titlebar-controls">
       <!-- Direct feedback: "remove save as in corner near minimize
@@ -112,58 +144,6 @@
     </div>
   </div>
 
-  <!-- Toolbar -->
-  <div id="toolbar">
-    <button class="toolbar-btn" id="btn-new" title="New Board">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-      New
-    </button>
-    <button class="toolbar-btn" id="btn-open" title="Open Board (Ctrl+O)">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-      Open
-    </button>
-    <button class="toolbar-btn" id="btn-import" title="Import files (3D models, images, GIFs, video, audio). For a PureRef .pur board, right-click the canvas.">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Import
-    </button>
-    <button class="toolbar-btn" id="btn-save" title="Save Board (Ctrl+S)">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-      Save
-    </button>
-
-    <div class="toolbar-sep"></div>
-
-    <button class="toolbar-btn" id="btn-undo" title="Undo (Ctrl+Z)">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-    </button>
-    <button class="toolbar-btn" id="btn-redo" title="Redo (Ctrl+Y)">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
-    </button>
-
-    <div class="toolbar-spacer"></div>
-
-    <!-- v7.x redesign added the menu (Profile/Manage Profiles/Home/
-         About/Shortcuts); v8.x gave the button itself the same real
-         colored-circle avatar treatment the Home Screen's own account
-         button already has (sidepanel.js's syncAccountButtonAvatar()
-         fills in the real initial/photo once profile data loads — the
-         plain "K" here is just the pre-JS fallback, same idea as any
-         other placeholder-until-hydrated content). -->
-    <button class="toolbar-btn" id="btn-help" title="Keyboard shortcuts (?)">?</button>
-    <button class="toolbar-btn" id="btn-account" title="About, Shortcuts, Profile">K</button>
-    <!-- Dropdown menu for the account/corner icon above — plain, small,
-         same dismiss-on-outside-click convention as every other popover
-         in this app (see app.js's showReferenceModePopover-era pattern,
-         now used here). Populated/shown by sidepanel.js. -->
-    <div id="account-menu" class="account-menu" hidden>
-      <div class="account-menu-profile-label" id="account-menu-profile-label">Profile</div>
-      <button class="account-menu-item" id="account-menu-profiles">Manage Profiles&hellip;</button>
-      <div class="account-menu-sep"></div>
-      <button class="account-menu-item" id="account-menu-home">Home Screen</button>
-      <button class="account-menu-item" id="account-menu-about">About Kanvaz</button>
-      <button class="account-menu-item" id="account-menu-shortcuts">Shortcuts</button>
-    </div>
-  </div>
 
 </div>
 

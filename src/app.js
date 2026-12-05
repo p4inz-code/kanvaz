@@ -637,12 +637,24 @@ var KanvazApp = (function() {
      as user want." */
   var searchBarPos = null;
 
+  /* The search bar opens directly under the island, so it never covers it. The island sits at the top of
+     the canvas; if it is missing for any reason the old fixed position is used. */
+  function searchBarTopDefault() {
+    var isl = document.getElementById('island');
+    if (isl) {
+      var r = isl.getBoundingClientRect();
+      if (r.height > 0) return Math.round(r.bottom + 8);
+    }
+    return 90;
+  }
+
   function positionSearchElements() {
+    var defTop = searchBarTopDefault();
     var left = searchBarPos ? searchBarPos.x + 'px' : '50%';
-    var top  = searchBarPos ? searchBarPos.y + 'px' : '90px';
+    var top  = searchBarPos ? searchBarPos.y + 'px' : defTop + 'px';
     var xform = searchBarPos ? 'none' : 'translateX(-50%)';
     if (searchBar) { searchBar.style.left = left; searchBar.style.top = top; searchBar.style.transform = xform; }
-    var secondTop = searchBarPos ? (searchBarPos.y + 42) + 'px' : '132px';
+    var secondTop = searchBarPos ? (searchBarPos.y + 42) + 'px' : (defTop + 42) + 'px';
     if (smartFolderRow) { smartFolderRow.style.left = left; smartFolderRow.style.top = secondTop; smartFolderRow.style.transform = xform; }
     if (commandResultsEl) { commandResultsEl.style.left = left; commandResultsEl.style.top = secondTop; commandResultsEl.style.transform = xform; }
   }
@@ -654,7 +666,7 @@ var KanvazApp = (function() {
     searchBar = document.createElement('div');
     searchBar.id = 'search-bar';
     searchBar.style.cssText = [
-      'position:fixed', 'top:90px', 'left:50%', 'transform:translateX(-50%)',
+      'position:fixed', 'top:' + searchBarTopDefault() + 'px', 'left:50%', 'transform:translateX(-50%)',
       'width:320px', 'display:flex', 'align-items:center', 'gap:8px',
       'padding:8px 14px',
       'background:var(--color-surface)', 'border:1px solid var(--color-border-2)',
@@ -852,7 +864,7 @@ var KanvazApp = (function() {
        previous session \u2014 or deleted just now \u2014 is always accurate. */
     smartFolderRow = document.createElement('div');
     smartFolderRow.id = 'smart-folder-row';
-    smartFolderRow.style.cssText = 'position:fixed;top:132px;left:50%;transform:translateX(-50%);width:320px;display:flex;flex-wrap:wrap;gap:6px;z-index:10000;';
+    smartFolderRow.style.cssText = 'position:fixed;top:' + (searchBarTopDefault() + 42) + 'px;left:50%;transform:translateX(-50%);width:320px;display:flex;flex-wrap:wrap;gap:6px;z-index:10000;';
     document.body.appendChild(smartFolderRow);
     renderSmartFolderChips();
 
@@ -865,7 +877,7 @@ var KanvazApp = (function() {
        one search habit that reaches everything, not two separate ones. */
     commandResultsEl = document.createElement('div');
     commandResultsEl.id = 'search-command-results';
-    commandResultsEl.style.cssText = 'position:fixed;top:132px;left:50%;transform:translateX(-50%);width:320px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:var(--radius-md);box-shadow:0 8px 32px var(--color-shadow);z-index:10000;padding:4px;display:none;';
+    commandResultsEl.style.cssText = 'position:fixed;top:' + (searchBarTopDefault() + 42) + 'px;left:50%;transform:translateX(-50%);width:320px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:var(--radius-md);box-shadow:0 8px 32px var(--color-shadow);z-index:10000;padding:4px;display:none;';
     document.body.appendChild(commandResultsEl);
 
     positionSearchElements();

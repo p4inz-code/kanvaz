@@ -467,6 +467,24 @@ section('5n3g. Kanvaz Doctor wiring');
   else bad('a Doctor entry point is missing: palette ' + entries[0] + ', settings ' + entries[1] + ', help menu ' + entries[2]);
 })();
 
+/* 5n3h. Title bar, motion system, focus mode */
+section('5n3h. Title bar, motion and focus mode');
+(function() {
+  var html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
+  var motion = fs.readFileSync(path.join(SRC, 'motion.css'), 'utf8');
+  var keymapSrc = fs.readFileSync(path.join(SRC, 'keymap.js'), 'utf8');
+  var inTitle = ['btn-new', 'btn-open', 'btn-import', 'btn-save', 'btn-undo', 'btn-redo', 'btn-help', 'btn-account'].every(function(id) {
+    var at = html.indexOf('id="' + id + '"');
+    return at > html.indexOf('<div id="titlebar">') && at < html.indexOf('<div id="top-chrome-end">') || (at > -1 && at < html.indexOf('id="main-area"'));
+  });
+  if (inTitle && html.indexOf('<div id="toolbar">') === -1) ok('File, undo, redo, Help and account buttons live in the single title bar, the second toolbar row is gone');
+  else bad('the title bar layout regressed: second toolbar row or a button is back in the wrong place');
+  if (html.indexOf('href="motion.css"') !== -1 && /--motion-base:\s*220ms/.test(motion) && /prefers-reduced-motion/.test(motion)) ok('motion.css is loaded, has the shared durations and respects Windows Reduce motion');
+  else bad('motion.css is missing its tokens, the link, or the Reduce motion rule');
+  if (/core\.focusCanvas/.test(keymapSrc) && /focus-canvas/.test(motion)) ok('Tab focus mode is a registry action with its styles');
+  else bad('the Tab focus action or its styles are missing');
+})();
+
 /* 5n3e. Every Settings row is findable by search */
 section('5n3e. Settings search covers every row');
 (function() {

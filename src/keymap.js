@@ -197,6 +197,7 @@ var KanvazKeymap = (function() {
   /* Box-select mode (Board View) and Map View keys. */
   add('core.marquee', 'Box-select mode', 'View', 'board', 'V');
   add('core.drawMode', 'Draw: arm the pen, or go back to Select', 'View', 'board', 'D');
+  add('core.focusCanvas', 'Hide or show every panel (focus the canvas)', 'View', 'global', 'Tab');
   add('core.tools', 'Show or hide the tool tray', 'View', 'global', 'T');
   add('map.escape',          'Close search, clear selection, cancel a wire', 'Map View', 'map', 'Escape');
   add('map.resetView',       'Reset view',                'Map View', 'map', '0');

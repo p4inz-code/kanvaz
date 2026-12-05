@@ -117,6 +117,11 @@ var KanvazShortcuts = (function() {
     'core.drawMode': function() {
       if (typeof KanvazScratchBoard !== 'undefined') KanvazScratchBoard.toggleSelectTool();
     },
+    'core.focusCanvas': function(e) {
+      e.preventDefault();
+      document.body.classList.toggle('focus-canvas');
+      if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) setTimeout(KanvazCanvas.drawGrid, 340);
+    },
     'core.tools': function() {
       if (typeof KanvazIsland !== 'undefined') KanvazIsland.toggleTray();
     },

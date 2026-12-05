@@ -4191,3 +4191,31 @@ body.mood-lock-active #mood-lock-pos:not(:empty) {
 .island.island-map #btn-island-crop {
   display: none;
 }
+
+/* The title bar now carries what the second toolbar row used to: undo and redo beside the board name,
+   and the file actions, Help and the account button on the right. */
+#titlebar-left,
+#titlebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+
+#titlebar-actions { padding-right: 6px; }
+
+#titlebar .toolbar-btn {
+  padding: 5px 7px;
+  height: 28px;
+  min-width: 28px;
+  justify-content: center;
+}
+
+.titlebar-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--color-border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
