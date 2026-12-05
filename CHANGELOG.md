@@ -4,6 +4,8 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.0] — 2026-12-05 — The island toolbar, drawing on the board, the Doctor and a slimmer layout
+
 ### Thanks
 - Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the Kanvaz beta lab. They tested the early builds, reported what broke and answered every follow-up question, and several fixes in this release exist because of them.
 
@@ -32,6 +34,11 @@ All notable changes to Kanvaz are documented here.
 
 ### Docs
 - **The 9.9.0 so-far log is written down.** `docs/SESSION_HANDOFF_2026-12-03.md` records what the 2026-12-03 pass built, what was checked and what was not, the macOS build refusal, two settings bugs left alone on purpose, and the order the rest of 9.9.0 has to follow. `docs/AGENT_GUIDE.md` points at it first and now asks the next agent to read every plan and report before changing code.
+
+### Not in this release
+- Selecting and moving drawn strokes, rotating things, more shapes, and rich text (issues 38, 39, 41 and 42) come later, in that order.
+- The industry-standard default key set, with a "Kanvaz classic" preset to keep today's keys, is planned for 9.9.1. Every key can already be changed.
+- The full Home Screen redesign, per-card title bar and corner overrides, adjust picture inside the frame, and theme packs are planned after 9.9.1.
 
 ## [9.8.10] — 2026-12-04 — The setup window shows only real values
 

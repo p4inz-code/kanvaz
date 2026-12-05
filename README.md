@@ -112,9 +112,9 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 14 starter tem
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
-## What's new in 9.8.10
+## What's new in 9.9.0
 
-The Windows setup window now shows only real values. In 9.8.9 it carried some sample content from its design preview, such as a wrong version, a made-up install size and a Doctor screen with sample results. Those are gone, and a check now keeps them out. Everything from 9.8.9 is still here: crop, rebuilt setup window, the GIF drag fix and the Linux middle-click fix.
+A floating toolbar over the canvas now holds Board and Map, zoom, fit and crop, and a `>` that slides out every tool: Select, Hand, New note, Frame, Add a picture, and the pen, highlighter, line, arrow, rectangle, ellipse and eraser. Drawing is a tool on the board now, so Scratch Board is no longer a separate view. The second toolbar row is gone: New, Open, Import and Save are small icons on the right of one slim title bar, the canvas is bigger, and Tab hides every panel. Every keyboard key can be changed in Settings, a trackpad scroll pans and a pinch zooms, boards export as PDF, and the new Kanvaz Doctor checks your install and repairs settings and old temp files. Everything moves with one set of animations that the Animations switch and Windows Reduce motion turn off.
 
 Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rag) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the beta lab, for testing early builds and reporting what they found.
 
@@ -221,19 +221,19 @@ Windows (installer and portable):
 ```bash
 npm run build:win
 ```
-Output: `dist/Kanvaz-Setup-9.8.10.exe`, `dist/Kanvaz-9.8.10.exe` (portable) and `dist/Kanvaz-9.8.10-win.zip` (the unpacked app, no installer)
+Output: `dist/Kanvaz-Setup-9.9.0.exe`, `dist/Kanvaz-9.9.0.exe` (portable) and `dist/Kanvaz-9.9.0-win.zip` (the unpacked app, no installer)
 
 macOS:
 ```bash
 npm run build:mac
 ```
-Output: `dist/Kanvaz-9.8.10-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.8.10.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
+Output: `dist/Kanvaz-9.9.0-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.0.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
 
 Linux:
 ```bash
 npm run build:linux
 ```
-Output: `dist/Kanvaz-9.8.10.AppImage`
+Output: `dist/Kanvaz-9.9.0.AppImage`
 
 </details>
 
@@ -302,7 +302,7 @@ Stated plainly. Custom properties are text-only for now. MKV and AVI may not pla
 
 ## Roadmap
 
-Kanvaz is developed as an ongoing side project with no fixed deadline, driven mostly by real feedback. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md). As of 9.8.10:
+Kanvaz is developed as an ongoing side project with no fixed deadline, driven mostly by real feedback. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md). As of 9.9.0:
 
 - Select, move and delete an individual annotation stroke (today "Clear annotations" is all or nothing)
 - A first-run "Set up your profile" screen and a profile picker on the Start Screen
