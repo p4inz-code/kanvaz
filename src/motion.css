@@ -114,3 +114,61 @@ body.hand-tool #canvas-world .card { pointer-events: none; }
   resize: none;
 }
 .card.card-frame.selected { border-color: var(--color-accent); }
+
+/* The update card: one small card in the bottom-right corner that walks through the whole update. */
+.update-card {
+  position: fixed;
+  right: 16px;
+  bottom: 40px;
+  width: 340px;
+  z-index: 99990;
+  padding: 14px 16px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-2);
+  border-radius: 8px;
+  box-shadow: 0 14px 36px var(--color-shadow);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
+  pointer-events: none;
+}
+.update-card.on { opacity: 1; transform: none; pointer-events: auto; }
+.upd-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
+.upd-body { font-size: 12px; line-height: 1.45; color: var(--color-text-2); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.upd-row { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+.upd-btn {
+  height: 28px; padding: 0 12px; border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer;
+  background: var(--color-surface-2); color: var(--color-text); border: 1px solid var(--color-border-2);
+  transition: background var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
+}
+.upd-btn:hover { border-color: var(--color-text-3); }
+.upd-btn:active { transform: translateY(1px); }
+.upd-btn.primary { background: var(--color-accent); color: var(--color-bg); border-color: transparent; font-weight: 600; }
+.upd-btn.quiet { background: none; border-color: transparent; color: var(--color-text-2); }
+/* A tick scale instead of a smooth bar: it measures, it does not glide. */
+.upd-ticks { display: flex; align-items: flex-end; justify-content: space-between; height: 16px; margin-top: 12px; }
+.upd-ticks i { width: 3px; height: 7px; background: var(--color-border-2); border-radius: 0; transition: background var(--motion-fast) steps(1, end), height var(--motion-fast) steps(1, end); }
+.upd-ticks i.major { height: 11px; }
+.upd-ticks i.on { background: var(--color-text-2); }
+.upd-ticks i.on.major { background: var(--color-text); }
+.upd-ticks i.lead { background: var(--color-accent); height: 16px; }
+.upd-ticks.indeterminate i { animation: upd-step 1.6s steps(1, end) infinite; }
+.upd-ticks.indeterminate i:nth-child(8n+1) { animation-delay: 0ms; }
+.upd-ticks.indeterminate i:nth-child(8n+2) { animation-delay: 200ms; }
+.upd-ticks.indeterminate i:nth-child(8n+3) { animation-delay: 400ms; }
+.upd-ticks.indeterminate i:nth-child(8n+4) { animation-delay: 600ms; }
+.upd-ticks.indeterminate i:nth-child(8n+5) { animation-delay: 800ms; }
+.upd-ticks.indeterminate i:nth-child(8n+6) { animation-delay: 1000ms; }
+.upd-ticks.indeterminate i:nth-child(8n+7) { animation-delay: 1200ms; }
+.upd-ticks.indeterminate i:nth-child(8n+8) { animation-delay: 1400ms; }
+@keyframes upd-step { 0% { background: var(--color-accent); height: 16px; } 12.5% { background: var(--color-border-2); height: 7px; } 100% { background: var(--color-border-2); height: 7px; } }
+
+.update-overlay {
+  position: fixed; inset: 0; z-index: 100002; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: var(--color-bg); opacity: 0; pointer-events: none;
+  transition: opacity var(--motion-slow) var(--motion-ease);
+}
+.update-overlay.on { opacity: 1; pointer-events: auto; }
+.upd-o-title { font-size: 18px; font-weight: 600; color: var(--color-text); }
+.upd-o-sub { font-size: 13px; color: var(--color-text-2); }
+.update-overlay .upd-ticks { width: 240px; }

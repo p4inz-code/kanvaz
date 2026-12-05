@@ -18,9 +18,11 @@
   --color-accent-bg: rgba(157, 127, 255, 0.14);
   --color-amber:     #F0A500;
   --color-amber-bg:  rgba(240, 165, 0, 0.12);
-  --color-red:       #FF5A5A;
-  --color-red-bg:    rgba(255, 90, 90, 0.12);
-  --color-green:     #4CAF82;
+  /* Red and green differ in lightness as well as hue (about 0.27 apart), so they stay apart for
+     red-green colour blindness. test/contrast-test.js holds this. */
+  --color-red:       #F0505A;
+  --color-red-bg:    rgba(240, 80, 90, 0.12);
+  --color-green:     #5ED3A0;
 
   --color-text:      #DCDCE8;
   --color-text-2:    #A0A0B8;
@@ -81,11 +83,11 @@
   --color-accent-rgb: 43, 127, 212;
   --color-accent-dim:#1F6AB8;
   --color-accent-bg: rgba(43, 127, 212, 0.10);
-  --color-amber:     #D08F00;
-  --color-amber-bg:  rgba(208, 143, 0, 0.10);
-  --color-red:       #D93636;
-  --color-red-bg:    rgba(217, 54, 54, 0.10);
-  --color-green:     #2E8B5E;
+  --color-amber:     #B87800;
+  --color-amber-bg:  rgba(184, 120, 0, 0.10);
+  --color-red:       #B3261E;
+  --color-red-bg:    rgba(179, 38, 30, 0.10);
+  --color-green:     #1F9D6A;
 
   --color-text:      #1A1A2E;
   --color-text-2:    #4A4A64;

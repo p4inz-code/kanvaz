@@ -136,6 +136,7 @@ var KanvazApp = (function() {
         var els = updateStatusEls();
         if (els.status) { els.status.style.color = 'var(--color-text-3)'; els.status.textContent = (info && info.message) || "Couldn't check for updates"; }
         if (els.btn) els.btn.disabled = false;
+        if (typeof KanvazUpdateUI !== 'undefined') KanvazUpdateUI.error(info && info.message);
       });
 
       /* Portable .exe / unsigned mac build: no well-defined in-place
@@ -204,15 +205,7 @@ var KanvazApp = (function() {
         if (els.status) { els.status.style.color = 'var(--color-accent)'; els.status.textContent = label; }
         if (els.btn) els.btn.disabled = false;
 
-        KanvazUI.showDialog(
-          'Update available',
-          label + ' Download and install it automatically, or open the release page to grab it yourself?',
-          [
-            { label: 'Download automatically', cls: 'primary', action: function() { KanvazBridge.downloadUpdate(); } },
-            { label: 'Open release page', cls: '', action: function() { KanvazBridge.openExternal(releaseUrl); } },
-            { label: 'Later', cls: '' }
-          ]
-        );
+        if (typeof KanvazUpdateUI !== 'undefined') KanvazUpdateUI.available(version);
       });
 
       /* Download progress feedback (4.9.0) — the flow used to go
@@ -225,24 +218,17 @@ var KanvazApp = (function() {
          so a toast per event would spam the corner of the screen. */
       var lastProgressMilestone = -1;
       KanvazBridge.on('update-download-progress', function(info) {
-        var percent = info && typeof info.percent === 'number' ? info.percent : null;
-        if (percent === null) return;
-        var milestone = Math.floor(percent / 25) * 25;
-        if (milestone > lastProgressMilestone && milestone > 0) {
-          lastProgressMilestone = milestone;
-          KanvazUI.toast('Downloading update… ' + milestone + '%');
-        }
+        if (typeof KanvazUpdateUI !== 'undefined') KanvazUpdateUI.progress(info || {});
+      });
+      KanvazBridge.on('update-cancelled', function() {
+        if (typeof KanvazUpdateUI !== 'undefined') KanvazUpdateUI.cancelled();
+      });
+      KanvazBridge.on('update-installing', function() {
+        if (typeof KanvazUpdateUI !== 'undefined') KanvazUpdateUI.installing();
       });
 
       KanvazBridge.on('update-downloaded', function(info) {
-        KanvazUI.showDialog(
-          'Update ready',
-          'Kanvaz' + (info && info.version ? ' v' + info.version : '') + ' has been downloaded. Restart now to install it?',
-          [
-            { label: 'Restart & Install', cls: 'primary', action: function() { KanvazBridge.installUpdate(); } },
-            { label: 'Later', cls: '' }
-          ]
-        );
+        if (typeof KanvazUpdateUI !== 'undefined') KanvazUpdateUI.ready(info && info.version);
       });
 
       /* Wire every button — CSP blocks inline onclick, so bind here */

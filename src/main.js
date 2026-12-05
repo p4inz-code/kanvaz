@@ -2413,12 +2413,36 @@ function registerIPC() {
      Now autoDownload is false (see wireAutoUpdaterEvents below) and this
      is what the renderer's "Download automatically" button calls once
      the user has actually said yes. */
+  var updateCancelToken = null;
   ipcMain.on('download-update', function() {
-    if (autoUpdater && app.isPackaged) autoUpdater.downloadUpdate();
+    if (!autoUpdater || !app.isPackaged) return;
+    /* A token lets the person cancel a download in progress from the update card. */
+    try {
+      var CancellationToken = require('electron-updater').CancellationToken;
+      updateCancelToken = CancellationToken ? new CancellationToken() : null;
+    } catch (e) { updateCancelToken = null; }
+    var p = updateCancelToken ? autoUpdater.downloadUpdate(updateCancelToken) : autoUpdater.downloadUpdate();
+    if (p && p.catch) {
+      p.catch(function(err) {
+        updateCancelToken = null;
+        if (!mainWindow) return;
+        if (err && /cancel/i.test(String(err.message || err.code || ''))) mainWindow.webContents.send('update-cancelled');
+        /* Anything else is reported by the 'error' event the updater also fires. */
+      });
+    }
   });
 
+  ipcMain.on('cancel-update-download', function() {
+    if (updateCancelToken) { try { updateCancelToken.cancel(); } catch (e) { /* already finished */ } }
+  });
+
+  /* Install and relaunch. isSilent true makes the installer run without any setup window, and
+     forceRunAfter true opens Kanvaz again as soon as it is done, so an update is: the app closes,
+     a short wait, the app is back. (Without this, the update would open the setup window.) */
   ipcMain.on('install-update', function() {
-    if (autoUpdater) autoUpdater.quitAndInstall();
+    if (!autoUpdater) return;
+    if (mainWindow) mainWindow.webContents.send('update-installing');
+    setTimeout(function() { autoUpdater.quitAndInstall(true, true); }, 700);
   });
 
   /* ── IPC: PureRef import ── */
@@ -3522,7 +3546,12 @@ function wireAutoUpdaterEvents() {
      numbers; nothing here was ever reading it. */
   autoUpdater.on('download-progress', function(progress) {
     if (mainWindow) {
-      mainWindow.webContents.send('update-download-progress', { percent: progress && progress.percent });
+      mainWindow.webContents.send('update-download-progress', {
+        percent: progress && progress.percent,
+        transferred: progress && progress.transferred,
+        total: progress && progress.total,
+        bytesPerSecond: progress && progress.bytesPerSecond
+      });
     }
   });
 

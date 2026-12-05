@@ -503,6 +503,24 @@ section('5n3i. Hand, Frame and --doctor');
   else bad('the --doctor flag or its Start Menu entry is missing');
 })();
 
+/* 5n3j. Update card and contrast */
+section('5n3j. Update card and contrast');
+['update-format-test.js', 'contrast-test.js'].forEach(function(name) {
+  try {
+    var o = cp.execSync('node "' + path.join(__dirname, name) + '"', { encoding: 'utf8', timeout: 60000 });
+    if (/all passed/.test(o)) ok(name.replace('.js', '') + ': ' + (name.indexOf('update') === 0 ? 'sizes, speed and time left read correctly' : 'text on every background passes AA in both themes, and red and green differ in lightness'));
+    else { bad(name + ' failed'); console.log(o); }
+  } catch (e) { bad(name + ' failed'); console.log(e.stdout || e.message); }
+});
+(function() {
+  var main = fs.readFileSync(path.join(SRC, 'main.js'), 'utf8');
+  var ui = fs.readFileSync(path.join(SRC, 'update-ui.js'), 'utf8');
+  if (/quitAndInstall\(true, true\)/.test(main) && /cancel-update-download/.test(main) && /bytesPerSecond/.test(main)) ok('updates install silently and relaunch, can be cancelled, and report real download speed');
+  else bad('the update backend lost silent install, cancel or real progress numbers');
+  if (/upd-ticks/.test(ui) && /Save and restart/.test(ui) && /role', 'progressbar/.test(ui)) ok('the update card has a measured progress scale and asks about unsaved work before restarting');
+  else bad('the update card lost its progress scale or the unsaved-work step');
+})();
+
 /* 5n3e. Every Settings row is findable by search */
 section('5n3e. Settings search covers every row');
 (function() {

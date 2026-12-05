@@ -52,6 +52,13 @@ keep unanswered questions visible in the Q&A instead of guessing.
 
 Tag pushes (`vX.Y.Z`) run `.github/workflows/build.yml`, which validates, creates a draft release from the matching `## [X.Y.Z] — DATE — SUMMARY` CHANGELOG heading, then uploads installers. The draft is published by hand after the builds pass.
 
+## Design
+
+Follow `docs/DESIGN_RULES.md` for every screen, graphic and animation. Never use the common template and
+generated look (even rounding, pills, glass, glow, gradients, fade-up, hover lift, bounce, shimmer, spinners).
+Use the Kanvaz language instead: one sharp corner, tick scales, crop marks, the board grid, the "settle" motion.
+Text and its background must pass WCAG AA in every theme, and state is never shown by colour alone.
+
 ## Replies posted by an agent
 
 Any reply an agent posts to a GitHub issue, pull request or Discord thread on the owner's behalf must end with this exact last line:

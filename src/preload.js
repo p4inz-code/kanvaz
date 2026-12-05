@@ -159,10 +159,11 @@ contextBridge.exposeInMainWorld('KanvazBridge', {
   checkForUpdates: function() { ipcRenderer.send('check-for-updates'); },
   downloadUpdate:  function() { ipcRenderer.send('download-update'); },
   installUpdate:   function() { ipcRenderer.send('install-update'); },
+  cancelUpdateDownload: function() { ipcRenderer.send('cancel-update-download'); },
 
   /* Main → Renderer events */
   on: function(channel, fn) {
-    var allowed = ['recovery-available', 'window-maximized-changed', 'check-unsaved-before-close', 'open-file-from-argv', 'checking-for-update', 'update-available', 'update-not-available', 'update-unsupported', 'update-download-progress', 'update-downloaded', 'update-error', 'mcp-invoke', 'smart-search-crashed', 'link-deliver', 'open-media-from-argv'];
+    var allowed = ['recovery-available', 'window-maximized-changed', 'check-unsaved-before-close', 'open-file-from-argv', 'checking-for-update', 'update-available', 'update-not-available', 'update-cancelled', 'update-installing', 'update-unsupported', 'update-download-progress', 'update-downloaded', 'update-error', 'mcp-invoke', 'smart-search-crashed', 'link-deliver', 'open-media-from-argv'];
     if (allowed.indexOf(channel) !== -1) {
       ipcRenderer.on(channel, function(event, data) { fn(data); });
     }
@@ -174,7 +175,7 @@ contextBridge.exposeInMainWorld('KanvazBridge', {
        subscribe to in the first place. Not currently exploited anywhere
        (nothing in the renderer calls off() with an arbitrary channel),
        just closing the gap between the two. */
-    var allowed = ['recovery-available', 'window-maximized-changed', 'check-unsaved-before-close', 'open-file-from-argv', 'checking-for-update', 'update-available', 'update-not-available', 'update-unsupported', 'update-download-progress', 'update-downloaded', 'update-error', 'mcp-invoke', 'smart-search-crashed', 'link-deliver', 'open-media-from-argv'];
+    var allowed = ['recovery-available', 'window-maximized-changed', 'check-unsaved-before-close', 'open-file-from-argv', 'checking-for-update', 'update-available', 'update-not-available', 'update-cancelled', 'update-installing', 'update-unsupported', 'update-download-progress', 'update-downloaded', 'update-error', 'mcp-invoke', 'smart-search-crashed', 'link-deliver', 'open-media-from-argv'];
     if (allowed.indexOf(channel) !== -1) {
       ipcRenderer.removeAllListeners(channel);
     }

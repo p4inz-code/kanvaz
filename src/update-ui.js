@@ -1,0 +1,195 @@
+/* update-ui.js — the update card.
+
+   One small card in the bottom-right corner that walks through the whole update: available, downloading
+   (a real progress bar with size, speed and time left, and a Cancel button), ready, and installing. It never
+   blocks the board. Restarting asks about unsaved changes first, saves if you choose, then shows a short
+   "Updating" screen while the installer runs silently and Kanvaz opens again by itself.
+
+   main.js sends the real numbers (percent, transferred, total, bytesPerSecond); update-format.js turns them
+   into words. Nothing is downloaded until the person presses Download. */
+
+var KanvazUpdateUI = (function() {
+
+  var card = null;
+  var version = '';
+  var state = 'idle';
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function btn(label, kind, fn) {
+    var b = el('button', 'upd-btn' + (kind ? ' ' + kind : ''), label);
+    b.type = 'button';
+    b.onclick = fn;
+    return b;
+  }
+
+  function release() { return 'https://github.com/p4inz-code/kanvaz/releases/latest'; }
+
+  function ensure() {
+    if (card) return card;
+    card = el('div', 'update-card');
+    card.setAttribute('role', 'status');
+    card.setAttribute('aria-live', 'polite');
+    document.body.appendChild(card);
+    return card;
+  }
+
+  function show(title, body, extra, buttons) {
+    var c = ensure();
+    c.innerHTML = '';
+    var head = el('div', 'upd-title', title);
+    c.appendChild(head);
+    if (body) c.appendChild(el('div', 'upd-body', body));
+    if (extra) c.appendChild(extra);
+    var row = el('div', 'upd-row');
+    for (var i = 0; i < buttons.length; i++) row.appendChild(buttons[i]);
+    c.appendChild(row);
+    /* Re-trigger the arrival motion only when the card first appears. */
+    if (!c.classList.contains('on')) { void c.offsetWidth; c.classList.add('on'); }
+  }
+
+  function hide() {
+    if (!card) return;
+    var c = card;
+    c.classList.remove('on');
+    state = 'idle';
+    setTimeout(function() { if (c.parentNode && !c.classList.contains('on')) c.parentNode.removeChild(c); if (card === c && !c.classList.contains('on')) card = null; }, 320);
+  }
+
+  /* Progress is a tick scale, like a ruler: forty ticks, every fifth one taller, filling a whole tick at a
+     time, with the leading tick in the accent colour. It measures, it does not glide. */
+  var TICKS = 40;
+
+  function setTicks(wrap, pct) {
+    var ticks = wrap.children;
+    var filled = Math.floor((pct / 100) * TICKS);
+    for (var i = 0; i < ticks.length; i++) {
+      ticks[i].className = (i % 5 === 0 ? 'major ' : '') + (i < filled ? 'on' : '') + (i === filled - 1 ? ' lead' : '');
+    }
+    wrap.setAttribute('aria-valuenow', String(pct));
+  }
+
+  function bar(pct, indeterminate) {
+    var wrap = el('div', 'upd-ticks' + (indeterminate ? ' indeterminate' : ''));
+    wrap.setAttribute('role', 'progressbar');
+    wrap.setAttribute('aria-valuemin', '0');
+    wrap.setAttribute('aria-valuemax', '100');
+    for (var i = 0; i < TICKS; i++) wrap.appendChild(el('i'));
+    if (!indeterminate) setTicks(wrap, pct);
+    return wrap;
+  }
+
+  /* ── States ── */
+
+  function available(v) {
+    version = v || '';
+    state = 'available';
+    show('Kanvaz ' + (version ? version + ' ' : '') + 'is available',
+      'Download it now. Your boards are not touched, and nothing installs until you say so.', null, [
+        btn('Download', 'primary', function() { startDownload(); }),
+        btn("What's new", '', function() { KanvazBridge.openExternal(release()); }),
+        btn('Later', 'quiet', hide)
+      ]);
+  }
+
+  function startDownload() {
+    state = 'downloading';
+    progress({ percent: 0 });
+    KanvazBridge.downloadUpdate();
+  }
+
+  function progress(p) {
+    if (state !== 'downloading') { state = 'downloading'; }
+    var F = KanvazUpdateFormat;
+    var pct = F.percent(p);
+    var title = 'Downloading Kanvaz ' + (version || 'update') + '… ' + pct + '%';
+    var c = ensure();
+    var existingBar = c.querySelector('.upd-ticks');
+    if (existingBar && c.querySelector('.upd-title') && c.dataset.mode === 'downloading') {
+      /* Update in place so the ticks fill without the card being rebuilt on every step. */
+      setTicks(existingBar, pct);
+      c.querySelector('.upd-title').textContent = title;
+      var detail = c.querySelector('.upd-body');
+      if (detail) detail.textContent = F.line(p) || 'Starting…';
+      return;
+    }
+    c.dataset.mode = 'downloading';
+    show(title, F.line(p) || 'Starting…', bar(pct), [
+      btn('Cancel', 'quiet', function() { KanvazBridge.cancelUpdateDownload(); })
+    ]);
+  }
+
+  function cancelled() {
+    if (card) card.dataset.mode = '';
+    available(version);
+  }
+
+  function ready(v) {
+    version = v || version;
+    state = 'ready';
+    if (card) card.dataset.mode = '';
+    show('Kanvaz ' + (version ? version + ' ' : '') + 'is ready to install',
+      'Kanvaz closes, updates and opens again by itself in a few seconds. Or keep working: it installs the next time you close Kanvaz.', null, [
+        btn('Restart now', 'primary', restart),
+        btn('Later', 'quiet', hide)
+      ]);
+  }
+
+  function error(message) {
+    if (state === 'idle' && !card) return;   /* a failed manual check is shown in About, not here */
+    state = 'error';
+    if (card) card.dataset.mode = '';
+    show("Couldn't update Kanvaz", message || 'Something went wrong while downloading. Your boards are fine.', null, [
+      btn('Try again', 'primary', function() { startDownload(); }),
+      btn('Open the release page', '', function() { KanvazBridge.openExternal(release()); }),
+      btn('Close', 'quiet', hide)
+    ]);
+  }
+
+  /* ── Restart: save first if there is unsaved work, then a short "Updating" screen ── */
+
+  function restart() {
+    var dirty = typeof KanvazApp !== 'undefined' && KanvazApp.isDirty && KanvazApp.isDirty();
+    if (!dirty) { doInstall(); return; }
+    KanvazUI.showDialog(
+      'Save before restarting?',
+      'This board has unsaved changes. Save it, and Kanvaz restarts to update.',
+      [
+        { label: 'Save and restart', cls: 'primary', action: function() {
+            var p = (typeof KanvazBoards !== 'undefined' && KanvazBoards.saveBoard) ? KanvazBoards.saveBoard() : null;
+            Promise.resolve(p).then(function() { doInstall(); });
+        } },
+        { label: 'Not now', cls: '' }
+      ]
+    );
+  }
+
+  function doInstall() {
+    installing();
+    KanvazBridge.installUpdate();
+  }
+
+  function installing() {
+    state = 'installing';
+    var o = document.getElementById('update-overlay');
+    if (!o) {
+      o = el('div', 'update-overlay');
+      o.id = 'update-overlay';
+      o.appendChild(el('div', 'upd-o-title', 'Updating Kanvaz'));
+      o.appendChild(el('div', 'upd-o-sub', 'Kanvaz closes and opens again by itself.'));
+      o.appendChild(bar(0, true));
+      document.body.appendChild(o);
+      void o.offsetWidth;
+    }
+    o.classList.add('on');
+    if (card) card.classList.remove('on');
+  }
+
+  return { available: available, progress: progress, ready: ready, error: error, cancelled: cancelled, installing: installing, hide: hide };
+
+})();
