@@ -705,6 +705,7 @@ var KanvazScratchBoard = (function() {
 
   var selected = [];     /* indices into strokes */
   var gesture = null;
+  var justDrawnShape = false;
   var HANDLE = 9;        /* hit radius of a handle, in screen pixels */
   var CLOSED = ['rect', 'ellipse', 'triangle', 'diamond', 'star'];
 
@@ -803,6 +804,27 @@ var KanvazScratchBoard = (function() {
     }
   }
 
+  /* The outline of a closed shape in world units, so clicks follow the real shape (a star's points, a triangle's
+     slopes), not only its box. */
+  function shapePolyWorld(s) {
+    var a = s.points[0], b = s.points[1];
+    var x = Math.min(a.x, b.x), y = Math.min(a.y, b.y), w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
+    var cx = x + w / 2, cy = y + h / 2, poly = [], i;
+    if (s.tool === 'rect') poly = [{ x: x, y: y }, { x: x + w, y: y }, { x: x + w, y: y + h }, { x: x, y: y + h }];
+    else if (s.tool === 'triangle') poly = [{ x: cx, y: y }, { x: x + w, y: y + h }, { x: x, y: y + h }];
+    else if (s.tool === 'diamond') poly = [{ x: cx, y: y }, { x: x + w, y: cy }, { x: cx, y: y + h }, { x: x, y: cy }];
+    else if (s.tool === 'ellipse') { for (i = 0; i < 32; i++) { var t = i / 32 * Math.PI * 2; poly.push({ x: cx + Math.cos(t) * w / 2, y: cy + Math.sin(t) * h / 2 }); } }
+    else if (s.tool === 'star') { for (i = 0; i < 10; i++) { var r = i % 2 ? 0.45 : 1, an = -Math.PI / 2 + i * Math.PI / 5; poly.push({ x: cx + Math.cos(an) * w / 2 * r, y: cy + Math.sin(an) * h / 2 * r }); } }
+    return poly;
+  }
+  function pointInPoly(px, py, poly) {
+    var inside = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      if (((poly[i].y > py) !== (poly[j].y > py)) && (px < (poly[j].x - poly[i].x) * (py - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x)) inside = !inside;
+    }
+    return inside;
+  }
+
   function hitStroke(wx, wy) {
     var vp = KanvazCanvas.getViewport(), sc = vp.scale || 1, tol = 7 / sc;
     for (var i = strokes.length - 1; i >= 0; i--) {
@@ -811,12 +833,11 @@ var KanvazScratchBoard = (function() {
       var c = strokeCenterWorld(s), q = s.angle ? rotPt(wx, wy, c.x, c.y, -s.angle) : { x: wx, y: wy };
       var reach = tol + strokeStyleFor(s).width / 2 / sc;
       if (CLOSED.indexOf(s.tool) !== -1 && s.points.length >= 2) {
-        var b = strokeBBox(s);
-        var inside = q.x >= b.minx - reach && q.x <= b.maxx + reach && q.y >= b.miny - reach && q.y <= b.maxy + reach;
-        if (!inside) continue;
-        if (s.fill) return i;
-        var inner = q.x > b.minx + reach && q.x < b.maxx - reach && q.y > b.miny + reach && q.y < b.maxy - reach;
-        if (!inner) return i;
+        var poly = shapePolyWorld(s);
+        if (s.fill && pointInPoly(q.x, q.y, poly)) return i;
+        for (var e = 0; e < poly.length; e++) {
+          if (distToSegment(q, poly[e], poly[(e + 1) % poly.length]) <= reach) return i;
+        }
         continue;
       }
       var pts = s.points;
@@ -1132,11 +1153,19 @@ var KanvazScratchBoard = (function() {
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
           var ss = liveStrokeShape(); ss.points = [drawStart, liveEnd];
           strokes.push(ss);
+          if (CLOSED.indexOf(ss.tool) !== -1) justDrawnShape = true;
         }
       }
       drawStart = null;
       liveEnd = null;
       committedSnapshot = null;
+      /* A new shape is selected at once and the tool goes back to Select, so it can be moved, turned or
+         restyled without hunting for the Select tool. */
+      if (justDrawnShape) {
+        justDrawnShape = false;
+        selected = [strokes.length - 1];
+        setTool('select');
+      }
       drawCommittedOnly();
       markDirty();
     }

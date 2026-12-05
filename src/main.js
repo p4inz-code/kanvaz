@@ -1254,7 +1254,8 @@ function registerIPC() {
         if (pdfExt === '.ai' && data.slice(0, 1024).toString('latin1').indexOf('%PDF') === -1) {
           return { ok: false, error: 'this .ai file has no PDF data' };
         }
-        return { ok: true, base64: data.toString('base64'), sizeMB: sizeMB };
+        /* Raw bytes, not base64: no 33 percent bigger copy and no slow decode loop in the renderer. */
+        return { ok: true, bytes: data, sizeMB: sizeMB };
       });
     }).catch(function(e) {
       return { ok: false, error: e.message };

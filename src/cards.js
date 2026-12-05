@@ -3459,6 +3459,9 @@ var KanvazCards = (function() {
     return pdfjsLoadPromise;
   }
 
+  /* Warm pdf.js while the app is idle so the first PDF does not wait for the library to load. */
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(function() { loadPdfJs().catch(function() {}); }, { timeout: 4000 });
+
   function base64ToUint8Array(base64) {
     var binary = atob(base64);
     var bytes = new Uint8Array(binary.length);
@@ -3646,7 +3649,7 @@ var KanvazCards = (function() {
         statusEl.textContent = 'Could not read PDF: ' + ((res && res.error) || 'unknown error');
         return Promise.reject(new Error('read failed'));
       }
-      var bytes = base64ToUint8Array(res.base64);
+      var bytes = res.bytes ? new Uint8Array(res.bytes.buffer ? res.bytes.buffer.slice(res.bytes.byteOffset, res.bytes.byteOffset + res.bytes.byteLength) : res.bytes) : base64ToUint8Array(res.base64);
       return loadPdfJs().then(function(lib) {
         return lib.getDocument({ data: bytes }).promise;
       });

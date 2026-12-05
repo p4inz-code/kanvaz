@@ -219,6 +219,22 @@ var KanvazApp = (function() {
       var lastProgressMilestone = -1;
       KanvazBridge.on('update-download-progress', function(info) {
         if (typeof KanvazUpdateUI !== 'undefined') KanvazUpdateUI.progress(info || {});
+        /* The About screen shows the same one-line progress bar, with the speed. */
+        var aboutEls = updateStatusEls();
+        if (aboutEls.status && typeof KanvazUpdateFormat !== 'undefined') {
+          var pct = KanvazUpdateFormat.percent(info || {});
+          var textEl = aboutEls.status.querySelector('.about-dl-text');
+          var fill = aboutEls.status.querySelector('.upd-line i');
+          if (!textEl || !fill) {
+            aboutEls.status.innerHTML = '<div class="about-dl-text"></div><div class="upd-line" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
+            textEl = aboutEls.status.querySelector('.about-dl-text');
+            fill = aboutEls.status.querySelector('.upd-line i');
+          }
+          aboutEls.status.style.color = 'var(--color-text-2)';
+          textEl.textContent = 'Downloading ' + pct + '%' + (KanvazUpdateFormat.line(info || {}) ? ', ' + KanvazUpdateFormat.line(info || {}) : '');
+          fill.style.transform = 'scaleX(' + (pct / 100) + ')';
+          aboutEls.status.querySelector('.upd-line').setAttribute('aria-valuenow', String(pct));
+        }
       });
       KanvazBridge.on('update-cancelled', function() {
         if (typeof KanvazUpdateUI !== 'undefined') KanvazUpdateUI.cancelled();
@@ -228,6 +244,8 @@ var KanvazApp = (function() {
       });
 
       KanvazBridge.on('update-downloaded', function(info) {
+        var doneEls = updateStatusEls();
+        if (doneEls.status) { doneEls.status.style.color = 'var(--color-accent)'; doneEls.status.textContent = 'Ready to install. Use Restart now on the update card.'; }
         if (typeof KanvazUpdateUI !== 'undefined') KanvazUpdateUI.ready(info && info.version);
       });
 

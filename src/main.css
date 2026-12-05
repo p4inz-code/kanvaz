@@ -3801,7 +3801,7 @@ body.presentation-mode-active #side-panel {
   border: 1px solid var(--color-border-2);
   border-radius: var(--radius-lg);
   padding: 36px 32px 28px;
-  width: 320px;
+  width: 360px;
   text-align: center;
   box-shadow: 0 20px 56px var(--color-shadow);
   animation: about-card-in 0.2s cubic-bezier(0.16,1,0.3,1);
@@ -3824,8 +3824,8 @@ body.presentation-mode-active #side-panel {
 }
 
 .about-subtitle {
-  font-size: 13px;
-  color: var(--color-text-3);
+  font-size: 14px;
+  color: var(--color-text-2);
   margin-bottom: 18px;
 }
 
@@ -3836,7 +3836,7 @@ body.presentation-mode-active #side-panel {
   color: var(--color-text-2);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 0 6px 6px 6px;
   padding: 3px 12px;
   margin-bottom: 10px;
 }
@@ -3867,6 +3867,11 @@ body.presentation-mode-active #side-panel {
   margin-bottom: 16px;
 }
 
+.about-facts { list-style: none; margin: 0; padding: 0; text-align: left; display: grid; gap: 8px; }
+.about-facts li { position: relative; padding-left: 16px; font-size: 12.5px; line-height: 1.55; color: var(--color-text-2); }
+.about-facts li::before { content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 1.5px; background: var(--color-accent); }
+.about-dl-text { font-variant-numeric: tabular-nums; }
+.about-update-status .upd-line { margin-top: 6px; }
 .about-desc {
   font-size: 12px;
   color: var(--color-text-3);
