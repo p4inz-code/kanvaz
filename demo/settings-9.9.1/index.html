@@ -24,7 +24,7 @@ button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .island i{width:32px;height:32px;display:grid;place-items:center;color:var(--ink2)}
 .status{background:var(--chrome);border-top:1px solid var(--line);color:var(--ink3);font:11px var(--mono);display:flex;align-items:center;padding:0 12px}
 .scrim{position:absolute;inset:0;background:rgba(5,6,9,.32)}
-.win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(880px,calc(100% - 60px));height:min(560px,calc(100% - 60px));background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--lift);display:grid;grid-template-columns:176px 1fr 230px;overflow:hidden}
+.win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(880px,calc(100% - 60px));height:min(560px,calc(100% - 60px));background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--lift);display:grid;grid-template-columns:196px 1fr 230px;overflow:hidden}
 .cats{border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
 .cats h2{font-size:16px;padding:2px 8px 12px}
 .cat{display:flex;gap:10px;align-items:center;padding:8px;border-radius:5px;color:var(--ink2);text-align:left;position:relative}
@@ -79,32 +79,66 @@ function $(s,r){return(r||document).querySelector(s)}function esc(s){return Stri
 $("#u1").innerHTML=ic("arrow-left",16);$("#u2").innerHTML=ic("arrow-right",16);$("#u3").innerHTML=ic("settings",16);
 $("#rail").innerHTML=["layout-grid","sliders-horizontal","layers","list-checks"].map(function(n){return '<button>'+ic(n,20)+'</button>'}).join("")+'<button class="on" style="margin-top:auto">'+ic("settings",20)+'</button>';
 $("#isl").innerHTML=["mouse-pointer-2","hand","pen","square","eraser","crop","minus"].map(function(n){return '<i>'+ic(n,16)+'</i>'}).join("");
-var D={theme:"d",corner:"soft",shadow:true,anim:true,gl:true,gs:"ref",gc:"auto",bg:"auto",dz:62,wz:38,crop:"s",home:false,upd:true,tb:"s",thick:3};
-var CAT=[["look","Appearance","palette"],["canvas","Canvas and input","mouse-pointer-2"],["draw","Drawing","pen"],["island","Island and keys","sliders-horizontal"],["files","Files and updates","folder-open"],["adv","Advanced","settings"]];
+var D={theme:"d",accent:"#9d7fff",density:"c",txt:100,corner:"soft",shadow:true,anim:true,rm:false,hc:false,focus:"2",gl:true,gs:"ref",gc:"auto",bg:"auto",snap:false,dz:62,wz:38,scroll:"auto",lpan:true,dbl:false,thick:3,dcol:"#9d7fff",ahead:"open",tools:"std",card:"600",imgb:"hair",hide:false,pq:"low",crop:"s",rcm:"radial",rcs:100,keys:"def",home:false,start:"last",save:"30",recent:"12",cdel:false,upd:true,chan:"stable",tb:"s",top:true,fps:false};
+var CAT=[["look","Appearance","palette"],["canvas","Canvas and input","mouse-pointer-2"],["draw","Drawing","pen"],["menus","Island and menus","sliders-horizontal"],["cards","Cards","layout-grid"],["keys","Keys","keyboard"],["files","Files and startup","folder-open"],["acc","Accessibility","eye-off"],["win","Window and updates","monitor"],["adv","Advanced","settings"]];
 var S=JSON.parse(JSON.stringify(D)),cat="look",q="",shut={};
 function dd(k,items){var c=items.filter(function(x){return x[0]===S[k]})[0];return '<div class="dd" data-dd="'+k+'"><button>'+esc(c[1])+ic("chevron-down",14)+'</button><div class="l">'+items.map(function(x){return '<button data-k="'+k+'" data-v="'+x[0]+'">'+esc(x[1])+'</button>'}).join("")+'</div></div>'}
 function sw(k){return '<button class="sw'+(S[k]?" on":"")+'" data-sw="'+k+'" aria-label="toggle"></button>'}
 function sl(k){var n=Math.round(S[k]/100*30),h="";for(var i=0;i<31;i++)h+='<i class="'+(i%5===0?"mj ":"")+(i<=n?"on":"")+(i===n?" ld":"")+'"></i>';return '<div class="sl" data-sl="'+k+'"><div class="tk">'+h+'</div></div><span class="val">'+Math.round(S[k])+'%</span>'}
 function sws(k,list){return '<div class="swg">'+list.map(function(c){return '<button data-sc="'+k+'" data-v="'+c+'" class="'+(S[k]===c?"on":"")+'" style="background:'+(c==="auto"?"repeating-linear-gradient(45deg,var(--line2) 0 3px,transparent 3px 6px)":c)+'" title="'+c+'"></button>'}).join("")+'</div>'}
+function btn(t,i){return '<button class="btn">'+(i?ic(i,14):"")+t+'</button>'}
+function ACCL(){return S.theme==="l"?["#2b7fd4","#1f9d6a","#b87800","#b3261e","#6a4fd9"]:["#9d7fff","#5ed3a0","#e0a82e","#f0505a","#4aa3ff"]}
+/* [category, group, name, helper, key, control] . Status in docs/SETTINGS_CUSTOMIZATION_9.9.1.md */
 var R=[
-["look","Look","Theme","Dark, light or a plugin theme","theme",function(){return dd("theme",[["d","Dark"],["l","Light"]])}],
-["look","Look","Corner shape","The top-left corner stays square on cards","corner",function(){return dd("corner",[["soft","Soft"],["round","Round"],["square","Square"]])}],
-["look","Look","Card shadows","","shadow",function(){return sw("shadow")}],
-["look","Motion","Animations","Off also respects the system reduce motion setting","anim",function(){return sw("anim")}],
+["look","Theme","Theme","Dark, light or a plugin theme","theme",function(){return dd("theme",[["d","Dark"],["l","Light"]])}],
+["look","Theme","Accent colour","One colour for selection and buttons, set per theme","accent",function(){return sws("accent",ACCL())}],
+["look","Theme","Density","How much room controls get","density",function(){return dd("density",[["c","Comfortable"],["k","Compact"]])}],
+["look","Theme","Text size","Scales every label in the window","txt",function(){return sl("txt")}],
+["look","Surfaces","Corner shape","The top-left corner stays square on cards","corner",function(){return dd("corner",[["soft","Soft"],["round","Round"],["square","Square"]])}],
+["look","Surfaces","Card shadows","","shadow",function(){return sw("shadow")}],
+["look","Motion","Animations","","anim",function(){return sw("anim")}],
 ["canvas","Grid","Grid lines","","gl",function(){return sw("gl")}],
 ["canvas","Grid","Grid style","","gs",function(){return dd("gs",[["ref","Reference"],["ruled","Ruled lines"],["game","Game Dev tiles"]])}],
 ["canvas","Grid","Grid colour","Auto follows the theme","gc",function(){return sws("gc",["auto","#9d7fff","#5ed3a0","#e0a82e","#f0505a"])}],
 ["canvas","Grid","Background colour","","bg",function(){return sws("bg",["auto","#102030","#1d1530","#14241c","#2a1a1a"])}],
-["canvas","Zoom","Drag-zoom speed","Ctrl and middle-drag","dz",function(){return sl("dz")}],
-["canvas","Zoom","Ctrl+scroll zoom speed","","wz",function(){return sl("wz")}],
-["draw","Shapes","Default thickness","","thick",function(){return '<span class="val">'+S.thick+' px</span>'}],
-["draw","Pictures","When you crop a picture","","crop",function(){return dd("crop",[["s","The card shrinks to the crop"],["k","The card keeps its size"]])}],
-["island","Island","Island tools","Hide tools, add up to four of your own","",function(){return '<button class="btn">'+ic("pencil",14)+'Edit</button>'}],
-["island","Keys","Side panel key","Every key can be changed","",function(){return '<span class="kc">`</span><button class="btn">Change</button>'}],
-["files","Start","Show Home Screen on startup","Off means Kanvaz opens straight to a board","home",function(){return sw("home")}],
-["files","Updates","Check for updates","","upd",function(){return sw("upd")}],
-["adv","Window","Title bar","Show it, hide it when idle, or remove it and move its buttons to the side panel","tb",function(){return dd("tb",[["s","Always show"],["a","Auto-hide"],["r","Remove"]])}],
-["adv","Tools","Run the Doctor","Checks this install","",function(){return '<button class="btn">'+ic("stethoscope",14)+'Open</button>'}]];
+["canvas","Snap","Snap to grid","When you move or resize cards","snap",function(){return sw("snap")}],
+["canvas","Zoom and pan","Drag-zoom speed","Ctrl and middle-drag","dz",function(){return sl("dz")}],
+["canvas","Zoom and pan","Ctrl+scroll zoom speed","","wz",function(){return sl("wz")}],
+["canvas","Zoom and pan","Scroll gesture","Trackpad pans and the wheel zooms, or always zoom","scroll",function(){return dd("scroll",[["auto","Automatic"],["zoom","Always zoom"]])}],
+["canvas","Zoom and pan","Left-drag on empty canvas pans","","lpan",function(){return sw("lpan")}],
+["canvas","Cards","Double-click creates a note","","dbl",function(){return sw("dbl")}],
+["draw","Defaults","Stroke colour","Used by every new stroke","dcol",function(){return sws("dcol",ACCL())}],
+["draw","Defaults","Thickness","","thick",function(){return '<span class="val">'+S.thick+' px</span>'}],
+["draw","Defaults","Arrow head","How new arrows end","ahead",function(){return dd("ahead",[["open","Open"],["tri","Sharp triangle"],["dot","Dot"],["none","None"]])}],
+["draw","Tool keys","Number keys 1 to 8","1 Pen, 2 Highlighter, 3 Line, 4 Arrow, 5 Rectangle, 6 Ellipse, 7 Eraser, 8 Triangle, diamond, star","tools",function(){return dd("tools",[["std","Kanvaz default"],["classic","Kanvaz classic (1 to 7)"]])}],
+["menus","Island","Island tools","Hide tools, add up to four of your own","",function(){return btn("Edit","pencil")}],
+["menus","Right-click menu","Menu type","A circular menu or the plain list","rcm",function(){return dd("rcm",[["radial","Radial"],["list","List"]])}],
+["menus","Right-click menu","Radial slots","Eight slots, set per card type","",function(){return btn("Edit slots","pencil")}],
+["menus","Right-click menu","Radial size","","rcs",function(){return sl("rcs")}],
+["cards","Defaults","Card width","For new pictures and notes","card",function(){return dd("card",[["400","Small, 400"],["600","Normal, 600"],["800","Large, 800"]])}],
+["cards","Defaults","Image card border","","imgb",function(){return dd("imgb",[["none","None"],["hair","Hairline"],["acc","Accent"]])}],
+["cards","Defaults","Hide title and border on image cards","","hide",function(){return sw("hide")}],
+["cards","Pictures","Preview quality","For 3D, PDF and Adobe files","pq",function(){return dd("pq",[["low","Low, fastest"],["med","Medium"],["hi","High"]])}],
+["cards","Pictures","When you crop a picture","","crop",function(){return dd("crop",[["s","The card shrinks to the crop"],["k","The card keeps its size"]])}],
+["keys","Keys","Key set","Every key can be changed below","keys",function(){return dd("keys",[["def","Kanvaz default"],["classic","Kanvaz classic"]])}],
+["keys","Keys","Change a key","Search an action, press the new key, swap on a clash","",function(){return btn("Open key list","keyboard")}],
+["keys","Keys","Reset all keys","","",function(){return btn("Reset","rotate-ccw")}],
+["files","Startup","Show Home Screen on startup","Off means Kanvaz opens straight to a board","home",function(){return sw("home")}],
+["files","Startup","Open","What a launch opens","start",function(){return dd("start",[["last","The last board"],["blank","A blank board"],["home","Home Screen"]])}],
+["files","Saving","Autosave every","How often an autosave copy is kept","save",function(){return dd("save",[["15","15 seconds"],["30","30 seconds"],["60","1 minute"],["300","5 minutes"]])}],
+["files","Saving","Recent boards kept","","recent",function(){return dd("recent",[["6","6"],["12","12"],["24","24"]])}],
+["files","Saving","Confirm before deleting a card","","cdel",function(){return sw("cdel")}],
+["acc","Vision","Reduce motion","Turns off every animation, also follows the system","rm",function(){return sw("rm")}],
+["acc","Vision","High contrast","Stronger borders and text","hc",function(){return sw("hc")}],
+["acc","Vision","Focus ring","Thickness of the keyboard focus ring","focus",function(){return dd("focus",[["2","Normal, 2 px"],["3","Thick, 3 px"]])}],
+["win","Window","Title bar","Show it, hide it when idle, or remove it and move its buttons to the side panel","tb",function(){return dd("tb",[["s","Always show"],["a","Auto-hide"],["r","Remove"]])}],
+["win","Window","Always on top","","top",function(){return sw("top")}],
+["win","Updates","Check for updates","Only when you ask, or on a timer you set","upd",function(){return sw("upd")}],
+["win","Updates","Channel","Stable releases, or test builds from the beta lab","chan",function(){return dd("chan",[["stable","Stable"],["beta","Beta"]])}],
+["adv","Settings file","Export or import settings","Move your set-up to another computer","",function(){return btn("Export")+btn("Import")}],
+["adv","Settings file","Reset every setting","Keeps your boards, resets only settings","",function(){return btn("Reset all","rotate-ccw")}],
+["adv","Tools","Run the Doctor","Checks this install","",function(){return btn("Open","stethoscope")}],
+["adv","Tools","Show frame rate","For finding slow boards","fps",function(){return sw("fps")}]];
 function changed(k){return k&&S[k]!==D[k]}
 function draw(){var rows=R.filter(function(x){return q?(x[2]+" "+x[3]).toLowerCase().indexOf(q.toLowerCase())>-1:x[0]===cat});
  var cnt={};R.forEach(function(x){cnt[x[0]]=(cnt[x[0]]||0)+1});var nch=R.filter(function(x){return changed(x[4])}).length;
@@ -122,7 +156,7 @@ function paintGrid(cv){var w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.wi
  var sp=S.gs==="game"?32:24;c.strokeStyle="rgba("+rgb+",.09)";c.beginPath();for(var x=0;x<w;x+=sp){c.moveTo(x+.5,0);c.lineTo(x+.5,h)}for(var y2=0;y2<h;y2+=sp){c.moveTo(0,y2+.5);c.lineTo(w,y2+.5)}c.stroke();
  c.strokeStyle="rgba("+rgb+",.2)";c.beginPath();var mj=sp*5;for(var x2=0;x2<w;x2+=mj){c.moveTo(x2+.5,0);c.lineTo(x2+.5,h)}for(var y3=0;y3<h;y3+=mj){c.moveTo(0,y3+.5);c.lineTo(w,y3+.5)}c.stroke()}
 function hex(h){var n=parseInt(h.slice(1),16);return(n>>16)+","+((n>>8)&255)+","+(n&255)}
-function apply(){document.documentElement.setAttribute("data-theme",S.theme==="l"?"light":"dark");$("#app").classList.toggle("tb-off",S.tb==="r");
+function apply(){document.documentElement.setAttribute("data-theme",S.theme==="l"?"light":"dark");var defA=S.theme==="l"?"#2b7fd4":"#9d7fff";var accU=(S.accent==="#9d7fff"||S.accent==="#2b7fd4")?defA:S.accent;document.documentElement.style.setProperty("--acc",accU);var wn=document.getElementById("win");if(wn)wn.style.zoom=S.txt/100;$("#app").classList.toggle("tb-off",S.tb==="r");
  var bgc=S.bg==="auto"?"":S.bg;$("#bd").style.background=bgc;$("#win").parentNode&&0;var pv=$(".pv");if(pv)pv.style.background=bgc;
  document.querySelectorAll(".bcard").forEach(function(c){c.style.borderRadius={soft:"0 12px 12px 12px",round:"14px",square:"0"}[S.corner];c.style.boxShadow=S.shadow?"0 8px 24px rgba(0,0,0,.4)":"none"});
  document.documentElement.style.setProperty("--tr",S.anim?"1":"0");
