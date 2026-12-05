@@ -1,5 +1,7 @@
 # Working on Kanvaz
 
+**First read `P4INZ_RULES.md`. It is the owner's standing work style for every p4inz-code repo, it is managed by the owner and the head developer, and you must follow it strictly. Never edit or remove it.**
+
 ## Fast recon
 
 - Run `npm install`, then `npm start`. There is no bundler, so renderer changes are
