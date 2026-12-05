@@ -98,8 +98,8 @@ hours, L a day or more.
 5. **Installer:** I3, I4 after the 9.9.1 beta, because it touches the build.
 6. **Measure and re-run:** C2, U4, and the six skills again on the 9.9.1 beta. Then the clean install test.
 
-## Open questions for the owner
+## Owner's answers (2026-12-05)
 
-1. Light theme accent: keep blue in light, or make it purple everywhere (C4)?
-2. Home: drop the greeting completely, or show the board name of the last board instead (T2)?
-3. Installer: add a dark version, or keep it light only (I4)?
+1. Light theme accent: blue stays in light theme (C4 closed, mention it in the guide).
+2. Home: show the last board, and show a greeting only on the first visit (T2).
+3. Installer: keep both, a light and a dark version (I4 becomes a real task).
