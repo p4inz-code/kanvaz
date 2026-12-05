@@ -23,6 +23,8 @@ phone or WhatsApp.
 | 3 | Shapes and arrows | Resize after rotate (counter-rotated handles), separate fill colour, fill opacity (beta issue 4), arrow head size and thickness, head shapes (open, sharp filled triangle, dot, none), then curved arrows with a bend handle (issue 45). **Beta 1.** | issues | L |
 | 3b | Frames that earn their place | Fix the rename bug (see below). Wrap the selected cards in a frame in one step. Inline rename on double click. Colour, tint fill, border style (dashed, solid, none), label size and position. Lock a frame. Fit the frame to the cards inside it. Zoom to a frame. Export one frame as a picture. Present frame by frame in Presentation Mode. Frames listed in Layers. | owner, 2026-12-06 | L |
 | 3c | Crop keeps the picture in place | Cropping from the left or top moves the picture (issue 46). Cause to confirm: the 9.9.0 "card shrinks to the crop" code changes the card size but never moves the card, so a left or top crop shifts what you see. Fix: shift the card by the amount cut from the left and top, at the same scale, so the kept part stays exactly where it was. Same in "keeps its size" mode. Add width and height boxes to the crop dialog. | issue 46 | S |
+| 3d | Island custom tools that do not look stuffed | The four custom tools show text cut to nine letters ("Duplicat.", "Cycle Gr."), which crams the island. Each custom tool gets an icon the person picks, the full name shows in the hint, and extra tools stay behind the dots. | owner, 2026-12-06 | S |
+| 3e | Radial right-click menu | A circular menu like Maya and Blender, with eight quick slots and the normal list menu for everything else. Design chosen from `demo/radial-menu` (8 options). Customisable in Settings: which action fills each slot, order, size, flick to pick, radial or list. Shift plus right-click opens the plain list. Full keyboard path (arrows and number keys) and a screen reader name for every slot. | owner, 2026-12-06 | L |
 | 4 | Settings window | The approved full window: rail, summary, foldable groups, search with highlight, live preview, Reset all, "changed" tags, Auto shown for grid and background colour (C1), title bar option Show, Auto-hide, Remove with its buttons moved to the side panel (issue 44), Shortcuts rewritten as one clear list (T4, T8) | design 9 | L |
 | 5 | Rotation | Rotate picture and file cards with a handle and an angle box in Properties, Shift snaps to 15 degrees, saved in the board, old Kanvaz reads the card unrotated (issue 38) | issue | M |
 | 6 | Keys | The industry default key set plus the "Kanvaz classic" preset and the first-run switch. Every key stays rebindable. **Beta 2.** | plan | M |
@@ -154,3 +156,13 @@ passes end to end with no demo data and an installer that works.
 ## Crop bug (issue 46, owner already replied)
 
 Crop an image from the left handle to the middle and apply: the image moves. Cropping from the right does not. **Live proof:** crop from each of the four sides and each corner, in both crop modes, on an image and a GIF, on a rotated card, then check the kept part has not moved by even one pixel (compare screenshots), undo and redo, save and reopen, and clear the crop. Add this as a test case in `test/crop-test.js` (position of the kept region before and after). Do not reply on the issue, the owner did.
+
+## Radial right-click menu (owner, 2026-12-06)
+
+The island looked stuffed with cut-off text buttons, and the list right-click menu is long. The owner wants a circular menu with quick buttons plus the normal menu, with customisation. References: Maya marking menus, Blender pie menus, Fusion 360 marking menu, Krita pop-up palette.
+
+Eight designs are drawn in `demo/radial-menu/index.html` (Blender pie, Maya marking menu, two rings, square dial, half fan, tick dial, pie plus list, card centre). The owner picks one, or mixes two. Nothing is built until then.
+
+**Rules for the build:** one sharp corner on tiles, tick scale language, Lucide icons, no glow. A flick of the right button picks a slot without opening a list. The menu never gets cut off by the window edge. A mouse-free way to use it. The old list menu stays and is one setting away. Slots remember per card type (picture, note, frame, shape).
+
+**Live proof:** open it on a picture, a note, a frame and a shape, pick every slot, flick pick, open near each screen edge, use it with the keyboard only, switch to the list menu in Settings and back, change a slot and reopen.

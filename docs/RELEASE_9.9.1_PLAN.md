@@ -17,7 +17,8 @@ this month: polish, new features and fixes. The owner decided the points below i
 | 8 | Arrow options (issue 45) | Head size and thickness apart from the line, head shapes (open, sharp filled triangle, dot, none), then curved arrows with a bend handle. Head options first. |
 | 9 | Frames | Fix the rename overlap, then make frames useful: wrap selection, colour and tint, lock, fit, zoom to, export one frame, present by frame. |
 | 10 | Crop keeps the picture in place (issue 46) | Cropping from the left or top must not move the picture. Plus width and height boxes in the crop dialog. |
-| 11 | Audits first | The build has many new parts, so audits and testing come before the 9.9.1 tag. The checklist in `docs/AUDIT_BEFORE_9.9.0_FINAL.md` is reused. |
+| 11 | Radial right-click menu and a tidy island | A customisable circular menu (design from `demo/radial-menu`), and icons for custom island tools instead of cut-off text. |
+| 12 | Audits first | The build has many new parts, so audits and testing come before the 9.9.1 tag. The checklist in `docs/AUDIT_BEFORE_9.9.0_FINAL.md` is reused. |
 
 ## From the screen audit
 
