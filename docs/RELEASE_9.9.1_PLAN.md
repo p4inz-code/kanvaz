@@ -14,7 +14,12 @@ this month: polish, new features and fixes. The owner decided the points below i
 | 5 | Default key set and the Kanvaz classic preset | Planned since 9.9.0. |
 | 6 | Guide and README | Updated for every change, with new screenshots taken from the real app. No video: video comes once everything planned is done. |
 | 7 | Shape fixes from beta lab issue 4 | Resize a shape after it is rotated, a fill colour separate from the outline, and a fill opacity setting. |
-| 8 | Audits first | The build has many new parts, so audits and testing come before the 9.9.1 tag. The checklist in `docs/AUDIT_BEFORE_9.9.0_FINAL.md` is reused. |
+| 8 | Arrow options (issue 45) | Head size and thickness apart from the line, head shapes (open, sharp filled triangle, dot, none), then curved arrows with a bend handle. Head options first. |
+| 9 | Audits first | The build has many new parts, so audits and testing come before the 9.9.1 tag. The checklist in `docs/AUDIT_BEFORE_9.9.0_FINAL.md` is reused. |
+
+## From the screen audit
+
+The small safe fixes, the Settings window, Home v3, the icon and corner pass, and the installer work are in `docs/AUDIT_SCREENS_2026-12-05.md` with sizes. Owner answers: blue accent stays in light theme, Home shows the last board with a greeting only on the first visit, the installer gets a light and a dark version.
 
 ## Order
 
