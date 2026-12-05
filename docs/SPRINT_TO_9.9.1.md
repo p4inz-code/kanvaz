@@ -57,3 +57,79 @@ rich text and rotation, and the installer's 25 checks.
 2. The first 9.9.0 PDF bug showed that a check can pass while a feature is dead. Every block is tested by
    using the feature in the real app, not by the test suite alone.
 3. Installer changes rebuild the stub. They run only after the app is stable.
+
+---
+
+# Hardening the plan (added 2026-12-05 evening)
+
+## Already done tonight, so tomorrow starts clean
+
+- Issue 44 auto-hide fixed in code (a plain 250 ms timer, tested live). In the changelog under Unreleased.
+- Every open issue has a "planned for 9.9.1" reply: 38, 41, 44, 45 and beta lab 4.
+- Audit written, owner answers recorded, designs approved, Settings window preview in `demo/settings-9.9.1`.
+
+## Pre-flight, before block 1 (10 minutes)
+
+1. `git pull`, make sure `beta/9.9.0` equals `main` plus the docs commits. Create `beta/9.9.1` from it and work there, so `main` and the 9.9.0 tag are never touched until the owner says "official".
+2. Bump `package.json`, `package-lock.json`, `KanvazBoards.VERSION` and the README build commands to `9.9.1-dev`, then to `9.9.1` in block 11. `npm run validate` checks all four.
+3. Start the scratch-profile app with the CDP port and confirm the live test harness works.
+4. Re-read `P4INZ_RULES.md`, `DESIGN_RULES.md` and `DESIGN_LOCKED_9.9.0.md`.
+5. Check issues once more and reply to anything new before building.
+
+## Acceptance for every block (done means all of these)
+
+Each block is done only when: lint passes, `npm run validate` passes, the feature was used in the real app on a
+scratch profile and the result was seen (screenshot or measured value), a changelog line is written in plain
+words, and the commit is pushed. A block that fails is fixed or held out of the beta. Nothing is called done
+from a passing test alone.
+
+| Block | The live proof that closes it |
+|---|---|
+| 1 | Tab through the title bar and island: every stop announces a name. Home, Tasks and Settings show no em dash. Setup window picture has no readouts. |
+| 2 | Open each dialog with the keyboard, Tab stays inside, Escape closes, focus returns to the button that opened it. Only one dialog is ever open. |
+| 3 | Draw a rectangle, rotate it 30 degrees, drag a corner: it resizes. Set fill colour apart from outline, set fill opacity 40 percent, save, reopen, same. Arrow: thick line with a small head, each head shape, then bend a curved arrow, save, reopen, export PNG. |
+| 4 | Every row in the new Settings window changes the board at once. Search "zoom" finds both sliders. Reset all returns every default. Title bar Remove hides the bar and its buttons are in the side panel. Shortcuts opens as one list. |
+| 5 | Rotate a picture and a PDF card, type 45 in Properties, Shift snaps, save, reopen, export keeps the rotation, undo and redo work. |
+| 6 | Fresh profile shows the first-run key choice. Classic preset keeps every old key. Rebind two keys, force a clash, swap works. Test that no key is hardcoded passes. |
+| 7 | Step by step: type bold and italic, save, reopen. Floating bar appears over a selection and matches the lock board. Lists and checklist survive Enter and Backspace. Paste from a web page keeps bold and links but drops scripts and styles. Open the saved board in 9.9.0 and see the plain text. |
+| 8 | New profile: greeting on first visit only. Second launch: last board first. "Show Home Screen on startup" off means no Home. Every Home number comes from the real board list. |
+| 9 | Cards and chips show the one sharp corner in dark and light. All icons are Lucide. Island at 900 px wide still reaches every tool. |
+| 10 | Build `Kanvaz-Setup` in light and dark, 25 installer checks pass on CI, real size and free space show on the form, install and uninstall on a clean VM or PC. |
+| 11 | Every changed screen has a guide page and a new screenshot from the real app. README lists the real features. Changelog reads cleanly. |
+| 12 | The audit table in `AUDIT_SCREENS_2026-12-05.md` is filled with real results. Contrast measured on rendered pairs. Update flow tested on a beta pair. |
+
+## Betas and what Gabriel and Rad try
+
+| Beta | After block | Ask the testers to try |
+|---|---|---|
+| 9.9.1-beta.1 | 3 | Resize after rotate, fill colour and opacity, arrow heads, curved arrows |
+| 9.9.1-beta.2 | 6 | New Settings window, title bar option, picture rotation, the key set and classic preset |
+| 9.9.1-beta.3 | 8 | Rich text, Home, and a clean install of the installer |
+
+Each beta post on the issue ends with the automated-reply line and names the exact steps to try.
+
+## Release-day runbook (the owner says "official")
+
+1. `npm run lint` and `npm run validate` on the release commit.
+2. `git push origin beta/9.9.1:main`.
+3. `git tag v9.9.1 <commit>` then `git push origin v9.9.1`. CI builds all three systems, runs the 25 installer checks and verifies the assets.
+4. When CI is green, check: `Kanvaz-Setup-9.9.1.exe`, the classic setup, `latest.yml`, the portable zip, the dmg and the AppImage are all attached.
+5. Write the short release notes (one line per item, thanks to Rad and Gabriel, 9.9.1 line, contact line with no phone number). Publish by hand with `gh release edit v9.9.1 --notes-file notes.md --draft=false --latest`.
+6. Confirm `draft: false`. Reply on 38, 41, 44, 45 and beta lab 4, then close them. Each reply ends with the automated-reply line.
+7. Update the memory file for the project state.
+
+## If something goes wrong
+
+| Problem | Move |
+|---|---|
+| A block fails its live test | Fix it, or hold that block out of the beta. Never ship it half done. |
+| CI fails on the tag | Read the failing job. Do not publish. Fix on the branch, delete the unpublished draft and the tag, retag. This is what happened with 9.9.0 and it worked. |
+| A bug is found after publish | Patch as 9.9.2 the same day. Do not edit a published tag. |
+| The installer audit fails | The release does not go out. The installer must work. |
+| Time runs short | Cut line: curved arrows, dark installer, Lucide swap move to 9.9.2. |
+
+## Measures of success
+
+Zero controls without a name, zero em dashes in visible text, zero fake values in the setup window, all 38
+checks in `npm run validate` green, Gabriel and Rad confirm their issues, and the owner's clean install test
+passes end to end with no demo data and an installer that works.
