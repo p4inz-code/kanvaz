@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Kanvaz 9.9.1 Settings, planned look</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Planned look of the 9.9.1 Settings window inside the Kanvaz window. Preview only, sample values.
+   Own controls only (no browser select, colour input, range or checkbox). Lucide icons. One sharp corner. */
+:root{--bg:#0e0e10;--chrome:#131318;--s1:#1a1a22;--s2:#22222c;--s3:#2a2a35;--line:#2e2e3a;--line2:#3a3a48;--ink:#dcdce8;--ink2:#a0a0b8;--ink3:#8a8aac;--acc:#9d7fff;--accbg:rgba(157,127,255,.16);--inv:#0e0e10;--grid:255,255,255;--r:0 8px 8px 8px;
+--lift:0 0 0 1px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.3),0 22px 44px rgba(0,0,0,.38);--font:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace}
+html[data-theme=light]{--bg:#f0f0f4;--chrome:#e8e8ee;--s1:#ffffff;--s2:#f5f5f8;--s3:#ececf0;--line:#d4d4dc;--line2:#c0c0cc;--ink:#1c1c26;--ink2:#4a4a5e;--ink3:#5e5e78;--acc:#2b7fd4;--accbg:rgba(43,127,212,.14);--inv:#fff;--grid:0,0,0}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;background:var(--bg);color:var(--ink);font:13px/1.45 var(--font)}
+button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.lu{display:block;flex-shrink:0}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr 24px}
+.tb{height:46px;background:var(--chrome);display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);overflow:hidden;transition:height .2s,opacity .2s}
+.app.tb-off .tb{height:0;opacity:0;border:0}
+.tb b{font-size:15px}.tb .sp{flex:1}.tb .ic{color:var(--ink2)}
+.main{display:grid;grid-template-columns:56px 1fr;min-height:0;position:relative}
+.rail{background:var(--chrome);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px}
+.rail button{width:38px;height:38px;display:grid;place-items:center;color:var(--ink2);border-radius:6px}.rail button.on{background:var(--accbg);color:var(--acc)}
+.board{position:relative;overflow:hidden;background:var(--bg)}
+.grid{position:absolute;inset:0}
+.bcard{position:absolute;left:38%;top:30%;width:200px;height:130px;background:var(--s1);border:1px solid var(--line2);padding:10px;color:var(--ink2);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.island{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:2px;background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);padding:3px;box-shadow:var(--lift)}
+.island i{width:32px;height:32px;display:grid;place-items:center;color:var(--ink2)}
+.status{background:var(--chrome);border-top:1px solid var(--line);color:var(--ink3);font:11px var(--mono);display:flex;align-items:center;padding:0 12px}
+.scrim{position:absolute;inset:0;background:rgba(5,6,9,.5)}
+.win{position:absolute;inset:18px;background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--lift);display:grid;grid-template-columns:230px 1fr 330px;overflow:hidden}
+.cats{border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.cats h2{font-size:16px;padding:2px 8px 12px}
+.cat{display:flex;gap:10px;align-items:center;padding:8px;border-radius:5px;color:var(--ink2);text-align:left;position:relative}
+.cat:hover{background:var(--s3);color:var(--ink)}.cat.on{background:var(--accbg);color:var(--ink)}
+.cat.on::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:2px;background:var(--acc)}
+.cat small{margin-left:auto;font:11px var(--mono);color:var(--ink3)}
+.cats .foot{margin-top:auto;padding:10px 8px 0;border-top:1px solid var(--line);color:var(--ink3);font-size:12px}
+.mid{display:flex;flex-direction:column;min-width:0}
+.sb{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);color:var(--ink3)}
+.sb input{flex:1;outline:0;cursor:text;color:var(--ink)}.sb kbd{font:11px var(--mono);border:1px solid var(--line2);padding:1px 6px}
+.x{margin-left:6px;width:28px;height:28px;display:grid;place-items:center;color:var(--ink2);border-radius:5px}.x:hover{background:var(--s3)}
+.list{flex:1;overflow:auto;padding:0 22px 24px}
+.sum{display:flex;gap:28px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--ink2);font-size:12px}.sum b{display:block;font:600 22px var(--font);color:var(--ink)}
+.grp{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:14px 0 6px;font-weight:600;color:var(--ink2)}
+.grp:hover{color:var(--ink)}.grp::after{content:"";flex:1;border-top:1px solid var(--line)}.grp.shut .lu{transform:rotate(-90deg)}.grp small{font:11px var(--mono);font-weight:400;color:var(--ink3)}
+.rw{display:flex;align-items:center;gap:18px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rw .t{flex:1;min-width:0}.rw .t b{font-weight:500;display:block}.rw .t small{color:var(--ink3);font-size:12px}.rw.hit b{background:rgba(224,168,46,.3)}
+.rw .c{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.rw.chg .t b::after{content:" changed";font:10px var(--mono);color:var(--acc);margin-left:8px}
+.side{border-left:1px solid var(--line);background:var(--chrome);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pv{flex:none;aspect-ratio:4/3;position:relative;overflow:hidden;border:1px solid var(--line2);background:var(--bg)}
+.pv .grid{opacity:1}.pv .bcard{left:22%;top:24%;width:56%;height:38%}
+.note{color:var(--ink3);font-size:12px}
+.btn{height:30px;padding:0 14px;background:var(--s3);border:1px solid var(--line2);border-radius:6px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(0,0,0,.3)}.btn:hover{border-color:var(--ink3)}
+.btn.p{background:var(--acc);color:var(--inv);border-color:transparent;font-weight:600}
+.dd{position:relative}.dd>button{min-width:150px;height:30px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;background:var(--s2);border:1px solid var(--line2);border-radius:6px}
+.dd.open>button{border-color:var(--acc)}
+.dd .l{position:absolute;right:0;top:34px;min-width:100%;background:var(--s3);border:1px solid var(--line2);border-radius:var(--r);padding:4px;z-index:9;box-shadow:var(--lift);display:none}.dd.open .l{display:block}
+.dd .l button{display:flex;width:100%;gap:18px;justify-content:space-between;padding:6px 10px;border-radius:4px;color:var(--ink2);white-space:nowrap}.dd .l button:hover{background:var(--acc);color:var(--inv)}
+.sw{width:36px;height:18px;border:1px solid var(--line2);background:var(--s2);position:relative;border-radius:0 4px 4px 4px}.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;background:var(--ink3);transition:transform .12s steps(3,end)}
+.sw.on{background:var(--accbg);border-color:var(--acc)}.sw.on::after{transform:translateX(18px);background:var(--acc)}
+.sl{width:150px;height:26px;position:relative;cursor:pointer}.sl .tk{position:absolute;left:0;right:0;top:4px;display:flex;justify-content:space-between;height:14px;align-items:flex-end}
+.sl .tk i{width:2px;height:6px;background:var(--line2)}.sl .tk i.mj{height:10px}.sl .tk i.on{background:var(--ink2)}.sl .tk i.ld{background:var(--acc);height:14px}
+.val{font:12px var(--mono);width:34px;text-align:right}
+.swg{display:flex;gap:4px}.swg button{width:22px;height:22px;border:1px solid var(--line2)}.swg button.on{outline:2px solid var(--acc);outline-offset:1px}
+.kc{font:12px var(--mono);border:1px solid var(--line2);border-bottom-width:3px;padding:3px 10px;background:var(--s3)}
+.tip{color:var(--ink3);font-size:12px;margin-top:8px}
+</style></head><body>
+<div class="app" id="app">
+ <div class="tb" id="tb"><b>Kanvaz</b><span class="ic" id="u1"></span><span class="ic" id="u2"></span><span class="sp"></span><span style="font:12px var(--mono);color:var(--ink3)">Board 1</span><span class="sp"></span><span class="ic" id="u3"></span></div>
+ <div class="main">
+  <div class="rail" id="rail"></div>
+  <div class="board" id="bd"><canvas class="grid" id="gridmain"></canvas><div class="bcard">Note</div><div class="island" id="isl"></div>
+   <div class="scrim"></div>
+   <div class="win" id="win"></div></div>
+ </div>
+ <div class="status">Cards 1 &nbsp; Zoom 100% &nbsp; Ready &nbsp;&nbsp; (sample, preview only)</div>
+</div>
+<script src="icons.js"></script>
+<script>
+function $(s,r){return(r||document).querySelector(s)}function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+$("#u1").innerHTML=ic("arrow-left",16);$("#u2").innerHTML=ic("arrow-right",16);$("#u3").innerHTML=ic("settings",16);
+$("#rail").innerHTML=["layout-grid","sliders-horizontal","layers","list-checks"].map(function(n){return '<button>'+ic(n,20)+'</button>'}).join("")+'<button class="on" style="margin-top:auto">'+ic("settings",20)+'</button>';
+$("#isl").innerHTML=["mouse-pointer-2","hand","pen","square","eraser","crop","minus"].map(function(n){return '<i>'+ic(n,16)+'</i>'}).join("");
+var D={theme:"d",corner:"soft",shadow:true,anim:true,gl:true,gs:"ref",gc:"auto",bg:"auto",dz:62,wz:38,crop:"s",home:false,upd:true,tb:"s",thick:3};
+var CAT=[["look","Appearance","palette"],["canvas","Canvas and input","mouse-pointer-2"],["draw","Drawing","pen"],["island","Island and keys","sliders-horizontal"],["files","Files and updates","folder-open"],["adv","Advanced","settings"]];
+var S=JSON.parse(JSON.stringify(D)),cat="look",q="",shut={};
+function dd(k,items){var c=items.filter(function(x){return x[0]===S[k]})[0];return '<div class="dd" data-dd="'+k+'"><button>'+esc(c[1])+ic("chevron-down",14)+'</button><div class="l">'+items.map(function(x){return '<button data-k="'+k+'" data-v="'+x[0]+'">'+esc(x[1])+'</button>'}).join("")+'</div></div>'}
+function sw(k){return '<button class="sw'+(S[k]?" on":"")+'" data-sw="'+k+'" aria-label="toggle"></button>'}
+function sl(k){var n=Math.round(S[k]/100*30),h="";for(var i=0;i<31;i++)h+='<i class="'+(i%5===0?"mj ":"")+(i<=n?"on":"")+(i===n?" ld":"")+'"></i>';return '<div class="sl" data-sl="'+k+'"><div class="tk">'+h+'</div></div><span class="val">'+Math.round(S[k])+'%</span>'}
+function sws(k,list){return '<div class="swg">'+list.map(function(c){return '<button data-sc="'+k+'" data-v="'+c+'" class="'+(S[k]===c?"on":"")+'" style="background:'+(c==="auto"?"repeating-linear-gradient(45deg,var(--line2) 0 3px,transparent 3px 6px)":c)+'" title="'+c+'"></button>'}).join("")+'</div>'}
+var R=[
+["look","Look","Theme","Dark, light or a plugin theme","theme",function(){return dd("theme",[["d","Dark"],["l","Light"]])}],
+["look","Look","Corner shape","The top-left corner stays square on cards","corner",function(){return dd("corner",[["soft","Soft"],["round","Round"],["square","Square"]])}],
+["look","Look","Card shadows","","shadow",function(){return sw("shadow")}],
+["look","Motion","Animations","Off also respects the system reduce motion setting","anim",function(){return sw("anim")}],
+["canvas","Grid","Grid lines","","gl",function(){return sw("gl")}],
+["canvas","Grid","Grid style","","gs",function(){return dd("gs",[["ref","Reference"],["ruled","Ruled lines"],["game","Game Dev tiles"]])}],
+["canvas","Grid","Grid colour","Auto follows the theme","gc",function(){return sws("gc",["auto","#9d7fff","#5ed3a0","#e0a82e","#f0505a"])}],
+["canvas","Grid","Background colour","","bg",function(){return sws("bg",["auto","#102030","#1d1530","#14241c","#2a1a1a"])}],
+["canvas","Zoom","Drag-zoom speed","Ctrl and middle-drag","dz",function(){return sl("dz")}],
+["canvas","Zoom","Ctrl+scroll zoom speed","","wz",function(){return sl("wz")}],
+["draw","Shapes","Default thickness","","thick",function(){return '<span class="val">'+S.thick+' px</span>'}],
+["draw","Pictures","When you crop a picture","","crop",function(){return dd("crop",[["s","The card shrinks to the crop"],["k","The card keeps its size"]])}],
+["island","Island","Island tools","Hide tools, add up to four of your own","",function(){return '<button class="btn">'+ic("pencil",14)+'Edit</button>'}],
+["island","Keys","Side panel key","Every key can be changed","",function(){return '<span class="kc">`</span><button class="btn">Change</button>'}],
+["files","Start","Show Home Screen on startup","Off means Kanvaz opens straight to a board","home",function(){return sw("home")}],
+["files","Updates","Check for updates","","upd",function(){return sw("upd")}],
+["adv","Window","Title bar","Show it, hide it when idle, or remove it and move its buttons to the side panel","tb",function(){return dd("tb",[["s","Always show"],["a","Auto-hide"],["r","Remove"]])}],
+["adv","Tools","Run the Doctor","Checks this install","",function(){return '<button class="btn">'+ic("stethoscope",14)+'Open</button>'}]];
+function changed(k){return k&&S[k]!==D[k]}
+function draw(){var rows=R.filter(function(x){return q?(x[2]+" "+x[3]).toLowerCase().indexOf(q.toLowerCase())>-1:x[0]===cat});
+ var cnt={};R.forEach(function(x){cnt[x[0]]=(cnt[x[0]]||0)+1});var nch=R.filter(function(x){return changed(x[4])}).length;
+ var gs={},ord=[];rows.forEach(function(x){if(!gs[x[1]]){gs[x[1]]=[];ord.push(x[1])}gs[x[1]].push(x)});
+ $("#win").innerHTML='<div class="cats"><h2>Settings</h2>'+CAT.map(function(c){return '<button class="cat'+(!q&&cat===c[0]?" on":"")+'" data-c="'+c[0]+'">'+ic(c[2],17)+c[1]+'<small>'+cnt[c[0]]+'</small></button>'}).join("")+'<div class="foot">Kanvaz v9.9.1 (sample)<br>Settings save as you change them.</div></div>'
+ +'<div class="mid"><div class="sb">'+ic("search",16)+'<input id="q" placeholder="Search every setting" value="'+esc(q)+'"><kbd>Ctrl K</kbd><button class="x" data-close aria-label="Close">'+ic("x",16)+'</button></div><div class="list">'
+ +'<div class="sum"><div><b>'+rows.length+'</b>'+(q?"matches":"settings here")+'</div><div><b>'+ord.length+'</b>groups</div><div><b>'+nch+'</b>changed from default</div>'+(nch?'<button class="btn" data-reset style="margin-left:auto;align-self:center">'+ic("rotate-ccw",14)+'Reset all</button>':'')+'</div>'
+ +ord.map(function(g){var sh=!q&&shut[g];return '<button class="grp'+(sh?" shut":"")+'" data-g="'+g+'">'+ic("chevron-down",14)+g+'<small>'+gs[g].length+'</small></button>'+(sh?"":gs[g].map(function(x){return '<div class="rw'+(q?" hit":"")+(changed(x[4])?" chg":"")+'"><div class="t"><b>'+x[2]+'</b>'+(x[3]?'<small>'+x[3]+'</small>':"")+'</div><div class="c">'+x[5]()+'</div></div>'}).join(""))}).join("")
+ +(rows.length?"":'<p class="note" style="padding:24px 0">Nothing matches. Try a shorter word.</p>')+'</div></div>'
+ +'<div class="side"><b>Preview</b><div class="pv"><canvas class="grid" id="gridpv"></canvas><div class="bcard" id="pvc">Note</div></div><span class="note">Your board changes at the same time. There is no Apply button.</span></div>';
+ apply();var i=$("#q");if(q&&document.activeElement!==i){i.focus();i.setSelectionRange(q.length,q.length)}}
+function paintGrid(cv){var w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w;cv.height=h;var c=cv.getContext("2d");c.clearRect(0,0,w,h);if(!S.gl)return;
+ var rgb=S.gc==="auto"?getComputedStyle(document.documentElement).getPropertyValue("--grid"):hex(S.gc);c.lineWidth=1;
+ if(S.gs==="ruled"){c.strokeStyle="rgba("+rgb+",.2)";c.beginPath();for(var y=10;y<h;y+=32){c.moveTo(0,y+.5);c.lineTo(w,y+.5)}c.stroke();return}
+ var sp=S.gs==="game"?32:24;c.strokeStyle="rgba("+rgb+",.09)";c.beginPath();for(var x=0;x<w;x+=sp){c.moveTo(x+.5,0);c.lineTo(x+.5,h)}for(var y2=0;y2<h;y2+=sp){c.moveTo(0,y2+.5);c.lineTo(w,y2+.5)}c.stroke();
+ c.strokeStyle="rgba("+rgb+",.2)";c.beginPath();var mj=sp*5;for(var x2=0;x2<w;x2+=mj){c.moveTo(x2+.5,0);c.lineTo(x2+.5,h)}for(var y3=0;y3<h;y3+=mj){c.moveTo(0,y3+.5);c.lineTo(w,y3+.5)}c.stroke()}
+function hex(h){var n=parseInt(h.slice(1),16);return(n>>16)+","+((n>>8)&255)+","+(n&255)}
+function apply(){document.documentElement.setAttribute("data-theme",S.theme==="l"?"light":"dark");$("#app").classList.toggle("tb-off",S.tb==="r");
+ var bgc=S.bg==="auto"?"":S.bg;$("#bd").style.background=bgc;$("#win").parentNode&&0;var pv=$(".pv");if(pv)pv.style.background=bgc;
+ document.querySelectorAll(".bcard").forEach(function(c){c.style.borderRadius={soft:"0 12px 12px 12px",round:"14px",square:"0"}[S.corner];c.style.boxShadow=S.shadow?"0 8px 24px rgba(0,0,0,.4)":"none"});
+ document.documentElement.style.setProperty("--tr",S.anim?"1":"0");
+ setTimeout(function(){paintGrid($("#gridmain"));var g=$("#gridpv");g&&paintGrid(g)},0)}
+document.addEventListener("click",function(e){var t=e.target;var d=t.closest(".dd>button");if(d){var o=d.parentNode.classList.contains("open");document.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open")});if(!o)d.parentNode.classList.add("open");return}
+ var it=t.closest(".dd .l button");if(it){S[it.dataset.k]=it.dataset.v;draw();return}
+ document.querySelectorAll(".dd.open").forEach(function(x){x.classList.remove("open")});
+ var c=t.closest(".cat");if(c){cat=c.dataset.c;q="";draw();return}
+ var g=t.closest(".grp");if(g){shut[g.dataset.g]=!shut[g.dataset.g];draw();return}
+ var s=t.closest("[data-sw]");if(s){S[s.dataset.sw]=!S[s.dataset.sw];draw();return}
+ var sc=t.closest("[data-sc]");if(sc){S[sc.dataset.sc]=sc.dataset.v;draw();return}
+ if(t.closest("[data-reset]")){S=JSON.parse(JSON.stringify(D));draw();return}
+ if(t.closest("[data-close]")){var w=$("#win");w.style.display=w.style.display==="none"?"":"none";document.querySelector(".scrim").style.display=w.style.display;return}});
+document.addEventListener("input",function(e){if(e.target.id==="q"){q=e.target.value;draw()}});
+document.addEventListener("mousedown",function(e){var s=e.target.closest("[data-sl]");if(!s)return;var k=s.dataset.sl;function mv(ev){var r=s.getBoundingClientRect();S[k]=Math.max(0,Math.min(100,(ev.clientX-r.left)/r.width*100));var n=Math.round(S[k]/100*30);document.querySelectorAll('[data-sl="'+k+'"] .tk i').forEach(function(i,x){i.className=(x%5===0?"mj ":"")+(x<=n?"on":"")+(x===n?" ld":"")});s.nextElementSibling.textContent=Math.round(S[k])+"%"}
+ mv(e);function up(){document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",up);draw()}document.addEventListener("mousemove",mv);document.addEventListener("mouseup",up)});
+document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();var i=$("#q");i&&i.focus()}});
+window.addEventListener("resize",apply);draw();
+</script></body></html>
