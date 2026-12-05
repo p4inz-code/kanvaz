@@ -21,6 +21,7 @@ phone or WhatsApp.
 | 1 | Small safe fixes | Accessible names on every control (A1), 24 px minimum targets (A4), drop-down option roles (A5), progress name and live status (A6), text under 11 px (A7), sentence-case labels, no tracked caps (T1), em dashes out of visible text (T5), plain boot error (T6), one dialog at a time (L4), update card above the minimap (L5), one shadow token set (U2), setup window picture without fake readouts and a real tagline (I1, I2) | audit | M |
 | 2 | Dialog and focus parts | One dialog helper with role, label, focus trap, Escape and focus return, used by the island editor, About, Shortcuts, Doctor and the message boxes. One `:focus-visible` ring for everything (A2, A3) | audit | M |
 | 3 | Shapes and arrows | Resize after rotate (counter-rotated handles), separate fill colour, fill opacity (beta issue 4), arrow head size and thickness, head shapes (open, sharp filled triangle, dot, none), then curved arrows with a bend handle (issue 45). **Beta 1.** | issues | L |
+| 3b | Frames that earn their place | Fix the rename bug (see below). Wrap the selected cards in a frame in one step. Inline rename on double click. Colour, tint fill, border style (dashed, solid, none), label size and position. Lock a frame. Fit the frame to the cards inside it. Zoom to a frame. Export one frame as a picture. Present frame by frame in Presentation Mode. Frames listed in Layers. | owner, 2026-12-06 | L |
 | 4 | Settings window | The approved full window: rail, summary, foldable groups, search with highlight, live preview, Reset all, "changed" tags, Auto shown for grid and background colour (C1), title bar option Show, Auto-hide, Remove with its buttons moved to the side panel (issue 44), Shortcuts rewritten as one clear list (T4, T8) | design 9 | L |
 | 5 | Rotation | Rotate picture and file cards with a handle and an angle box in Properties, Shift snaps to 15 degrees, saved in the board, old Kanvaz reads the card unrotated (issue 38) | issue | M |
 | 6 | Keys | The industry default key set plus the "Kanvaz classic" preset and the first-run switch. Every key stays rebindable. **Beta 2.** | plan | M |
@@ -133,3 +134,18 @@ Each beta post on the issue ends with the automated-reply line and names the exa
 Zero controls without a name, zero em dashes in visible text, zero fake values in the setup window, all 38
 checks in `npm run validate` green, Gabriel and Rad confirm their issues, and the owner's clean install test
 passes end to end with no demo data and an installer that works.
+
+## Frame bug and purpose (owner, 2026-12-06)
+
+**Bug:** when you rename a frame, the text you type draws on top of the old label ("sdsdsd" over "Frame"). Cause to confirm: the frame is a text card, and both its name label and the editing field render in the same spot. Fix: one editable label, the field replaces the label while editing, Escape cancels, Enter saves, one undo step. Live proof: rename a frame ten times, empty name, very long name, rename then drag then undo.
+
+**Why frames exist today:** a frame is a labelled dashed box that sits behind other cards and carries the cards inside it when you drag it. That is all it does, and it has no settings, so it is not worth a place on the island yet.
+
+**What makes frames worth having (block 3b):**
+- Select cards, press one key, they are wrapped in a frame that fits them.
+- Colour and tint so frames can mark stages, like a pipeline lane.
+- Lock a frame, fit it to its cards, zoom to it.
+- Export one frame as a picture, and present frame by frame.
+- All frames listed in Layers so a big board is easy to jump around.
+
+**Live proof:** wrap five cards, recolour, drag the frame and all five follow, export the frame, undo each step, save and reopen, and an old board with plain frames still opens with the same look.
