@@ -119,6 +119,8 @@ var KanvazShortcuts = (function() {
     },
     'core.focusCanvas': function(e) {
       e.preventDefault();
+      var sp = document.getElementById('side-panel');
+      if (sp && !document.body.classList.contains('focus-canvas')) document.documentElement.style.setProperty('--sp-w', sp.offsetWidth + 'px');
       document.body.classList.toggle('focus-canvas');
       if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) setTimeout(KanvazCanvas.drawGrid, 340);
     },

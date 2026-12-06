@@ -65,16 +65,15 @@
 #doctor-overlay { animation: kz-fade-in var(--motion-base) var(--motion-ease) both; }
 #doctor-overlay > div { animation: kz-rise-in var(--motion-slow) var(--motion-ease) both; }
 
-/* Tab hides every panel so the canvas has the whole window. The title bar keeps the window buttons. */
-#side-panel,
-#titlebar-actions,
-#titlebar-left,
-.island {
-  transition: opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
+/* Tab hides every panel so the canvas has the whole window: the title bar slides up, the status bar down,
+   the side panel left, and the board grows to fill the gap. shortcuts.js sets --sp-w to the side panel's
+   width just before it toggles the class, so the slide ends exactly off screen. */
+#side-panel, #titlebar, #statusbar, .island {
+  transition: margin var(--motion-slow) var(--motion-ease), opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
 }
-.focus-canvas #side-panel { display: none; }
-.focus-canvas #titlebar-actions,
-.focus-canvas #titlebar-left { opacity: 0; pointer-events: none; }
+.focus-canvas #side-panel { margin-left: calc(-1 * var(--sp-w, 80px)); opacity: 0; pointer-events: none; }
+.focus-canvas #titlebar { margin-top: calc(-1 * (var(--titlebar-h) + 10px)); opacity: 0; pointer-events: none; -webkit-app-region: no-drag; }
+.focus-canvas #statusbar { margin-bottom: calc(-1 * (var(--statusbar-h) + 10px)); opacity: 0; pointer-events: none; }
 .focus-canvas .island { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(-12px); animation: none; }
 
 /* Selection handles keep their size on screen whatever the zoom. canvas.js sets --inv-zoom on the board. */
