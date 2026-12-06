@@ -910,6 +910,8 @@ function registerIPC() {
     return mainWindow ? mainWindow.isMaximized() : false;
   });
 
+  ipcMain.handle('window-is-always-on-top', function() { return mainWindow ? mainWindow.isAlwaysOnTop() : false; });
+
   ipcMain.on('window-set-always-on-top', function(event, flag) {
     keepOnTop.set(!!flag);
   });

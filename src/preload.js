@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld('KanvazBridge', {
   forceClose:      function() { ipcRenderer.send('force-close'); },
   isMaximized:     function() { return ipcRenderer.invoke('window-is-maximized'); },
   setAlwaysOnTop:  function(flag) { ipcRenderer.send('window-set-always-on-top', flag); },
+  isAlwaysOnTop:   function() { return ipcRenderer.invoke('window-is-always-on-top'); },
   setWindowTitle:  function(title) { ipcRenderer.send('set-window-title', title); },
   setMoodLockWindow: function(active) { ipcRenderer.send('window-moodlock-window', !!active); },
   setMoodLockSize: function(active) { ipcRenderer.send('window-set-moodlock-size', active); },
