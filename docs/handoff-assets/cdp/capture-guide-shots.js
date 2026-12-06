@@ -18,14 +18,12 @@ module.exports = async function(cdp) {
   await ev("KanvazUI_Extended.updateSettings({theme:'dark',highContrast:false,contextStyle:'radial',taskWidget:{show:false}})");
 
   /* a showcase board: the Mood Board template plus painted skyline pictures, so the shots show real picture cards */
-  var PAL = [['Neon alley', '#3a2f6b', '#e0527a', '#ffd27a'], ['Sunset dunes', '#7a3b5a', '#f2a35e', '#ffe08a'], ['Teal harbour', '#123f4a', '#3fb6b0', '#cfeee9'],
-             ['Night skyline', '#14143a', '#5a4fb0', '#e8e4ff'], ['Ember ridge', '#4a1d2a', '#e86a3a', '#ffc66b'], ['Fog ridge', '#3d5a66', '#a9c7cf', '#f4fbfd']];
+  var PAL = ['City lights', 'Neon street', 'Red tree', 'Night drive', 'Blue towers', 'Deep city'];
   async function addArt() {
     for (var i = 0; i < PAL.length; i++) {
-      var p = PAL[i];
-      var art = await ev("(function(){var c=document.createElement('canvas');c.width=320;c.height=200;var g=c.getContext('2d');var gr=g.createLinearGradient(0,0,0,200);gr.addColorStop(0,'" + p[1] + "');gr.addColorStop(1,'" + p[2] + "');g.fillStyle=gr;g.fillRect(0,0,320,200);g.fillStyle='" + p[3] + "';g.beginPath();g.arc(" + (90 + i * 28) + ",92,26,0,7);g.fill();g.fillStyle='rgba(10,10,24,0.82)';var x=0,s=" + (i + 3) + ";while(x<320){s=(s*9301+49297)%233280;var w=14+(s%22),h=40+(s%90);g.fillRect(x,200-h,w,h);x+=w+2}return c.toDataURL('image/png')})()");
-      await ev("KanvazCards.createFromMedia({type:'image',dataUrl:" + JSON.stringify(art) + ",name:'" + p[0] + "',displayW:320,displayH:200,naturalW:320,naturalH:200,originalPath:null},{x:" + (40 + (i % 3) * 360) + ",y:" + (640 + Math.floor(i / 3) * 250) + "})");
-      await cdp.sleep(250);
+      var art = 'data:image/jpeg;base64,' + require('fs').readFileSync('C:/Users/Admin/AppData/Local/Temp/pics/' + i + '.jpg').toString('base64');
+      await ev("KanvazCards.createFromMedia({type:'image',dataUrl:" + JSON.stringify(art) + ",name:'" + PAL[i] + "',displayW:320,displayH:200,naturalW:640,naturalH:400,originalPath:null},{x:" + (40 + (i % 3) * 360) + ",y:" + (640 + Math.floor(i / 3) * 250) + "})");
+      await cdp.sleep(300);
     }
   }
   async function showcase(name) {

@@ -42,7 +42,7 @@ for src, dst in (('showcase-dark', 'screenshot-showcase-dark-v9.9.2'), ('showcas
 
 # Home slideshow, 1200 x 480
 dark, light, radial = load('showcase-dark'), load('showcase-light'), load('radial')
-crop_board = (540, 760, 1500, 1144)
+crop_board = (385, 768, 1265, 1120)
 jobs = {
     's1': crop_ratio(dark, crop_board, 1200, 480),
     's2': crop_ratio(radial, (150, 470, 1450, 990), 1200, 480),
