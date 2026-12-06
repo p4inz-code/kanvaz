@@ -13,7 +13,7 @@ var purImport = require('./pur-import');
 function pack(parsed, extra) {
   return {
     ok: true, images: parsed.images, count: parsed.count, laidOutAsGrid: !!parsed.laidOutAsGrid, skippedGaps: parsed.skippedGaps || 0,
-    singleFallback: !!parsed.singleFallback, salvaged: !!parsed.salvaged, diagnostics: parsed.diagnostics || ''
+    singleFallback: !!parsed.singleFallback, salvaged: !!parsed.salvaged, fromDatabase: !!parsed.fromDatabase, diagnostics: parsed.diagnostics || ''
   };
 }
 

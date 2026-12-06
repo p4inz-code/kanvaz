@@ -2110,7 +2110,9 @@ var KanvazApp = (function() {
       );
       return;
     }
-    if (result.laidOutAsGrid) {
+    if (result.laidOutAsGrid && result.fromDatabase) {
+      KanvazUI.toast('Imported ' + result.count + ' image' + (result.count === 1 ? '' : 's') + ' from your PureRef board. Each one is its own card, arranged in a grid for now.', 'success');
+    } else if (result.laidOutAsGrid) {
       KanvazUI.toast('Imported ' + result.count + ' image' + (result.count === 1 ? '' : 's') + '. This .pur file uses a layout Kanvaz cannot read yet, so they are arranged in a grid.', 'warning');
     } else if (result.skippedGaps) {
       KanvazUI.toast('Imported ' + result.count + ' images. Some data in the file was skipped because Kanvaz did not recognize it.', 'warning');

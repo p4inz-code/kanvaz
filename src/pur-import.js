@@ -266,6 +266,23 @@ function parsePurFile(buffer) {
     throw new Error('File too small to be a valid PureRef file');
   }
 
+  /* PureRef 2.x keeps its pictures in a database. Read that first: it finds every picture with its name. */
+  var dbRead = null;
+  try { dbRead = readPurDatabase(buffer); } catch (e1) { dbRead = null; }
+  if (dbRead && dbRead.images.length) {
+    var DB_COLS = 4, DB_CELL = 480, DB_GAP = 32, dbResults = [], dbi;
+    for (dbi = 0; dbi < dbRead.images.length; dbi++) {
+      var di = dbRead.images[dbi];
+      dbResults.push({
+        dataUrl: 'data:' + di.mime + ';base64,' + di.buf.toString('base64'),
+        x: (dbi % DB_COLS) * (DB_CELL + DB_GAP), y: Math.floor(dbi / DB_COLS) * (DB_CELL + DB_GAP),
+        scaleX: 1, scaleY: 1, name: di.name, zLayer: dbi
+      });
+    }
+    return { images: dbResults, count: dbResults.length, skippedGaps: dbRead.skipped, laidOutAsGrid: true, singleFallback: false, fromDatabase: true,
+      diagnostics: describePur(buffer, [], []) + '\ndatabase pictures: ' + dbResults.length + ', skipped cells: ' + dbRead.skipped };
+  }
+
   var r = new PurReader(buffer);
 
   /* Track absolute positions for image↔transform linking */
@@ -725,4 +742,142 @@ function indexOf(haystack, needle, fromIndex) {
 }
 
 
-module.exports = { parsePurFile: parsePurFile, salvagePurFile: salvagePurFile, describePur: describePur, _internals: { gifEnd: gifEnd, jpegEnd: jpegEnd, pngEnd: pngEnd, IMAGE_FORMATS: IMAGE_FORMATS } };
+/* ── PureRef 2.x database reader ──
+   A PureRef 2.x file is a SQLite database with its first pages replaced by PureRef's own header and a preview picture.
+   Every picture is a row of the "images" table (path, format, checksum, then the picture bytes), and a picture bigger
+   than one page continues on overflow pages. This reader needs no SQLite library and no valid first page: it walks the
+   4096-byte pages, reads every table-leaf cell it can, and rebuilds the pictures from them. Cells cut off by a short
+   file are skipped, never guessed. Page numbers inside the file count from one, so page N sits at (N - 1) * 4096. */
+function dbVarint(buf, o) {
+  var v = 0, i, c;
+  for (i = 0; i < 8; i++) {
+    c = buf[o + i];
+    if (c === undefined) return null;
+    v = v * 128 + (c & 0x7f);
+    if (!(c & 0x80)) return { v: v, n: i + 1 };
+  }
+  c = buf[o + 8];
+  if (c === undefined) return null;
+  return { v: v * 256 + c, n: 9 };
+}
+
+function dbSerialSize(t) {
+  if (t === 0 || t === 8 || t === 9) return 0;
+  if (t <= 4) return t;
+  if (t === 5) return 6;
+  if (t === 6 || t === 7) return 8;
+  if (t >= 12) return t % 2 === 0 ? (t - 12) / 2 : (t - 13) / 2;
+  return 0;
+}
+
+/* One cell: its column types, and a way to get the whole payload (local part plus overflow pages). */
+function dbReadCell(buf, pageStart, cellOffset, P) {
+  var o = pageStart + cellOffset, a = dbVarint(buf, o);
+  if (!a) return null;
+  var b = dbVarint(buf, o + a.n);
+  if (!b) return null;
+  var plen = a.v, p = o + a.n + b.n;
+  var X = P - 35, local;
+  if (plen <= X) local = plen;
+  else {
+    var M = Math.floor((P - 12) * 32 / 255) - 23, K = M + ((plen - M) % (P - 4));
+    local = K <= X ? K : M;
+  }
+  if (plen > 0x7fffffff || p + local > buf.length) return null;
+  var hl = dbVarint(buf, p);
+  if (!hl || hl.v > local) return null;
+  var types = [], q = p + hl.n, end = p + hl.v, sizes = [], total = 0;
+  while (q < end) {
+    var t = dbVarint(buf, q);
+    if (!t) return null;
+    types.push(t.v); sizes.push(dbSerialSize(t.v)); total += sizes[sizes.length - 1]; q += t.n;
+    if (types.length > 64) return null;
+  }
+  if (hl.v + total !== plen) return null;
+  var ovf = null;
+  if (local < plen) {
+    if (p + local + 4 > buf.length) return null;
+    ovf = buf.readUInt32BE(p + local);
+  }
+  return { plen: plen, local: local, p: p, hl: hl.v, types: types, sizes: sizes, ovf: ovf, P: P };
+}
+
+function dbPayload(buf, cell) {
+  var parts = [buf.slice(cell.p, cell.p + cell.local)], need = cell.plen - cell.local, cur = cell.ovf, seen = {}, P = cell.P, guard = 0;
+  while (cur && need > 0 && guard++ < 2000000) {
+    if (seen[cur]) return null;
+    seen[cur] = 1;
+    var o = (cur - 1) * P;
+    if (o < 0 || o + P > buf.length + P - 4) return null;
+    var take = Math.min(need, P - 4);
+    if (o + 4 + take > buf.length) return null;
+    parts.push(buf.slice(o + 4, o + 4 + take));
+    need -= take;
+    cur = buf.readUInt32BE(o);
+  }
+  return need > 0 ? null : Buffer.concat(parts);
+}
+
+function dbColumn(data, cell, i) {
+  var off = cell.hl, k;
+  for (k = 0; k < i; k++) off += cell.sizes[k];
+  return data.slice(off, off + cell.sizes[i]);
+}
+
+/* A value PureRef stored as text instead of bytes comes back UTF-8 encoded, one code point per original byte. */
+function dbTextBytes(buf) { return Buffer.from(buf.toString('utf8'), 'latin1'); }
+
+function sniffMime(b) {
+  if (b.length > 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) return 'image/jpeg';
+  if (b.length > 8 && b[0] === 137 && b[1] === 80 && b[2] === 78 && b[3] === 71) return 'image/png';
+  if (b.length > 6 && b.toString('latin1', 0, 4) === 'GIF8') return 'image/gif';
+  if (b.length > 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
+  if (b.length > 2 && b[0] === 0x42 && b[1] === 0x4D) return 'image/bmp';
+  return null;
+}
+
+function readPurDatabase(buf) {
+  var P = 4096, images = [], seenSum = {}, pages = Math.floor(buf.length / P) + 1, pg, skipped = 0;
+  /* A real SQLite header (inside the file) tells the page size. */
+  var magic = Buffer.from('SQLite format 3\u0000', 'latin1'), at = indexOf(buf, magic, 0);
+  if (at !== -1 && at + 18 <= buf.length) {
+    var ps = buf.readUInt16BE(at + 16);
+    if (ps === 1) ps = 65536;
+    if (ps >= 512 && ps <= 65536 && (ps & (ps - 1)) === 0) P = ps;
+  }
+  pages = Math.floor(buf.length / P) + 1;
+  for (pg = 0; pg < pages; pg++) {
+    var base = pg * P;
+    if (base + 8 > buf.length || buf[base] !== 0x0d) continue;
+    var n = buf.readUInt16BE(base + 3);
+    if (n === 0 || n > 500 || base + 8 + 2 * n > buf.length) continue;
+    for (var c = 0; c < n; c++) {
+      var co = buf.readUInt16BE(base + 8 + 2 * c);
+      if (co < 8 + 2 * n || co >= P) continue;
+      var cell = dbReadCell(buf, base, co, P);
+      if (!cell) { skipped++; continue; }
+      var t = cell.types;
+      /* images: id, source_type, origin, source, format, checksum, data, width, height */
+      if (t.length < 7 || cell.plen < 64) continue;
+      var isText = function(x) { return x >= 13 && x % 2 === 1; };
+      if (!isText(t[2]) || !isText(t[3]) || !isText(t[4]) || !isText(t[5]) || t[6] < 12) continue;
+      if (cell.sizes[5] !== 32 || cell.sizes[4] > 8) continue;
+      var data = dbPayload(buf, cell);
+      if (!data) { skipped++; continue; }
+      var sum = dbColumn(data, cell, 5).toString('utf8');
+      if (seenSum[sum]) continue;
+      var bytes = dbColumn(data, cell, 6);
+      var mime = sniffMime(bytes);
+      if (!mime && t[6] % 2 === 1) { bytes = dbTextBytes(bytes); mime = sniffMime(bytes); }
+      if (!mime) { skipped++; continue; }
+      seenSum[sum] = 1;
+      var src = dbColumn(data, cell, 3).toString('utf8') || dbColumn(data, cell, 2).toString('utf8');
+      var base2 = String(src).split(/[\\/]/).pop().replace(/\.[A-Za-z0-9]{1,5}$/, '');
+      images.push({ buf: bytes, mime: mime, name: base2 || 'image', checksum: sum, page: pg });
+    }
+  }
+  return { images: images, skipped: skipped, pageSize: P };
+}
+
+
+module.exports = { readPurDatabase: readPurDatabase, parsePurFile: parsePurFile, salvagePurFile: salvagePurFile, describePur: describePur, _internals: { gifEnd: gifEnd, jpegEnd: jpegEnd, pngEnd: pngEnd, IMAGE_FORMATS: IMAGE_FORMATS } };

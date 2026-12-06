@@ -260,6 +260,43 @@ console.log('\nTest D — real worker_thread round trip (not just the in-process
   check('and all 400 finish quickly', Date.now() - started < 15000, String(Date.now() - started) + ' ms');
 })();
 
+
+/* A small builder for the 2.x layout: page 0 is junk (PureRef's own header), page 1 holds one table-leaf cell per picture,
+   and any picture longer than the local part continues on overflow pages (page numbers count from one). */
+function buildDbPur(pics) {
+  var P = 4096;
+  function vint(n) { var out = [n & 0x7f]; n = Math.floor(n / 128); while (n > 0) { out.unshift((n & 0x7f) | 0x80); n = Math.floor(n / 128); } return Buffer.from(out); }
+  var pages = [Buffer.alloc(P, 0x41), Buffer.alloc(P)];
+  var cells = [];
+  pics.forEach(function(pic) {
+    var name = Buffer.from(pic.name), fmt = Buffer.from(pic.fmt), sum = Buffer.from('0123456789abcdef0123456789abcdef');
+    var types = [0, 1, 13 + 2 * name.length, 13 + 2 * name.length, 13 + 2 * fmt.length, 13 + 2 * 32, 12 + 2 * pic.bytes.length, 1, 1];
+    var th = Buffer.concat(types.map(vint));
+    var hl = th.length + 1;
+    var vals = Buffer.concat([Buffer.from([1]), name, name, fmt, sum, pic.bytes, Buffer.from([0]), Buffer.from([0])]);
+    var plen = hl + vals.length, X = P - 35, local;
+    if (plen <= X) local = plen; else { var M = Math.floor((P - 12) * 32 / 255) - 23, K = M + ((plen - M) % (P - 4)); local = K <= X ? K : M; }
+    var whole = Buffer.concat([Buffer.from([hl]), th, vals]);
+    var head = Buffer.concat([vint(plen), Buffer.from([0])]);
+    var cell, ovf = whole.slice(local);
+    if (ovf.length) {
+      var first = pages.length + 1, k = 0, chunks = [];
+      for (var o = 0; o < ovf.length; o += P - 4) chunks.push(ovf.slice(o, o + P - 4));
+      chunks.forEach(function(ch, i) {
+        var pg = Buffer.alloc(P); pg.writeUInt32BE(i + 1 < chunks.length ? pages.length + 2 : 0, 0); ch.copy(pg, 4); pages.push(pg);
+      });
+      var ptr = Buffer.alloc(4); ptr.writeUInt32BE(first, 0);
+      cell = Buffer.concat([head, whole.slice(0, local), ptr]);
+    } else cell = Buffer.concat([head, whole]);
+    cells.push(cell);
+  });
+  var leaf = pages[1], top = P;
+  leaf[0] = 0x0d; leaf.writeUInt16BE(cells.length, 3);
+  cells.forEach(function(c, i) { top -= c.length; c.copy(leaf, top); leaf.writeUInt16BE(top, 8 + 2 * i); });
+  leaf.writeUInt16BE(top, 5);
+  return Buffer.concat(pages);
+}
+
 runInWorker(buildSyntheticPur(5)).then(function(workerResult) {
   check('worker returns ok:true for a valid buffer', workerResult.ok === true);
   check('worker-parsed count matches in-process parse', workerResult.count === 5);
@@ -278,6 +315,13 @@ runInWorker(buildSyntheticPur(5)).then(function(workerResult) {
     return runInWorker(noise);
   }).then(function(noiseResult) {
     check('a file with no picture at all ends as a plain error or an empty result, with a report, never a crash', ((noiseResult.ok === false && typeof noiseResult.error === 'string') || (noiseResult.ok === true && noiseResult.count === 0)) && /^PureRef file report/.test(noiseResult.diagnostics || ''), JSON.stringify(noiseResult).slice(0, 160));
+    /* a PureRef 2.x database: pictures as rows of an images table, long ones continued on overflow pages */
+    var dbFile = buildDbPur([{ name: 'C:/Users/Me/Downloads/Cat photo.jpg', fmt: 'JPG', bytes: Buffer.concat([jpgB, Buffer.alloc(9000, 1)]) }]);
+    var dbParsed = purImport.parsePurFile(dbFile);
+    check('a PureRef 2.x database board gives its real picture, not a preview', dbParsed.count === 1 && dbParsed.fromDatabase === true && dbParsed.images[0].name === 'Cat photo');
+    check('the picture is whole across its overflow pages', Buffer.from(dbParsed.images[0].dataUrl.split(',')[1], 'base64').length === jpgB.length + 9000);
+    var cut = purImport.parsePurFile(dbFile.slice(0, 4096 * 2 + 30));
+    check('a cut-off database file never throws', typeof cut.count === 'number');
     var s1 = purImport.salvagePurFile(Buffer.concat([Buffer.alloc(100), gifB, jpgB]));
     check('salvage on its own: two pictures in a grid', s1.count === 2 && s1.laidOutAsGrid === true && s1.salvaged === true);
     check('salvage on an empty buffer returns nothing instead of throwing', purImport.salvagePurFile(Buffer.alloc(0)).count === 0);

@@ -34,3 +34,6 @@ test/node_modules/
 /upi-qr.jpeg
 /download.jpe
 /docs/handoff-assets/donate-rollout/
+
+# Real PureRef sample boards (private pictures)
+/test-1.pur
