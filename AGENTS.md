@@ -7,15 +7,12 @@
 - Run `npm install`, then `npm start`. There is no bundler, so renderer changes are
   live on the next start.
 - Before any push: `npm run lint`, then `npm run validate`.
-- Current state: 9.8.8 is the grid state patch for #32, the toolbar hover fix
-  for #34, the official plugin download fix for #35, the #30 help button and the
-  official plugin id rename. After that comes 9.9.0, the card frame release plus
-  rebindable keys.
+- Current state: 9.9.1 shipped on 2026-12-06 (crop stays put, frame rename, keys 7 and 8, arrow heads, fill colour and opacity, island tool icons, calm error messages, the new About window). 9.9.2 holds the rest of the plan: rotating picture cards (#38), the title bar option (#44), curved arrows (#45), rich text (#41), the radial right-click menu, the Settings redesign and the remaining screens. Designs are in `demo/final-screens`, `demo/radial-menu/final.html` and `demo/design-system`; the build map is `docs/IMPLEMENTATION_SPEC_9.9.1.md`.
 - Read `docs/AGENT_GUIDE.md` first, then
   `docs/PLAN_2026-12-02_AUDIT_AND_PR_QUEUE.md`.
 - Held work: the UI/UX rework, the settings redesign and the custom installer.
   Do not start them unless the owner asks.
-- Hard gate: every keyboard key must be rebindable before 9.9.0 can push. Do
+- Hard gate: every keyboard key must be rebindable. Do
   not add another hardcoded key to `src/shortcuts.js`.
 
 ## Code
