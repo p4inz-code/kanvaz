@@ -176,9 +176,22 @@ var KanvazRadial = (function() {
     }
     if (D.id === 'dial') { g += '<circle class="rm-ring" r="' + D.tk + '"/>'; }
     g += D.cardHub ? '<rect class="rm-hub" x="-46" y="-30" width="92" height="60"/>' : '<circle class="rm-hub" r="' + D.hub + '"/>';
-    g += '<path class="rm-cross" d="M-6 0H6M0 -6V6"/><g id="rm-hubt">' + hubText('', '', D.cardHub ? type : wheelName) + '</g></g></g>';
+    g += '<g id="rm-hubt">' + hubText('', '', D.cardHub ? type : wheelName) + '</g></g></g>';
     svg.innerHTML = g;
     svg.style.display = 'block';
+    var oldTabs = document.getElementById('radial-tabs'); if (oldTabs) oldTabs.parentNode.removeChild(oldTabs);
+    if (D.cardHub) {
+      /* Card centre: tabs under the wheel swap which wheel is showing, without closing the menu. */
+      var tabs = document.createElement('div'); tabs.id = 'radial-tabs'; tabs.setAttribute('role', 'tablist');
+      tabs.style.left = (pos.x - 96) + 'px'; tabs.style.top = (pos.y + (D.R + 6) * size) + 'px';
+      for (var wi = 0; wi < WHEELS.length; wi++) (function(wn) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = wn; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(wn === wheelName)); if (wn === wheelName) b.className = 'on';
+        b.addEventListener('mousedown', function(ev) { ev.preventDefault(); ev.stopPropagation(); });
+        b.addEventListener('click', function(ev) { ev.preventDefault(); ev.stopPropagation(); var o = open; show(wn, type, o.cx, o.cy - 0, o.by); if (open) open.held = false; });
+        tabs.appendChild(b);
+      })(WHEELS[wi]);
+      document.body.appendChild(tabs);
+    }
     open = { cx: pos.x, cy: pos.y, size: size, D: D, wheel: wheelName, type: type, list: list, second: second, sel: -1, selOuter: -1, by: by, held: true };
     last = { x: cx, y: cy };
   }
@@ -218,7 +231,7 @@ var KanvazRadial = (function() {
     return true;
   }
 
-  function close() { if (svg) { svg.style.display = 'none'; svg.innerHTML = ''; } open = null; }
+  function close() { if (svg) { svg.style.display = 'none'; svg.innerHTML = ''; } var tb = document.getElementById('radial-tabs'); if (tb && tb.parentNode) tb.parentNode.removeChild(tb); open = null; }
 
   /* ---------- opening it ---------- */
   function cardUnder(target) {
@@ -254,7 +267,11 @@ var KanvazRadial = (function() {
     if ((e.button !== 2 && e.button !== 1) || s.contextStyle === 'list' || e.shiftKey) return;
     var t = e.target;
     if (!t || !t.closest || !t.closest('#canvas-container')) return;
-    if (t.closest('input, textarea, select, [contenteditable="true"], #island, #stroke-style-bar, .rt-bar, #minimap-wrap')) return;
+    if (t.closest('#island, #stroke-style-bar, .rt-bar, #minimap-wrap, select')) return;
+    /* A field you are typing in keeps its own right-click. A note or text card that is just sitting on the board
+       does not: its text area covers the whole card, so the wheel has to open on it. */
+    var field = t.closest('input, textarea, [contenteditable="true"]');
+    if (field && (document.activeElement === field || !field.closest('.card'))) return;
     if (document.body.classList.contains('presentation') || document.body.classList.contains('moodlock')) return;
     if (e.button === 1) e.preventDefault();
     if (begin(e, e.button)) { e.stopPropagation(); if (e.button === 2) e.preventDefault(); }

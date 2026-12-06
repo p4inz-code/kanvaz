@@ -235,7 +235,7 @@ var KanvazBoards = (function() {
        real drop coordinate to anchor to. */
     var quickDrop = document.createElement('div');
     quickDrop.style.cssText = 'margin:4px 8px 8px;padding:16px 8px;border:1.5px dashed var(--color-border-2);border-radius:8px;text-align:center;color:var(--color-text-3);font-size:11px;line-height:1.5;transition:border-color 0.1s, background 0.1s;';
-    quickDrop.textContent = 'Quick drop — paste an image or drag media anywhere onto the board.';
+    quickDrop.textContent = 'Quick drop: paste an image or drag media anywhere onto the board.';
     quickDrop.ondragover = function(e) {
       e.preventDefault();
       quickDrop.style.borderColor = 'var(--color-accent)';
@@ -404,7 +404,7 @@ var KanvazBoards = (function() {
 
     var sub = document.createElement('div');
     sub.style.cssText = 'font-size:11px;color:var(--color-text-3);padding:0 8px 12px;';
-    sub.textContent = 'Bundled with Kanvaz — no network call, ever.';
+    sub.textContent = 'Bundled with Kanvaz. No network call, ever.';
     container.appendChild(sub);
 
     /* Save current board as a new user template. Renders its own tiny
@@ -1142,7 +1142,7 @@ var KanvazBoards = (function() {
     var fileMajor = parseInt(data.version.split('.')[0], 10);
     var appMajor  = parseInt(VERSION.split('.')[0], 10);
     if (!isNaN(fileMajor) && !isNaN(appMajor) && fileMajor > appMajor) {
-      KanvazUI.toast('This file was saved by a newer version of Kanvaz (v' + data.version + ') — some data may not display correctly.', 'error');
+      KanvazUI.toast('This file was saved by a newer version of Kanvaz (v' + data.version + '). Some data may not display correctly.', 'error');
     }
   }
 
@@ -1213,7 +1213,7 @@ var KanvazBoards = (function() {
          didn't. Now: log which card, tell the user clearly, don't
          silently fail. */
       console.error('[Kanvaz] could not serialize board for save:', e.message);
-      KanvazUI.toast('Save failed — a card\'s data could not be saved (see console)', 'error');
+      KanvazUI.toast('Save failed: a card\'s data could not be saved (see console)', 'error');
       if (onDone) onDone(false);
       return;
     }
@@ -1251,7 +1251,7 @@ var KanvazBoards = (function() {
       }
     }).catch(function(e) {
       console.warn('[Kanvaz] writeFile IPC failed:', e);
-      KanvazUI.toast('Save failed — could not reach the file system', 'error');
+      KanvazUI.toast('Save failed: could not reach the file system', 'error');
       if (onDone) onDone(false);
     });
   }
@@ -1315,7 +1315,7 @@ var KanvazBoards = (function() {
       } catch (e) {
         /* Audit fix — same reasoning as saveBoard()'s doSave() above. */
         console.error('[Kanvaz] could not serialize board for save:', e.message);
-        KanvazUI.toast('Save failed — a card\'s data could not be saved (see console)', 'error');
+        KanvazUI.toast('Save failed: a card\'s data could not be saved (see console)', 'error');
         return;
       }
       KanvazBridge.writeFile(p, data).then(function(result) {
@@ -1337,7 +1337,7 @@ var KanvazBoards = (function() {
         }
       }).catch(function(e) {
         console.warn('[Kanvaz] writeFile IPC failed:', e);
-        KanvazUI.toast('Save failed — could not reach the file system', 'error');
+        KanvazUI.toast('Save failed: could not reach the file system', 'error');
       });
     }).catch(function(e) {
       console.warn('[Kanvaz] saveFileDialog IPC failed:', e);
@@ -1447,7 +1447,7 @@ var KanvazBoards = (function() {
       if (!migrated) return;
       data = migrated;
       if (typeof KanvazUI !== 'undefined') {
-        KanvazUI.toast('Old Kanvaz file format detected — migrated automatically', 'success');
+        KanvazUI.toast('Old Kanvaz file format detected, migrated automatically', 'success');
       }
     }
 
@@ -1824,8 +1824,6 @@ var KanvazBoards = (function() {
       var sidebarFooter = document.createElement('div');
       sidebarFooter.style.cssText = 'padding:10px 10px 4px;border-top:1px solid var(--color-border);font-size:10px;color:var(--color-text-3);';
       var verEl = document.createElement('div');
-      verEl.textContent = 'Kanvaz v' + VERSION;
-      sidebarFooter.appendChild(verEl);
       if (profiles.length > 1 && activeProfile) {
         var switchLink = document.createElement('button');
         switchLink.textContent = 'Switch profile (' + activeProfile.name + ')';
@@ -1968,14 +1966,20 @@ var KanvazBoards = (function() {
       var timeOfDay = hour < 12 ? 'morning' : (hour < 18 ? 'afternoon' : 'evening');
       var greetName = (activeProfile && activeProfile.name) ? activeProfile.name : null;
 
+      /* 9.9.2: a greeting only the first time Home is ever shown. After that Home is just Home, and the last board
+         comes first (see the order rules below). */
+      var firstHomeVisit = !(typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings && KanvazUI_Extended.getSettings().homeGreeted);
+      if (firstHomeVisit && typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.updateSettings) KanvazUI_Extended.updateSettings({ homeGreeted: true });
+      main.style.display = 'flex'; main.style.flexDirection = 'column';
+
       var greeting = document.createElement('div');
-      greeting.style.cssText = 'font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1.15;color:var(--color-text);margin-bottom:4px;';
-      greeting.textContent = greetName ? ('Good ' + timeOfDay + ', ' + greetName) : ('Good ' + timeOfDay);
+      greeting.style.cssText = 'font-size:' + (firstHomeVisit ? '32px' : '24px') + ';font-weight:700;letter-spacing:-0.4px;line-height:1.15;color:var(--color-text);margin-bottom:4px;';
+      greeting.textContent = firstHomeVisit ? (greetName ? ('Good ' + timeOfDay + ', ' + greetName) : ('Good ' + timeOfDay)) : 'Home';
       main.appendChild(greeting);
 
       var subGreeting = document.createElement('div');
       subGreeting.style.cssText = 'font-size:14px;line-height:1.5;color:var(--color-text-3);margin-bottom:24px;';
-      subGreeting.textContent = 'Start a new board or continue where you left off.';
+      subGreeting.textContent = firstHomeVisit ? 'Start a new board, or open one you already have.' : 'Pick up where you left off, or start something new.';
       main.appendChild(subGreeting);
 
       /* Quick start — three rich tiles instead of a flat button row.
@@ -1984,7 +1988,7 @@ var KanvazBoards = (function() {
          that always applies even with zero history. */
       var quickLabel = document.createElement('div');
       quickLabel.textContent = 'Quick start';
-      quickLabel.style.cssText = 'font-size:11px;font-weight:600;letter-spacing:0.7px;text-transform:uppercase;color:var(--color-text-3);margin-bottom:10px;';
+      quickLabel.style.cssText = 'font-size:11px;font-weight:600;color:var(--color-text-3);margin-bottom:10px;';
       main.appendChild(quickLabel);
 
       var quickGrid = document.createElement('div');
@@ -2075,7 +2079,7 @@ var KanvazBoards = (function() {
         tmplHeaderRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;';
         var tmplLabel = document.createElement('div');
         tmplLabel.textContent = 'Start from a template';
-        tmplLabel.style.cssText = 'font-size:11px;font-weight:600;letter-spacing:0.7px;text-transform:uppercase;color:var(--color-text-3);';
+        tmplLabel.style.cssText = 'font-size:11px;font-weight:600;color:var(--color-text-3);';
         tmplHeaderRow.appendChild(tmplLabel);
         var browseAllLink = document.createElement('button');
         browseAllLink.textContent = 'Browse all (' + templates.length + ') →';
@@ -2144,10 +2148,12 @@ var KanvazBoards = (function() {
       if (recent.length) {
         var label = document.createElement('div');
         label.textContent = 'Recent';
-        label.style.cssText = 'font-size:11px;font-weight:600;letter-spacing:0.7px;text-transform:uppercase;color:var(--color-text-3);margin-bottom:12px;';
+        label.id = 'home-recent-label';
+        label.style.cssText = 'font-size:11px;font-weight:600;color:var(--color-text-3);margin-bottom:12px;';
         main.appendChild(label);
 
         var grid = document.createElement('div');
+        grid.id = 'home-recent-grid';
         grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill, minmax(190px, 1fr));gap:16px;';
 
         for (var i = 0; i < recent.length; i++) {
@@ -2255,7 +2261,7 @@ var KanvazBoards = (function() {
             row.appendChild(badge);
 
             var headline = document.createElement('span');
-            headline.textContent = entry.headline;
+            headline.textContent = String(entry.headline || '').replace(/ — /g, ', ');
             headline.style.cssText = 'flex:1;font-size:12px;color:var(--color-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
             row.appendChild(headline);
 
@@ -2282,7 +2288,7 @@ var KanvazBoards = (function() {
       var tipBanner = document.createElement('div');
       tipBanner.style.cssText = 'flex-shrink:0;width:calc(100% - 80px);margin:0 40px 20px;padding:16px 20px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-sizing:border-box;';
       var tipText = document.createElement('div');
-      tipText.innerHTML = '<div style="font-size:10px;font-weight:600;letter-spacing:0.06em;color:var(--color-accent);margin-bottom:4px;">NEW HERE?</div><div style="font-size:13px;color:var(--color-text);">Press <strong>?</strong> anytime for the full keyboard shortcuts list.</div>';
+      tipText.innerHTML = '<div style="font-size:10px;font-weight:600;color:var(--color-accent);margin-bottom:4px;">New here</div><div style="font-size:13px;color:var(--color-text);">Press <strong>?</strong> anytime for the full keyboard shortcuts list.</div>';
       tipBanner.appendChild(tipText);
       var tipBtn = document.createElement('button');
       tipBtn.textContent = 'Show Shortcuts';
@@ -2322,11 +2328,15 @@ var KanvazBoards = (function() {
          then the actual brand name, then the studio/business name last. */
       var footer = document.createElement('div');
       footer.style.cssText = 'flex-shrink:0;padding:0 40px 16px;text-align:center;font-size:11px;color:var(--color-text-3);';
-      footer.textContent = 'Atharva Patil | P4inz | P4inz Interactive Labs';
-      rightCol.appendChild(footer);
 
       overlay.appendChild(rightCol);
       document.body.appendChild(overlay);
+      /* After the first visit the last boards come first: greeting, recent boards, then quick start and templates. */
+      if (!firstHomeVisit) {
+        var rl = main.querySelector('#home-recent-label'), rg = main.querySelector('#home-recent-grid');
+        greeting.style.order = '-4'; subGreeting.style.order = '-3';
+        if (rl) rl.style.order = '-2'; if (rg) rg.style.order = '-1';
+      }
       startupScreenOpening = false;
 
       /* Escape dismisses into an empty board, same as picking
