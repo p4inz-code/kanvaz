@@ -4822,6 +4822,19 @@ var KanvazCards = (function() {
       rimLight.position.set(-2, 3, -5);
       scene.add(rimLight);
 
+      /* Lighting presets: Studio (the default three light setup), Soft (even and gentle) and Flat (no shading, for reading colours). */
+      var LIGHTING = { studio: [0.9, 1.5, 0.55, 0.7], soft: [1.5, 0.7, 0.5, 0.3], flat: [2.6, 0.0, 0.0, 0.0] };
+      var hemiLight = null;
+      for (var hl = 0; hl < scene.children.length; hl++) { if (scene.children[hl].isHemisphereLight) hemiLight = scene.children[hl]; }
+      function setLighting(name, persist) {
+        var v = LIGHTING[name] || LIGHTING.studio;
+        if (hemiLight) hemiLight.intensity = v[0];
+        keyLight.intensity = v[1]; fillLight.intensity = v[2]; rimLight.intensity = v[3];
+        card.lighting = LIGHTING[name] ? name : 'studio';
+        renderFrame();
+        if (persist) { KanvazApp.markDirty(); KanvazHistory.push(); emitCardEvent('cardUpdate', card); }
+      }
+      setLighting(card.lighting, false);
       var controls = new three.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = false; /* render-on-demand, not a continuous loop — see 'change' handler below */
       controls.screenSpacePanning = true;
@@ -5131,6 +5144,7 @@ var KanvazCards = (function() {
          entry per tick), setBgColor for the final committed value. A
          single always-persisting setter here would push a new undo
          entry on every drag tick while dragging the picker. */
+      model3dInstances[card.id].setLighting    = function(name) { setLighting(name, true); };
       model3dInstances[card.id].previewBgColor = function(hex) { setBgColor(hex, false); };
       model3dInstances[card.id].setBgColor     = function(hex) { setBgColor(hex, true); };
       model3dInstances[card.id].resetCamera    = resetCamera;
@@ -6533,6 +6547,7 @@ var KanvazCards = (function() {
          any other media type). */
       modelFormat:      c.modelFormat      || null,
       renderMode:       c.renderMode       || null,
+      lighting:         (c.lighting === 'soft' || c.lighting === 'flat') ? c.lighting : null,
       upAxis:           c.upAxis           || null,
       bgColor:          c.bgColor          || null,
       animationPlaying: c.animationPlaying || false,

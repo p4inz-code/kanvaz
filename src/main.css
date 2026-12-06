@@ -5078,3 +5078,12 @@ body.kz-rotating, body.kz-rotating * { cursor: url("data:image/svg+xml;utf8,<svg
 .rt-pop.on { display: grid; }
 .rt-swatch { width: 22px; height: 22px; padding: 0; border: 1px solid var(--color-border-2); border-radius: 0 4px 4px 4px; cursor: pointer; box-shadow: var(--elev-btn); }
 .rt-swatch.rt-clear { grid-column: 1 / -1; width: auto; height: 24px; background: var(--btn-fill); color: var(--color-text-2); font-size: 12px; }
+/* Properties rows must shrink to the panel: the number was clipped off the right edge. */
+.bp-rw { grid-template-columns: 62px minmax(0, 1fr); }
+.bp-vec { min-width: 0; grid-auto-columns: minmax(0, 1fr); }
+.bp-cell { min-width: 0; }
+.bp-cell input[type="number"] { width: 100%; }
+#side-panel-content .bp-cell input[type="number"] { width: auto !important; flex: 1 1 0; min-width: 0 !important; max-width: 100%; box-sizing: border-box; }
+/* High contrast: the joined boxes keep one border, not a border inside a border. */
+html[data-contrast="high"] .bp-cell input[type="number"] { border: 0 !important; }
+html[data-contrast="high"] .bp-vec { border: 2px solid var(--color-border-2); }

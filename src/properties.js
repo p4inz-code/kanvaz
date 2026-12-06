@@ -1137,13 +1137,35 @@ var KanvazProperties = (function() {
       body.appendChild(camRow);
       var ttRow = document.createElement('label');
       ttRow.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:11px;color:var(--color-text-2);margin-bottom:10px;cursor:pointer;';
-      var tt = document.createElement('input');
-      tt.type = 'checkbox';
-      tt.checked = !!(controls.getTurntable && controls.getTurntable());
-      tt.onchange = function() { controls.setTurntable(tt.checked); };
+      /* Our own check box, not the system one. */
+      var tt = document.createElement('span');
+      tt.className = 'kz-check' + ((controls.getTurntable && controls.getTurntable()) ? ' on' : '');
+      tt.setAttribute('role', 'checkbox'); tt.setAttribute('aria-checked', tt.classList.contains('on') ? 'true' : 'false'); tt.setAttribute('tabindex', '0');
+      function flipTurn() { var on = !tt.classList.contains('on'); tt.classList.toggle('on', on); tt.setAttribute('aria-checked', on ? 'true' : 'false'); controls.setTurntable(on); }
+      ttRow.addEventListener('click', function(e) { e.preventDefault(); flipTurn(); });
+      tt.addEventListener('keydown', function(e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipTurn(); } });
       ttRow.appendChild(tt);
       ttRow.appendChild(document.createTextNode('Turntable (slowly rotate; grab the model to stop)'));
       body.appendChild(ttRow);
+    }
+
+    /* Lighting: three presets. Studio is the default. */
+    if (controls.setLighting) {
+      var lRow = document.createElement('div');
+      lRow.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:10px;';
+      var lLbl = document.createElement('div'); lLbl.style.cssText = LABEL_CSS + 'flex-shrink:0;width:60px;'; lLbl.textContent = 'Lighting';
+      lRow.appendChild(lLbl);
+      var segL = document.createElement('div'); segL.className = 'segc'; segL.style.cssText = 'display:flex;flex:1;border:1px solid var(--color-border-2);border-radius:0 5px 5px 5px;overflow:hidden;';
+      var lights = [['studio', 'Studio'], ['soft', 'Soft'], ['flat', 'Flat']];
+      for (var li = 0; li < lights.length; li++) (function(k, label) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+        var on = (card.lighting || 'studio') === k;
+        b.style.cssText = 'flex:1;padding:5px 0;border:0;border-radius:0;box-shadow:none;font-size:12px;cursor:pointer;color:' + (on ? 'var(--color-accent)' : 'var(--color-text-2)') + ';background:' + (on ? 'var(--color-accent-bg)' : 'var(--btn-fill)') + ';';
+        b.onclick = function() { controls.setLighting(k); if (panelEl) renderInto(panelEl); };
+        segL.appendChild(b);
+      })(lights[li][0], lights[li][1]);
+      lRow.appendChild(segL);
+      body.appendChild(lRow);
     }
 
     var bgRow = document.createElement('div');
