@@ -87,6 +87,14 @@ contextBridge.exposeInMainWorld('KanvazBridge', {
 
   /* Shell */
   openExternal:    function(url) { ipcRenderer.send('shell-open-external', url); },
+
+  /* 9.9.2: fonts and backgrounds the person picks, and the install tools */
+  appearancePick:   function(kind) { return ipcRenderer.invoke('appearance-pick-file', kind); },
+  appearanceRead:   function(kind, file) { return ipcRenderer.invoke('appearance-read-file', kind, file); },
+  appearanceRemove: function(kind, file) { return ipcRenderer.invoke('appearance-remove-file', kind, file); },
+  installInfo:      function() { return ipcRenderer.invoke('install-info'); },
+  installOpen:      function(what) { return ipcRenderer.invoke('install-open', what); },
+  installUninstall: function() { return ipcRenderer.invoke('install-uninstall'); },
   resolveDroppedPaths: function(paths) { return ipcRenderer.invoke('resolve-dropped-paths', paths); },
   fetchUrlPreview: function(url) { return ipcRenderer.invoke('fetch-url-preview', url); },
   listTemplates:   function() { return ipcRenderer.invoke('templates-list'); },

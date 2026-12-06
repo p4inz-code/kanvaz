@@ -414,6 +414,14 @@ try {
   else { bad('error copy test failed'); console.log(errOut); }
 } catch (e) { bad('error copy test crashed'); console.log(e.stdout || e.message); }
 
+/* 5n2c. Settings window data and search */
+section('5n2c. Settings model and search');
+try {
+  var smOut = cp.execSync('node "' + path.join(__dirname, 'settings-model-test.js') + '"', { encoding: 'utf8', timeout: 30000 });
+  if (/settings-model-test: all passed/.test(smOut)) ok('every setting has a home, a real default and a control; search finds each by name, synonym and section');
+  else { bad('settings model test failed'); console.log(smOut); }
+} catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
+
 /* 5n3b. Paste guard (issue 40) */
 section('5n3b. Paste guard (issue 40)');
 try {

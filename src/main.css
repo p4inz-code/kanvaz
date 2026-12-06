@@ -4279,7 +4279,7 @@ body.mood-lock-active #mood-lock-pos:not(:empty) {
 .ab-hd { display: flex; align-items: center; gap: 16px; padding: 16px 24px 12px; }
 .ab-hd h2 { font-size: 15px; font-weight: 600; margin: 0; color: var(--color-text); }
 .ab-m { margin-left: auto; font: 12px var(--font-mono); color: var(--color-text-3); }
-.ab-x { width: 28px; height: 28px; border: 0; background: none; color: var(--color-text-2); font-size: 20px; line-height: 1; cursor: pointer; border-radius: 4px; }
+.ab-x { margin-left: auto; width: 28px; height: 28px; border: 0; background: none; color: var(--color-text-2); font-size: 20px; line-height: 1; cursor: pointer; border-radius: 4px; }
 .ab-x:hover { color: var(--color-text); background: var(--color-surface-2); }
 .ab-rule { height: 7px; flex-shrink: 0; background: repeating-linear-gradient(90deg, var(--color-text-3) 0 1px, transparent 1px 48px) bottom / 100% 7px no-repeat, repeating-linear-gradient(90deg, var(--color-border-2) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat; }
 .ab-main { display: grid; grid-template-columns: 300px 1fr; border-bottom: 1px solid var(--color-border); }
@@ -4327,11 +4327,11 @@ body.titlebar-removed #titlebar { display: none; }
 #drag-strip { position: fixed; top: 0; left: 44px; right: 0; height: 6px; -webkit-app-region: drag; z-index: 60; }
 #rail-tools { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 8px; border-top: 1px solid var(--color-border); width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-app-region: no-drag; }
 #rail-tools .toolbar-btn, #rail-tools .titlebar-btn { width: 30px; height: 28px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; position: static; }
-#rail-tools #account-menu { position: fixed; left: 50px; bottom: 56px; top: auto; right: auto; z-index: 99991; }
+#rail-tools #account-menu { position: fixed; left: 52px !important; bottom: 12px; top: auto !important; right: auto; height: auto; z-index: 99991; }
 #rail-tools #btn-close:hover { background: var(--color-red); color: #fff; }
 
 /* ── Settings window (9.9.2): rail, search, rows with a changed mark, Reset all. Hairlines, one accent, mono numbers. ── */
-.sw-win { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 780px; max-width: calc(100vw - 32px); height: 600px; max-height: calc(100vh - 48px); z-index: 99985; display: flex; flex-direction: column; background: var(--color-surface); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 12px 28px var(--color-shadow), 0 28px 56px var(--color-shadow); }
+.sw-win { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 880px; max-width: calc(100vw - 32px); height: 640px; max-height: calc(100vh - 48px); z-index: 99985; display: flex; flex-direction: column; background: var(--color-surface); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 12px 28px var(--color-shadow), 0 28px 56px var(--color-shadow); }
 .sw-hd { display: flex; align-items: center; gap: 20px; padding: 14px 20px 10px; }
 .sw-hd h2 { font-size: 15px; font-weight: 600; margin: 0; color: var(--color-text); }
 .sw-search { flex: 1; }
@@ -4399,4 +4399,120 @@ body.titlebar-removed #titlebar { display: none; }
 .sw-legacy, .sw-legacy * { min-height: 0; }
 .sw-legacy [style*="font-size:9px"], .sw-legacy [style*="font-size:10px"], .sw-legacy [style*="font-size:11px"], .sw-legacy [style*="font-size: 9px"], .sw-legacy [style*="font-size: 10px"], .sw-legacy [style*="font-size: 11px"] { font-size: 12px !important; }
 .sw-legacy button, .sw-legacy summary { min-height: 28px; }
-.sw-t { min-width: 200px; }
+.sw-t { min-width: 150px; }
+
+/* ── Personalisation (9.9.2): text size, density, card font, a picture behind the panels ── */
+/* Text size scales the interface, never the canvas or the cards: each chrome container is zoomed. */
+body[data-ui-scaled="yes"] #top-chrome,
+body[data-ui-scaled="yes"] #side-panel,
+body[data-ui-scaled="yes"] #statusbar,
+body[data-ui-scaled="yes"] #island,
+body[data-ui-scaled="yes"] #stroke-style-bar,
+body[data-ui-scaled="yes"] .modal-overlay > *,
+body[data-ui-scaled="yes"] .update-card { zoom: var(--ui-scale); }
+body[data-ui-scaled="yes"] .sw-win { zoom: var(--ui-scale); max-width: calc((100vw - 32px) / var(--ui-scale)); max-height: calc((100vh - 48px) / var(--ui-scale)); }
+body[data-ui-scaled="yes"] .ab-win { zoom: var(--ui-scale); max-width: calc((100vw - 48px) / var(--ui-scale)); max-height: calc((100vh - 48px) / var(--ui-scale)); }
+body[data-ui-scaled="yes"] #island { transform-origin: top center; }
+
+/* Density: compact trims the room around controls. */
+body[data-density="compact"] { --titlebar-h: 30px; }
+body[data-density="compact"] .rail-btn { width: 26px; height: 26px; }
+body[data-density="compact"] #side-panel-rail { gap: 2px; padding: 6px 0; }
+body[data-density="compact"] .sw-row { min-height: 40px; padding: 4px 0; }
+body[data-density="compact"] .sw-rb { padding: 6px 20px; }
+body[data-density="compact"] .sw-body { padding-top: 8px; }
+
+/* The text on note and text cards uses the card font. */
+.card-note .note-body, .card-text .text-body { font-family: var(--font-card, var(--font-ui)); }
+
+/* A picture, GIF or video behind the panels. The canvas stays opaque so references are never tinted. */
+#kz-wall { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--color-chrome); }
+#kz-wall .kz-wall-media { position: absolute; inset: 0; }
+#kz-wall .kz-wall-media img, #kz-wall .kz-wall-media video { position: absolute; inset: 0; width: 100%; height: 100%; }
+#kz-wall .kz-wall-scrim { position: absolute; inset: 0; background: #000; opacity: 0; }
+body.has-wall #app { position: relative; z-index: 1; background: transparent; }
+body.has-wall #top-chrome, body.has-wall #titlebar, body.has-wall #side-panel, body.has-wall #side-panel-rail, body.has-wall #side-panel-content, body.has-wall #statusbar { background: rgba(var(--wall-rgb), var(--wall-tint)) !important; }
+body.has-wall #canvas-container { background-color: var(--color-bg); }
+
+/* ── Settings window, 9.9.2 second pass: sections, search, slider, accent, fonts, background, preview, install ── */
+.sw-blurb { color: var(--color-text-3); font-size: 13px; margin: -4px 0 4px; }
+.sw-crumb { font: 12px var(--font-mono); color: var(--color-text-3); margin-bottom: 2px; }
+.sw-row.wide { display: block; min-height: 0; }
+.sw-row.stack { align-items: flex-start; flex-wrap: wrap; }
+.sw-row.stack .sw-fonts { flex-basis: 100%; }
+.sw-slider { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.sw-track { position: relative; width: 200px; height: 36px; cursor: pointer; border-radius: 4px; }
+.sw-ruler { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.sw-ruler .sw-tick { position: absolute; top: 8px; width: 1px; height: 6px; background: var(--color-border-2); transform: translateX(-0.5px); }
+.sw-ruler .sw-tick.m { height: 9px; background: var(--color-text-3); }
+.sw-ruler .sw-tick.big { height: 14px; top: 4px; background: var(--color-text-2); }
+.sw-mark { position: absolute; top: 20px; transform: translateX(-50%); font: 12px var(--font-mono); color: var(--color-text-3); white-space: nowrap; }
+.sw-fill { position: absolute; left: 0; top: 14px; height: 2px; background: var(--color-accent); pointer-events: none; }
+.sw-knob { position: absolute; top: 2px; width: 3px; height: 18px; margin-left: -1.5px; background: var(--color-accent); pointer-events: none; box-shadow: 0 0 0 2px var(--color-surface); }
+.sw-track:hover .sw-knob, .sw-track:focus-visible .sw-knob { height: 22px; top: 0; }
+.sw-track:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.sw-pill { min-width: 54px; text-align: center; font: 13px var(--font-mono); color: var(--color-text); border: 1px solid var(--color-border-2); border-radius: 0 6px 6px 6px; padding: 4px 8px; font-variant-numeric: tabular-nums; }
+.sw-accent { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.sw-dot { width: 22px; height: 22px; border: 1px solid var(--color-border-2); border-radius: 0 5px 5px 5px; cursor: pointer; padding: 0; position: relative; }
+.sw-dot.on::after { content: ""; position: absolute; inset: -4px; border: 1.5px solid var(--color-text); border-radius: 0 7px 7px 7px; }
+.sw-dot:hover { transform: none; border-color: var(--color-text); }
+.sw-fonts { display: grid; gap: 6px; }
+.sw-fontrow { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding: 4px 0; }
+.sw-fontname { font-size: 15px; color: var(--color-text); }
+.sw-bgfile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.sw-fname { font: 12px var(--font-mono); color: var(--color-text-2); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-msg { flex-basis: 100%; font-size: 12px; color: var(--color-text-2); text-align: right; }
+.sw-msg:empty { display: none; }
+.sw-read { font-size: 12px; color: var(--color-text-2); padding: 8px 0; }
+.sw-install { padding: 10px 0; }
+.sw-i1 { font-size: 14px; color: var(--color-text); }
+.sw-i2 { font: 12px var(--font-mono); color: var(--color-text-3); margin-top: 2px; word-break: break-all; }
+.sw-btn.danger { color: var(--color-red); border-color: var(--color-red); }
+.sw-prev { border: 1px solid var(--color-border); border-radius: 0 8px 8px 8px; padding: 16px; margin: 8px 0 4px; background: var(--color-bg); }
+.sw-prev-card { border: 1px solid var(--color-border-2); border-radius: 0 var(--radius-card, 6px) var(--radius-card, 6px) var(--radius-card, 6px); padding: 14px 16px; background: var(--color-surface); }
+.sw-prev-h { font: 600 15px var(--font-card, var(--font-ui)); color: var(--color-text); margin-bottom: 4px; }
+.sw-prev-p { font: 13px/1.45 var(--font-card, var(--font-ui)); color: var(--color-text-2); }
+.sw-prev-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.sw-prev-btn { background: var(--color-accent); color: var(--color-text-inv); border-radius: 6px; padding: 5px 14px; font: 600 13px var(--font-ui); }
+.sw-prev-chip { font: 12px var(--font-mono); color: var(--color-accent); border: 1px solid var(--color-accent); border-radius: 0 4px 4px 4px; padding: 2px 8px; }
+.sw-prev-bar { flex: 1; height: 3px; background: var(--color-border-2); position: relative; }
+.sw-prev-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 62%; background: var(--color-accent); }
+.sw-prev-note { font-size: 12px; color: var(--color-text-3); margin-top: 10px; }
+
+/* ── About: buttons answer the pointer (9.9.2). A hard-edged light band crosses the main button once; the text
+   buttons draw an underline from the left. Off with Animations or Reduce motion. ── */
+.ab-btn { position: relative; overflow: hidden; transition: border-color 140ms linear, color 140ms linear; }
+.ab-btn.primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: rgba(255,255,255,.28); transform: skewX(-18deg); opacity: 0; }
+.ab-btn.primary:hover::after { animation: ab-band 520ms cubic-bezier(.2,.7,.2,1) 1; }
+@keyframes ab-band { 0% { left: -40%; opacity: 1; } 100% { left: 120%; opacity: 1; } }
+.ab-btn.primary:active { filter: brightness(.94); }
+.ab-btn.link { overflow: visible; }
+.ab-btn.link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform 180ms cubic-bezier(.2,.7,.2,1); }
+.ab-btn.link:hover::after, .ab-btn.link:focus-visible::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .ab-btn.primary:hover::after { animation: none; } .ab-btn.link::after { transition: none; } }
+
+/* Title bar removed: the buttons that moved to the rail are big enough to hit (finger or pen). */
+#rail-tools { gap: 4px; padding: 8px 0; }
+#rail-tools .toolbar-btn, #rail-tools .titlebar-btn { width: 36px; height: 34px; }
+#rail-tools .toolbar-btn svg, #rail-tools .titlebar-btn svg { width: 18px; height: 18px; }
+#rail-tools #btn-help { font-size: 17px; font-weight: 600; }
+#rail-tools #btn-account { width: 32px; height: 32px; font-size: 14px; }
+#rail-tools #btn-close:hover { background: var(--color-red); color: #fff; }
+
+/* Large density, for fingers and pens: every control is at least 40 px. */
+body[data-density="large"] #side-panel-rail { width: 56px; gap: 6px; }
+body[data-density="large"] .rail-btn { width: 44px; height: 44px; }
+body[data-density="large"] .toolbar-btn, body[data-density="large"] .titlebar-btn { min-width: 40px; min-height: 36px; }
+body[data-density="large"] #rail-tools .toolbar-btn, body[data-density="large"] #rail-tools .titlebar-btn { width: 44px; height: 42px; }
+body[data-density="large"] .island .scratch-tool-btn { min-width: 44px; min-height: 44px; }
+body[data-density="large"] .sw-row { min-height: 64px; }
+body[data-density="large"] .sw-rb { padding: 14px 20px; }
+body[data-density="large"] .sw-btn, body[data-density="large"] .sw-auto, body[data-density="large"] .sw-seg button, body[data-density="large"] .ab-btn { min-height: 40px; }
+body[data-density="large"] .sw-switch { width: 52px; height: 30px; }
+body[data-density="large"] .sw-switch::after { width: 20px; height: 20px; top: 4px; left: 4px; }
+body[data-density="large"] .sw-switch.on::after { left: 28px; }
+body[data-density="large"] .sw-dot { width: 32px; height: 32px; }
+body[data-density="large"] .sw-track { height: 48px; }
+body[data-density="large"] .sw-knob { width: 5px; height: 28px; }
+body[data-density="large"] .sw-rs, body[data-density="large"] .sw-x, body[data-density="large"] .ab-x { width: 40px; height: 40px; }
+

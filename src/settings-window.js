@@ -1,101 +1,91 @@
 /* settings-window.js (9.9.2) — the Settings window.
-   A rail of groups on the left, a search over every setting at the top, rows with a name and one sentence, a
-   "changed" mark and a reset arrow on any row that differs from its default, and Reset all at the foot. The board
-   stays visible and every change shows on it at once, so there is no Apply button. The window is not modal.
-   The long lists that already had their own code (Keys, Plugins and Blender, Advanced) are shown by the old
-   renderer, one block at a time, so nothing that worked before is lost. */
+   A rail of groups on the left, each group split into quiet sections. A search at the top finds a setting by its name,
+   its help, or a word people use for it. Every row shows a "changed" mark and a reset arrow when it differs from the
+   default. The board stays visible and every change shows on it while you drag or type, so there is no Apply button.
+   The window is not modal. What to show lives in settings-model.js; the long lists that already had their own code
+   (Keys, Plugins and Blender, Advanced) are shown by the old renderer, one block at a time. */
 
 var KanvazSettingsWindow = (function() {
 
+  var M = KanvazSettingsModel;
   var winEl = null, bodyEl = null, railEl = null, searchEl = null, footEl = null;
   var currentGroup = 'appearance', query = '';
-  var LEGACY = { keys: 'keys', plugins: 'plugins', advanced: 'advanced' };
+  var APPEARANCE_KEYS = ['accentColor', 'density', 'textSize', 'uiFont', 'cardFont', 'monoFont', 'customFonts', 'panelBg'];
 
   function each(a, fn) { for (var i = 0; i < a.length; i++) fn(a[i], i); }
   function S() { return KanvazUI_Extended.getSettings(); }
   function DEF() { return KanvazUI_Extended.getDefaults(); }
-  function set(key, val) { var p = {}; p[key] = val; KanvazUI_Extended.updateSettings(p); }
-  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
-  function themeOptions() {
-    var o = [['dark', 'Dark'], ['light', 'Light']];
+  function groups() {
+    var themes = [['dark', 'Dark'], ['light', 'Light']];
     if (typeof KanvazPluginAPI !== 'undefined' && KanvazPluginAPI._getAllThemes) {
       var l = KanvazPluginAPI._getAllThemes();
-      for (var i = 0; i < l.length; i++) o.push([l[i].id, l[i].name]);
+      for (var i = 0; i < l.length; i++) themes.push([l[i].id, l[i].name]);
     }
-    return o;
+    return M.build({ mac: document.body.classList.contains('platform-mac'), themes: themes });
   }
 
-  /* The model. type: switch, seg (2 or 3 choices), select, slider, number, color, button. */
-  function model() {
-    var mac = document.body.classList.contains('platform-mac');
-    var G = [
-      { id: 'appearance', name: 'Appearance', rows: [
-        { key: 'theme', label: 'Theme', help: 'Dark, light or a plugin theme', type: themeOptions().length > 3 ? 'select' : 'seg', options: themeOptions() },
-        { key: 'cardCorners', label: 'Corner shape', help: 'The top-left corner stays square on cards', type: 'seg', options: [['soft', 'Soft'], ['round', 'Round'], ['square', 'Square']] },
-        { key: 'cardShadows', label: 'Card shadows', type: 'switch' },
-        { key: 'imageBorder', label: 'Image card border', help: 'The line around pictures and GIFs', type: 'seg', options: [['hairline', 'Hairline'], ['none', 'None'], ['accent', 'Accent']] },
-        { key: 'hideImageChrome', label: 'Hide the title and border on picture cards', help: 'For boards that are a wall of pictures', type: 'switch' },
-        { key: 'showMinimap', label: 'Minimap', type: 'switch' },
-        { key: 'animationsOn', label: 'Animations', help: 'Off also follows the system Reduce motion setting', type: 'switch' },
-        { key: 'previewQuality', label: 'Preview quality', help: 'For 3D models, PDFs and Adobe files. High uses more memory', type: 'seg', options: [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']] }
-      ] },
-      { id: 'canvas', name: 'Canvas and input', rows: [
-        { key: 'dotGridVisible', label: 'Grid lines', type: 'switch' },
-        { key: 'gridStyle', label: 'Grid style', type: 'select', options: [['reference', 'Reference'], ['3d', '3D, origin axes'], ['gamedev', 'Game dev, tile grid'], ['ruled', 'Ruled lines']] },
-        { key: 'gridColor', label: 'Grid colour', help: 'Auto follows the theme', type: 'color' },
-        { key: 'canvasBgColor', label: 'Background colour', help: 'Auto follows the theme', type: 'color' },
-        { key: 'leftDragPan', label: 'Left-drag on empty canvas pans', type: 'switch' },
-        { key: 'ctrlDragZoom', label: 'Ctrl and left-drag zooms', help: 'For tablets with no wheel', type: 'switch' },
-        { key: 'scrollGesture', label: 'Scroll gesture', type: 'seg', options: [['auto', 'Trackpad pans'], ['zoom', 'Always zoom']] },
-        { key: 'dragZoomSpeed', label: 'Drag-zoom speed', help: 'Ctrl and middle-drag', type: 'slider', min: 1, max: 8, step: 0.5 },
-        { key: 'wheelZoomSpeed', label: 'Ctrl and scroll zoom speed', type: 'slider', min: 1, max: 8, step: 0.5 },
-        { key: 'gridSnapEnabled', label: 'Snap to the grid', help: 'When you move or resize a card', type: 'switch' },
-        { key: 'gridSnapIncrement', label: 'Snap step', type: 'seg', options: [['minor', '24 px'], ['major', '120 px']] },
-        { key: 'doubleClickCreatesNote', label: 'Double-click the canvas to make a note', type: 'switch' }
-      ] },
-      { id: 'cards', name: 'Cards and island', rows: [
-        { key: 'cropMode', label: 'When you crop a picture', type: 'seg', options: [['shrink', 'Card shrinks'], ['keep', 'Card keeps size']] },
-        { label: 'Island tools', help: 'Hide tools and add your own', type: 'button', button: 'Edit', action: function() { if (typeof KanvazIsland !== 'undefined') KanvazIsland.openCustomise(); } }
-      ] },
-      { id: 'window', name: 'Window', rows: [
-        { key: '_titleBar', label: 'Title bar', help: mac ? 'Auto-hide shows the bar when the mouse reaches the top edge. Remove is not available on macOS.' : 'Auto-hide shows the bar when the mouse reaches the top edge. Remove puts its buttons at the foot of the side rail.', type: 'seg', options: mac ? [['show', 'Show'], ['autohide', 'Auto-hide']] : [['show', 'Show'], ['autohide', 'Auto-hide'], ['remove', 'Remove']],
-          get: function() { var s = S(); return s.titleBarRemoved ? 'remove' : (s.autoHideChrome ? 'autohide' : 'show'); },
-          put: function(v) { var d = DEF(); set('autoHideChrome', v === 'autohide'); set('titleBarRemoved', v === 'remove'); },
-          isDefault: function() { var s = S(); return !s.titleBarRemoved && !s.autoHideChrome; },
-          reset: function() { set('autoHideChrome', false); set('titleBarRemoved', false); } },
-        { key: 'alwaysOnTop', label: 'Always on top', help: 'Stays over ZBrush, Blender and Photoshop', type: 'switch' }
-      ] },
-      { id: 'files', name: 'Files and startup', rows: [
-        { key: 'openOnStartup', label: 'Show Home on startup', help: 'Off opens the board you used last', type: 'switch' },
-        { key: 'confirmDelete', label: 'Ask before deleting', type: 'switch' },
-        { key: 'autosaveInterval', label: 'Autosave every', help: 'Seconds, 10 to 300', type: 'number', min: 10, max: 300 },
-        { key: 'defaultCardW', label: 'New card width', help: 'Pixels', type: 'number', min: 80, max: 1200 },
-        { key: 'smartSearchEnabled', label: 'Smart Search', help: 'On-device language matching. Off by default because it loads a 4 MB model', type: 'switch' }
-      ] },
-      { id: 'keys', name: 'Keys', legacy: 'keys' },
-      { id: 'plugins', name: 'Plugins and Blender', legacy: 'plugins' },
-      { id: 'advanced', name: 'Advanced and reset', legacy: 'advanced' }
-    ];
-    return G;
+  /* ---------- reading and writing a setting, live ---------- */
+  function valueOf(r) {
+    if (r.key === '_titleBar') { var s = S(); return s.titleBarRemoved ? 'remove' : (s.autoHideChrome ? 'autohide' : 'show'); }
+    return M.getPath(S(), r.key);
   }
-
-  function valueOf(r) { return r.get ? r.get() : S()[r.key]; }
+  function defaultOf(r) {
+    if (r.key === '_titleBar') return 'show';
+    return M.getPath(DEF(), r.key);
+  }
+  function commitTop(top, val, fast) {
+    var s = S();
+    if (fast && APPEARANCE_KEYS.indexOf(top) !== -1 && typeof KanvazAppearance !== 'undefined') {
+      /* Dragging: apply the look at once and write the file a moment later. */
+      s[top] = val;
+      KanvazAppearance.apply(s);
+      if (KanvazUI_Extended.schedulePersist) KanvazUI_Extended.schedulePersist(); else KanvazUI_Extended.saveSettings();
+      return;
+    }
+    var p = {}; p[top] = val; KanvazUI_Extended.updateSettings(p);
+  }
+  function write(r, val, fast) {
+    if (r.key === '_titleBar') {
+      KanvazUI_Extended.updateSettings({ autoHideChrome: val === 'autohide', titleBarRemoved: val === 'remove' });
+      return;
+    }
+    var parts = String(r.key).split('.');
+    if (parts.length === 1) { commitTop(parts[0], val, fast); return; }
+    var copy = JSON.parse(JSON.stringify(S()[parts[0]] || DEF()[parts[0]] || {}));
+    copy[parts[1]] = val;
+    commitTop(parts[0], copy, fast);
+  }
   function isDefault(r) {
-    if (r.type === 'button') return true;
-    if (r.isDefault) return r.isDefault();
-    return same(S()[r.key], DEF()[r.key]);
+    if (!r.key) return true;
+    if (r.key === '_titleBar') { var s = S(); return !s.titleBarRemoved && !s.autoHideChrome; }
+    return same(valueOf(r), defaultOf(r));
   }
-  function resetRow(r) { if (r.reset) r.reset(); else set(r.key, DEF()[r.key]); }
-  function changedIn(g) { if (g.legacy) return 0; var n = 0; for (var i = 0; i < g.rows.length; i++) if (!isDefault(g.rows[i])) n++; return n; }
-  function changedAll() { var n = 0, G = model(); for (var i = 0; i < G.length; i++) n += changedIn(G[i]); return n; }
+  function resetRow(r) {
+    if (r.key === '_titleBar') { KanvazUI_Extended.updateSettings({ autoHideChrome: false, titleBarRemoved: false }); return; }
+    if (r.type === 'fonts') return;
+    write(r, defaultOf(r), false);
+  }
+  function visible(r) {
+    if (!r.showIf) return true;
+    var v = M.getPath(S(), r.showIf);
+    return !!v && v !== 'none';
+  }
+  function changedIn(g) {
+    var n = 0;
+    each(M.flat([g]), function(it) { if (it.row.key && it.row.type !== 'fonts' && !isDefault(it.row)) n++; });
+    return n;
+  }
+  function changedAll() { var n = 0; each(groups(), function(g) { n += changedIn(g); }); return n; }
 
   /* ---------- controls ---------- */
   function ctlSwitch(r) {
-    var b = el('button', 'sw-switch' + (valueOf(r) ? ' on' : ''));
-    b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(!!valueOf(r))); b.setAttribute('aria-label', r.label);
-    b.onclick = function() { set(r.key, !S()[r.key]); refresh(); };
+    var on = !!valueOf(r);
+    var b = el('button', 'sw-switch' + (on ? ' on' : '')); b.type = 'button';
+    b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-label', r.label);
+    b.onclick = function() { write(r, !valueOf(r), false); refresh(); };
     return b;
   }
   function ctlSeg(r) {
@@ -103,7 +93,7 @@ var KanvazSettingsWindow = (function() {
     var cur = valueOf(r);
     each(r.options, function(o) {
       var b = el('button', cur === o[0] ? 'on' : '', o[1]); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(cur === o[0]));
-      b.onclick = function() { if (r.put) r.put(o[0]); else set(r.key, o[0]); if (r.onPick) r.onPick(o[0]); refresh(); };
+      b.onclick = function() { write(r, o[0], false); refresh(); };
       w.appendChild(b);
     });
     return w;
@@ -111,50 +101,218 @@ var KanvazSettingsWindow = (function() {
   function ctlSelect(r) {
     var s = document.createElement('select'); s.setAttribute('aria-label', r.label);
     each(r.options, function(o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (valueOf(r) === o[0]) op.selected = true; s.appendChild(op); });
-    s.onchange = function() { set(r.key, s.value); refresh(); };
+    s.onchange = function() { write(r, s.value, false); refresh(); };
     return s;
   }
+
+  /* The slider: a ruler with a tick at every step, long ticks on the marked values, a filled line up to the
+     knob, and the value in a small mono box. Drag it, click it, or use the arrow, Home, End and Page keys. */
   function ctlSlider(r) {
-    var w = el('div', 'sw-slider'), tk = el('div', 'sw-tk'), n = 31, v = Number(valueOf(r)) || r.min;
-    tk.setAttribute('role', 'slider'); tk.tabIndex = 0; tk.setAttribute('aria-label', r.label); tk.setAttribute('aria-valuemin', r.min); tk.setAttribute('aria-valuemax', r.max); tk.setAttribute('aria-valuenow', v);
-    var ro = el('span', 'sw-val', String(v));
-    function paint(val) {
-      var at = Math.round((val - r.min) / (r.max - r.min) * (n - 1));
-      tk.innerHTML = '';
-      for (var i = 0; i < n; i++) { var t = el('i', (i % 5 === 0 ? 'm ' : '') + (i < at ? 'on ' : '') + (i === at ? 'n' : '')); tk.appendChild(t); }
-      ro.textContent = String(val); tk.setAttribute('aria-valuenow', val);
+    var w = el('div', 'sw-slider'), track = el('div', 'sw-track'), ruler = el('div', 'sw-ruler'), fill = el('i', 'sw-fill'), knob = el('i', 'sw-knob');
+    var steps = Math.round((r.max - r.min) / (r.step || 1)), shown = Math.min(steps, 40), marks = r.marks || [r.min, r.max];
+    var v = Number(valueOf(r)); if (!isFinite(v)) v = r.min;
+    track.tabIndex = 0; track.setAttribute('role', 'slider'); track.setAttribute('aria-label', r.label);
+    track.setAttribute('aria-valuemin', r.min); track.setAttribute('aria-valuemax', r.max);
+    var pill = el('span', 'sw-pill');
+    function fmt(x) { return x + (r.unit || ''); }
+    function pos(x) { return (x - r.min) / (r.max - r.min); }
+    var i, t;
+    for (i = 0; i <= shown; i++) { t = el('i', 'sw-tick' + (i % 5 === 0 ? ' m' : '')); t.style.left = (i / shown * 100) + '%'; ruler.appendChild(t); }
+    for (i = 0; i < marks.length; i++) {
+      t = el('i', 'sw-tick big'); t.style.left = (pos(marks[i]) * 100) + '%'; ruler.appendChild(t);
+      var lb = el('span', 'sw-mark', fmt(marks[i])); lb.style.left = (pos(marks[i]) * 100) + '%'; ruler.appendChild(lb);
     }
-    function snap(val) { var st = r.step || 1; return Math.max(r.min, Math.min(r.max, Math.round(val / st) * st)); }
-    function fromX(x) { var b = tk.getBoundingClientRect(); return snap(r.min + (r.max - r.min) * Math.max(0, Math.min(1, (x - b.left) / b.width))); }
-    tk.addEventListener('mousedown', function(e) {
-      function mv(ev) { var nv = fromX(ev.clientX); paint(nv); set(r.key, nv); }
-      mv(e);
-      function up() { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); refresh(); }
-      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    track.appendChild(ruler); track.appendChild(fill); track.appendChild(knob);
+    function paint(x) {
+      fill.style.width = (pos(x) * 100) + '%'; knob.style.left = (pos(x) * 100) + '%';
+      pill.textContent = fmt(x); track.setAttribute('aria-valuenow', x); track.setAttribute('aria-valuetext', fmt(x));
+    }
+    function snap(x) { var st = r.step || 1; var n = Math.max(r.min, Math.min(r.max, Math.round((x - r.min) / st) * st + r.min)); return Math.round(n * 1000) / 1000; }
+    function fromX(cx) { var b = track.getBoundingClientRect(); return snap(r.min + (r.max - r.min) * Math.max(0, Math.min(1, (cx - b.left) / (b.width || 1)))); }
+    function put(x, fast) { paint(x); write(r, x, fast); }
+    track.addEventListener('mousedown', function(e) {
+      if (e.button !== 0) return;
+      e.preventDefault(); track.focus();
+      put(fromX(e.clientX), true);
+      function mv(ev) { put(fromX(ev.clientX), true); }
+      function up() { document.removeEventListener('mousemove', mv, true); document.removeEventListener('mouseup', up, true); write(r, valueOf(r), false); refresh(); }
+      document.addEventListener('mousemove', mv, true); document.addEventListener('mouseup', up, true);
     });
-    tk.addEventListener('keydown', function(e) {
-      var d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
-      if (!d) return; e.preventDefault(); var nv = snap(Number(S()[r.key]) + d * (r.step || 1)); set(r.key, nv); paint(nv);
+    track.addEventListener('keydown', function(e) {
+      var cur = Number(valueOf(r)), st = r.step || 1, nv = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') nv = cur + st;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') nv = cur - st;
+      else if (e.key === 'PageUp') nv = cur + st * 5;
+      else if (e.key === 'PageDown') nv = cur - st * 5;
+      else if (e.key === 'Home') nv = r.min; else if (e.key === 'End') nv = r.max;
+      if (nv === null) return;
+      e.preventDefault(); put(snap(nv), true);
     });
-    paint(v); w.appendChild(tk); w.appendChild(ro);
+    track.addEventListener('keyup', function() { write(r, valueOf(r), false); });
+    paint(v);
+    w.appendChild(track); w.appendChild(pill);
     return w;
   }
+
   function ctlNumber(r) {
     var i = document.createElement('input'); i.type = 'number'; i.min = r.min; i.max = r.max; i.value = valueOf(r); i.setAttribute('aria-label', r.label);
-    i.oninput = function() { var v = parseInt(i.value, 10); if (!isNaN(v)) set(r.key, Math.max(r.min, Math.min(r.max, v))); };
+    i.oninput = function() { var v = parseInt(i.value, 10); if (!isNaN(v)) write(r, Math.max(r.min, Math.min(r.max, v)), false); };
     i.onchange = function() { refresh(); };
     return i;
   }
   function ctlColor(r) {
-    var w = el('div', 'sw-color'), v = S()[r.key], isHex = typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
+    var w = el('div', 'sw-color'), v = valueOf(r), isHex = typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
     var c = document.createElement('input'); c.type = 'color'; c.value = isHex ? v : '#7c7c90'; c.setAttribute('aria-label', r.label);
-    c.addEventListener('change', function() { set(r.key, c.value); refresh(); });
+    c.addEventListener('change', function() { write(r, c.value, false); refresh(); });
     var a = el('button', 'sw-auto' + (isHex ? '' : ' on'), 'Auto'); a.type = 'button'; a.setAttribute('aria-pressed', String(!isHex));
-    a.onclick = function() { set(r.key, ''); refresh(); };
+    a.onclick = function() { write(r, '', false); refresh(); };
     w.appendChild(c); w.appendChild(a);
     return w;
   }
-  function ctlButton(r) { var b = el('button', 'sw-btn', r.button || 'Run'); b.type = 'button'; b.onclick = function() { r.action(); }; return b; }
+  function ctlAccent(r) {
+    var w = el('div', 'sw-accent'), v = String(valueOf(r) || '').toLowerCase();
+    var a = el('button', 'sw-auto' + (v ? '' : ' on'), 'Auto'); a.type = 'button'; a.setAttribute('aria-pressed', String(!v)); a.title = 'Follow the theme';
+    a.onclick = function() { write(r, '', false); refresh(); };
+    w.appendChild(a);
+    each(r.swatches, function(hex) {
+      var b = el('button', 'sw-dot' + (v === hex ? ' on' : '')); b.type = 'button'; b.style.background = hex; b.setAttribute('aria-label', 'Accent ' + hex); b.setAttribute('aria-pressed', String(v === hex));
+      b.onclick = function() { write(r, hex, false); refresh(); };
+      w.appendChild(b);
+    });
+    var c = document.createElement('input'); c.type = 'color'; c.value = /^#[0-9a-f]{6}$/.test(v) ? v : '#9d7fff'; c.setAttribute('aria-label', 'Pick another accent colour');
+    c.addEventListener('input', function() { write(r, c.value, true); });
+    c.addEventListener('change', function() { write(r, c.value, false); refresh(); });
+    w.appendChild(c);
+    return w;
+  }
+  function ctlFont(r) {
+    var s = document.createElement('select'); s.setAttribute('aria-label', r.label);
+    var cur = valueOf(r) || '';
+    function fill(list) {
+      s.innerHTML = '';
+      var seen = {};
+      function add(v, label) { if (seen[v]) return; seen[v] = 1; var op = document.createElement('option'); op.value = v; op.textContent = label; if (v === cur) op.selected = true; s.appendChild(op); }
+      add('', 'Default');
+      each(S().customFonts || [], function(f) { add(f.family, f.family + ' (yours)'); });
+      if (cur) add(cur, cur);
+      each(list || [], function(f) { add(f, f); });
+    }
+    fill([]);
+    if (typeof KanvazAppearance !== 'undefined') KanvazAppearance.listFonts().then(function(l) { fill(l); });
+    s.onchange = function() { write(r, s.value, false); refresh(); };
+    return s;
+  }
+  function ctlFonts() {
+    var w = el('div', 'sw-fonts'), list = S().customFonts || [];
+    each(list, function(f, idx) {
+      var row = el('div', 'sw-fontrow');
+      var nm = el('span', 'sw-fontname', f.family); nm.style.fontFamily = '"' + f.family + '"';
+      var rm = el('button', 'sw-rs', '×'); rm.type = 'button'; rm.title = 'Remove this font'; rm.setAttribute('aria-label', 'Remove font ' + f.family);
+      rm.onclick = function() {
+        var next = []; each(list, function(x, k) { if (k !== idx) next.push(x); });
+        var p = { customFonts: next };
+        each(['uiFont', 'cardFont', 'monoFont'], function(k) { if (S()[k] === f.family) p[k] = ''; });
+        KanvazUI_Extended.updateSettings(p);
+        if (KanvazBridge.appearanceRemove) KanvazBridge.appearanceRemove('font', f.file);
+        refresh();
+      };
+      row.appendChild(nm); row.appendChild(rm); w.appendChild(row);
+    });
+    var b = el('button', 'sw-btn', 'Import a font'); b.type = 'button';
+    var msg = el('div', 'sw-msg');
+    b.onclick = function() {
+      KanvazBridge.appearancePick('font').then(function(res) {
+        if (!res || res.cancelled) return;
+        if (!res.ok) { msg.textContent = res.error || 'That font could not be added.'; return; }
+        var family = String(res.name || 'My font').replace(/[^\w\s.-]/g, '').slice(0, 40) || 'My font';
+        KanvazUI_Extended.updateSettings({ customFonts: (S().customFonts || []).concat([{ family: family, file: res.file }]) });
+        msg.textContent = family + ' was added. Pick it in the lists above.';
+        setTimeout(refresh, 700);
+      });
+    };
+    w.appendChild(b); w.appendChild(msg);
+    return w;
+  }
+  function ctlBgFile() {
+    var w = el('div', 'sw-bgfile'), bgv = S().panelBg || {}, kind = bgv.mode === 'video' ? 'video' : 'image';
+    var nm = el('span', 'sw-fname', bgv.file ? (bgv.label || bgv.file) : 'No file chosen');
+    var b = el('button', 'sw-btn', bgv.file ? 'Change' : 'Choose'); b.type = 'button';
+    var msg = el('div', 'sw-msg');
+    b.onclick = function() {
+      KanvazBridge.appearancePick(kind).then(function(res) {
+        if (!res || res.cancelled) return;
+        if (!res.ok) { msg.textContent = res.error; return; }
+        var old = (S().panelBg || {}).file;
+        var nb = JSON.parse(JSON.stringify(S().panelBg || DEF().panelBg));
+        nb.file = res.file; nb.ext = res.ext; nb.label = res.name + '.' + res.ext;
+        commitTop('panelBg', nb, false);
+        if (old && old !== res.file && KanvazBridge.appearanceRemove) KanvazBridge.appearanceRemove(kind, old);
+        refresh();
+      });
+    };
+    w.appendChild(nm); w.appendChild(b);
+    if (bgv.file) {
+      var rm = el('button', 'sw-btn', 'Remove'); rm.type = 'button';
+      rm.onclick = function() {
+        var nb = JSON.parse(JSON.stringify(S().panelBg)); var f = nb.file; nb.file = ''; nb.ext = ''; nb.label = '';
+        commitTop('panelBg', nb, false);
+        if (f && KanvazBridge.appearanceRemove) KanvazBridge.appearanceRemove(kind, f);
+        refresh();
+      };
+      w.appendChild(rm);
+    }
+    w.appendChild(msg);
+    return w;
+  }
+  function ctlReadability() {
+    var w = el('div', 'sw-read'), info = typeof KanvazAppearance !== 'undefined' ? KanvazAppearance.getReadability() : null;
+    var bgv = S().panelBg || {};
+    if (!bgv.file) w.textContent = 'Choose a file to check readability.';
+    else if (info && info.raised) w.textContent = 'Text would be hard to read on this picture, so Kanvaz raised the panel tint to ' + Math.round(Math.max(bgv.tint || 0, info.tint)) + '%.';
+    else w.textContent = 'Text on the panels stays easy to read with these settings.';
+    return w;
+  }
+  function ctlPreview() {
+    var w = el('div', 'sw-prev');
+    w.innerHTML = '<div class="sw-prev-card"><div class="sw-prev-h">Moodboard, scene 4</div><div class="sw-prev-p">Reference for the harbour at dusk. Warm rim light, long shadows, a little haze.</div>' +
+      '<div class="sw-prev-row"><span class="sw-prev-btn">Open</span><span class="sw-prev-chip">1920 x 1080</span><span class="sw-prev-bar"><i></i></span></div></div>' +
+      '<div class="sw-prev-note">A sample. Your board changes at the same time, so you can watch both.</div>';
+    return w;
+  }
+  function ctlInstallInfo() {
+    var w = el('div', 'sw-install', 'Reading install details');
+    KanvazBridge.installInfo().then(function(f) {
+      var how = !f.packaged ? 'Running from source, not installed' : f.portable ? 'Portable copy, nothing to uninstall' : 'Installed';
+      w.innerHTML = '';
+      w.appendChild(el('div', 'sw-i1', 'Kanvaz ' + f.version + ' (' + how + ')'));
+      w.appendChild(el('div', 'sw-i2', f.installDir));
+    }).catch(function() { w.textContent = 'Install details are not available here.'; });
+    return w;
+  }
+
+  var ACTIONS = {
+    island: function() { if (typeof KanvazIsland !== 'undefined') KanvazIsland.openCustomise(); },
+    repair: function() { if (typeof KanvazDoctor !== 'undefined') KanvazDoctor.open(); },
+    openInstall: function() { KanvazBridge.installOpen('install'); },
+    openData: function() { KanvazBridge.installOpen('data'); },
+    reinstall: function() {
+      var url = 'https://github.com/p4inz-code/kanvaz/releases/latest';
+      if (typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) KanvazUI.confirmExternalLink(url); else KanvazBridge.openExternal(url);
+    },
+    uninstall: function() {
+      KanvazUI.showDialog('Uninstall Kanvaz?', 'Kanvaz will close and the uninstaller will start. Your boards are plain files and stay where you saved them.', [
+        { label: 'Uninstall', cls: 'danger', action: function() {
+          KanvazBridge.installUninstall().then(function(res) { if (res && !res.ok && KanvazUI.toast) KanvazUI.toast(res.error || 'The uninstaller could not be started.', 'error'); });
+        } },
+        { label: 'Cancel' }
+      ]);
+    }
+  };
+  function ctlButton(r) {
+    var b = el('button', 'sw-btn' + (r.danger ? ' danger' : ''), r.button || 'Run'); b.type = 'button';
+    b.onclick = function() { var f = ACTIONS[r.action]; if (f) f(); };
+    return b;
+  }
 
   function control(r) {
     switch (r.type) {
@@ -164,31 +322,40 @@ var KanvazSettingsWindow = (function() {
       case 'slider': return ctlSlider(r);
       case 'number': return ctlNumber(r);
       case 'color': return ctlColor(r);
-      default: return ctlButton(r);
+      case 'accent': return ctlAccent(r);
+      case 'font': return ctlFont(r);
+      case 'bgfile': return ctlBgFile(r);
+      case 'button': return ctlButton(r);
+      default: return null;
     }
   }
 
-  function highlight(node, text, q) {
-    var i = q ? text.toLowerCase().indexOf(q) : -1;
-    if (i < 0) { node.textContent = text; return; }
-    node.appendChild(document.createTextNode(text.slice(0, i)));
-    var m = el('mark', '', text.slice(i, i + q.length)); node.appendChild(m);
-    node.appendChild(document.createTextNode(text.slice(i + q.length)));
+  function highlight(node, text, tk) {
+    var low = text.toLowerCase(), at = -1, len = 0, i;
+    for (i = 0; i < tk.length; i++) { var p = low.indexOf(tk[i]); if (p !== -1 && (at === -1 || p < at)) { at = p; len = tk[i].length; } }
+    if (at < 0) { node.textContent = text; return; }
+    node.appendChild(document.createTextNode(text.slice(0, at)));
+    node.appendChild(el('mark', '', text.slice(at, at + len)));
+    node.appendChild(document.createTextNode(text.slice(at + len)));
   }
 
-  function buildRow(r, q) {
-    var row = el('div', 'sw-row'), t = el('div', 'sw-t'), nm = el('div', 'sw-n');
-    highlight(nm, r.label, q); t.appendChild(nm);
+  function buildRow(r, tk, crumb) {
+    if (r.type === 'preview') return ctlPreview();
+    if (r.type === 'readability') { var rr = el('div', 'sw-row wide'); rr.appendChild(ctlReadability()); return rr; }
+    if (r.type === 'installinfo') { var ir = el('div', 'sw-row wide'); ir.appendChild(ctlInstallInfo()); return ir; }
+    var row = el('div', 'sw-row' + (r.type === 'fonts' ? ' stack' : '')), t = el('div', 'sw-t'), nm = el('div', 'sw-n');
+    highlight(nm, r.label, tk || []); t.appendChild(nm);
+    if (crumb) t.appendChild(el('div', 'sw-crumb', crumb));
     if (r.help) t.appendChild(el('div', 'sw-h', r.help));
     row.appendChild(t);
-    var ch = !isDefault(r);
-    if (ch) {
-      var tag = el('span', 'sw-chg', 'changed'); row.appendChild(tag);
+    if (r.key && r.type !== 'fonts' && !isDefault(r)) {
+      row.appendChild(el('span', 'sw-chg', 'changed'));
       var rs = el('button', 'sw-rs', '↺'); rs.type = 'button'; rs.title = 'Back to the default'; rs.setAttribute('aria-label', 'Reset ' + r.label + ' to the default');
       rs.onclick = function() { resetRow(r); refresh(); };
       row.appendChild(rs);
     }
-    row.appendChild(control(r));
+    if (r.type === 'fonts') { row.appendChild(ctlFonts()); return row; }
+    var c = control(r); if (c) row.appendChild(c);
     return row;
   }
 
@@ -196,8 +363,7 @@ var KanvazSettingsWindow = (function() {
   function renderRail(G) {
     railEl.innerHTML = '';
     each(G, function(g) {
-      var n = changedIn(g);
-      var b = el('button', 'sw-rb' + (g.id === currentGroup && !query ? ' on' : '')); b.type = 'button';
+      var n = changedIn(g), b = el('button', 'sw-rb' + (g.id === currentGroup && !query ? ' on' : '')); b.type = 'button';
       b.appendChild(el('span', '', g.name));
       if (n) b.appendChild(el('span', 'sw-cnt', String(n)));
       b.onclick = function() { currentGroup = g.id; query = ''; searchEl.value = ''; refresh(); };
@@ -208,25 +374,26 @@ var KanvazSettingsWindow = (function() {
   function renderBody(G) {
     bodyEl.innerHTML = '';
     if (query) {
-      var found = 0;
-      each(G, function(g) {
-        if (g.legacy) return;
-        var hits = g.rows.filter(function(r) { return (r.label + ' ' + (r.help || '')).toLowerCase().indexOf(query) !== -1; });
-        if (!hits.length) return;
-        bodyEl.appendChild(el('div', 'sw-sec', g.name));
-        each(hits, function(r) { bodyEl.appendChild(buildRow(r, query)); found++; });
-      });
-      if (!found) bodyEl.appendChild(el('div', 'sw-empty', 'No setting matches. Keys, plugins and the advanced tools are in their own groups on the left.'));
+      var tk = M.tokens(query), hits = M.search(G, query);
+      bodyEl.appendChild(el('div', 'sw-title', hits.length ? hits.length + (hits.length === 1 ? ' setting' : ' settings') : 'Nothing found'));
+      each(hits, function(it) { bodyEl.appendChild(buildRow(it.row, tk, it.group.name + ' / ' + it.section.name)); });
+      if (!hits.length) bodyEl.appendChild(el('div', 'sw-empty', 'No setting matches "' + query + '". Try one word, like font, grid, size or key. Keys, plugins and the advanced tools are in their own groups on the left.'));
       return;
     }
-    var g = G.filter(function(x) { return x.id === currentGroup; })[0] || G[0];
+    var g = null; each(G, function(x) { if (x.id === currentGroup) g = x; }); if (!g) g = G[0];
     bodyEl.appendChild(el('div', 'sw-title', g.name));
+    if (g.blurb) bodyEl.appendChild(el('div', 'sw-blurb', g.blurb));
     if (g.legacy) {
       var host = el('div', 'sw-legacy'); bodyEl.appendChild(host);
-      KanvazUI_Extended.renderSettingsInto(host, { only: LEGACY[g.legacy] });
-    } else {
-      each(g.rows, function(r) { bodyEl.appendChild(buildRow(r, '')); });
+      KanvazUI_Extended.renderSettingsInto(host, { only: g.legacy });
+      return;
     }
+    each(g.sections, function(sec) {
+      var rows = []; each(sec.rows, function(r) { if (visible(r)) rows.push(r); });
+      if (!rows.length) return;
+      bodyEl.appendChild(el('div', 'sw-sec', sec.name));
+      each(rows, function(r) { bodyEl.appendChild(buildRow(r, [], '')); });
+    });
   }
 
   function renderFoot() {
@@ -237,8 +404,7 @@ var KanvazSettingsWindow = (function() {
     footEl.appendChild(el('span', 'sw-count', n + ' changed from the default'));
     var rb = el('button', 'sw-btn', 'Reset all'); rb.type = 'button'; rb.disabled = n === 0;
     rb.onclick = function() {
-      var G = model(), i, j;
-      for (i = 0; i < G.length; i++) if (!G[i].legacy) for (j = 0; j < G[i].rows.length; j++) if (!isDefault(G[i].rows[j])) resetRow(G[i].rows[j]);
+      each(M.flat(groups()), function(it) { if (it.row.key && it.row.type !== 'fonts' && !isDefault(it.row)) resetRow(it.row); });
       refresh();
     };
     footEl.appendChild(rb);
@@ -246,22 +412,28 @@ var KanvazSettingsWindow = (function() {
 
   function refresh() {
     if (!winEl) return;
-    var G = model(), keep = bodyEl.scrollTop;
+    var G = groups(), keep = bodyEl.scrollTop;
     renderRail(G); renderBody(G); renderFoot();
     bodyEl.scrollTop = keep;
   }
 
-  function onKey(e) { if (e.key === 'Escape' && winEl && !e.defaultPrevented) { e.stopPropagation(); close(); } }
+  function onKey(e) {
+    if (!winEl) return;
+    if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); close(); return; }
+    var typing = e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    if (((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && (e.key === 'f' || e.key === 'F')))) { e.preventDefault(); e.stopPropagation(); searchEl.focus(); searchEl.select(); }
+  }
 
   function open(group) {
-    if (winEl) { if (group) { currentGroup = group; query = ''; searchEl.value = ''; refresh(); } searchEl.focus(); return; }
+    if (winEl) { if (group) { currentGroup = group; query = ''; searchEl.value = ''; refresh(); } return; }
     if (group) currentGroup = group;
     winEl = el('div', 'sw-win'); winEl.setAttribute('role', 'dialog'); winEl.setAttribute('aria-label', 'Settings');
     var hd = el('div', 'sw-hd');
     hd.appendChild(el('h2', '', 'Settings'));
     var sf = el('div', 'sw-search');
-    searchEl = document.createElement('input'); searchEl.type = 'text'; searchEl.placeholder = 'Search every setting'; searchEl.setAttribute('aria-label', 'Search every setting');
+    searchEl = document.createElement('input'); searchEl.type = 'text'; searchEl.placeholder = 'Search every setting'; searchEl.setAttribute('aria-label', 'Search every setting'); searchEl.setAttribute('autocomplete', 'off');
     searchEl.addEventListener('input', function() { query = searchEl.value.trim().toLowerCase(); refresh(); });
+    searchEl.addEventListener('keydown', function(e) { if (e.key === 'Escape' && searchEl.value) { e.stopPropagation(); searchEl.value = ''; query = ''; refresh(); } });
     sf.appendChild(searchEl); hd.appendChild(sf);
     var x = el('button', 'sw-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close Settings'); x.onclick = close; hd.appendChild(x);
     winEl.appendChild(hd); winEl.appendChild(el('div', 'sw-rule'));
@@ -272,7 +444,8 @@ var KanvazSettingsWindow = (function() {
     document.addEventListener('keydown', onKey, true);
     refresh();
     var rb = document.getElementById('rail-settings'); if (rb) rb.classList.add('active');
-    searchEl.focus();
+    /* The search box is not focused on open: pressing S then typing must not type into it. Press / or Ctrl+F in the window to search. */
+    var firstRail = railEl.querySelector('.sw-rb.on, .sw-rb'); if (firstRail) firstRail.focus();
   }
 
   function close() {
@@ -284,11 +457,10 @@ var KanvazSettingsWindow = (function() {
     if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.closeSettingsSection) KanvazUI_Extended.closeSettingsSection();
   }
 
-  /* Opens the window with the search box filled in. Used by the Command Palette entries "Settings: <name>". If the
-     whole name finds nothing (the wording changed), it tries fewer words until something matches. */
+  /* The Command Palette entries "Settings: <name>" open the window with the name already searched. */
   function openSearch(label) {
     open();
-    var words = String(label || '').toLowerCase().replace(/[()]/g, ' ').split(/\s+/).filter(function(w) { return w; });
+    var words = M.tokens(label);
     for (var n = Math.min(words.length, 4); n >= 1; n--) {
       query = words.slice(0, n).join(' ');
       searchEl.value = query;
@@ -301,5 +473,13 @@ var KanvazSettingsWindow = (function() {
   function toggle(group) { if (winEl) close(); else open(group); }
   function isOpen() { return !!winEl; }
 
-  return { open: open, openSearch: openSearch, close: close, toggle: toggle, isOpen: isOpen, refresh: refresh };
+  if (typeof KanvazAppearance !== 'undefined') {
+    KanvazAppearance.onChange(function() {
+      if (!winEl || !bodyEl) return;
+      var r = bodyEl.querySelector('.sw-read');
+      if (r) r.parentNode.replaceChild(ctlReadability(), r);
+    });
+  }
+
+  return { open: open, openSearch: openSearch, close: close, toggle: toggle, isOpen: isOpen, refresh: refresh, groups: groups };
 })();

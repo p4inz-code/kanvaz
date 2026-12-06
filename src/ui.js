@@ -220,6 +220,15 @@ var KanvazUI_Extended = (function() {
     autoHideChrome:   false,
     /* 9.9.2 (issue 44): true removes the title bar. Its buttons move to the foot of the side rail and a thin strip stays so the window can still be dragged. */
     titleBarRemoved:  false,
+    /* 9.9.2 personalisation: all applied live by appearance.js. '' means follow the theme or the system. */
+    accentColor:      '',
+    density:          'comfortable',
+    textSize:         100,
+    uiFont:           '',
+    cardFont:         '',
+    monoFont:         '',
+    customFonts:      [],
+    panelBg:          { mode: 'none', file: '', ext: '', fit: 'cover', posX: 50, posY: 50, dim: 30, blur: 0, tint: 60, still: false },
     gridSnapEnabled:  false,
     gridSnapIncrement: 'minor',
     devShowFPS:       false,
@@ -570,6 +579,7 @@ var KanvazUI_Extended = (function() {
     }
 
     applyTitleBarRemoved(!!settings.titleBarRemoved);
+    if (typeof KanvazAppearance !== 'undefined') KanvazAppearance.apply(settings);
 
     /* Dev Mode: FPS / render-time overlay */
     syncFpsOverlay(!!settings.devShowFPS);
@@ -1843,7 +1853,7 @@ var KanvazUI_Extended = (function() {
     var plat = aboutPlatform();
 
     box.innerHTML =
-      '<div class="ab-hd"><h2>About Kanvaz</h2><span class="ab-m">KZ ' + appVersion + '</span>' +
+      '<div class="ab-hd"><h2>About Kanvaz</h2>' +
         '<button type="button" class="ab-x" id="about-close" aria-label="Close">×</button></div>' +
       '<div class="ab-rule"></div>' +
       '<div class="ab-main">' +
@@ -1855,11 +1865,12 @@ var KanvazUI_Extended = (function() {
           '<div class="ab-upd"><div id="about-update-status" class="about-update-status" role="status"></div></div>' +
         '</div>' +
         '<div class="ab-r">' +
-          '<div class="ab-sh">Build</div>' +
-          '<dl class="ab-tb"><dt>Engine</dt><dd>' + plat.engine + '</dd><dt>Platform</dt><dd>' + plat.os + '</dd><dt>Licence</dt><dd>MIT, free and open source</dd>' +
-          '<dt>Privacy</dt><dd>No account, no tracking. Boards stay on this computer.</dd></dl>' +
-          '<div class="ab-sh">Made by</div>' +
-          '<dl class="ab-tb"><dt>Author</dt><dd>Atharva Patil | P4inz | P4inz Interactive Labs</dd><dt>Testing</dt><dd>Rad and Gabriel</dd><dt>Home</dt><dd>Navi Mumbai, India</dd></dl>' +
+          '<div class="ab-sh">What it is</div>' +
+          '<dl class="ab-tb"><dt>For</dt><dd>Reference boards for artists: pictures, GIFs, video, audio, 3D models and PDFs on one canvas</dd>' +
+          '<dt>Offline</dt><dd>No account and no tracking. Your boards are files on this computer</dd>' +
+          '<dt>Licence</dt><dd>MIT, free and open source</dd></dl>' +
+          '<div class="ab-sh">This copy</div>' +
+          '<dl class="ab-tb"><dt>Engine</dt><dd>' + plat.engine + '</dd><dt>Platform</dt><dd>' + plat.os + '</dd></dl>' +
         '</div>' +
       '</div>' +
       '<div class="ab-foot" id="about-foot"></div>';

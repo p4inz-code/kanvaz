@@ -2028,6 +2028,114 @@ function registerIPC() {
     }
   });
 
+  /* ── IPC: Appearance files and install tools (9.9.2) ──
+     Fonts and panel backgrounds the person picks are copied into the profile (fonts/, backgrounds/) so moving
+     the original never breaks them. The type is checked by the first bytes, not by the name, and the size is
+     capped. Nothing is uploaded. The renderer reads the bytes back through appearance-read-file. */
+  var APPEARANCE_KINDS = {
+    font:  { dir: 'fonts',       max: 8 * 1024 * 1024,  exts: ['ttf', 'otf', 'woff', 'woff2'], title: 'Choose a font file' },
+    image: { dir: 'backgrounds', max: 15 * 1024 * 1024, exts: ['png', 'jpg', 'jpeg', 'webp', 'gif'], title: 'Choose a picture or GIF' },
+    video: { dir: 'backgrounds', max: 60 * 1024 * 1024, exts: ['mp4', 'webm'], title: 'Choose a short video' }
+  };
+  function appearanceDir(kind) {
+    return path.join(kanvazProfiles.getActiveProfileDir(app.getPath('userData')), APPEARANCE_KINDS[kind].dir);
+  }
+  function sniffAppearance(kind, buf) {
+    var h4 = buf.slice(0, 4).toString('latin1'), hex = buf.slice(0, 4).toString('hex');
+    if (kind === 'font') {
+      if (hex === '00010000') return 'ttf';
+      if (h4 === 'OTTO') return 'otf';
+      if (h4 === 'true') return 'ttf';
+      if (h4 === 'wOFF') return 'woff';
+      if (h4 === 'wOF2') return 'woff2';
+      return null;
+    }
+    if (kind === 'image') {
+      if (hex === '89504e47') return 'png';
+      if (hex.slice(0, 6) === 'ffd8ff') return 'jpg';
+      if (h4 === 'GIF8') return 'gif';
+      if (h4 === 'RIFF' && buf.slice(8, 12).toString('latin1') === 'WEBP') return 'webp';
+      return null;
+    }
+    if (kind === 'video') {
+      if (buf.slice(4, 8).toString('latin1') === 'ftyp') return 'mp4';
+      if (hex === '1a45dfa3') return 'webm';
+      return null;
+    }
+    return null;
+  }
+  ipcMain.handle('appearance-pick-file', function(event, kind) {
+    var spec = APPEARANCE_KINDS[kind];
+    if (!spec) return { ok: false, error: 'Unknown kind.' };
+    return dialog.showOpenDialog(mainWindow, {
+      title: spec.title, properties: ['openFile'],
+      filters: [{ name: spec.title.replace('Choose a ', ''), extensions: spec.exts }]
+    }).then(function(r) {
+      if (r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false, cancelled: true };
+      var src = r.filePaths[0];
+      try {
+        var st = fs.statSync(src);
+        if (!st.isFile()) return { ok: false, error: 'That is not a file.' };
+        if (st.size > spec.max) return { ok: false, error: 'That file is too big. The limit is ' + Math.round(spec.max / 1048576) + ' MB.' };
+        var buf = fs.readFileSync(src);
+        var ext = sniffAppearance(kind, buf);
+        if (!ext) return { ok: false, error: 'Kanvaz cannot read that file. Check that it is a real ' + spec.exts.join(', ') + ' file.' };
+        var dir = appearanceDir(kind);
+        fs.mkdirSync(dir, { recursive: true });
+        var file = kind + '-' + Date.now().toString(36) + '.' + ext;
+        fs.writeFileSync(path.join(dir, file), buf);
+        return { ok: true, file: file, ext: ext, size: st.size, name: path.basename(src).replace(/\.[^.]+$/, '') };
+      } catch (e) {
+        return { ok: false, error: 'The file could not be copied: ' + (e && e.message ? e.message : 'unknown error') };
+      }
+    });
+  });
+  ipcMain.handle('appearance-read-file', function(event, kind, file) {
+    var spec = APPEARANCE_KINDS[kind];
+    if (!spec || typeof file !== 'string' || !/^[a-z]+-[a-z0-9]+\.[a-z0-9]+$/.test(file)) return { ok: false };
+    try {
+      var full = path.join(appearanceDir(kind), file);
+      var buf = fs.readFileSync(full);
+      return { ok: true, bytes: buf };
+    } catch (e) { return { ok: false }; }
+  });
+  ipcMain.handle('appearance-remove-file', function(event, kind, file) {
+    var spec = APPEARANCE_KINDS[kind];
+    if (!spec || typeof file !== 'string' || !/^[a-z]+-[a-z0-9]+\.[a-z0-9]+$/.test(file)) return { ok: false };
+    try { fs.unlinkSync(path.join(appearanceDir(kind), file)); return { ok: true }; } catch (e) { return { ok: false }; }
+  });
+
+  function installFacts() {
+    var exe = process.execPath, packaged = app.isPackaged;
+    var dir = path.dirname(exe), un = null;
+    try {
+      var found = fs.readdirSync(dir).filter(function(f) { return /^Uninstall.*\.exe$/i.test(f); })[0];
+      if (found) un = path.join(dir, found);
+    } catch (e) { /* no uninstaller: a portable or unpacked copy */ }
+    return {
+      packaged: packaged, platform: process.platform, portable: !!process.env.PORTABLE_EXECUTABLE_FILE,
+      version: app.getVersion(), exe: exe, installDir: dir, dataDir: app.getPath('userData'),
+      logsDir: app.getPath('logs'), canUninstall: !!un && process.platform === 'win32'
+    };
+  }
+  ipcMain.handle('install-info', function() { return installFacts(); });
+  ipcMain.handle('install-open', function(event, what) {
+    var f = installFacts();
+    if (what === 'install') { shell.showItemInFolder(f.exe); return { ok: true }; }
+    if (what === 'data') { shell.openPath(f.dataDir); return { ok: true }; }
+    if (what === 'logs') { shell.openPath(f.logsDir); return { ok: true }; }
+    return { ok: false };
+  });
+  ipcMain.handle('install-uninstall', function() {
+    var f = installFacts();
+    if (!f.canUninstall) return { ok: false, error: 'This copy of Kanvaz has no uninstaller. If it is the portable file, delete it from its folder.' };
+    try {
+      var un = fs.readdirSync(f.installDir).filter(function(n) { return /^Uninstall.*\.exe$/i.test(n); })[0];
+      shell.openPath(path.join(f.installDir, un)).then(function() { setTimeout(function() { app.quit(); }, 400); });
+      return { ok: true };
+    } catch (e) { return { ok: false, error: 'The uninstaller could not be started.' }; }
+  });
+
   /* ── IPC: Dropped-folder expansion (4.8.0) ──
      e.dataTransfer.files gives the renderer a File object for whatever
      was dropped, folder included — but a folder's "File" is just an
