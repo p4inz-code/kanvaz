@@ -18,6 +18,10 @@ Version 2 of the same seven, mixing SaaS clarity with digital content creation h
 
 Version 3, clean and standard, one main action per screen and far fewer controls: `demo/screens-clean/index.html`. Proposed default. See `INDUSTRY_STANDARD_CHECKLIST.md`.
 
+## B3. Redrawn 2026-12-06 in the simplified hairline look, ready to build (13)
+
+About, Profiles, Plugins, Plugin permission, Templates, Boards, Shortcuts, Command palette, Export, First run, Recovery, Crop and the calm Messages. See `demo/final-screens/index.html` and `IMPLEMENTATION_SPEC_9.9.1.md`. These replace the three earlier versions.
+
 ## C. Not drawn yet: needs a design before it is built (12 left of 19)
 
 | # | Screen | Where it lives today | What is wrong or missing | Priority |
