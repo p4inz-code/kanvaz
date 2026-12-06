@@ -28,7 +28,7 @@ var KanvazAppearance = (function() {
 
   /* ---------- accent ---------- */
   function applyAccent(s) {
-    var c = hexToRgb(s.accentColor);
+    var c = s.highContrast ? null : hexToRgb(s.accentColor);   /* high contrast brings its own accent */
     var names = ['--color-accent', '--color-accent-rgb', '--color-accent-dim', '--color-accent-bg'];
     if (!c) { for (var i = 0; i < names.length; i++) root.style.removeProperty(names[i]); return; }
     root.style.setProperty('--color-accent', '#' + [c.r, c.g, c.b].map(function(v) { return ('0' + v.toString(16)).slice(-2); }).join(''));
@@ -39,6 +39,7 @@ var KanvazAppearance = (function() {
   }
 
   /* ---------- density and text size ---------- */
+  function applyContrast(s) { if (s.highContrast) root.setAttribute('data-contrast', 'high'); else root.removeAttribute('data-contrast'); }
   function applyDensity(s) { document.body.setAttribute('data-density', s.density === 'compact' ? 'compact' : (s.density === 'large' ? 'large' : 'comfortable')); }
 
   function clampSize(v) { v = Number(v); if (!isFinite(v)) v = 100; return Math.max(80, Math.min(200, Math.round(v / 5) * 5)); }
@@ -244,7 +245,7 @@ var KanvazAppearance = (function() {
 
   function apply(s) {
     if (!s || !document.body) return;
-    applyAccent(s); applyDensity(s); applyTextSize(s); applyFonts(s); applyWall(s);
+    applyContrast(s); applyAccent(s); applyDensity(s); applyTextSize(s); applyFonts(s); applyWall(s);
   }
 
   return {

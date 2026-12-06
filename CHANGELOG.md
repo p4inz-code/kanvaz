@@ -5,6 +5,11 @@ All notable changes to Kanvaz are documented here.
 ## [Unreleased]
 
 ### Added
+- **High contrast, app wide.** Settings, Appearance, High contrast. Pure text colours, 2 px borders, 3 px focus rings, and shadows become outlines. It works with Dark and Light and wins over plugin themes and your accent.
+- **Depth.** Surfaces now sit on clearly different levels, every button and field has a small drop shadow, and the dividers use the strong border colour. Dialogs share the island shape.
+- **Slimmer cards.** The bar under a card is one slim line. A note shows only its Note mark. Counts, paths, formats and sizes moved to Properties, Info.
+- **Links ask first.** Every link that leaves Kanvaz, including the update, Doctor and What's new links, now shows the Leaving Kanvaz window with the site name and the full address, and says when a link is not encrypted.
+- **Fixed (#47):** the Ctrl and scroll zoom speed did nothing on setups with smooth or fractional wheel input, such as many Linux machines. It now applies whenever Ctrl is really held. A trackpad pinch keeps its own speed.
 - **Move the island anywhere.** Drag the grip at the left end of the island and drop it where you like, or pick Top, Bottom, Left or Right in Settings, Cards and tools, Island position. The grip also moves with the arrow keys (Shift for bigger steps) and a double-click puts it back at the top. Left and Right lay the tools out in a column. Settings closes when you click the board.
 - **Tab hides the whole window, smoothly.** The title bar slides up, the status bar down, the side panel to the left and the board grows to fill the space. Press Tab again and they settle back. Reduced motion skips the slide. The window can still be moved with Tab and the middle mouse button.
 - **A new Settings window.** A rail of groups, a search over every setting, a name and one sentence on each row, a "changed" mark and a reset arrow on anything that differs from the default, and Reset all. It is not modal, so you see the board change as you set things. Keys, Plugins and Blender, and Advanced keep their existing screens inside it. Command Palette entries for single settings open it with the name already searched.

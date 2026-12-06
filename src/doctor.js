@@ -146,7 +146,7 @@ var KanvazDoctor = (function() {
       else done();
     };
     issueBtn.onclick = function() {
-      if (last && last.issueUrl) KanvazBridge.openExternal(last.issueUrl);
+      if (last && last.issueUrl) KanvazUI.confirmExternalLink(last.issueUrl);
     };
     overlay.onclick = function(e) { if (e.target === overlay) close(); };
 
@@ -171,9 +171,9 @@ var KanvazDoctor = (function() {
     var items = [
       ['Keyboard shortcuts', function() { if (typeof KanvazUI !== 'undefined') KanvazUI.showShortcuts(); }],
       ['Kanvaz Doctor', function() { open(); }],
-      ['Guide', function() { KanvazBridge.openExternal('https://p4inz-code.github.io/kanvaz/guide/'); }],
-      ['Report an issue', function() { KanvazBridge.openExternal('https://github.com/p4inz-code/kanvaz/issues/new'); }],
-      ['Discord', function() { KanvazBridge.openExternal('https://discord.gg/8UKt8s5FbW'); }]
+      ['Guide', function() { KanvazUI.confirmExternalLink('https://p4inz-code.github.io/kanvaz/guide/'); }],
+      ['Report an issue', function() { KanvazUI.confirmExternalLink('https://github.com/p4inz-code/kanvaz/issues/new'); }],
+      ['Discord', function() { KanvazUI.confirmExternalLink('https://discord.gg/8UKt8s5FbW'); }]
     ];
     var r = anchor.getBoundingClientRect();
     menu = el('div', 'position:fixed;top:' + Math.round(r.bottom + 6) + 'px;right:' + Math.max(8, Math.round(window.innerWidth - r.right)) + 'px;z-index:99998;min-width:200px;padding:6px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:var(--radius-lg);box-shadow:0 12px 32px var(--color-shadow);');

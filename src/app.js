@@ -170,7 +170,7 @@ var KanvazApp = (function() {
           link.style.color = 'var(--color-accent)';
           link.style.textDecoration = 'underline';
           link.textContent = 'open release page';
-          link.onclick = function(e) { e.preventDefault(); KanvazBridge.openExternal(releaseUrl); };
+          link.onclick = function(e) { e.preventDefault(); KanvazUI.confirmExternalLink(releaseUrl); };
           els.status.appendChild(link);
         }
         if (els.btn) els.btn.disabled = false;
@@ -179,7 +179,7 @@ var KanvazApp = (function() {
           'Auto-update not available',
           text,
           [
-            { label: 'Open release page', cls: 'primary', action: function() { KanvazBridge.openExternal(releaseUrl); } },
+            { label: 'Open release page', cls: 'primary', action: function() { KanvazUI.confirmExternalLink(releaseUrl); } },
             { label: 'Later', cls: '' }
           ]
         );

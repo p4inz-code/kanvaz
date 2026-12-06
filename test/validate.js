@@ -422,6 +422,18 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2j. Every link out of the app asks first */
+section('5n2j. Link warning');
+(function() {
+  var bare = [];
+  fs.readdirSync(SRC).filter(function(f) { return /\.js$/.test(f) && f !== 'preload.js' && f !== 'main.js'; }).forEach(function(f) {
+    fs.readFileSync(path.join(SRC, f), 'utf8').split(/\r?\n/).forEach(function(line, i) {
+      if (/KanvazBridge\.openExternal\(/.test(line) && !/^\s*(\/\*|\*|\/\/)/.test(line) && !/confirmExternalLink/.test(line) && !/else KanvazBridge\.openExternal|\{ KanvazBridge\.openExternal\(url\); return; \}|^\s*KanvazBridge\.openExternal\(url\);$/.test(line)) bare.push(f + ':' + (i + 1));
+    });
+  });
+  if (!bare.length) ok('every link opened from the app goes through the Leaving Kanvaz warning'); else bad('links that skip the warning: ' + bare.join(', '));
+})();
+
 /* 5n2i. Island position and Settings closing on a board click */
 section('5n2i. Island position');
 (function() {

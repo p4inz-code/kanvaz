@@ -2318,7 +2318,7 @@ var KanvazBoards = (function() {
       newBtn.textContent = "What's new";
       newBtn.style.cssText = doctorBtn.style.cssText;
       newBtn.onclick = function() {
-        if (typeof KanvazBridge !== 'undefined' && KanvazBridge.openExternal) KanvazBridge.openExternal('https://github.com/p4inz-code/kanvaz/releases/tag/v' + VERSION);
+        if (typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) KanvazUI.confirmExternalLink('https://github.com/p4inz-code/kanvaz/releases/tag/v' + VERSION);
       };
       tipBanner.appendChild(newBtn);
       rightCol.appendChild(tipBanner);

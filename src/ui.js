@@ -209,6 +209,8 @@ var KanvazUI_Extended = (function() {
     islandCustom:     [],
     /* 9.9.2: where the island sits: top, bottom, left, right, or free (dragged by its grip; islandFree holds the spot as fractions of the board). */
     islandPos:        'top',
+    /* 9.9.2: app-wide high contrast, in Appearance. */
+    highContrast:     false,
     islandFree:       null,
     doubleClickCreatesNote: false,
     leftDragPan:      true,

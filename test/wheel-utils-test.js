@@ -37,4 +37,10 @@ assert.strictEqual(W.classify(ev({ deltaX: 15 }), 'zoom'), 'zoom');
 /* A zero scroll is nothing at all, not a mouse wheel. */
 assert.strictEqual(W.looksLikeMouseWheel(ev({})), false);
 
+/* Issue 47: the Ctrl+scroll zoom speed must apply to smooth Linux wheel deltas when Ctrl is really held. */
+assert.strictEqual(W.appliesWheelZoomSpeed(ev({ deltaY: 100, ctrlKey: true }), false), true, 'notched wheel with Ctrl');
+assert.strictEqual(W.appliesWheelZoomSpeed(ev({ deltaY: 7.3, ctrlKey: true }), true), true, 'smooth fractional delta, Ctrl really held');
+assert.strictEqual(W.appliesWheelZoomSpeed(ev({ deltaY: 7.3, ctrlKey: true }), false), false, 'a pinch (no key held) is left alone');
+assert.strictEqual(W.appliesWheelZoomSpeed(ev({ deltaY: 100 }), true), false, 'no ctrlKey on the event, no fine zoom');
+console.log('  zoom speed applies with a held Ctrl on smooth wheels');
 console.log('wheel-utils-test: all passed');

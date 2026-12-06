@@ -705,6 +705,13 @@ var KanvazCanvas = (function() {
     container.addEventListener('mouseup', stopMiddleRelease);
     container.addEventListener('auxclick', stopMiddleRelease);
 
+    /* Is a real Ctrl or Cmd key down? Tracked from the keyboard so the zoom speed also applies to the smooth
+       wheel deltas some Linux setups send (issue 47), while a trackpad pinch, which fakes ctrlKey, does not. */
+    var ctrlHeld = false;
+    window.addEventListener('keydown', function(e) { if (e.key === 'Control' || e.key === 'Meta') ctrlHeld = true; }, true);
+    window.addEventListener('keyup', function(e) { if (e.key === 'Control' || e.key === 'Meta') ctrlHeld = false; }, true);
+    window.addEventListener('blur', function() { ctrlHeld = false; });
+
     /* Scroll to zoom */
     container.addEventListener('wheel', function(e) {
       e.preventDefault();
@@ -752,7 +759,7 @@ var KanvazCanvas = (function() {
          moves the zoom gently instead of applying a full step per
          event regardless of how small the actual input was. */
       var exponent = -e.deltaY / 100;
-      if (factor === ZOOM_FACTOR_FINE && typeof KanvazWheelUtils !== 'undefined' && KanvazWheelUtils.looksLikeMouseWheel(e) && typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) {
+      if (factor === ZOOM_FACTOR_FINE && typeof KanvazWheelUtils !== 'undefined' && KanvazWheelUtils.appliesWheelZoomSpeed(e, ctrlHeld) && typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) {
         var wzs = KanvazUI_Extended.getSettings();
         var wsp = wzs && Number(wzs.wheelZoomSpeed);
         if (wsp > 0) exponent *= wsp;

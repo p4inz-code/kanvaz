@@ -62,6 +62,7 @@
      rounder, more "product" card look from the design reference. */
   --radius-card: 14px;
 
+  --card-bar-h: 34px;
   --titlebar-h: 36px;
   --statusbar-h: 26px;
   --toolbar-h: 44px;
@@ -1694,7 +1695,7 @@ body.presentation-mode-active #side-panel {
   bottom: 0;
   left: 0;
   right: 0;
-  min-height: 52px;
+  min-height: var(--card-bar-h);
   background: var(--color-surface-2);
   border-top: 1px solid var(--color-border);
   display: flex;
@@ -2823,13 +2824,13 @@ body.presentation-mode-active #side-panel {
 .card-video > video {
   display: block;
   width: 100%;
-  height: calc(100% - 52px - clamp(28px, 10cqw, 48px));
+  height: calc(100% - var(--card-bar-h) - clamp(28px, 10cqw, 48px));
   object-fit: cover;
 }
 
 .video-scrub {
   position: absolute;
-  bottom: 52px;
+  bottom: var(--card-bar-h);
   left: 0;
   right: 0;
   height: clamp(28px, 10cqw, 48px);
@@ -3162,7 +3163,7 @@ body.presentation-mode-active #side-panel {
    video content, right above the card bar, regardless of hover. */
 .video-progress-line {
   position: absolute;
-  bottom: 52px;
+  bottom: var(--card-bar-h);
   left: 0;
   right: 0;
   height: 2px;
@@ -3285,7 +3286,7 @@ body.presentation-mode-active #side-panel {
 
 .audio-scrub {
   position: absolute;
-  bottom: 52px;
+  bottom: var(--card-bar-h);
   left: 0;
   right: 0;
   height: clamp(30px, 11cqw, 50px);
@@ -4741,3 +4742,118 @@ body.presentation-mode-active #titlebar, body.presentation-mode-active #statusba
 .island.island-pos-left .island-tray .island-sep, .island.island-pos-right .island-tray .island-sep { grid-column: 1 / -1; justify-self: stretch; width: auto; }
 .island.island-pos-left .island-tray > *, .island.island-pos-right .island-tray > * { min-width: 0; }
 .island.island-pos-left .island-tray .island-sep, .island.island-pos-right .island-tray .island-sep { display: none; }
+
+/* ============================================================
+   Depth pass (9.9.2): surfaces sit on clearly different levels, every control has a small drop shadow, and the
+   dividers are strong enough to read. The tokens below are the only place the values live.
+   ============================================================ */
+:root {
+  --color-canvas:    #0B0B0E;
+  --color-chrome:    #121217;
+  --color-surface:   #1B1B24;
+  --color-surface-2: #252531;
+  --color-surface-3: #30303F;
+  --color-border:    #34344A;
+  --color-border-2:  #474762;
+  --edge-light: rgba(255, 255, 255, 0.05);
+  --elev-btn:    0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.18);
+  --elev-btn-hi: 0 2px 5px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.2);
+  --elev-field:  inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  --elev-panel:  0 2px 4px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.35);
+  --btn-fill:    rgba(255, 255, 255, 0.045);
+  --btn-fill-hi: rgba(255, 255, 255, 0.09);
+}
+:root[data-theme="light"] {
+  --color-canvas:    #E9E9F0;
+  --color-chrome:    #DDDDE6;
+  --color-surface:   #FFFFFF;
+  --color-surface-2: #F2F2F7;
+  --color-surface-3: #E6E6EE;
+  --color-border:    #C4C4D2;
+  --color-border-2:  #A9A9BC;
+  --edge-light: rgba(255, 255, 255, 0.9);
+  --elev-btn:    0 1px 2px rgba(30, 30, 60, 0.18), 0 0 0 1px rgba(30, 30, 60, 0.05);
+  --elev-btn-hi: 0 2px 5px rgba(30, 30, 60, 0.22), 0 0 0 1px rgba(30, 30, 60, 0.08);
+  --elev-field:  inset 0 1px 2px rgba(30, 30, 60, 0.14);
+  --elev-panel:  0 2px 4px rgba(30, 30, 60, 0.12), 0 10px 24px rgba(30, 30, 60, 0.14);
+  --btn-fill:    rgba(30, 30, 60, 0.04);
+  --btn-fill-hi: rgba(30, 30, 60, 0.09);
+}
+
+/* Controls: a faint fill, a hairline and a small shadow. :where() keeps the specificity at zero so any rule that sets its own look still wins. */
+:where(button, .btn, .toolbar-btn, .titlebar-btn, .rail-btn, .scratch-tool-btn, .view-toggle-btn, .about-btn, .crop-btn, .profiles-dialog-btn) { box-shadow: var(--elev-btn); }
+:where(.toolbar-btn, .titlebar-btn, .rail-btn, .scratch-tool-btn, .view-toggle-btn) { background-color: var(--btn-fill); }
+:where(.toolbar-btn, .titlebar-btn, .rail-btn, .scratch-tool-btn, .view-toggle-btn):hover { background-color: var(--btn-fill-hi); box-shadow: var(--elev-btn-hi); }
+:where(button, .btn):active { box-shadow: var(--elev-field); }
+:where(input[type="text"], input[type="number"], input[type="search"], input:not([type]), select, textarea) { box-shadow: var(--elev-field); }
+.rail-btn.active, .scratch-tool-btn.active, .view-toggle-btn.view-toggle-active { box-shadow: var(--elev-btn), inset 0 0 0 1px rgba(var(--color-accent-rgb), 0.45); }
+.card button, .card .card-bar button { box-shadow: none; }
+
+/* Panels and chrome: edge light on top, a real shadow below. */
+.island, #side-panel-rail, #side-panel-content, #titlebar, #statusbar, .sw-win, .sw-rail, .sw-body, #canvas-container { box-shadow: var(--elev-panel), inset 0 1px 0 var(--edge-light); }
+#canvas-container { box-shadow: var(--elev-panel); }
+
+/* Dividers: one colour and one weight everywhere, strong enough to read on both themes. */
+.island-sep { background: var(--color-border-2); }
+.sw-row, .sw-sec::after { border-color: var(--color-border-2); }
+.side-panel-section-header, #side-panel-rail #rail-tools { border-color: var(--color-border-2); }
+hr { border: 0; border-top: 1px solid var(--color-border-2); }
+
+/* ============================================================
+   High contrast (Settings, Appearance). App wide: every token is pushed to its extreme, borders are bold,
+   shadows give way to outlines, and the focus ring is thick. The selectors are one step more specific than a
+   plugin theme's, so it wins over any theme. Everything is state-by-shape too, never colour alone.
+   ============================================================ */
+html[data-contrast="high"]:root {
+  --color-canvas: #000000; --color-chrome: #000000; --color-surface: #0A0A0F; --color-surface-2: #14141C; --color-surface-3: #1E1E2A;
+  --color-border: #9A9AB8; --color-border-2: #D0D0E8;
+  --color-text: #FFFFFF; --color-text-2: #F0F0FA; --color-text-3: #D8D8EC; --color-text-inv: #000000;
+  --color-accent: #C9B8FF; --color-accent-rgb: 201, 184, 255; --color-accent-dim: #B09CFF; --color-accent-bg: rgba(201, 184, 255, 0.28);
+  --color-red: #FF8088; --color-green: #7DF5C0; --color-amber: #FFC83D;
+  --color-shadow: rgba(0, 0, 0, 0.9);
+  --elev-btn: none; --elev-btn-hi: none; --elev-field: none; --elev-panel: none; --edge-light: transparent;
+  --btn-fill: transparent; --btn-fill-hi: rgba(255, 255, 255, 0.22);
+}
+html[data-contrast="high"][data-theme="light"]:root {
+  --color-canvas: #FFFFFF; --color-chrome: #FFFFFF; --color-surface: #FFFFFF; --color-surface-2: #F3F3F8; --color-surface-3: #E4E4EE;
+  --color-border: #3C3C54; --color-border-2: #000000;
+  --color-text: #000000; --color-text-2: #101018; --color-text-3: #26263A; --color-text-inv: #FFFFFF;
+  --color-accent: #3B1FA8; --color-accent-rgb: 59, 31, 168; --color-accent-dim: #2A1480; --color-accent-bg: rgba(59, 31, 168, 0.2);
+  --color-red: #A10F0F; --color-green: #0B6B3F; --color-amber: #7A4F00;
+  --color-shadow: rgba(0, 0, 0, 0.35);
+  --btn-fill: transparent; --btn-fill-hi: rgba(0, 0, 0, 0.14);
+}
+html[data-contrast="high"] button, html[data-contrast="high"] .btn, html[data-contrast="high"] select,
+html[data-contrast="high"] input[type="text"], html[data-contrast="high"] input[type="number"], html[data-contrast="high"] input[type="search"],
+html[data-contrast="high"] textarea { border: 1px solid var(--color-border-2) !important; }
+html[data-contrast="high"] .rail-btn, html[data-contrast="high"] .toolbar-btn, html[data-contrast="high"] .titlebar-btn, html[data-contrast="high"] .scratch-tool-btn { border: 1px solid var(--color-border) !important; }
+html[data-contrast="high"] .island, html[data-contrast="high"] #side-panel-rail, html[data-contrast="high"] #side-panel-content, html[data-contrast="high"] #titlebar,
+html[data-contrast="high"] #statusbar, html[data-contrast="high"] .sw-win, html[data-contrast="high"] .sw-rail, html[data-contrast="high"] .sw-body, html[data-contrast="high"] #canvas-container,
+html[data-contrast="high"] .card, html[data-contrast="high"] .dialog { border: 2px solid var(--color-border-2) !important; box-shadow: none !important; }
+html[data-contrast="high"] .rail-btn.active, html[data-contrast="high"] .scratch-tool-btn.active, html[data-contrast="high"] .view-toggle-btn.view-toggle-active,
+html[data-contrast="high"] .sw-rb.on { background: var(--color-accent) !important; color: var(--color-text-inv) !important; border-color: var(--color-text) !important; }
+html[data-contrast="high"] .sw-rb.on .sw-ic { color: var(--color-text-inv); }
+html[data-contrast="high"] .card.selected { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+html[data-contrast="high"] :focus-visible { outline: 3px solid var(--color-accent) !important; outline-offset: 2px !important; }
+html[data-contrast="high"] a { text-decoration: underline; }
+html[data-contrast="high"] .island-sep { background: var(--color-border-2); }
+html[data-contrast="high"] .sw-row, html[data-contrast="high"] .sw-sec::after { border-color: var(--color-border-2); }
+@media (forced-colors: active) {
+  .island, #side-panel-rail, #side-panel-content, #titlebar, #statusbar, .sw-win, .card { border: 1px solid CanvasText; }
+  .rail-btn.active, .sw-rb.on { outline: 2px solid Highlight; }
+}
+
+/* Compact card bar: one slim line. The name and mark only; counts, paths and sizes live in Properties, Info. A note shows just its mark, because its own text is the label. */
+.card-bar { padding: 4px 10px; gap: 6px; }
+.card-bar-meta { display: none; }
+.card-bar-title { font-size: clamp(11px, 2.6cqw, 13px); line-height: 1.2; }
+.card-type-pill { padding: 2px 7px; font-size: 9px; }
+.card-note { --card-bar-h: 26px; }
+.card-note .card-bar { justify-content: flex-start; }
+.card-note .card-bar-info { display: none; }
+
+/* Dialogs share the island shape. The link warning shows the site first, then the full address. */
+.dialog { background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: var(--elev-panel), inset 0 1px 0 var(--edge-light); }
+.dialog h2 { font-weight: 600; }
+.dialog-link-url { background: var(--color-canvas); border-radius: 0 5px 5px 5px; box-shadow: var(--elev-field); color: var(--color-text); font-size: 12px; }
+.dialog-link-checkbox-row input { accent-color: var(--color-accent); }

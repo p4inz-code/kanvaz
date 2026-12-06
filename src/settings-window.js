@@ -10,7 +10,7 @@ var KanvazSettingsWindow = (function() {
   var M = KanvazSettingsModel;
   var winEl = null, bodyEl = null, railEl = null, searchEl = null, footEl = null;
   var currentGroup = 'appearance', query = '';
-  var APPEARANCE_KEYS = ['accentColor', 'density', 'textSize', 'uiFont', 'cardFont', 'monoFont', 'customFonts', 'panelBg'];
+  var APPEARANCE_KEYS = ['accentColor', 'density', 'textSize', 'uiFont', 'cardFont', 'monoFont', 'customFonts', 'panelBg', 'highContrast'];
 
   function each(a, fn) { for (var i = 0; i < a.length; i++) fn(a[i], i); }
   function S() { return KanvazUI_Extended.getSettings(); }

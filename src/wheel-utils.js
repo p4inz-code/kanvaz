@@ -30,7 +30,16 @@ var KanvazWheelUtils = (function() {
     return looksLikeMouseWheel(e) ? 'zoom' : 'pan';
   }
 
-  return { classify: classify, looksLikeMouseWheel: looksLikeMouseWheel };
+  /* Does the "Ctrl and scroll zoom speed" setting apply to this event? It used to need looksLikeMouseWheel(),
+     which is false for the smooth and fractional deltas many Linux setups report, so the slider did nothing
+     there (issue 47). A Ctrl key the person is really holding is enough. A pinch also arrives with ctrlKey set,
+     but nobody is holding Ctrl for it, so a pinch is left alone. */
+  function appliesWheelZoomSpeed(e, ctrlHeld) {
+    if (!(e.ctrlKey || e.metaKey)) return false;
+    return !!ctrlHeld || looksLikeMouseWheel(e);
+  }
+
+  return { classify: classify, looksLikeMouseWheel: looksLikeMouseWheel, appliesWheelZoomSpeed: appliesWheelZoomSpeed };
 
 })();
 

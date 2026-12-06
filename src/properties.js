@@ -837,6 +837,26 @@ var KanvazProperties = (function() {
     title.textContent = 'Info';
     body.appendChild(title);
 
+    /* The card bar on the board shows only a name and a mark, so the details live here. */
+    var details = [['Type', card.type]];
+    if (card.type === 'note' || card.type === 'text') {
+      var txt = (card.text || '').trim();
+      details.push(['Characters', String((card.text || '').length)]);
+      details.push(['Words', String(txt ? txt.split(/\s+/).length : 0)]);
+    }
+    if (card.type === 'url' && card.url) details.push(['Address', card.url]);
+    if (card.type === 'file' && card.path) details.push(['File', card.path.split(/[\/]/).pop()]);
+    if (card.type === 'model3d' && card.modelFormat) details.push(['Format', String(card.modelFormat).toUpperCase()]);
+    if (card.naturalW && card.naturalH) details.push(['Size', card.naturalW + ' x ' + card.naturalH + ' px']);
+    for (var di = 0; di < details.length; di++) {
+      var dr = document.createElement('div');
+      dr.style.cssText = 'display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-size:12px;color:var(--color-text-2);';
+      var dk = document.createElement('span'); dk.textContent = details[di][0]; dk.style.color = 'var(--color-text-3)';
+      var dv = document.createElement('span'); dv.textContent = details[di][1]; dv.title = details[di][1];
+      dv.style.cssText = 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;';
+      dr.appendChild(dk); dr.appendChild(dv); body.appendChild(dr);
+    }
+
     var row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;font-size:11px;color:var(--color-text-3);';
 

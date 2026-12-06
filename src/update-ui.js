@@ -109,7 +109,7 @@ var KanvazUpdateUI = (function() {
     show('Kanvaz ' + (version ? version + ' ' : '') + 'is available',
       'Download it now. Your boards are not touched, and nothing installs until you say so.', null, [
         btn('Download', 'primary', function() { startDownload(); }),
-        btn("What's new", '', function() { KanvazBridge.openExternal(release()); }),
+        btn("What's new", '', function() { KanvazUI.confirmExternalLink(release()); }),
         btn('Later', 'quiet', hide)
       ]);
   }
@@ -163,7 +163,7 @@ var KanvazUpdateUI = (function() {
     if (card) card.dataset.mode = '';
     show("Couldn't update Kanvaz", message || 'Something went wrong while downloading. Your boards are fine.', null, [
       btn('Try again', 'primary', function() { startDownload(); }),
-      btn('Open the release page', '', function() { KanvazBridge.openExternal(release()); }),
+      btn('Open the release page', '', function() { KanvazUI.confirmExternalLink(release()); }),
       btn('Close', 'quiet', hide)
     ]);
   }

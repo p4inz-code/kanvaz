@@ -17,6 +17,7 @@ var KanvazSettingsModel = (function() {
         { name: 'Preview', rows: [ { type: 'preview', label: 'Live preview', keys: 'sample demo' } ] },
         { name: 'Theme and colour', rows: [
           { key: 'theme', label: 'Theme', help: 'Dark, light or a plugin theme', type: themes.length > 3 ? 'select' : 'seg', options: themes, keys: 'dark light mode colour scheme' },
+          { key: 'highContrast', label: 'High contrast', help: 'Stronger text, bold borders and thick focus rings across the whole app. Overrides the theme colours and your accent', type: 'switch', keys: 'accessibility contrast vision bold outline readable' },
           { key: 'accentColor', label: 'Accent colour', help: 'Selection, buttons and highlights. Auto follows the theme', type: 'accent', swatches: ACCENTS, keys: 'color purple blue highlight' }
         ] },
         { name: 'Size and density', rows: [

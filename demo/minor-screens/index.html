@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Kanvaz 9.9.2 minor screens</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --color-canvas:#0B0B0E;--color-chrome:#121217;--color-surface:#1B1B24;--color-surface-2:#252531;--color-surface-3:#30303F;
+  --color-border:#34344A;--color-border-2:#474762;--color-text:#DCDCE8;--color-text-2:#A8A8C0;--color-text-3:#8E8EB0;--color-text-inv:#0E0E10;
+  --color-accent:#9D7FFF;--color-accent-rgb:157,127,255;--color-accent-bg:rgba(157,127,255,.16);--color-green:#5ED3A0;--color-red:#F0505A;--color-amber:#F0A500;
+  --edge-light:rgba(255,255,255,.05);
+  --elev-btn:0 1px 2px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.18);--elev-btn-hi:0 2px 5px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.2);
+  --elev-field:inset 0 1px 2px rgba(0,0,0,.4);--elev-panel:0 2px 4px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);
+  --btn-fill:rgba(255,255,255,.045);--btn-fill-hi:rgba(255,255,255,.09);
+  --corner:0 8px 8px 8px;--ease:cubic-bezier(.22,.9,.3,1);
+}
+html[data-theme="light"]{
+  --color-canvas:#E9E9F0;--color-chrome:#DDDDE6;--color-surface:#fff;--color-surface-2:#F2F2F7;--color-surface-3:#E6E6EE;
+  --color-border:#C4C4D2;--color-border-2:#A9A9BC;--color-text:#1A1A2E;--color-text-2:#4A4A64;--color-text-3:#5C5C78;--color-text-inv:#fff;
+  --color-accent:#6A4DE0;--color-accent-rgb:106,77,224;--color-accent-bg:rgba(106,77,224,.12);--color-green:#1F9D6A;--color-red:#B3261E;--color-amber:#B87800;
+  --edge-light:rgba(255,255,255,.9);--elev-btn:0 1px 2px rgba(30,30,60,.18),0 0 0 1px rgba(30,30,60,.05);--elev-btn-hi:0 2px 5px rgba(30,30,60,.22);
+  --elev-field:inset 0 1px 2px rgba(30,30,60,.14);--elev-panel:0 2px 4px rgba(30,30,60,.12),0 10px 24px rgba(30,30,60,.14);
+  --btn-fill:rgba(30,30,60,.04);--btn-fill-hi:rgba(30,30,60,.09);
+}
+html[data-contrast="high"]{
+  --color-canvas:#000;--color-chrome:#000;--color-surface:#0A0A0F;--color-surface-2:#14141C;--color-surface-3:#1E1E2A;
+  --color-border:#9A9AB8;--color-border-2:#D0D0E8;--color-text:#fff;--color-text-2:#F0F0FA;--color-text-3:#D8D8EC;--color-text-inv:#000;
+  --color-accent:#C9B8FF;--color-accent-rgb:201,184,255;--color-accent-bg:rgba(201,184,255,.28);--color-green:#7DF5C0;--color-red:#FF8088;--color-amber:#FFC83D;
+  --elev-btn:none;--elev-btn-hi:none;--elev-field:none;--elev-panel:none;--edge-light:transparent;--btn-fill:transparent;--btn-fill-hi:rgba(255,255,255,.22);
+}
+html[data-contrast="high"][data-theme="light"]{
+  --color-canvas:#fff;--color-chrome:#fff;--color-surface:#fff;--color-surface-2:#F3F3F8;--color-surface-3:#E4E4EE;--color-border:#3C3C54;--color-border-2:#000;
+  --color-text:#000;--color-text-2:#101018;--color-text-3:#26263A;--color-text-inv:#fff;--color-accent:#3B1FA8;--color-accent-rgb:59,31,168;--color-accent-bg:rgba(59,31,168,.2);--btn-fill-hi:rgba(0,0,0,.14);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-canvas);color:var(--color-text);font:13px/1.4 system-ui,'Segoe UI',Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:10;display:flex;gap:10px;align-items:center;padding:10px 20px;background:var(--color-chrome);border-bottom:1px solid var(--color-border-2)}
+.bar b{font-size:15px;margin-right:auto}
+button{font:inherit;color:var(--color-text);background:var(--btn-fill);border:1px solid var(--color-border);border-radius:0 6px 6px 6px;padding:6px 12px;cursor:pointer;box-shadow:var(--elev-btn);transition:background .14s var(--ease),box-shadow .14s var(--ease)}
+button:hover{background:var(--btn-fill-hi);box-shadow:var(--elev-btn-hi)}
+button:active{box-shadow:var(--elev-field)}
+button.on{background:var(--color-accent-bg);border-color:var(--color-accent);color:var(--color-accent);box-shadow:var(--elev-btn),inset 0 0 0 1px var(--color-accent)}
+html[data-contrast="high"] button.on{background:var(--color-accent);color:var(--color-text-inv)}
+main{padding:24px 20px 60px;max-width:1280px;margin:0 auto}
+h2{font-size:15px;margin:36px 0 4px}h2 small{display:block;font-weight:400;color:var(--color-text-3);font-size:12px;margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-top:14px}
+.isl{background:var(--color-surface-2);border:1px solid var(--color-border-2);border-radius:var(--corner);box-shadow:var(--elev-panel),inset 0 1px 0 var(--edge-light)}
+html[data-contrast="high"] .isl,html[data-contrast="high"] .card{border-width:2px}
+.board{position:relative;background:var(--color-canvas);background-image:linear-gradient(var(--color-border) 1px,transparent 1px),linear-gradient(90deg,var(--color-border) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--color-border-2);border-radius:var(--corner);box-shadow:var(--elev-panel);padding:26px;display:flex;flex-wrap:wrap;gap:22px;width:100%}
+.card{position:relative;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:0 12px 12px 12px;box-shadow:0 2px 4px rgba(0,0,0,.3),0 8px 20px rgba(0,0,0,.28);overflow:hidden;display:flex;flex-direction:column}
+.card .body{flex:1;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--color-text)}
+.card .cbar{display:flex;align-items:center;gap:8px;padding:5px 10px;min-height:34px;background:var(--color-surface-2);border-top:1px solid var(--color-border-2)}
+.card .cbar .nm{flex:1;min-width:0;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--color-accent-bg);color:var(--color-accent);white-space:nowrap}
+html[data-contrast="high"] .pill{border:1px solid var(--color-accent)}
+.card.note .cbar{min-height:26px;padding:3px 8px}
+.card.sel{outline:2px solid var(--color-accent);outline-offset:3px}
+.img{flex:1;background:linear-gradient(135deg,#3a2f6b,#1b5a74 55%,#7a3b5a);min-height:100px}
+.sw{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--color-border-2);flex:none}
+.cap{font-size:11px;color:var(--color-text-3);margin-top:8px;max-width:240px}
+.old{opacity:.95}
+.old .cbar{min-height:52px;padding:8px 10px}.old .cbar .col{flex:1;min-width:0}.old .cbar .mt{font-size:11px;color:var(--color-text-3)}
+/* panels */
+.panel{width:290px;display:flex;flex-direction:column;gap:8px;padding:8px}
+.sec{background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:0 8px 8px 8px;box-shadow:var(--elev-btn);overflow:hidden}
+.sec>.hd{display:flex;align-items:center;gap:8px;padding:8px 10px;font-weight:600;font-size:12.5px;border-bottom:1px solid var(--color-border-2);background:var(--color-surface-2)}
+.sec>.hd .sp{flex:1}.sec>.hd svg{color:var(--color-text-3)}
+.sec .bd{padding:10px;display:grid;gap:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fld{display:flex;align-items:center;gap:6px;height:28px;background:var(--color-canvas);border:1px solid var(--color-border);border-radius:0 5px 5px 5px;box-shadow:var(--elev-field);padding:0 8px;font:12px ui-monospace,Consolas,monospace;color:var(--color-text)}
+.fld i{font-style:normal;color:var(--color-text-3);width:12px;font-family:system-ui,sans-serif;cursor:ew-resize}
+.fld span{margin-left:auto;color:var(--color-text-3)}
+.lbl{font-size:11.5px;color:var(--color-text-3);margin-bottom:-2px}
+.segc{display:flex;border:1px solid var(--color-border-2);border-radius:0 5px 5px 5px;overflow:hidden;box-shadow:var(--elev-btn)}
+.segc div{flex:1;text-align:center;padding:5px 0;font-size:12px;color:var(--color-text-2);background:var(--btn-fill);border-right:1px solid var(--color-border)}
+.segc div:last-child{border-right:0}.segc .on{background:var(--color-accent-bg);color:var(--color-accent);font-weight:600}
+html[data-contrast="high"] .segc .on{background:var(--color-accent);color:var(--color-text-inv)}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:12px}.kv span:first-child{color:var(--color-text-3)}
+.slider{height:18px;position:relative}.slider:before{content:"";position:absolute;left:0;right:0;top:8px;height:3px;background:var(--color-border-2);border-radius:2px}
+.slider b{position:absolute;left:62%;top:3px;width:12px;height:12px;background:var(--color-accent);border-radius:0 3px 3px 3px;box-shadow:var(--elev-btn)}
+/* layers */
+.lay{display:grid;gap:2px}
+.li{display:flex;align-items:center;gap:8px;height:28px;padding:0 6px;border-radius:0 4px 4px 4px;font-size:12.5px}
+.li:hover{background:var(--btn-fill-hi)}
+.li.sel{background:var(--color-accent-bg);box-shadow:inset 2px 0 0 var(--color-accent)}
+html[data-contrast="high"] .li.sel{background:var(--color-accent);color:var(--color-text-inv)}
+.li .t{width:16px;height:16px;border:1px solid var(--color-border-2);border-radius:0 3px 3px 3px;flex:none;background:var(--color-surface-3)}
+.li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li svg{color:var(--color-text-3);flex:none}.li.ind{padding-left:22px}
+/* tasks */
+.tk{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;font-size:12.5px;border-bottom:1px solid var(--color-border)}
+.tk:last-child{border-bottom:0}
+.cb{width:15px;height:15px;border:1.5px solid var(--color-border-2);border-radius:0 3px 3px 3px;flex:none;margin-top:1px;background:var(--color-canvas);box-shadow:var(--elev-field);display:grid;place-items:center}
+.cb.on{background:var(--color-accent);border-color:var(--color-accent)}.cb.on:after{content:"";width:8px;height:4px;border-left:2px solid var(--color-text-inv);border-bottom:2px solid var(--color-text-inv);transform:rotate(-45deg) translate(1px,-1px)}
+.tk.done .tx{text-decoration:line-through;color:var(--color-text-3)}
+.pb{height:6px;background:var(--color-border);border-radius:0 3px 3px 3px;overflow:hidden;box-shadow:var(--elev-field)}.pb i{display:block;height:100%;width:40%;background:var(--color-accent)}
+/* rail + island + chrome */
+.rail{width:52px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.rb{width:34px;height:34px;display:grid;place-items:center;background:var(--btn-fill);border:1px solid transparent;border-radius:0 6px 6px 6px;box-shadow:var(--elev-btn);color:var(--color-text-3)}
+.rb.on{background:var(--color-accent-bg);color:var(--color-accent);border-color:var(--color-accent)}
+.island{display:flex;gap:4px;padding:4px;align-items:center}
+.island .rb{width:30px;height:30px}.grip{width:14px;color:var(--color-text-3);text-align:center;cursor:grab;font-size:10px;letter-spacing:1px;line-height:5px;word-break:break-all}
+.sep{width:1px;height:20px;background:var(--color-border-2);margin:0 3px}
+.fld.x{height:32px}.dv{display:block;height:1px;background:var(--color-border-2);margin:8px 0}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%}
+@media(max-width:1000px){.row3{grid-template-columns:1fr}}
+.note-hint{font-size:12px;color:var(--color-text-3);max-width:760px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Kanvaz 9.9.2 : minor screens, proposed</b>
+  <button id="t-dark" class="on">Dark</button><button id="t-light">Light</button><button id="t-hc">High contrast</button>
+</div>
+<main>
+
+<h2>1. Cards, before and after<small>Same cards. The bar is one slim line. A note shows only its mark. Counts, paths and sizes move to Properties, Info.</small></h2>
+<div class="row">
+  <div>
+    <div class="card old" style="width:230px;height:170px"><div class="body">Reference for the harbour at dusk, warm rim light…</div><div class="cbar"><div class="col"><div class="nm">Reference for the harbo…</div><div class="mt">214 chars</div></div><span class="pill">Note</span></div></div>
+    <div class="cap">Before: 52 px bar, name, counter and mark.</div>
+  </div>
+  <div>
+    <div class="card note" style="width:230px;height:170px"><div class="body">Reference for the harbour at dusk, warm rim light, long shadows, a little haze.</div><div class="cbar"><span class="pill">Note</span></div></div>
+    <div class="cap">After: 26 px bar, the mark and nothing else. The text is the label.</div>
+  </div>
+</div>
+<div class="board" style="margin-top:18px">
+  <div><div class="card note sel" style="width:210px;height:150px"><div class="body">Check the rim light against shot 12.</div><div class="cbar"><span class="pill">Note</span></div></div></div>
+  <div><div class="card" style="width:230px;height:170px"><div class="img"></div><div class="cbar"><span class="nm">harbour_dusk_v3.png</span><span class="pill">Image</span></div></div></div>
+  <div><div class="card" style="width:230px;height:120px"><div class="body" style="color:var(--color-accent);word-break:break-all">https://example.com/lighting-guide</div><div class="cbar"><span class="nm">Lighting guide</span><span class="pill">Link</span></div></div></div>
+  <div><div class="card" style="width:200px;height:120px"><div class="body" style="font:12px ui-monospace,Consolas,monospace">C:\shots\seq01\plate_0042.exr</div><div class="cbar"><span class="nm">plate_0042.exr</span><span class="pill">File</span></div></div></div>
+  <div><div class="card" style="width:170px;height:120px"><div class="body" style="background:#9D7FFF"></div><div class="cbar"><span class="sw" style="background:#9D7FFF"></span><span class="nm">#9D7FFF</span><span class="pill">Colour</span></div></div></div>
+  <div><div class="card" style="width:230px;height:150px"><div class="img" style="background:linear-gradient(135deg,#143a4a,#2c1b50)"></div><div class="cbar"><span class="nm">turntable.mp4</span><span class="pill">Video</span></div></div></div>
+</div>
+
+<h2>2. Properties, Layers and Tasks as islands<small>Each section is its own island with a header, a hairline, and a drop shadow. Fields are X, Y, W, H boxes you can drag on the letter. The same shapes, one sharp corner.</small></h2>
+<div class="row">
+  <div class="isl panel">
+    <div class="sec"><div class="hd"><span>Note</span><span class="sp"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="bd"><div class="lbl">Name</div><div class="fld x">Harbour at dusk</div></div></div>
+    <div class="sec"><div class="hd"><span>Transform</span><span class="sp"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="bd"><div class="g2"><div class="fld"><i>X</i>240<span>px</span></div><div class="fld"><i>Y</i>-120<span>px</span></div><div class="fld"><i>W</i>420<span>px</span></div><div class="fld"><i>H</i>280<span>px</span></div></div>
+      <div class="g2"><div class="fld"><i>R</i>0<span>deg</span></div><div class="fld"><i>L</i>3<span>layer</span></div></div></div></div>
+    <div class="sec"><div class="hd"><span>Text</span><span class="sp"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="bd"><div class="segc"><div class="on">Plain</div><div>Rich</div></div><div class="lbl">Size</div><div class="slider"><b></b></div></div></div>
+    <div class="sec"><div class="hd"><span>Info</span><span class="sp"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="bd"><div class="kv"><span>Type</span><span>note</span></div><div class="kv"><span>Characters</span><span>214</span></div><div class="kv"><span>Words</span><span>37</span></div><div class="kv"><span>ID</span><span style="font-family:ui-monospace,monospace">card-17965…</span></div></div></div>
+  </div>
+
+  <div class="isl panel">
+    <div class="sec"><div class="hd"><span>Layers</span><span class="sp"></span><span style="color:var(--color-text-3);font-weight:400">6</span></div>
+      <div class="bd"><div class="lay">
+        <div class="li"><span class="t"></span><span class="nm">Frame: Sequence 01</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <div class="li ind sel"><span class="t"></span><span class="nm">Note</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="li ind"><span class="t"></span><span class="nm">harbour_dusk_v3.png</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="li ind"><span class="t"></span><span class="nm">Lighting guide</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="li"><span class="t"></span><span class="nm">plate_0042.exr</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="li"><span class="t"></span><span class="nm">turntable.mp4</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      </div></div></div>
+    <div class="sec"><div class="hd"><span>Selection</span></div><div class="bd"><div class="g2"><button>Group</button><button>Frame</button><button>Front</button><button>Back</button></div></div></div>
+  </div>
+
+  <div class="isl panel">
+    <div class="sec"><div class="hd"><span>Tasks</span><span class="sp"></span><span style="color:var(--color-text-3);font-weight:400">2 of 5</span></div>
+      <div class="bd"><div class="pb"><i></i></div>
+        <div class="tk done"><span class="cb on"></span><span class="tx">Block in the harbour lighting</span></div>
+        <div class="tk done"><span class="cb on"></span><span class="tx">Pick the three best plates</span></div>
+        <div class="tk"><span class="cb"></span><span class="tx">Match the rim light to shot 12</span></div>
+        <div class="tk"><span class="cb"></span><span class="tx">Send the board to the supervisor</span></div>
+        <div class="tk"><span class="cb"></span><span class="tx">Export the contact sheet</span></div>
+        <div class="fld x" style="color:var(--color-text-3)">Add a task</div>
+      </div></div>
+  </div>
+</div>
+
+<h2>3. Chrome: rail, island and the depth pass<small>Every control has a faint fill, a hairline and a small drop shadow. Dividers use the strong border colour. Active is an accent fill plus an outline, never colour alone.</small></h2>
+<div class="row">
+  <div class="isl rail"><div class="rb on">▦</div><div class="rb">☰</div><div class="rb">◧</div><div class="rb">☑</div><div class="rb">⚙</div></div>
+  <div style="display:grid;gap:16px">
+    <div class="isl island"><div class="grip">::<br>::<br>::</div><div class="rb on">▦</div><div class="rb">⌖</div><div class="sep"></div><div class="rb">＋</div><div class="rb">100%</div><div class="rb">−</div><div class="sep"></div><div class="rb">✎</div><div class="rb">⌫</div></div>
+    <div class="cap" style="max-width:420px">The island has a grip. Drag it, or use the arrow keys, or pick Top, Bottom, Left or Right in Settings. Double-click the grip to send it back.</div>
+    <div class="isl" style="padding:12px;display:flex;gap:10px;align-items:center"><button>Cancel</button><button class="on">Save</button><div class="fld x" style="width:160px">Search every setting</div><span class="sep"></span><div class="segc" style="width:200px"><div class="on">Dark</div><div>Light</div></div></div>
+  </div>
+</div>
+
+<h2>4. High contrast<small>Settings, Appearance, High contrast. Switch the buttons at the top to see every screen above in it. Text is pure, borders are 2 px, focus rings are 3 px, shadows become outlines.</small></h2>
+<p class="note-hint">It works with Dark and Light. It overrides plugin theme colours and your accent, and it also follows the system when Windows is in a contrast theme.</p>
+
+
+<h2>5. Leaving Kanvaz<small>Every link out of the app asks first, in the same island shape. It names the site, shows the full address, and says plainly when a link is not encrypted.</small></h2>
+<div class="row"><div class="isl" style="width:430px;padding:20px">
+  <div style="font-size:16px;font-weight:600;margin-bottom:10px">Leaving Kanvaz</div>
+  <div style="color:var(--color-text-2);margin-bottom:14px">This link goes to example.com and opens in your browser. Only go ahead if you trust where it came from. It is not encrypted (http).</div>
+  <div class="fld x" style="height:auto;padding:8px 10px;word-break:break-all;margin-bottom:12px">http://example.com/some/long/path?with=query&amp;and=more</div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--color-text-2);margin-bottom:16px"><span class="cb"></span>Don't warn me about links again</label>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button>Stay in Kanvaz</button><button class="on">Open the link</button></div>
+</div></div>
+
+</main>
+<script>
+var h=document.documentElement;
+function setT(t,hc){h.setAttribute('data-theme',t);if(hc)h.setAttribute('data-contrast','high');else h.removeAttribute('data-contrast');
+ ['t-dark','t-light','t-hc'].forEach(function(i){document.getElementById(i).classList.remove('on')});
+ document.getElementById(hc?'t-hc':(t==='light'?'t-light':'t-dark')).classList.add('on');}
+document.getElementById('t-dark').onclick=function(){setT('dark',0)};
+document.getElementById('t-light').onclick=function(){setT('light',0)};
+document.getElementById('t-hc').onclick=function(){setT(h.getAttribute('data-theme'),1)};
+</script>
+</body>
+</html>

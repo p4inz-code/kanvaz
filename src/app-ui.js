@@ -318,8 +318,13 @@
       var btnsEl  = document.getElementById('dialog-btns');
       if (!overlay || !formEl) { KanvazBridge.openExternal(url); return; }
 
+      var host = '';
+      try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) { host = ''; }
+      var plain = /^http:\/\//i.test(url);
       titleEl.textContent = 'Leaving Kanvaz';
-      msgEl.textContent = 'This link opens outside Kanvaz, in your default browser. Want to go ahead?';
+      msgEl.textContent = host
+        ? 'This link goes to ' + host + ' and opens in your browser. Only go ahead if you trust where it came from.' + (plain ? ' It is not encrypted (http).' : '')
+        : 'This link opens in your browser. Only go ahead if you trust where it came from.';
       msgEl.style.display = '';
       formEl.innerHTML = '';
       formEl.style.display = 'flex';
@@ -335,19 +340,19 @@
       var checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       var checkText = document.createElement('span');
-      checkText.textContent = "Don't ask me again";
+      checkText.textContent = "Don't warn me about links again";
       checkRow.appendChild(checkbox);
       checkRow.appendChild(checkText);
       formEl.appendChild(checkRow);
 
       var noBtn = document.createElement('button');
       noBtn.className = 'btn';
-      noBtn.textContent = 'No';
+      noBtn.textContent = 'Stay in Kanvaz';
       noBtn.onclick = closeDialog;
 
       var yesBtn = document.createElement('button');
       yesBtn.className = 'btn primary';
-      yesBtn.textContent = 'Yes, open it';
+      yesBtn.textContent = 'Open the link';
       yesBtn.onclick = function() {
         closeDialog();
         if (checkbox.checked && typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.updateSettings) {
