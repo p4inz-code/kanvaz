@@ -18,4 +18,4 @@ All ten tabs of the lock board are approved and locked, including tab 9, the ful
 redesign (category rail, summary, foldable groups, search with highlight, live preview). Nothing on the
 board is asked for approval again. Only a change request from the owner reopens a design.
 
-Build order for the Settings window and the rest is in `docs/RELEASE_9.9.1_PLAN.md`.
+Build order for the Settings window and the rest is in `docs/PLAN_9.9.2_FINAL.md`.
