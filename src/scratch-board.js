@@ -1291,7 +1291,7 @@ var KanvazScratchBoard = (function() {
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
           var ss = liveStrokeShape(); ss.points = [drawStart, liveEnd];
           strokes.push(ss);
-          if (CLOSED.indexOf(ss.tool) !== -1) justDrawnShape = true;
+          if (CLOSED.indexOf(ss.tool) !== -1 || ss.tool === 'arrow' || ss.tool === 'line') justDrawnShape = true;   /* arrows too, so the bend handle is there at once */
         }
       }
       drawStart = null;
