@@ -10,7 +10,11 @@ File window, our own controls and menus, colour picker, update card and Updating
 
 Radial right-click menu (eight options, vote open in beta lab #5), frames that earn their place (plan written, no drawing yet).
 
-## C. Not drawn yet: needs a design before it is built (19)
+## B2. Drawn 2026-12-06, waiting for the owner's approval (7)
+
+About, Profiles, Plugin discovery, Plugin permissions, Templates, Boards, Shortcuts. See `demo/screens-high/index.html`. All use the parts, the one sharp corner, Lucide icons and the three-layer shadow. Every value on the page is sample content.
+
+## C. Not drawn yet: needs a design before it is built (12 left of 19)
 
 | # | Screen | Where it lives today | What is wrong or missing | Priority |
 |---|---|---|---|---|
