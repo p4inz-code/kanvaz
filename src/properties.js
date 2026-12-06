@@ -513,6 +513,7 @@ var KanvazProperties = (function() {
 
       var input = document.createElement('input');
       input.type = 'number';
+      if (key === 'rot') input.className = 'prop-rot-input';
       input.value = Math.round(value);
       input.style.cssText = INPUT_CSS;
       input.disabled = !!disabled;
@@ -555,6 +556,7 @@ var KanvazProperties = (function() {
     field('Y', 'y', card.y, function(n) { KanvazCards.setTransform(cardId, { y: n }); }, locked);
     field('W', 'w', card.w, function(n) { KanvazCards.setTransform(cardId, { w: n }); });
     field('H', 'h', card.h, function(n) { KanvazCards.setTransform(cardId, { h: n }); });
+    field('Angle', 'rot', card.rot || 0, function(n) { KanvazCards.setTransform(cardId, { rot: n }); }, locked);
 
     body.appendChild(grid);
   }

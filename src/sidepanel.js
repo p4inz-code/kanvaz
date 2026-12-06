@@ -135,6 +135,8 @@ var KanvazSidePanel = (function() {
 
   function showSection(name) {
     if (SECTIONS.indexOf(name) === -1) return;
+    /* 9.9.2: Settings is its own window now, not a tab in this panel. */
+    if (name === 'settings' && typeof KanvazSettingsWindow !== 'undefined') { KanvazSettingsWindow.open(); return; }
     userInteracted = true;
     var wasOpen = isOpenFlag;
     var prevSection = currentSection;
@@ -167,6 +169,7 @@ var KanvazSidePanel = (function() {
      closing a panel you were using for something else. */
   function toggle(section) {
     section = section || currentSection;
+    if (section === 'settings' && typeof KanvazSettingsWindow !== 'undefined') { KanvazSettingsWindow.toggle(); return; }
     if (!isOpenFlag) {
       showSection(section);
     } else if (currentSection === section) {

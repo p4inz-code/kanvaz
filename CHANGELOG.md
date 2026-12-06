@@ -4,6 +4,14 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+### Added
+- **A new Settings window.** A rail of groups, a search over every setting, a name and one sentence on each row, a "changed" mark and a reset arrow on anything that differs from the default, and Reset all. It is not modal, so you see the board change as you set things. Keys, Plugins and Blender, and Advanced keep their existing screens inside it. Command Palette entries for single settings open it with the name already searched.
+- **Remove the title bar (#44).** Settings, Window, Title bar: Show, Auto-hide or Remove. Remove puts Undo, Redo, New, Open, Import, Save, Help, your profile, MoodLock and the window buttons in a column at the foot of the side rail, and keeps a thin strip along the top for dragging the window. Not offered on macOS.
+- **Rotate any card (#38).** A handle just inside the top edge turns the card, Shift snaps to 15 degrees, and Properties has an Angle box. The angle is saved in the board. Resizing a turned card keeps the opposite corner where it is, and cropping a turned picture keeps the kept part in place. An older Kanvaz shows the card unrotated.
+
+### Changed
+- **Settings opens as a window** from the gear in the side rail and the S key, instead of a tab in the side panel.
+
 ## [9.9.1] — 2026-12-06 — Crop stays put, calmer messages, a new About window and arrow and shape options
 
 ### Thanks

@@ -218,6 +218,8 @@ var KanvazUI_Extended = (function() {
        V mode either way. */
     ctrlDragZoom:     false,
     autoHideChrome:   false,
+    /* 9.9.2 (issue 44): true removes the title bar. Its buttons move to the foot of the side rail and a thin strip stays so the window can still be dragged. */
+    titleBarRemoved:  false,
     gridSnapEnabled:  false,
     gridSnapIncrement: 'minor',
     devShowFPS:       false,
@@ -357,6 +359,46 @@ var KanvazUI_Extended = (function() {
       console.warn('[Kanvaz] settings IPC failed:', e);
       markSettingsLoaded();
     });
+  }
+
+
+  /* ── Remove the title bar (issue 44) ──
+     The buttons are moved, not copied, so every click handler keeps working. They go to the foot of the side rail
+     in a column. A 6 px strip along the top keeps the window draggable. Not offered on macOS, where the native
+     window buttons live in that bar. */
+  var titleBarHomes = null;
+  function applyTitleBarRemoved(on) {
+    if (document.body.classList.contains('platform-mac')) on = false;
+    var rail = document.getElementById('side-panel-rail');
+    if (!rail) return;
+    var isOn = document.body.classList.contains('titlebar-removed');
+    if (on === isOn) return;
+    var ids = ['btn-undo', 'btn-redo', 'btn-new', 'btn-open', 'btn-import', 'btn-save', 'btn-help', 'btn-account', 'account-menu', 'btn-moodlock', 'btn-minimize', 'btn-maximize', 'btn-close'];
+    var i, el, tools = document.getElementById('rail-tools'), strip = document.getElementById('drag-strip');
+    if (on) {
+      if (!tools) { tools = document.createElement('div'); tools.id = 'rail-tools'; rail.appendChild(tools); }
+      if (!strip) { strip = document.createElement('div'); strip.id = 'drag-strip'; document.body.appendChild(strip); }
+      titleBarHomes = [];
+      for (i = 0; i < ids.length; i++) {
+        el = document.getElementById(ids[i]);
+        if (!el) continue;
+        titleBarHomes.push({ el: el, parent: el.parentNode, next: el.nextSibling });
+        tools.appendChild(el);
+      }
+      document.body.classList.add('titlebar-removed');
+    } else {
+      if (titleBarHomes) {
+        for (i = titleBarHomes.length - 1; i >= 0; i--) {
+          var h = titleBarHomes[i];
+          if (h.next && h.next.parentNode === h.parent) h.parent.insertBefore(h.el, h.next); else h.parent.appendChild(h.el);
+        }
+        titleBarHomes = null;
+      }
+      if (tools) tools.parentNode.removeChild(tools);
+      if (strip) strip.parentNode.removeChild(strip);
+      document.body.classList.remove('titlebar-removed');
+    }
+    if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) setTimeout(KanvazCanvas.drawGrid, 50);
   }
 
   function saveSettings() {
@@ -526,6 +568,8 @@ var KanvazUI_Extended = (function() {
     } else if (typeof KanvazUI !== 'undefined' && KanvazUI.setChromeAutoHide) {
       KanvazUI.setChromeAutoHide(!!settings.autoHideChrome);
     }
+
+    applyTitleBarRemoved(!!settings.titleBarRemoved);
 
     /* Dev Mode: FPS / render-time overlay */
     syncFpsOverlay(!!settings.devShowFPS);
@@ -738,6 +782,8 @@ var KanvazUI_Extended = (function() {
      since the row may not exist in the DOM yet (Settings section still
      switching in / renderSettingsInto() still running). */
   function jumpToSettingRow(label, isAdvanced) {
+    /* 9.9.2: Settings is a window now. Open it with the name already in the search box. */
+    if (typeof KanvazSettingsWindow !== 'undefined' && KanvazSettingsWindow.openSearch) { KanvazSettingsWindow.openSearch(label); return; }
     var id = 'setting-row-' + slugifyLabel(label);
 
     function attempt(triesLeft) {
@@ -915,7 +961,10 @@ var KanvazUI_Extended = (function() {
     panel.appendChild(resetAll);
   }
 
-  function renderSettingsInto(container) {
+  function renderSettingsInto(container, opts) {
+    /* opts.only: 'keys', 'plugins' or 'advanced' renders just that block (used by the Settings window). */
+    var only = opts && opts.only ? opts.only : '';
+    var mark = { rows: 0, keys: 0, plugins: 0 };
     container.innerHTML = '';
     currentPluginsListEl = null;
     lastSettingsContainer = container;
@@ -1171,8 +1220,10 @@ var KanvazUI_Extended = (function() {
     }
 
     for (var i = 0; i < rows.length; i++) { buildRow(rows[i]); }
+    mark.rows = panel.children.length;
 
     buildKeyboardSection(panel);
+    mark.keys = panel.children.length;
 
     /* Blender section (9.2.0) — not part of the generic rows[] renderer
        above for the same reason Plugins isn't: its content (found/not
@@ -1328,6 +1379,7 @@ var KanvazUI_Extended = (function() {
        button ahead of anything they'd actually look for; one click
        reveals them for anyone who wants them. About/Shortcuts moved to
        the corner account menu (see sidepanel.js), no longer live here. */
+    mark.plugins = panel.children.length;
     var advToggle = document.createElement('button');
     advToggle.style.cssText = 'display:flex;align-items:center;gap:6px;width:100%;background:none;border:none;border-bottom:1px solid var(--color-border);padding:12px 0 6px;margin-top:4px;cursor:pointer;color:var(--color-text);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;';
     var advChevron = document.createElement('span');
@@ -1351,6 +1403,15 @@ var KanvazUI_Extended = (function() {
     };
 
     for (var ai = 0; ai < advancedRows.length; ai++) { buildRow(advancedRows[ai], advBody); }
+    if (only) {
+      /* Keep only the block that was asked for. The rest is dropped before it is attached. */
+      var kids = [].slice.call(panel.children), lo = 0, hi = kids.length;
+      if (only === 'keys') { lo = mark.rows; hi = mark.keys; }
+      else if (only === 'plugins') { lo = mark.keys; hi = mark.plugins; }
+      else if (only === 'advanced') { lo = mark.plugins; hi = kids.length; advBody.style.display = ''; advToggle.style.display = 'none'; }
+      for (var ki = 0; ki < kids.length; ki++) if (ki < lo || ki >= hi) panel.removeChild(kids[ki]);
+      panel.style.padding = '0';
+    }
 
     container.appendChild(panel);
 
@@ -2289,6 +2350,7 @@ var KanvazUI_Extended = (function() {
   return {
     init:           init,
     renderSettingsInto:   renderSettingsInto,
+    getDefaults:          function() { return JSON.parse(JSON.stringify(SETTINGS_DEFAULTS)); },
     closeSettingsSection: closeSettingsSection,
     showAbout:      showAbout,
     showShortcuts:  showShortcuts,

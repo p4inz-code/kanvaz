@@ -163,6 +163,16 @@ var KanvazCards = (function() {
          `e.altKey` branch in shouldPan). */
       if (e.altKey) return;
 
+      /* Rotate handle */
+      if (target.classList.contains('rotate-handle')) {
+        e.stopPropagation();
+        e.preventDefault();
+        var roEl = target.closest('.card');
+        var roCard = roEl ? cards[roEl.dataset.cardId] : null;
+        if (roCard && !roCard.pinned) startRotate(roCard, roEl, e);
+        return;
+      }
+
       /* Resize handle */
       if (target.classList.contains('resize-handle')) {
         e.stopPropagation();
@@ -521,6 +531,44 @@ var KanvazCards = (function() {
     return Math.round(val / increment) * increment;
   }
 
+  /* ── Rotation (9.9.2, issue 38) ──
+     card.rot is degrees, 0 to 359.9, turned about the centre of the card. It is drawn with the CSS rotate
+     property so it never fights the card's own transform. Boards saved before this have no rot and read as 0;
+     an older Kanvaz ignores the field and shows the card unrotated. */
+  function normAngle(a) { a = ((Number(a) % 360) + 360) % 360; return Math.round(a * 10) / 10; }
+  function applyRot(el, card) {
+    if (!el) return;
+    el.style.rotate = card.rot ? card.rot + 'deg' : '';
+  }
+  function rotPoint(x, y, deg) {
+    var r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    return { x: x * c - y * s, y: x * s + y * c };
+  }
+
+  function startRotate(card, el, e) {
+    var rect = el.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    el.classList.add('rotating');
+    function onMove(ev) {
+      var a = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90;
+      if (ev.shiftKey) a = Math.round(a / 15) * 15;
+      card.rot = normAngle(a);
+      applyRot(el, card);
+      var box = document.querySelector('.prop-rot-input');
+      if (box && document.activeElement !== box) box.value = card.rot;
+    }
+    function onUp() {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      el.classList.remove('rotating');
+      KanvazApp.markDirty();
+      KanvazHistory.push();
+      emitCardEvent('cardUpdate', card);
+    }
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
+
   function startResize(card, el, dir, e) {
     var startX  = e.clientX;
     var startY  = e.clientY;
@@ -547,6 +595,7 @@ var KanvazCards = (function() {
        toggling Shift up/down mid-drag engages/disengages the lock in
        real time, same as every other design tool. */
     var aspectRatio = startW / startH;
+    var startRot = card.rot || 0;
 
     /* Issue 25 — an imported image looked cropped the moment its card
        was resized: the picture is drawn with object-fit:cover, so
@@ -587,6 +636,7 @@ var KanvazCards = (function() {
     function onMove(ev) {
       var dx = (ev.clientX - startX) / scale;
       var dy = (ev.clientY - startY) / scale;
+      if (startRot) { var ld = rotPoint(dx, dy, -startRot); dx = ld.x; dy = ld.y; }   /* the drag, in the card's own turned axes */
       var newW = startW;
       var newH = startH;
 
@@ -660,10 +710,23 @@ var KanvazCards = (function() {
          actually fixed. */
       var newX = startCX;
       var newY = startCY;
-      if (dir === 'bl' || dir === 'ml' || dir === 'tl') newX = startCX + startW - newW;
-      if (dir === 'tr' || dir === 'tc' || dir === 'tl') newY = startCY + startH - newH;
-      newX = snapToGrid(newX);
-      newY = snapToGrid(newY);
+      if (startRot) {
+        /* A turned card: the edge or corner opposite the handle stays where it is on the board. Work out where
+           that point is, then put the new box's own opposite point back on it. */
+        var sxh = (dir === 'br' || dir === 'mr' || dir === 'tr') ? 1 : (dir === 'bl' || dir === 'ml' || dir === 'tl') ? -1 : 0;
+        var syh = (dir === 'br' || dir === 'bc' || dir === 'bl') ? 1 : (dir === 'tr' || dir === 'tc' || dir === 'tl') ? -1 : 0;
+        var c0x = startCX + startW / 2, c0y = startCY + startH / 2;
+        var fixed = rotPoint(-sxh * startW / 2, -syh * startH / 2, startRot);
+        var fwx = c0x + fixed.x, fwy = c0y + fixed.y;
+        var nf = rotPoint(-sxh * newW / 2, -syh * newH / 2, startRot);
+        newX = Math.round(fwx - nf.x - newW / 2);
+        newY = Math.round(fwy - nf.y - newH / 2);
+      } else {
+        if (dir === 'bl' || dir === 'ml' || dir === 'tl') newX = startCX + startW - newW;
+        if (dir === 'tr' || dir === 'tc' || dir === 'tl') newY = startCY + startH - newH;
+        newX = snapToGrid(newX);
+        newY = snapToGrid(newY);
+      }
 
       card.w = newW;
       card.h = newH;
@@ -1444,6 +1507,7 @@ var KanvazCards = (function() {
     el.style.width  = card.w + 'px';
     el.style.height = card.h + 'px';
     el.style.zIndex = card.z;
+    applyRot(el, card);
 
     if (card.type === 'image') {
       buildImageCard(el, card);
@@ -1744,7 +1808,7 @@ var KanvazCards = (function() {
      pin indicator and resize handles untouched. Used by Relink after a
      successful reload. */
   function rebuildCardMedia(el, card) {
-    var KEEP_CLASSES = ['card-bar', 'card-pin', 'resize-handle'];
+    var KEEP_CLASSES = ['card-bar', 'card-pin', 'resize-handle', 'rotate-handle'];
     var toRemove = [];
     for (var i = 0; i < el.children.length; i++) {
       var child = el.children[i];
@@ -2261,11 +2325,15 @@ var KanvazCards = (function() {
         /* Issue 46: the card also moves by what was cut from the left and top, so the kept part
            stays exactly where it was on the board. Pixels per picture fraction before the change: */
         var cutMove = KanvazCropUtils.shiftForCrop(prev, next, card.w, card.h - bar);
-        var cutX = cutMove.dx, cutY = cutMove.dy;
+        var oldW = card.w, oldH = card.h, oldX = card.x, oldY = card.y;
         card.w = Math.max(40, Math.round(card.w * nw / pw));
         card.h = Math.max(40, Math.round((card.h - bar) * nh / ph) + bar);
-        card.x = Math.round(card.x + cutX);
-        card.y = Math.round(card.y + cutY);
+        /* The kept part's centre moves by the cut plus half the size change, in the card's own axes. On a turned
+           card those axes are turned too, so the move is turned with it. With no rotation this is just x + cut. */
+        var localShift = { x: cutMove.dx + (card.w - oldW) / 2, y: cutMove.dy + (card.h - oldH) / 2 };
+        var worldShift = card.rot ? rotPoint(localShift.x, localShift.y, card.rot) : localShift;
+        card.x = Math.round(oldX + oldW / 2 + worldShift.x - card.w / 2);
+        card.y = Math.round(oldY + oldH / 2 + worldShift.y - card.h / 2);
         if (el) { el.style.width = card.w + 'px'; el.style.height = card.h + 'px'; el.style.left = card.x + 'px'; el.style.top = card.y + 'px'; }
       }
       if (typeof KanvazAnnotate !== 'undefined') KanvazAnnotate.resize(id, Math.round(card.w), Math.round(card.h));
@@ -5493,6 +5561,12 @@ var KanvazCards = (function() {
       h.dataset.handle = positions[i].name;
       el.appendChild(h);
     }
+    /* The rotate handle sits just inside the top edge, because the card clips anything outside it. */
+    var rh = document.createElement('div');
+    rh.className = 'rotate-handle';
+    rh.title = 'Rotate (Shift snaps to 15 degrees)';
+    rh.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
+    el.appendChild(rh);
   }
 
   /* ── Select ── */
@@ -6457,6 +6531,8 @@ var KanvazCards = (function() {
          whitelist of what persists (dataUrl and everything else above
          only survives because it's listed; nothing here is automatic). */
       previewQuality: c.previewQuality || null,
+      /* 9.9.2: rotation in degrees. Missing means 0. */
+      rot: (typeof c.rot === 'number' && isFinite(c.rot) && c.rot) ? normAngle(c.rot) : 0,
       /* 9.2.0 — an .obj's companion .mtl, embedded as plain text at import
          time (see main.js's findCompanionMtl) so the card stays
          self-contained like every other embedded model, no live file
@@ -6636,6 +6712,7 @@ var KanvazCards = (function() {
         if (!c.cameraPosition) c.cameraPosition = null;
         if (!c.cameraTarget)   c.cameraTarget   = null;
         if (c.sharedId === undefined) c.sharedId = null;
+        if (typeof c.rot !== 'number' || !isFinite(c.rot)) c.rot = 0;
         if (!c.fontSize)  c.fontSize  = null;
         if (!c.textColor) c.textColor = null;
         if (!c.frame) c.frame = false;
@@ -7335,6 +7412,11 @@ var KanvazCards = (function() {
     if (typeof patch.y === 'number' && isFinite(patch.y)) {
       card.y = patch.y;
       if (el) el.style.top = card.y + 'px';
+    }
+
+    if (typeof patch.rot === 'number' && isFinite(patch.rot)) {
+      card.rot = normAngle(patch.rot);
+      applyRot(el, card);
     }
 
     var sizeChanged = false;

@@ -4320,3 +4320,75 @@ body.mood-lock-active #mood-lock-pos:not(:empty) {
 .ab-btn.link:hover { color: var(--color-text); }
 .ab-btn:focus-visible, .ab-x:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ab-win { animation: none; } }
+
+/* ── Remove the title bar (9.9.2, issue 44) ── */
+body.titlebar-removed { --titlebar-h: 0px; }
+body.titlebar-removed #titlebar { display: none; }
+#drag-strip { position: fixed; top: 0; left: 44px; right: 0; height: 6px; -webkit-app-region: drag; z-index: 60; }
+#rail-tools { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 8px; border-top: 1px solid var(--color-border); width: 100%; overflow-y: auto; overflow-x: hidden; -webkit-app-region: no-drag; }
+#rail-tools .toolbar-btn, #rail-tools .titlebar-btn { width: 30px; height: 28px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; position: static; }
+#rail-tools #account-menu { position: fixed; left: 50px; bottom: 56px; top: auto; right: auto; z-index: 99991; }
+#rail-tools #btn-close:hover { background: var(--color-red); color: #fff; }
+
+/* ── Settings window (9.9.2): rail, search, rows with a changed mark, Reset all. Hairlines, one accent, mono numbers. ── */
+.sw-win { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 780px; max-width: calc(100vw - 32px); height: 600px; max-height: calc(100vh - 48px); z-index: 99985; display: flex; flex-direction: column; background: var(--color-surface); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 12px 28px var(--color-shadow), 0 28px 56px var(--color-shadow); }
+.sw-hd { display: flex; align-items: center; gap: 20px; padding: 14px 20px 10px; }
+.sw-hd h2 { font-size: 15px; font-weight: 600; margin: 0; color: var(--color-text); }
+.sw-search { flex: 1; }
+.sw-search input { width: 100%; height: 32px; background: var(--color-bg); border: 1px solid var(--color-border-2); border-radius: 6px; padding: 0 12px; color: var(--color-text); font: 13px var(--font-ui); outline: 0; }
+.sw-search input:focus { border-color: var(--color-accent); }
+.sw-x { width: 28px; height: 28px; border: 0; background: none; color: var(--color-text-2); font-size: 20px; cursor: pointer; border-radius: 4px; }
+.sw-x:hover { color: var(--color-text); background: var(--color-surface-2); }
+.sw-rule { height: 7px; flex-shrink: 0; background: repeating-linear-gradient(90deg, var(--color-text-3) 0 1px, transparent 1px 48px) bottom / 100% 7px no-repeat, repeating-linear-gradient(90deg, var(--color-border-2) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat; }
+.sw-mid { flex: 1; display: grid; grid-template-columns: 190px 1fr; min-height: 0; }
+.sw-rail { border-right: 1px solid var(--color-border); padding: 12px 0; overflow-y: auto; }
+.sw-rb { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 20px; background: none; border: 0; color: var(--color-text-2); font: 13px var(--font-ui); cursor: pointer; text-align: left; position: relative; }
+.sw-rb:hover { color: var(--color-text); }
+.sw-rb.on { color: var(--color-text); }
+.sw-rb.on::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: var(--color-accent); }
+.sw-cnt { font: 12px var(--font-mono); color: var(--color-accent); }
+.sw-body { overflow-y: auto; padding: 12px 24px 24px; }
+.sw-title { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--color-text); margin: 4px 0 8px; }
+.sw-sec { font: 12px var(--font-mono); color: var(--color-text-3); margin: 18px 0 2px; display: flex; gap: 12px; align-items: center; }
+.sw-sec::after { content: ""; flex: 1; border-top: 1px solid var(--color-border); }
+.sw-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+.sw-t { flex: 1; min-width: 0; }
+.sw-n { font-size: 14px; color: var(--color-text); }
+.sw-n mark { background: var(--color-accent-bg); color: var(--color-text); border-bottom: 1px solid var(--color-accent); }
+.sw-h { font-size: 12px; color: var(--color-text-3); margin-top: 2px; }
+.sw-chg { font: 12px var(--font-mono); color: var(--color-accent); }
+.sw-rs { width: 24px; height: 24px; border: 0; background: none; color: var(--color-text-2); cursor: pointer; border-radius: 4px; font-size: 14px; }
+.sw-rs:hover { color: var(--color-text); background: var(--color-surface-2); }
+.sw-switch { width: 34px; height: 18px; border: 1px solid var(--color-text-3); background: none; position: relative; cursor: pointer; flex-shrink: 0; border-radius: 0 3px 3px 3px; padding: 0; }
+.sw-switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; background: var(--color-text-3); }
+.sw-switch.on { border-color: var(--color-accent); background: var(--color-accent-bg); }
+.sw-switch.on::after { left: 19px; background: var(--color-accent); }
+.sw-seg { display: inline-flex; border: 1px solid var(--color-border-2); border-radius: 0 6px 6px 6px; flex-shrink: 0; }
+.sw-seg button { height: 28px; padding: 0 12px; background: none; border: 0; color: var(--color-text-2); font: 12px var(--font-ui); cursor: pointer; }
+.sw-seg button + button { border-left: 1px solid var(--color-border-2); }
+.sw-seg button:hover { color: var(--color-text); }
+.sw-seg button.on { color: var(--color-text); background: var(--color-accent-bg); box-shadow: inset 0 -2px var(--color-accent); }
+.sw-slider { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.sw-tk { display: flex; align-items: flex-end; justify-content: space-between; width: 150px; height: 20px; cursor: pointer; outline-offset: 2px; }
+.sw-tk i { width: 1px; height: 7px; background: var(--color-border-2); }
+.sw-tk i.m { height: 11px; background: var(--color-text-3); }
+.sw-tk i.on { background: var(--color-text-2); }
+.sw-tk i.n { width: 2px; height: 18px; background: var(--color-accent); }
+.sw-val { font: 12px var(--font-mono); color: var(--color-text-2); width: 28px; text-align: right; }
+.sw-color { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.sw-auto, .sw-btn { height: 28px; padding: 0 12px; background: none; border: 1px solid var(--color-border-2); border-radius: 6px; color: var(--color-text); font: 12px var(--font-ui); cursor: pointer; }
+.sw-auto.on { background: var(--color-accent-bg); border-color: var(--color-accent); }
+.sw-auto:hover, .sw-btn:hover { border-color: var(--color-text-3); }
+.sw-btn:disabled { opacity: .4; pointer-events: none; }
+.sw-empty { color: var(--color-text-2); padding: 24px 0; }
+.sw-legacy { padding-top: 4px; }
+.sw-ft { display: flex; align-items: center; gap: 16px; padding: 10px 20px 14px; border-top: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-3); }
+.sw-sp { flex: 1; }
+.sw-count { font-family: var(--font-mono); }
+.sw-win button:focus-visible, .sw-win input:focus-visible, .sw-tk:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* ── Rotate handle (9.9.2, issue 38): inside the top edge because the card clips anything outside it ── */
+.rotate-handle { position: absolute; top: 14px; left: 50%; width: 22px; height: 22px; margin-left: -11px; display: grid; place-items: center; background: var(--color-surface); color: var(--color-accent); border: 1px solid var(--color-accent); border-radius: 0 4px 4px 4px; cursor: grab; opacity: 0; z-index: 11; transition: opacity 0.12s; }
+.card.selected .rotate-handle, .card.rotating .rotate-handle { opacity: 1; }
+.card.rotating .rotate-handle { cursor: grabbing; background: var(--color-accent-bg); }
+.card.card-frame .rotate-handle { display: none; }
