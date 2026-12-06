@@ -364,11 +364,28 @@ var KanvazSettingsWindow = (function() {
   }
 
   /* ---------- window ---------- */
+  /* One line icon per group, same 24 grid and 1.6 stroke as the side panel icons. */
+  var RAIL_ICONS = {
+    appearance: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none" opacity=".35"/>',
+    canvas: '<rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+    pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+    menu: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+    cards: '<rect x="3" y="5" width="14" height="14"/><path d="M7 5V3h14v14h-2"/>',
+    window: '<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
+    files: '<path d="M4 4h10l4 4v12H4z"/><path d="M14 4v4h4"/>',
+    keys: '<rect x="2" y="6" width="20" height="12"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    plugins: '<path d="M9 3v4M15 3v4"/><path d="M6 7h12v5a6 6 0 0 1-12 0z"/><path d="M12 18v3"/>',
+    advanced: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
+  };
+
   function renderRail(G) {
     railEl.innerHTML = '';
     each(G, function(g) {
       var n = changedIn(g), b = el('button', 'sw-rb' + (g.id === currentGroup && !query ? ' on' : '')); b.type = 'button';
-      b.appendChild(el('span', '', g.name));
+      var ic = el('span', 'sw-ic'); ic.setAttribute('aria-hidden', 'true');
+      ic.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (RAIL_ICONS[g.id] || RAIL_ICONS.advanced) + '</svg>';
+      b.appendChild(ic);
+      b.appendChild(el('span', 'sw-rn', g.name));
       if (n) b.appendChild(el('span', 'sw-cnt', String(n)));
       b.onclick = function() { currentGroup = g.id; query = ''; searchEl.value = ''; refresh(); };
       railEl.appendChild(b);

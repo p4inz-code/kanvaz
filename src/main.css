@@ -4341,11 +4341,15 @@ body.titlebar-removed #titlebar { display: none; }
 .sw-x:hover { color: var(--color-text); background: var(--color-surface-2); }
 .sw-rule { height: 7px; flex-shrink: 0; background: repeating-linear-gradient(90deg, var(--color-text-3) 0 1px, transparent 1px 48px) bottom / 100% 7px no-repeat, repeating-linear-gradient(90deg, var(--color-border-2) 0 1px, transparent 1px 8px) bottom / 100% 4px no-repeat; }
 .sw-mid { flex: 1; display: grid; grid-template-columns: 190px 1fr; min-height: 0; }
-.sw-rail { border-right: 1px solid var(--color-border); padding: 12px 0; overflow-y: auto; }
-.sw-rb { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 20px; background: none; border: 0; color: var(--color-text-2); font: 13px var(--font-ui); cursor: pointer; text-align: left; position: relative; }
+.sw-mid { gap: 8px; padding: 0 8px 8px 8px; grid-template-columns: 196px 1fr; }
+.sw-rail { align-self: start; max-height: 100%; margin-top: 8px; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; padding: 6px; overflow-y: auto; box-shadow: 0 6px 16px var(--color-shadow); }
+.sw-ic { display: inline-flex; flex: none; width: 18px; height: 18px; }
+.sw-rn { flex: 1; min-width: 0; }
+.sw-rb { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; background: none; border: 0; color: var(--color-text-2); font: 13px var(--font-ui); cursor: pointer; text-align: left; position: relative; }
 .sw-rb:hover { color: var(--color-text); }
 .sw-rb.on { color: var(--color-text); }
-.sw-rb.on::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: var(--color-accent); }
+.sw-rb.on { background: var(--color-surface); box-shadow: inset 2px 0 0 var(--color-accent); }
+.sw-rb.on .sw-ic { color: var(--color-accent); }
 .sw-cnt { font: 12px var(--font-mono); color: var(--color-accent); }
 .sw-body { overflow-y: auto; padding: 12px 24px 24px; }
 .sw-title { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--color-text); margin: 4px 0 8px; }
