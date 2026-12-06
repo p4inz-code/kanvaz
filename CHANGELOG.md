@@ -7,7 +7,7 @@ All notable changes to Kanvaz are documented here.
 ## [9.9.2] — 2026-12-07 — A small Home window, rich notes, corner rotation, high contrast and a PureRef reader that finds every picture
 
 ### Added
-- **PureRef 2.x files import properly.** A real PureRef 2.1.4 board is a database, and Kanvaz now reads it as one. Every picture comes in as its own card with its name, GIFs stay GIFs, and each card lands where it was on the PureRef board. If the item list is damaged, the pictures still come in, in a grid. Checked on boards saved by PureRef 2.1.4 itself (part of #48, which stays open until a tester confirms).
+- **PureRef 2.x files import properly.** A real PureRef 2.1.4 board is a database, and Kanvaz now reads it as one. Every picture comes in as its own card with its name, GIFs stay GIFs, and each card lands where it was on the PureRef board. If the item list is damaged, the pictures still come in, in a grid. Checked on boards saved by PureRef 2.1.4 itself. Rotation, text notes and pen strokes from PureRef boards do not come across yet, and some files may still import in a grid. That will be improved in future patches (part of #48, which stays open).
 - **Fixed: two minimaps in Map view.** The board minimap and the Map view minimap showed on top of each other. Only one shows now.
 - **Fixed: the Map view grid stopped short after Tab.** Hiding the panels left the grid at its old size, with an empty strip on the right and bottom. It resizes to fit now.
 - **Fixed: the old list menu popped up after a slow right-click.** If you held the right button for about a second, picked from the wheel and let go, the old list menu appeared on top. The list menu is now only an option (Settings, Right-click menu, List) and never opens after a wheel pick.
