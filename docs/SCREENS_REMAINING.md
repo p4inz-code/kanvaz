@@ -16,6 +16,8 @@ About, Profiles, Plugin discovery, Plugin permissions, Templates, Boards, Shortc
 
 Version 2 of the same seven, mixing SaaS clarity with digital content creation habits (Blender preferences, add-ons and keymap editor, Houdini desktops, Bridge and Eagle asset browsers): `demo/screens-dcc/index.html`. Version 1 stays at `demo/screens-high` for comparison.
 
+Version 3, clean and standard, one main action per screen and far fewer controls: `demo/screens-clean/index.html`. Proposed default. See `INDUSTRY_STANDARD_CHECKLIST.md`.
+
 ## C. Not drawn yet: needs a design before it is built (12 left of 19)
 
 | # | Screen | Where it lives today | What is wrong or missing | Priority |
