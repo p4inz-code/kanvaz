@@ -171,3 +171,9 @@ Eight designs are drawn in `demo/radial-menu/index.html` (Blender pie, Maya mark
 ## Polish standard
 
 Every screen is rebuilt to `POLISH_PROGRAMME_9.9.1.md`: SaaS calm, Figma directness, and respect for creative artists. One shared set of parts. A check for controls without a name is added to `npm run validate`.
+
+## Elements and error system (owner, 2026-12-06)
+
+The owner wants the parts inside the boxes finished too, and one error system. Plan and drawings: `FINAL_SCREENS_MASTER_PLAN.md` and `demo/design-system/index.html`.
+
+**Block A, elements:** one parts layer with every element and state, plus a style guide page in the app. **Block B, errors:** rewrite all 16 messages, add levels, one renderer for ten places, the Doctor log, Copy details with the user name removed, tests for every code in `npm run validate`. **Live proof:** trigger every code in the real app, read each aloud, tab through every element.
