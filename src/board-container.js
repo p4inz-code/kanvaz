@@ -65,7 +65,7 @@ function packBoard(jsonString) {
            A single malformed card (unexpected dataUrl shape, corrupt
            base64, anything Buffer.from/crypto could choke on) threw
            uncaught here, aborting THIS ENTIRE FUNCTION — and therefore
-           the whole board save, not just that one card's asset —
+           the whole board save, not just that one card's asset , 
            directly contradicting this module's own design goal (see the
            file header: "this is the only place a mistake could do any
            damage", meant as damage contained to one asset, never to the
@@ -120,7 +120,7 @@ function packBoard(jsonString) {
 /* Reverse of packBoard — reads board.json out of the zip, re-inflates
    every assetRef back into a dataUrl so the rest of the app never has
    to know the container format exists. A hash mismatch or a missing
-   asset entry doesn't throw — it just leaves dataUrl null for that one
+   asset entry doesn't throw, it just leaves dataUrl null for that one
    card, which the existing "Missing media" error state already
    handles gracefully (same UI a moved/deleted file would show). One
    damaged asset can never take down the rest of the board. */
@@ -157,7 +157,7 @@ function unpackBoard(buf, limitOverrides) {
   return JSZip.loadAsync(buf).then(function(zip) {
     checkZipLimits(zip, limits);
     var boardEntry = zip.file('board.json');
-    if (!boardEntry) throw new Error('Not a valid Kanvaz board — board.json missing from container');
+    if (!boardEntry) throw new Error('Not a valid Kanvaz board, board.json missing from container');
     return boardEntry.async('string').then(function(jsonStr) {
       var data = JSON.parse(jsonStr);
       var pending = [];

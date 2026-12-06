@@ -15,7 +15,7 @@ var KanvazBoards = (function() {
      annotations, tags — everything except its position/size on a given
      board) lives ONCE in this registry, keyed by a stable sharedId that
      survives copies. Every board that has an instance of it stores only
-     a lightweight stub in its own cards[] array — see cards.js's
+     a lightweight stub in its own cards[] array, see cards.js's
      serialise()/deserialise() for the stub/content split. Because only
      one board is ever "live" in KanvazCards at a time, the other boards'
      stubs are re-merged with whatever's currently in this registry the
@@ -48,7 +48,7 @@ var KanvazBoards = (function() {
   }
 
   /* A shared card stub is only useful as long as SOME board still has an
-     instance pointing at it — otherwise it's dead weight sitting in the
+     instance pointing at it, otherwise it's dead weight sitting in the
      save file forever (e.g. every instance got unlinked or deleted).
      Called from serialise() below, after saveCurrentBoardState() has
      synced the active board, so every board's .cards array reflects
@@ -68,7 +68,7 @@ var KanvazBoards = (function() {
 
   /* Adds a new instance of an already-shared card to a DIFFERENT board's
      serialised cards[] array. Deliberately refuses the currently active
-     board — that board's real state lives in KanvazCards, not in this
+     board, that board's real state lives in KanvazCards, not in this
      stale snapshot, so appending here would be invisible until the next
      switch/save and could be clobbered by saveCurrentBoardState() before
      that. The active board doesn't need this anyway: "share to a board"
@@ -85,10 +85,10 @@ var KanvazBoards = (function() {
 
   /* ── Plugin event hooks (4.3.0) ──
      Fired at the two points that mean "the active board's identity or
-     on-disk state actually changed" — a new/switched/opened board
+     on-disk state actually changed", a new/switched/opened board
      (boardLoad) or a real Save/Save As landing on disk (boardSave).
      Autosave's recovery-file write deliberately does NOT fire boardSave
-     — see doAutosave()'s own comment on why it never touches
+    , see doAutosave()'s own comment on why it never touches
      currentPath; firing boardSave there would misrepresent a crash-
      recovery snapshot as a real save to a plugin listening for one. */
   function emitBoardEvent(type) {
@@ -118,7 +118,7 @@ var KanvazBoards = (function() {
      time (when sidepanel.js switches to this section); every other
      call site below (switchBoard, newBoard, deleteBoard, etc.) just
      calls renderBoardsList() with no args to refresh wherever it was
-     last rendered — same remembered-container pattern ui.js's Settings
+     last rendered, same remembered-container pattern ui.js's Settings
      section uses. */
   var lastBoardsContainer = null;
 
@@ -290,7 +290,7 @@ var KanvazBoards = (function() {
     container.appendChild(heading);
 
     /* Direct feedback: "where will user actually see the smart
-       folders?... i made smart folder but i can't see it anywhere" —
+       folders?... i made smart folder but i can't see it anywhere" , 
        this whole section used to return early (render nothing at all)
        until at least one existed, which meant there was zero indication
        here of what a Smart Folder even is or how to make one. A short,
@@ -317,7 +317,7 @@ var KanvazBoards = (function() {
         var icon = document.createElement('span');
         icon.style.cssText = 'display:flex;color:' + (folder.favorite ? 'var(--color-red)' : 'var(--color-text-3)') + ';flex-shrink:0;';
         /* Favorited folders get the same filled heart the search bar's
-           own chip row uses — one visual language for "this one" across
+           own chip row uses, one visual language for "this one" across
            both places a Smart Folder shows up. */
         icon.innerHTML = folder.favorite
           ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-6.7-4.35-9.3-8.1C1 10.3 1.7 6.9 4.6 5.4 6.9 4.2 9.6 5 12 7.3 14.4 5 17.1 4.2 19.4 5.4c2.9 1.5 3.6 4.9 1.9 7.5C18.7 16.65 12 21 12 21z"/></svg>'
@@ -356,7 +356,7 @@ var KanvazBoards = (function() {
         });
 
         /* Direct feedback: "right click on search will give options
-           open, fav it with heart svg and more" — same shared
+           open, fav it with heart svg and more", same shared
            smartFolder context-menu branch the search bar's own chips
            use (app.js's showContextMenu), so Open/Favorite/Rename/Edit
            query/Delete stay one implementation, not two copies drifting
@@ -375,7 +375,7 @@ var KanvazBoards = (function() {
   }
 
   /* ── Start from Template (moved inline, v7.x redesign) ──
-     Used to be ui.js's showTemplateGallery() — a fixed centered modal
+     Used to be ui.js's showTemplateGallery(), a fixed centered modal
      popup. Direct feedback: this space (the Boards section of the side
      panel) already exists for exactly this decision (what should a new
      board start as), so the gallery now renders IN PLACE of the boards
@@ -593,7 +593,7 @@ var KanvazBoards = (function() {
   /* ── New board ── */
 
   /* Bug-bounty fix (v5.3.0): initialCards (optional) lets a caller — so
-     far only boards.js's renderTemplateGalleryInto() — populate the fresh board
+     far only boards.js's renderTemplateGalleryInto(), populate the fresh board
      BEFORE 'boardLoad' fires, instead of calling KanvazCards.deserialise()
      itself afterward. That second pattern used to be what the Template
      Gallery did, and it meant any plugin listening for 'boardLoad' (to
@@ -604,7 +604,7 @@ var KanvazBoards = (function() {
      event after; this brings newBoard() in line with that same order
      for its one caller that actually has cards to load up front. */
   /* Shared by the Boards panel's template gallery and the Home
-     Screen's own template row — same load-and-start-a-board flow,
+     Screen's own template row, same load-and-start-a-board flow,
      just a different "what happens after" step (stay on the gallery
      vs. close the Home Screen), so that's the one thing callers still
      provide themselves. */
@@ -682,7 +682,7 @@ var KanvazBoards = (function() {
        closed the picker itself — left open, it floats on top of the
        brand new board and any edit made through it silently writes to
        a detached, no-longer-rendered object instead of anything real.
-       close(false) — not commit — since there's nothing valid left to
+       close(false), not commit, since there's nothing valid left to
        commit it to. */
     if (typeof KanvazColorPicker !== 'undefined' && KanvazColorPicker.isOpen()) KanvazColorPicker.close(false);
     KanvazCanvas.zoomReset();
@@ -709,7 +709,7 @@ var KanvazBoards = (function() {
      — not just accepted. The 20ms defer below is a genuine UI-
      responsiveness trick (gives the "Loading board…" toast a chance to
      paint before a heavy 3D-model board's parse blocks the main thread), not
-     decoration, so it can't just be removed — but a caller that needs
+     decoration, so it can't just be removed, but a caller that needs
      to know the new board's data is actually live (the AI Export
      plugin's multi-board walk, found live: it was reading each board
      before this fired, so a 3-board export silently returned the same
@@ -758,7 +758,7 @@ var KanvazBoards = (function() {
     }
 
     /* 9.5.0: save Scratch Board state (background + board-wide strokes).
-       No camera fields — Scratch shares Board's own canvasTx/Ty/Scale,
+       No camera fields, Scratch shares Board's own canvasTx/Ty/Scale,
        already saved above. */
     if (typeof KanvazScratchBoard !== 'undefined') {
       var ss = KanvazScratchBoard.getState();
@@ -861,7 +861,7 @@ var KanvazBoards = (function() {
     }
 
     /* Audit fix: `idx` is a snapshot of this board's position at the
-       moment the user clicked the tab's close button — but the actual
+       moment the user clicked the tab's close button, but the actual
        deletion below only runs later, after they confirm in this dialog,
        and boards.splice()/insertion can happen in the meantime (an MCP
        Bridge call creating/deleting/renaming a board while the dialog is
@@ -921,7 +921,7 @@ var KanvazBoards = (function() {
             if (wasActive) {
               if (activeIdx >= boards.length) activeIdx = boards.length - 1;
               /* Bug fix: "when i try to delete a board it takes 10sec
-                 and stuck" — deleting the ACTIVE board means the newly-
+                 and stuck", deleting the ACTIVE board means the newly-
                  active one loads right here, synchronously, and a board
                  holding a heavy 3D model (a real multi-second GLTF/FBX
                  parse, not a bug in the parse itself) blocked the main
@@ -957,7 +957,7 @@ var KanvazBoards = (function() {
           }
         },
         /* v8.x dialog-polish: cls:'primary' here isn't about visual
-           prominence for its own sake — it's what makes showDialog()'s
+           prominence for its own sake, it's what makes showDialog()'s
            new Enter-to-confirm focus land on the SAFE choice for a
            destructive dialog, not the "Delete" button next to it.
            Matches how well-designed delete confirmations elsewhere
@@ -975,7 +975,7 @@ var KanvazBoards = (function() {
      an AI-driven caller (issuing calls one at a time, with a human or
      another process potentially acting on the app in between) can't
      safely rely on. Human-facing UI code above (renameBoard,
-     deleteBoard, switchBoard) keeps using indices — it's driven
+     deleteBoard, switchBoard) keeps using indices, it's driven
      directly by click handlers on the tab bar, which already knows its
      own index; changing that path isn't in scope here. */
 
@@ -987,7 +987,7 @@ var KanvazBoards = (function() {
   }
 
   /* Task Tracker's optional card link ("click jumps/zooms to it on its
-     board") needs to find WHICH board a given card id lives on — cards
+     board") needs to find WHICH board a given card id lives on, cards
      are per-board, the task list is file-level. Syncs the active board's
      own snapshot first (same reasoning listBoardsInfo's own sync above
      already documents) so a card just created/moved on the CURRENT board
@@ -1008,7 +1008,7 @@ var KanvazBoards = (function() {
     /* Card counts for every board except the active one come from each
        board's last-synced `.cards` snapshot (only refreshed on
        switch/save, per saveCurrentBoardState's own doc comment above)
-       — sync the ACTIVE board's snapshot first so its own count is
+      , sync the ACTIVE board's snapshot first so its own count is
        exact, not stale from the last time something else was active. */
     saveCurrentBoardState();
     return boards.map(function(b, i) {
@@ -1022,7 +1022,7 @@ var KanvazBoards = (function() {
      OLD synchronous version just read `.ok`/`.error` off the return
      value immediately; a plain object with those fields still works
      fine as a Promise's resolved value, so this widening doesn't
-     break anyone who wasn't already awaiting it — it only lets a
+     break anyone who wasn't already awaiting it, it only lets a
      caller that NEEDS the real completion moment (KanvazPluginAPI's
      switchBoard, in turn the AI Export plugin's multi-board walk)
      finally have one. */
@@ -1071,7 +1071,7 @@ var KanvazBoards = (function() {
         id: target.id,
         name: target.name,
         cardCount: cardCount,
-        message: 'This will permanently delete "' + target.name + '" and its ' + cardCount + ' card(s) — not undo-reversible. Call again with confirm:true to proceed.'
+        message: 'This will permanently delete "' + target.name + '" and its ' + cardCount + ' card(s), not undo-reversible. Call again with confirm:true to proceed.'
       };
     }
 
@@ -1296,13 +1296,13 @@ var KanvazBoards = (function() {
     saveCurrentBoardState();
     var p = currentPath || explicitPath;
     if (!p) {
-      return Promise.resolve({ ok: false, error: 'this board has no file path yet — pass a path to create one' });
+      return Promise.resolve({ ok: false, error: 'this board has no file path yet, pass a path to create one' });
     }
     return new Promise(function(resolve) {
       writeSerialisedBoardTo(p, function(ok, reason) {
         if (ok) resolve({ ok: true, path: p });
-        else if (reason === 'conflict') resolve({ ok: false, conflict: true, error: 'the file on disk changed since it was opened — not overwritten; resolve it in Kanvaz first' });
-        else resolve({ ok: false, error: 'save failed — see Kanvaz for the exact reason' });
+        else if (reason === 'conflict') resolve({ ok: false, conflict: true, error: 'the file on disk changed since it was opened, not overwritten; resolve it in Kanvaz first' });
+        else resolve({ ok: false, error: 'save failed, see Kanvaz for the exact reason' });
       }, false, true);
     });
   }
@@ -1473,7 +1473,7 @@ var KanvazBoards = (function() {
 
     /* 9.5.2 — Task Tracker: ONE global list for the whole file, same tier
        as connections/sharedCards above (not nested under any one board's
-       own cards[]) — see docs/ROADMAP.md's locked spec. Empty array for
+       own cards[]), see docs/ROADMAP.md's locked spec. Empty array for
        any file saved before this feature existed. */
     if (typeof KanvazTaskTracker !== 'undefined') {
       KanvazTaskTracker.deserialise(data.tasks || []);
@@ -1589,7 +1589,7 @@ var KanvazBoards = (function() {
        job is crash recovery (the recovery file above). Writing the user's
        unsaved edits into their ACTUAL file every 30s would silently
        undermine the "Don't Save" choice in the unsaved-changes-on-close
-       dialog — by the time the user picks "Don't Save", the edits would
+       dialog, by the time the user picks "Don't Save", the edits would
        already be on disk in their real file. Only explicit Save/Save As/
        the close-confirmation Save action should touch currentPath. */
   }
@@ -1620,7 +1620,7 @@ var KanvazBoards = (function() {
      resolves, a real IPC round trip. Two Ctrl+H presses in quick
      succession (or OS key-repeat), or two clicks on the titlebar logo
      before the first call's IPC round trip finishes, both see "not
-     open yet" and both proceed — stacking two overlays, each with its
+     open yet" and both proceed, stacking two overlays, each with its
      own document-level Escape listener that closeStartup() only ever
      tears down one at a time. This flag closes that window: set
      synchronously before the async work starts, cleared once the
@@ -1640,7 +1640,7 @@ var KanvazBoards = (function() {
 
     /* Redesign v1 Phase 2: skipped entirely (no IPC round-trip, no
        flash) when this launch is going straight to a specific .kanvaz
-       file — double-click a file, "Open with Kanvaz", or a second-
+       file, double-click a file, "Open with Kanvaz", or a second-
        instance handoff. hasStartupFile() is a synchronous snapshot set
        at window creation (see preload.js), so this check is safe to
        make before any settings/recent IPC has resolved. */
@@ -1655,7 +1655,7 @@ var KanvazBoards = (function() {
        first called during init(). By the time getRecent() resolves, the
        settings IPC will have resolved too. */
     /* Redesign v1 Phase 2: "the Start Screen... the profile switcher
-       lives here too if more than one profile exists" — fetched
+       lives here too if more than one profile exists", fetched
        alongside recent boards so both are available by the time the
        screen actually renders, rather than a second IPC round-trip
        after the fact. Multi-profile launch behavior stays "auto-load
@@ -1694,7 +1694,7 @@ var KanvazBoards = (function() {
       var templates = (results[2] && results[2].ok && results[2].templates) || [];
       var changelogEntries = (results[3] && results[3].ok && results[3].entries) || [];
       /* Direct feedback: "fill the empty space the current kanvaz home
-         screen has... rather than 4-5 opts in doom [blank] space" — a
+         screen has... rather than 4-5 opts in doom [blank] space", a
          brand-new install with zero recent boards used to skip the
          Home Screen entirely and land on a blank canvas, which is
          exactly backwards from "make it feel like a real app." Quick

@@ -21,7 +21,7 @@ var KanvazAnnotate = (function() {
   ];
   var WIDTHS  = [2, 4, 8];
   /* v7.x — session-scoped recent-colors row, same "in-memory only, reset
-     on restart" scope decision as cards.js's own recentTags — the pain
+     on restart" scope decision as cards.js's own recentTags, the pain
      point is picking the same off-palette color repeatedly within one
      working session, not remembering it across restarts. Capped at 6 so
      the toolbar doesn't grow unbounded. */
@@ -244,7 +244,7 @@ var KanvazAnnotate = (function() {
      a fallback for a card element that somehow has no inline size set.
      This used to read offsetWidth/offsetHeight first, which silently
      read 0 under exactly that Map View condition and fell through to
-     attach()'s own hardcoded 300x200 default (see attach() below) —
+     attach()'s own hardcoded 300x200 default (see attach() below) , 
      migrateLegacyStroke() would then divide by the WRONG size and bake
      permanently corrupted coordinates into card.annotations on the very
      next save, a real, reachable data-loss bug for any pre-4.9.1 file
@@ -274,7 +274,7 @@ var KanvazAnnotate = (function() {
   }
 
   /* Bug-bounty fix (v5.3.0): used to check only the stroke's FIRST point
-     (or a rect/arrow's x1/y1) — a legacy stroke that happened to START
+     (or a rect/arrow's x1/y1), a legacy stroke that happened to START
      near a card's corner (e.g. x1=1, y1=1) but extended well past it
      (x2=180, y2=140) was misclassified as already-normalized, skipped
      migration entirely, and then got double-scaled by redraw() into
@@ -337,7 +337,7 @@ var KanvazAnnotate = (function() {
        coordinates identical to before, across any devicePixelRatio.
 
        Audit fix: the card (and this overlay canvas with it) lives inside
-       #canvas-world, which carries the board's pan/zoom `scale` — so
+       #canvas-world, which carries the board's pan/zoom `scale`, so
        getBoundingClientRect() returns a rect already SCALED by it
        (rect.width === cssWidth * scale). e.clientX/Y are raw screen
        pixels, so the delta from rect.left/top is in scaled-screen-pixel
@@ -375,7 +375,7 @@ var KanvazAnnotate = (function() {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(hex).catch(function() {});
         }
-        if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Sampled ' + hex + ' — copied, and set as the active annotation color');
+        if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Sampled ' + hex + ', copied, and set as the active annotation color');
       } else if (typeof KanvazUI !== 'undefined') {
         KanvazUI.toast('Could not sample a color there', 'error');
       }
@@ -436,7 +436,7 @@ var KanvazAnnotate = (function() {
       activeCtx.lineCap     = 'round';
       activeCtx.lineJoin    = 'round';
       /* One short segment per move event, not one cumulative path re-
-         stroked every frame — see onDown's comment on why that matters
+         stroked every frame, see onDown's comment on why that matters
          once strokes can be translucent. */
       activeCtx.beginPath();
       activeCtx.moveTo(lastPenPoint.x, lastPenPoint.y);
@@ -511,7 +511,7 @@ var KanvazAnnotate = (function() {
         ? currentPenPoints.map(function(p) { return { x: p.x / size.w, y: p.y / size.h }; })
         : { x1: startX / size.w, y1: startY / size.h, x2: pos.x / size.w, y2: pos.y / size.h },
       /* Audit fix: strokeLooksLegacy()'s only signal is "does any
-         coordinate exceed 1.5?" — a real, deliberate limitation for old
+         coordinate exceed 1.5?", a real, deliberate limitation for old
          files with no version marker. But a BRAND NEW stroke dragged
          more than ~1.5x the card's width/height outside its bounds
          (annotations are allowed to extend past the card) produces
@@ -605,7 +605,7 @@ var KanvazAnnotate = (function() {
         text: text
       };
       /* Audit fix: this used to draw directly with no globalAlpha set at
-         all — every other tool's immediate on-canvas render wraps its
+         all, every other tool's immediate on-canvas render wraps its
          draw call in save()/globalAlpha=activeOpacity/restore() (see
          the rect/ellipse/line/arrow branches above), but the text tool's
          commit() path was missing it, so a text stamp always appeared
@@ -649,7 +649,7 @@ var KanvazAnnotate = (function() {
        switch mid-edit, deactivate() tearing down the whole overlay)
        already detached this exact element between the check and the
        call. The intent here is just "make sure this input isn't in the
-       DOM anymore" — that's equally true whether removeChild succeeds
+       DOM anymore", that's equally true whether removeChild succeeds
        or was already redundant, so swallow the race instead of letting
        it surface as an uncaught-exception toast. */
     if (el && el.parentNode) {
@@ -721,7 +721,7 @@ var KanvazAnnotate = (function() {
      migrateLegacyStroke() branch on "does this stroke have x1" already,
      not on a tool-name allowlist. The distance readout is computed from
      the CURRENT on-screen pixel positions at draw time, in the card's
-     own rendered pixel space — not the underlying image's native
+     own rendered pixel space, not the underlying image's native
      resolution, which annotate.js has no reliable way to know for a
      video, and would silently disagree with the drawn line's own length
      if the two ever diverged. */
@@ -1012,7 +1012,7 @@ var KanvazAnnotate = (function() {
     tb.appendChild(recentRow);
 
     /* v7.x — custom color, via Kanvaz's own picker (colorpicker.js)
-       rather than a hidden native <input type="color"> proxy — same
+       rather than a hidden native <input type="color"> proxy, same
        anchoring class of bug the color-card swatch had (a hidden proxy
        with no reliable on-screen position for a native popup to anchor
        to), avoided entirely by not depending on a native popup here. */
@@ -1072,7 +1072,7 @@ var KanvazAnnotate = (function() {
 
     /* v7.x — per-stroke opacity slider. Direct oninput assignment, not
        delegated through the tool/color/width buttons' shared onclick
-       pattern above — a native range input needs its own live 'input'
+       pattern above, a native range input needs its own live 'input'
        listener to track a drag, same reasoning cards.js's own volume
        slider (buildVolumeSlider) already documents. */
     var opacitySlider = document.createElement('input');
@@ -1138,8 +1138,8 @@ var KanvazAnnotate = (function() {
     /* Audit fix: the MutationObserver above only catches the card
        moving relative to the screen because the canvas itself panned/
        zoomed (transform style change on #canvas-world). A plain window
-       resize that shifts #canvas-container's own screen offset — e.g.
-       a sidebar/toolbar reflow — doesn't touch that transform at all,
+       resize that shifts #canvas-container's own screen offset, e.g.
+       a sidebar/toolbar reflow, doesn't touch that transform at all,
        so the toolbar could drift away from the card it's anchored to
        until the next pan/zoom happened to nudge it back into sync. */
     window.addEventListener('resize', repositionToolbar);
@@ -1156,7 +1156,7 @@ var KanvazAnnotate = (function() {
 
     /* Direct feedback: a card annotated at a large on-screen size (a
        big card, or the canvas zoomed in) made the toolbar look "small
-       and unfair" next to it — the toolbar's own pixel size never
+       and unfair" next to it, the toolbar's own pixel size never
        responded to canvas zoom at all, staying screen-space-fixed while
        everything else on the board visually scaled with it. Scaling the
        whole toolbar as one CSS transform (rather than resizing every
@@ -1229,7 +1229,7 @@ var KanvazAnnotate = (function() {
      percentage was last set for a different tool, visibly lying about
      what the highlighter would actually draw at. Shows the clamped
      value for the highlighter, the real activeOpacity for every other
-     tool — the slider's own position (draggable range) is left alone
+     tool, the slider's own position (draggable range) is left alone
      either way, since activeOpacity itself is unclamped and shared
      across tools; only the highlighter's rendering clamps it. */
   function updateOpacityDisplay() {
@@ -1356,7 +1356,7 @@ var KanvazAnnotate = (function() {
 
   /* Direct request: brush/tool width must be adjustable from the
      Properties panel too, not just the floating toolbar's 3 preset
-     buttons (2/4/8px) — same "toolbar has quick picks, Properties has
+     buttons (2/4/8px), same "toolbar has quick picks, Properties has
      the precise numeric control" split Scratch Board's own Width row
      already uses. Clamped to the same sane range Scratch Board uses
      (1-24) rather than a second, differently-chosen ceiling. */

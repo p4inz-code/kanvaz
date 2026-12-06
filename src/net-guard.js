@@ -12,7 +12,7 @@
    Two layers, both needed:
    1. assertPublicHost() — rejects literal IPs (Node never calls a custom
       lookup for those) and "localhost" before any socket is opened.
-   2. safeLookup() — passed as the request's `lookup` option, so the
+   2. safeLookup(), passed as the request's `lookup` option, so the
       address that is actually CONNECTED to is validated, not just an
       earlier resolution of the same name (closes DNS rebinding's
       check-then-use gap). Handles both the single-address and

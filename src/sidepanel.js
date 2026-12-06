@@ -21,7 +21,7 @@ var KanvazSidePanel = (function() {
   var isOpenFlag = false;
   var currentSection = 'boards';
   /* Bug fix: refreshPersistedState() (below) fires asynchronously once
-     settings.json's real contents finish loading over IPC — a real
+     settings.json's real contents finish loading over IPC, a real
      round trip, not instant — and until this session, it unconditionally
      overwrote isOpenFlag/currentSection with whatever was on disk from
      the LAST session, even if the user (or code — e.g. Properties.open())
@@ -37,7 +37,7 @@ var KanvazSidePanel = (function() {
   var userInteracted = false;
 
   /* ── Persistence ── (same settings.json path every other preference
-     in this app uses — see ui.js's SETTINGS_DEFAULTS comment on why
+     in this app uses, see ui.js's SETTINGS_DEFAULTS comment on why
      this isn't localStorage) */
 
   function loadPersistedState() {
@@ -137,7 +137,7 @@ var KanvazSidePanel = (function() {
 
   /* Tears down whatever the PREVIOUS section left behind that needs
      explicit cleanup before a new one renders into the same container
-     — right now just Settings' plugin-list identity guard (see ui.js's
+    , right now just Settings' plugin-list identity guard (see ui.js's
      closeSettingsSection() for why this matters for an in-flight scan). */
   function teardownSection(name) {
     if (name === 'settings' && typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.closeSettingsSection) {
@@ -214,7 +214,7 @@ var KanvazSidePanel = (function() {
 
   /* PageUp/PageDown (shortcuts.js) — steps through SECTIONS in its
      declared order, wrapping around. direction -1 is "up" (toward
-     'boards', the top rail icon — e.g. from 'settings' to 'layers'),
+     'boards', the top rail icon, e.g. from 'settings' to 'layers'),
      +1 is "down". Only meaningful while the panel is already open (the
      shortcut itself no-ops otherwise, since there's no "current" tab to
      step from without one first being shown). */
@@ -229,7 +229,7 @@ var KanvazSidePanel = (function() {
   function isOpen() { return isOpenFlag; }
 
   /* Direct feedback: "make icon or profile button show up here [board
-     view titlebar]... similar to online apps" — #btn-account already
+     view titlebar]... similar to online apps", #btn-account already
      opens the real profile menu, it just LOOKED like a generic
      three-dot overflow button instead of an actual avatar, unlike the
      Home Screen's own account button (boards.js) which already shows
@@ -319,7 +319,7 @@ var KanvazSidePanel = (function() {
     }
 
     /* Direct feedback: "how will user go back to home screen add a
-       option too" — the Home Screen only ever showed automatically on
+       option too", the Home Screen only ever showed automatically on
        launch before this; manual=true bypasses the hasStartupFile/
        openOnStartup gates that only make sense for the automatic
        on-launch case. */
@@ -433,7 +433,7 @@ var KanvazSidePanel = (function() {
 
     var note = document.createElement('div');
     note.className = 'profiles-dialog-note';
-    note.textContent = 'Offline, on this device only — no login, not a security boundary between people sharing this computer.';
+    note.textContent = 'Offline, on this device only, no login, not a security boundary between people sharing this computer.';
     panel.appendChild(note);
 
     var list = document.createElement('div');
@@ -475,7 +475,7 @@ var KanvazSidePanel = (function() {
 
     /* Downscales a picked image to a small square avatar entirely in
        the renderer (an <img> + <canvas>) before it ever reaches the IPC
-       call — keeps manifest.json's inline avatarDataUrl small regardless
+       call, keeps manifest.json's inline avatarDataUrl small regardless
        of how large the source photo was, with no new main-process image
        processing or dependency. */
     function pickAndSetAvatar(profileId, onDone) {
@@ -500,7 +500,7 @@ var KanvazSidePanel = (function() {
             ctx.drawImage(img, sx, sy, side, side, 0, 0, SIZE, SIZE);
             var small = canvas.toDataURL('image/png');
             /* Bug fix: "tried to save profile pic, didn't save even after
-               pressing save" — this call had no .catch() and never
+               pressing save", this call had no .catch() and never
                checked res.ok, so an IPC rejection or a {ok:false} from
                the main-process write (e.g. manifest.json locked/
                unwritable) failed completely silently: onDone() still
@@ -634,7 +634,7 @@ var KanvazSidePanel = (function() {
               if (typeof KanvazUI !== 'undefined' && KanvazUI.showDialog) {
                 KanvazUI.showDialog(
                   'Delete profile',
-                  'Delete "' + p.name + '"? Its settings, recent-boards list, and recovery cache are removed — this does not touch any .kanvaz board file.',
+                  'Delete "' + p.name + '"? Its settings, recent-boards list, and recovery cache are removed, this does not touch any .kanvaz board file.',
                   [
                     { label: 'Delete', cls: 'danger', action: function() {
                       KanvazBridge.deleteProfile(p.id).then(function(res) {
@@ -856,7 +856,7 @@ var KanvazSidePanel = (function() {
           /* Clicking the rail icon for the section that's ALREADY open
              closes the panel (same toggle feel as pressing S again);
              clicking a different section's icon switches to it without
-             closing — matches how VS Code's own activity bar behaves. */
+             closing, matches how VS Code's own activity bar behaves. */
           if (isOpenFlag && currentSection === section) {
             close();
           } else {

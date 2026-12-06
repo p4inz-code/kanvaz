@@ -63,7 +63,7 @@ var KanvazMapView = (function() {
 
   /* Video thumbnail cache (id -> small JPEG data URL), session-only,
      never persisted. Unlike 3D model cards (which piggyback on the
-     Board view's own live viewport — see cards.js's model3DThumbCache),
+     Board view's own live viewport, see cards.js's model3DThumbCache),
      video cards have no equivalent always-available render surface in
      Map View to borrow from, so this decodes one frame itself via an
      offscreen <video> element, entirely independent of whether the card
@@ -190,7 +190,7 @@ var KanvazMapView = (function() {
   function resolveOut(card) {
     /* BUG fix: this used to hard-skip domPort() for the entire first-open
        animation window (useMathOnly) and fall back to a hand-measured
-       "PORT_INSET" pixel constant instead — calibrated once against one
+       "PORT_INSET" pixel constant instead, calibrated once against one
        Chromium render. On a different DPI/scaling setup that constant is
        simply wrong, which showed up as cables/ports being persistently
        misaligned on some Windows machines and not others. domPort() already
@@ -269,7 +269,7 @@ var KanvazMapView = (function() {
          fires as a resize event too) shifts every node's
          getBoundingClientRect() without anything telling renderLines()
          to recompute. Cables stayed pinned to wherever they were last
-         drawn — reported as "starts at the wrong point, ends at the
+         drawn, reported as "starts at the wrong point, ends at the
          wrong point" specifically after a resize/DPI change, not on a
          fresh Map View open (which already re-renders via the settle
          loop below).
@@ -442,7 +442,7 @@ var KanvazMapView = (function() {
            normal select/drag logic below with wireFrom/wirePreview
            never cleared. The mousemove handler keeps updating that
            orphaned preview's bezier path to follow the mouse
-           indefinitely — a permanently "stuck," disconnected dashed
+           indefinitely, a permanently "stuck," disconnected dashed
            line is exactly what that looks like. A self-connection is
            already meaningless (connections.js's own create() rejects
            fromRefId === toRefId), so cancel outright here instead of
@@ -530,7 +530,7 @@ var KanvazMapView = (function() {
             var origin = groupDragOrigins[gid];
             if (!gcard.mapPosition) gcard.mapPosition = { x: 0, y: 0 };
             /* Direct request: "nodes must also snap to grid same as other
-               cards" — reuses cards.js's own snapToGrid() so Map View
+               cards", reuses cards.js's own snapToGrid() so Map View
                nodes honor the exact same Settings toggle/increment Board
                view cards already do, rather than a second copy of the
                same logic. No-ops (returns the value unchanged) when grid
@@ -675,7 +675,7 @@ var KanvazMapView = (function() {
     cancelWire();
     /* Direct request: max 8 connections per node, either direction. */
     if (typeof KanvazConnections !== 'undefined' && KanvazConnections.canAddConnection && !KanvazConnections.canAddConnection(fromId, toRefId)) {
-      KanvazUI.toast('One of these nodes already has ' + KanvazConnections.MAX_CONNECTIONS_PER_NODE + ' connections — the max per node', 'error');
+      KanvazUI.toast('One of these nodes already has ' + KanvazConnections.MAX_CONNECTIONS_PER_NODE + ' connections, the max per node', 'error');
       return;
     }
     showTypePicker(fromId, toRefId);
@@ -851,7 +851,7 @@ var KanvazMapView = (function() {
      group of 2+ nodes sharing a primary tag, using the same tag-hashed
      color KanvazMapViewUtils.nodeAccentColor() already colors the nodes themselves with,
      so a cluster's highlight and its members' accent stripes visibly
-     match. Deliberately doesn't move any node — repositioning saved
+     match. Deliberately doesn't move any node, repositioning saved
      mapPosition data on a spatial-clustering pass is real work with
      real risk (undo/redo interplay, saved-file drift) that a visual-
      only pass sidesteps entirely while still answering "what belongs
@@ -1312,7 +1312,7 @@ var KanvazMapView = (function() {
      independent implementation, not a shared code path. Reuses fitAll's
      own bounding-box-then-animateCameraTo approach, just scoped to the
      selected id(s) instead of every node with a mapPosition. Falls
-     back to fitAll() when nothing is selected — "zoom to selection"
+     back to fitAll() when nothing is selected, "zoom to selection"
      with nothing selected is "zoom to everything," not a no-op. */
   function fitToSelection(cards) {
     var ids = Object.keys(multiSelected);
@@ -1347,7 +1347,7 @@ var KanvazMapView = (function() {
   /* Decodes one frame of a video card off-screen for use as a Map View
      thumbnail. Returns the cached data URL synchronously if already
      decoded; otherwise kicks off a decode and calls onReady once, later,
-     with the result — callers must already handle "no thumbnail yet,
+     with the result, callers must already handle "no thumbnail yet,
      show the fallback icon" for that first call. Seeks to 10% into the
      clip (capped at 1s) rather than frame 0, since an opening frame is
      very often a black/blank fade-in on real footage. */
@@ -1387,7 +1387,7 @@ var KanvazMapView = (function() {
     el.className = 'map-node';
     el.dataset.refId = card.id;
     /* Visual redesign, direct feedback: "make the card of node design
-       look more professional and bit diff" — a subtle top-to-bottom
+       look more professional and bit diff", a subtle top-to-bottom
        gradient instead of a flat fill, a softer/deeper two-layer shadow
        (matches the kind of elevation real node-graph tools like Unreal
        Blueprints/Blender's shader editor use), and a bigger corner
@@ -1609,7 +1609,7 @@ var KanvazMapView = (function() {
       el.style.borderColor = 'var(--color-accent)';
       /* Bug fix (found live, direct feedback with a screenshot): this
          used to be an OUTSET ring (`0 0 0 2px`), which protrudes 2px
-         PAST the node's own edge — exactly where the input port sits
+         PAST the node's own edge, exactly where the input port sits
          (it's centered on the left edge, half outside the node's own
          box already) and exactly where an incoming connection line
          terminates. Three accent-purple things stacking in that one
@@ -1732,7 +1732,7 @@ var KanvazMapView = (function() {
   }
 
   /* ══════════════════════════════════════════
-     HOVER PREVIEW — a bigger look at a node's actual content, since the
+     HOVER PREVIEW, a bigger look at a node's actual content, since the
      node itself only has room for a 30px icon/thumbnail and a name.
      Standard tooltip-delay pattern (don't flash one for every node the
      cursor passes over while moving toward something else); fixed-
@@ -1804,7 +1804,7 @@ var KanvazMapView = (function() {
     } else {
       /* video/audio/plugin types: no cheap way to grab a real frame or
          waveform from Map View (the actual <video>/<audio> elements
-         only exist in Board View's DOM) — name + a bigger icon is an
+         only exist in Board View's DOM), name + a bigger icon is an
          honest scope limit here, not an oversight. */
       var icon = (typeof KanvazRefTypes !== 'undefined') ? KanvazRefTypes.getIcon(live.type) : '❓';
       var fallback = document.createElement('div');
@@ -1836,7 +1836,7 @@ var KanvazMapView = (function() {
 
   /* ══════════════════════════════════════════
      INLINE RENAME
-     There's no rename UI anywhere else in Kanvaz today — Properties
+     There's no rename UI anywhere else in Kanvaz today, Properties
      panel only ever displayed card.name read-only. Reuses
      KanvazCards.updateCardData() (the same path MCP Bridge's updateCard
      tool uses) so dirty-flag/undo-history/cardUpdate event all fire
@@ -2049,7 +2049,7 @@ var KanvazMapView = (function() {
       var labelText = KanvazMapViewUtils.typeLabel(conn.type) + (devIds ? ' [' + conn.id + ']' : '');
       var mx = (op.x + ip.x) / 2;
       /* Base Y follows the same fan offset as the curve itself (~0.75x
-         the control-point offset at a cubic bezier's t=0.5 — close
+         the control-point offset at a cubic bezier's t=0.5, close
          enough for label placement) so each label starts near ITS OWN
          arc instead of every connection in a bundle starting from the
          identical point and leaning entirely on placeLabelY's collision
@@ -2200,13 +2200,13 @@ var KanvazMapView = (function() {
     marqueeEl = null;
 
     /* A marquee narrower/shorter than this is almost certainly an
-       accidental Shift+click, not an intentional drag — don't wipe out
+       accidental Shift+click, not an intentional drag, don't wipe out
        an existing multi-selection over a few-pixel jitter. */
     if (mRect.width < 4 && mRect.height < 4) return;
 
     /* Marquee only ever starts with Shift already held (see the
        mousedown handler), so this always extends whatever's already
-       selected rather than replacing it — consistent with Shift's
+       selected rather than replacing it, consistent with Shift's
        "add to selection" meaning on a single node too. */
     var nodes = world.querySelectorAll('.map-node');
     for (var i = 0; i < nodes.length; i++) {
@@ -2346,7 +2346,7 @@ var KanvazMapView = (function() {
       /* Bug fix: deselecting a node here (click on empty canvas) never
          told KanvazCards' own selection state, so getSelected() kept
          returning the last-selected card and the Properties panel kept
-         showing its data forever after — "nothing is selected, why is
+         showing its data forever after, "nothing is selected, why is
          the panel still there?" */
       KanvazCards.deselectAll();
     }
@@ -2571,7 +2571,7 @@ var KanvazMapView = (function() {
 
     /* Report */
     if (report.ok && report.issues.length === 0) {
-      console.log('%c[Kanvaz] ✓ Self-diagnostic passed — no issues', 'color:#4CAF82');
+      console.log('%c[Kanvaz] ✓ Self-diagnostic passed, no issues', 'color:#4CAF82');
     } else {
       var errCount = 0; var warnCount = 0; var wi;
       for (wi = 0; wi < report.issues.length; wi++) {
@@ -2632,7 +2632,7 @@ var KanvazMapView = (function() {
 
   /* ══════════════════════════════════════════
      SEARCH / FILTER (4.7.0)
-     Same matching rule as Board View's own search (app.js — name/type/
+     Same matching rule as Board View's own search (app.js, name/type/
      tag substring match) so "find a card" behaves identically no matter
      which view you're in. Dims non-matching nodes rather than hiding
      them outright, same reasoning as Board View: hiding would also mean

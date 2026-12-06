@@ -13,9 +13,9 @@ function run() {
   console.log('  ✓ platform support: Windows installed + Linux AppImage real-update, portable + mac fall back');
 
   assert.strictEqual(S.friendlyError(new Error('HttpError: 404 Not Found')), "Couldn't find a release on GitHub");
-  assert.strictEqual(S.friendlyError(new Error('HttpError: 403 rate limit')), 'GitHub rate-limited this check — try again in a few minutes');
-  assert.strictEqual(S.friendlyError(new Error('getaddrinfo ENOTFOUND api.github.com')), "Couldn't check — no internet, or GitHub unreachable");
-  assert.strictEqual(S.friendlyError(new Error('connect ETIMEDOUT')), "Couldn't check — no internet, or GitHub unreachable");
+  assert.strictEqual(S.friendlyError(new Error('HttpError: 403 rate limit')), 'GitHub rate-limited this check, try again in a few minutes');
+  assert.strictEqual(S.friendlyError(new Error('getaddrinfo ENOTFOUND api.github.com')), "Couldn't check, no internet, or GitHub unreachable");
+  assert.strictEqual(S.friendlyError(new Error('connect ETIMEDOUT')), "Couldn't check, no internet, or GitHub unreachable");
   assert.strictEqual(S.friendlyError(new Error('something odd')), "Couldn't check for updates: something odd");
   assert.strictEqual(S.friendlyError(null), "Couldn't check for updates: Unknown error");
   console.log('  ✓ error wording: 404/403/network cases get plain text, everything else keeps its message');

@@ -216,7 +216,7 @@ var KanvazMedia = (function() {
      card, rendered through the ordinary Three.js pipeline once
      converted to .glb). On failure, callback's error is one of the
      EXTERNAL_TOOL_* codes main.js's model-convert-external handler
-     returns — the caller (app.js's drop handler) is expected to treat
+     returns, the caller (app.js's drop handler) is expected to treat
      EXTERNAL_TOOL_NOT_FOUND as "fall back to a plain file-reference
      card" rather than a hard error toast, since "Blender isn't
      installed" is an expected, common outcome, not a bug. */
@@ -314,7 +314,7 @@ var KanvazMedia = (function() {
 
   function formatTime(seconds) {
     /* Audit fix: some malformed/streamed video files report duration as
-       NaN or Infinity — this had no guard, producing a literal "NaN:NaN"
+       NaN or Infinity, this had no guard, producing a literal "NaN:NaN"
        label instead of a sensible placeholder. */
     if (!isFinite(seconds) || seconds < 0) return '--:--';
     var m = Math.floor(seconds / 60);

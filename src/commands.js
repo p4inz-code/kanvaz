@@ -38,7 +38,7 @@ var KanvazCommands = (function() {
       return false;
     }
     if (commands[id]) {
-      console.warn('[Kanvaz] command "' + id + '" was already registered — overwriting');
+      console.warn('[Kanvaz] command "' + id + '" was already registered, overwriting');
     }
     commands[id] = {
       id: id,
@@ -86,7 +86,7 @@ var KanvazCommands = (function() {
 
   /* ── Fuzzy match — simple ordered-subsequence scorer, zero dependency.
      Every character of `query` must appear in `text` in order (not
-     necessarily contiguous) — same relaxed matching VS Code's palette
+     necessarily contiguous), same relaxed matching VS Code's palette
      uses. Returns null on no match, otherwise a score where lower is a
      tighter match (gaps between matched characters cost 1 each), so
      "cmd" beats "create media document" for query "cmd" even though
@@ -107,7 +107,7 @@ var KanvazCommands = (function() {
     }
     if (qi < q.length) return null;
     /* Slight bias toward matches starting near the beginning of the
-       label — "Save Board" for query "sa" should beat "Reset Size". */
+       label, "Save Board" for query "sa" should beat "Reset Size". */
     return score + t.indexOf(q.charAt(0));
   }
 
@@ -222,7 +222,7 @@ var KanvazCommands = (function() {
     registerCommand('core.toggleMapView', {
       label: 'Toggle Map View', shortcut: 'M',
       /* Bug fix (9.5.0): same Scratch-overlay-left-on-top issue fixed for
-         the "M" keydown handler in shortcuts.js — this Command Palette
+         the "M" keydown handler in shortcuts.js, this Command Palette
          entry is a second, independent entry point to the same toggle. */
       run: function() {
         if (typeof KanvazMapView !== 'undefined') KanvazMapView.toggle();
@@ -276,7 +276,7 @@ var KanvazCommands = (function() {
         var s = KanvazUI_Extended.getSettings();
         if (!s) return;
         var order = ['reference', '3d', 'gamedev'];
-        var labels = { reference: 'Reference', '3d': '3D — origin axes', gamedev: 'Game Dev — tile grid' };
+        var labels = { reference: 'Reference', '3d': '3D, origin axes', gamedev: 'Game Dev, tile grid' };
         var idx = order.indexOf(s.gridStyle || 'reference');
         var next = order[(idx + 1) % order.length];
         KanvazUI_Extended.updateSettings({ gridStyle: next });
@@ -302,7 +302,7 @@ var KanvazCommands = (function() {
       run: function() { if (typeof KanvazApp !== 'undefined') KanvazApp.toggleTopMode(); }
     });
     /* Backlog item: "Presentation/kiosk mode for presenting a board from
-       inside the app." No dedicated key — this is a deliberate, rarer
+       inside the app." No dedicated key, this is a deliberate, rarer
        action (showing a board to someone else), not a working-session
        toggle like Top Mode above that earns its own binding. */
     registerCommand('core.togglePresentationMode', {
@@ -404,7 +404,7 @@ var KanvazCommands = (function() {
     inputEl.addEventListener('input', render);
     inputEl.addEventListener('keydown', function(e) {
       /* Stop propagation so the global KanvazShortcuts keydown handler
-         never also sees these keys — without this, typing "a" to filter
+         never also sees these keys, without this, typing "a" to filter
          for "Select All" would ALSO trigger the a/A annotate shortcut
          underneath the palette. */
       e.stopPropagation();

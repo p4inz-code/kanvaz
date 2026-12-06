@@ -193,7 +193,7 @@ var KanvazUI_Extended = (function() {
        deliberately opt-in, not opt-out, since this is the one feature
        in this whole app that loads a ~4MB language model into memory;
        someone who never asked for it shouldn't pay that cost by
-       default. Also the explicit "AI off switch" the user asked for —
+       default. Also the explicit "AI off switch" the user asked for , 
        leave this false and nothing NLP-related ever loads, full stop. */
     smartSearchEnabled: false,
     /* 'auto': a trackpad two-finger scroll pans and a pinch or mouse wheel zooms. 'zoom': every scroll zooms (the old behaviour). */
@@ -309,7 +309,7 @@ var KanvazUI_Extended = (function() {
     }},
     { from: 3, to: 4, migrate: function(s) {
       /* v3→v4: Reference Mode (click-through + window opacity) removed
-         entirely — same "drop the dead key, don't leave it sitting in
+         entirely, same "drop the dead key, don't leave it sitting in
          settings.json forever" reasoning as topModeAutoOnTop above. */
       delete s.windowOpacity;
       return s;
@@ -656,7 +656,7 @@ var KanvazUI_Extended = (function() {
       el.id = 'dev-fps-overlay';
       /* Direct feedback: this sat at top:8/left:8, directly on top of
          the Kanvaz logo (board titlebar's own logo, and the Home
-         Screen's wordmark+icon both live in that exact corner) —
+         Screen's wordmark+icon both live in that exact corner) , 
          confirmed via screenshot, the FPS text and "Kanvaz" wordmark
          were literally overlapping. Bottom-left instead, above both
          the status bar's Cards/Zoom/Pos row and the Top Mode badge
@@ -741,7 +741,7 @@ var KanvazUI_Extended = (function() {
       navigator.clipboard.writeText(info).then(function() {
         KanvazUI.toast('Debug info copied to clipboard');
       }, function() {
-        KanvazUI.toast('Could not copy — clipboard access denied', 'error');
+        KanvazUI.toast('Could not copy, clipboard access denied', 'error');
       });
     } else {
       KanvazUI.toast('Clipboard unavailable', 'error');
@@ -749,7 +749,7 @@ var KanvazUI_Extended = (function() {
   }
 
   /* ── Reset Kanvaz (settings & cache only) ──
-     Explicitly, prominently states what this does and doesn't touch —
+     Explicitly, prominently states what this does and doesn't touch , 
      this is a destructive-feeling action even though it can never
      reach a saved board file by construction (main.js's handler only
      ever touches paths under userData, and boards live wherever the
@@ -757,7 +757,7 @@ var KanvazUI_Extended = (function() {
   function confirmResetAppData() {
     KanvazUI.showDialog(
       'Reset Kanvaz?',
-      'This clears settings, the recent-files list, and the autosave/recovery cache, then restarts Kanvaz with defaults. Your saved .kanvaz board files are never touched — this only ever affects app-internal preferences and cache. Any unsaved changes in the board you currently have open will be lost, the same as closing without saving. "Reset & Clear Caches" also wipes Electron’s own HTTP/GPU/local-storage caches — slower to rebuild on next launch, but the move if something looks visually broken and a normal reset didn’t fix it.',
+      'This clears settings, the recent-files list, and the autosave/recovery cache, then restarts Kanvaz with defaults. Your saved .kanvaz board files are never touched, this only ever affects app-internal preferences and cache. Any unsaved changes in the board you currently have open will be lost, the same as closing without saving. "Reset & Clear Caches" also wipes Electron’s own HTTP/GPU/local-storage caches, slower to rebuild on next launch, but the move if something looks visually broken and a normal reset didn’t fix it.',
       [
         { label: 'Reset', cls: 'danger', action: function() { doResetAppData(false); } },
         { label: 'Reset & Clear Caches', cls: 'danger', action: function() { doResetAppData(true); } },
@@ -769,26 +769,26 @@ var KanvazUI_Extended = (function() {
   function doResetAppData(clearCaches) {
     KanvazBridge.resetAppData(clearCaches).then(function(result) {
       if (result && result.ok) {
-        KanvazUI.toast('Reset complete — restarting…');
+        KanvazUI.toast('Reset complete, restarting…');
         setTimeout(function() { KanvazBridge.relaunchApp(); }, 800);
       } else {
         KanvazUI.toast('Reset failed: ' + ((result && result.error) || 'unknown error'), 'error');
       }
     }, function() {
-      KanvazUI.toast('Reset failed — could not reach the app process', 'error');
+      KanvazUI.toast('Reset failed, could not reach the app process', 'error');
     });
   }
 
   /* Bug-bounty fix: "search settings, tools and about... all stuff in
-     app can be searched" + direct repro "search grid, no results" —
+     app can be searched" + direct repro "search grid, no results" , 
      the search bar's command dropdown (app.js's updateCommandResults)
      only ever matched KanvazCommands' registry, and no individual
-     Settings row (e.g. "Grid style") was ever registered there — only
+     Settings row (e.g. "Grid style") was ever registered there, only
      the generic "Settings" command was. Typing "grid" had nothing to
      fuzzy-match against. This static label list mirrors every real row
      below (kept as plain strings, not the live row objects, since the
      row objects are only built inside renderSettingsInto() and some —
-     Theme's plugin-added options — are dynamic at render time; a
+     Theme's plugin-added options, are dynamic at render time; a
      command doesn't need the row's live value, only enough to find and
      jump to it) and is turned into one real, searchable command per
      row by registerSettingsSearchCommands() below. `advanced:true`
@@ -815,7 +815,7 @@ var KanvazUI_Extended = (function() {
   }
 
   /* Opens Settings (if not already showing) then scrolls the matching
-     row into view and flashes it — same "find it, don't just open the
+     row into view and flashes it, same "find it, don't just open the
      section and make me hunt" bar the persistent Smart Folders list
      and the search-bar command results already set. Retries briefly
      since the row may not exist in the DOM yet (Settings section still
@@ -876,12 +876,12 @@ var KanvazUI_Extended = (function() {
      "Window" had only alwaysOnTop, "Smart Search" had only its enable
      toggle) into docs/SETTINGS_UX_PLAN.md's structure: Appearance /
      Appearance / Canvas & Input / Files and boards, plus Plugins (kept
-     top-level — regular users install plugins, it's not a developer
+     top-level, regular users install plugins, it's not a developer
      feature) and a collapsible Advanced section, closed by default so a
      casual user never sees FPS overlays and reset buttons ahead of
      anything they'd actually look for. Advanced itself is further split
      into Diagnostics / Plugin Dev / Reset sub-headers rather than one
-     flat list — "Load unpacked plugin…" is a plugin-development
+     flat list, "Load unpacked plugin…" is a plugin-development
      workflow, unrelated to the FPS overlay or test-card generator next
      to it, and a flat dump of unrelated dev tools is exactly the "feels
      mixed up" feedback this whole reorganization exists to fix. */
@@ -1026,7 +1026,7 @@ var KanvazUI_Extended = (function() {
       { key: 'dotGridVisible',  label: 'Grid lines',            type: 'toggle' },
       { key: 'gridStyle',       label: 'Grid style',            type: 'select', options: [
         ['reference', 'Reference (default)'],
-        ['3d',        '3D — origin axes'],
+        ['3d',        '3D, origin axes'],
         ['gamedev',   'Game Dev: tile grid'],
         ['ruled',     'Ruled lines']
       ] },
@@ -1083,7 +1083,7 @@ var KanvazUI_Extended = (function() {
     ];
 
     /* Split into sub-groups (Diagnostics / Plugin Dev / Reset) rather
-       than one flat list — "Load unpacked plugin…" is a plugin-
+       than one flat list, "Load unpacked plugin…" is a plugin-
        development workflow, unrelated to the FPS overlay/test-card/
        reset tools next to it, and lumping them together is exactly the
        "mixed up, not categorized" feedback this whole Settings
@@ -1098,7 +1098,7 @@ var KanvazUI_Extended = (function() {
         action: function() {
           if (typeof KanvazMapView !== 'undefined' && KanvazMapView.diagnose) {
             KanvazMapView.diagnose();
-            KanvazUI.toast('Diagnostics run — see console (F12 / Ctrl+Shift+I)');
+            KanvazUI.toast('Diagnostics run, see console (F12 / Ctrl+Shift+I)');
           } else {
             KanvazUI.toast('Diagnostics only available in Map View', 'error');
           }
@@ -1125,7 +1125,7 @@ var KanvazUI_Extended = (function() {
           KanvazPluginLoader.loadUnpacked().then(function(result) {
             if (!result || result.cancelled) return;
             if (result.ok) {
-              KanvazUI.toast('Loaded "' + result.manifest.name + '" (dev mode — click Load again to reload after edits)');
+              KanvazUI.toast('Loaded "' + result.manifest.name + '" (dev mode, click Load again to reload after edits)');
               if (currentPluginsListEl) refreshPluginsList(currentPluginsListEl);
             } else {
               KanvazUI.toast(result.error || 'Could not load that folder', 'error');
@@ -1309,11 +1309,11 @@ var KanvazUI_Extended = (function() {
           blenderStatusEl.title = r.path;
           clearBtn.style.display = r.custom ? '' : 'none';
         } else if (r.chosenMissing) {
-          blenderStatusEl.textContent = 'The Blender you chose can’t be found anymore — choose again or clear it';
+          blenderStatusEl.textContent = 'The Blender you chose can’t be found anymore, choose again or clear it';
           blenderStatusEl.title = '';
           clearBtn.style.display = '';
         } else {
-          blenderStatusEl.textContent = 'Not found — .blend files will open as plain file cards';
+          blenderStatusEl.textContent = 'Not found, .blend files will open as plain file cards';
           blenderStatusEl.title = '';
           clearBtn.style.display = 'none';
         }
@@ -1337,7 +1337,7 @@ var KanvazUI_Extended = (function() {
     clearBtn.onclick = function() {
       if (typeof KanvazBridge === 'undefined' || !KanvazBridge.blenderClear) return;
       KanvazBridge.blenderClear().then(function(r) {
-        KanvazUI.toast(r && r.found ? 'Back to auto-detect — found v' + (r.version || '?') : 'Back to auto-detect — none found');
+        KanvazUI.toast(r && r.found ? 'Back to auto-detect, found v' + (r.version || '?') : 'Back to auto-detect, none found');
         refreshBlenderStatus();
       });
     };
@@ -1551,7 +1551,7 @@ var KanvazUI_Extended = (function() {
     KanvazBridge.scanPlugins().then(function(result) {
       /* Audit fix (pre-v7.x redesign, still holds): a naive
          `!container.parentNode` check doesn't reliably catch "the
-         Settings section moved on while this scan was in flight" —
+         Settings section moved on while this scan was in flight" , 
          comparing identity against the current currentPluginsListEl
          (reset to null by closeSettingsSection(), reassigned to a
          fresh element by the next renderSettingsInto()) correctly
@@ -1603,7 +1603,7 @@ var KanvazUI_Extended = (function() {
       reviewBtn.textContent = 'Review & Enable';
       reviewBtn.style.cssText = 'background:var(--color-accent-bg);border:1px solid var(--color-accent);border-radius:4px;color:var(--color-accent);padding:3px 8px;font-size:11px;font-family:var(--font-ui);cursor:pointer;flex-shrink:0;';
       /* Calls straight through to the main process, which re-reads this
-         plugin's manifest itself and shows a native OS dialog — the
+         plugin's manifest itself and shows a native OS dialog, the
          renderer never constructs the consent prompt or decides what
          permissions are being requested (see the security note in
          main.js's plugins-review-and-enable handler). */
@@ -1678,7 +1678,7 @@ var KanvazUI_Extended = (function() {
   }
 
   /* ── Browse Official Plugins (4.4.0) ──
-     One deliberate network call (see main.js's catalog-fetch handler —
+     One deliberate network call (see main.js's catalog-fetch handler , 
      same disclosure discipline as Check for Updates), fired only when
      this button is clicked. Overlay built lazily on first open, same
      inline-cssText pattern as the Command Palette / search bar / opacity
@@ -1731,7 +1731,7 @@ var KanvazUI_Extended = (function() {
 
     var sub = document.createElement('div');
     sub.style.cssText = 'font-size:11px;color:var(--color-text-3);margin-bottom:14px;';
-    sub.textContent = 'Fetched once, just now, from Kanvaz’s own GitHub repo — the only network call this makes.';
+    sub.textContent = 'Fetched once, just now, from Kanvaz’s own GitHub repo, the only network call this makes.';
     panel.appendChild(sub);
 
     var listEl = document.createElement('div');
@@ -1797,7 +1797,7 @@ var KanvazUI_Extended = (function() {
               KanvazBridge.installFromCatalog(entry).then(function(res) {
                 if (res && res.ok) {
                   installBtn.textContent = 'Installed';
-                  KanvazUI.toast(entry.name + ' installed — review & enable it below', 'success');
+                  KanvazUI.toast(entry.name + ' installed, review & enable it below', 'success');
                   if (currentPluginsListEl) refreshPluginsList(currentPluginsListEl);
                   /* Audit fix: refreshPluginsList() above does its OWN
                      independent KanvazBridge.scanPlugins() call to
@@ -1865,7 +1865,7 @@ var KanvazUI_Extended = (function() {
      user clicks the button in the About screen — never automatically, never
      on startup.
 
-     This kicks off main.js's real electron-updater check and stops there —
+     This kicks off main.js's real electron-updater check and stops there , 
      it used to also run its own separate GitHub-API fetch() in parallel,
      which is what actually answered fast while the real check could still
      be hanging silently for up to a minute behind it (see main.js's
@@ -1873,7 +1873,7 @@ var KanvazUI_Extended = (function() {
      comes back over IPC (app.js's 'checking-for-update' / 'update-available'
      / 'update-not-available' / 'update-unsupported' / 'update-error'
      handlers own #about-update-status and re-enabling the button), bounded
-     by main.js's own 15s ceiling — so "Checking…" always resolves to
+     by main.js's own 15s ceiling, so "Checking…" always resolves to
      something within a few seconds, never a surprise dialog minutes later. */
   function checkForUpdates(btn) {
     var status = document.getElementById('about-update-status');
@@ -2001,7 +2001,7 @@ var KanvazUI_Extended = (function() {
   /* ── Shortcuts overlay ── */
 
   /* Direct feedback: every shortcut in this app already WORKS with Cmd
-     on Mac — shortcuts.js's dispatcher treats `e.ctrlKey || e.metaKey`
+     on Mac, shortcuts.js's dispatcher treats `e.ctrlKey || e.metaKey`
      as one "ctrl" concept everywhere (canvas.js's Ctrl+Scroll fine-zoom
      was the one exception, fixed separately) — but this list and the
      Command Palette's own shortcut column both hard-coded the literal
@@ -2033,7 +2033,7 @@ var KanvazUI_Extended = (function() {
       'background:var(--color-overlay)',
       /* Live-audit catch: same #startup-screen (z-index:99998)
          stacking bug as .modal-overlay's own fix right above this
-         file's About screen — the Home Screen has its own visible
+         file's About screen, the Home Screen has its own visible
          "Show Shortcuts" link, so this was reachable and invisible at
          the same time. Raised to match. */
       'z-index:99999',
@@ -2093,7 +2093,7 @@ var KanvazUI_Extended = (function() {
           ['Shift + F',        'Zoom to selection (fits everything if nothing is selected)'],
           ['Ctrl + 1..9',      'Save current view to a numbered bookmark (session only)'],
           ['1..9',             'Jump to a saved view bookmark'],
-          ['Shift + I',        'Isolate View — hide everything but the selection (Escape to exit too)'],
+          ['Shift + I',        'Isolate View, hide everything but the selection (Escape to exit too)'],
           ['Shift + L',        'Show / hide the Layers panel (plain L switches theme)'],
           /* Audit fix: this row used to unconditionally say "New note",
              but doubleClickCreatesNote defaults to false (see settings
@@ -2304,7 +2304,7 @@ var KanvazUI_Extended = (function() {
        Audit fix: registerTheme()'s own "__"-prefixed-id convention marks
        an id as an internal/ephemeral live-preview draft (see plugin-api.js's
        getAllThemes(), which already filters these out of anything user-
-       facing) — but this listener didn't check e.detail.id before
+       facing), but this listener didn't check e.detail.id before
        reacting, even though the CustomEvent carries it. A live color-
        picker preview (exactly the pattern that convention exists for —
        see the Theme Creator plugin) calls registerTheme('__draft__', ...)

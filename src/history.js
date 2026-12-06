@@ -22,7 +22,7 @@ var KanvazHistory = (function() {
     try {
       return JSON.parse(JSON.stringify(v));
     } catch (e) {
-      console.error('[Kanvaz] a plugin card\'s pluginData could not be cloned for undo history (not JSON-safe) — it will be lost on undo/redo for this step:', e.message);
+      console.error('[Kanvaz] a plugin card\'s pluginData could not be cloned for undo history (not JSON-safe), it will be lost on undo/redo for this step:', e.message);
       return null;
     }
   }
@@ -73,7 +73,7 @@ var KanvazHistory = (function() {
        content lives in KanvazBoards' cross-board registry instead, which
        has no undo history of its own). Snapshotting that stub here would
        mean every undo push loses a shared card's type/text/dataUrl/etc
-       outright — see serialiseForHistory()'s own comment for the full
+       outright, see serialiseForHistory()'s own comment for the full
        reasoning. Undo/redo needs the complete live record every time. */
     var src = KanvazCards.serialiseForHistory();
     var refs = [];
@@ -143,7 +143,7 @@ var KanvazHistory = (function() {
      restoring it, so the card doesn't move back. Undo-then-edit is an
      everyday workflow; this made undo unreliable exactly when needed.
      Fix: every restore hands deserialise() fresh objects, never the
-     stack's own — same immutable-share/mutable-clone split snapshot()
+     stack's own, same immutable-share/mutable-clone split snapshot()
      itself already uses above, so this stays cheap for large dataUrls. */
   function cloneRefForRestore(ref) {
     return copyCardRecord(ref);

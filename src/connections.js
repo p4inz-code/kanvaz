@@ -28,7 +28,7 @@ var KanvazConnections = (function() {
     'UsedIn',
     'References',
     /* Direct request: connections should support "direction and label
-       both optional" — Plain is a real type like any other (goes through
+       both optional", Plain is a real type like any other (goes through
        the exact same create/serialise/type-picker path), it just carries
        no relationship meaning. typeColor()/typeLabel() in map-view.js and
        inspector.js already fall back to a neutral gray + the bare word
@@ -41,10 +41,10 @@ var KanvazConnections = (function() {
   var connections = {};   /* id → connection object */
 
   /* Direct request: a node can connect to up to 8 others, "incoming or
-     outgoing, no matter — 8 per node" (total connections touching it,
+     outgoing, no matter, 8 per node" (total connections touching it,
      either direction combined). Enforced at every creation entry point
      (Map View's drag-to-wire gesture and the Inspector's "Add
-     connection" dialog) via canAddConnection(), below — never silently
+     connection" dialog) via canAddConnection(), below, never silently
      allowed past 8 and cleaned up later. */
   var MAX_CONNECTIONS_PER_NODE = 8;
 

@@ -74,7 +74,7 @@ var GROUPS = {
      preview support (a local Blender install exports a real thumbnail),
      krita keeps its real embedded-composite preview. The removed
      formats are listed as Planned in README.md's format table and
-     docs/ROADMAP.md — this is a "not yet", not a permanent no. */
+     docs/ROADMAP.md, this is a "not yet", not a permanent no. */
 };
 
 var MAX_FILES_PER_LAUNCH = 50;

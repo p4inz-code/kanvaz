@@ -10,7 +10,7 @@
    to a list of known formats; the scan loop below finds whichever
    signature occurs EARLIEST in the remaining buffer, not just PNG's.
    Each format supplies its own head signature and a way to find where
-   that specific image ends — either by scanning for a trailer (PNG's
+   that specific image ends, either by scanning for a trailer (PNG's
    IEND chunk, JPEG's EOI marker, GIF's trailer byte) or, more reliably
    where the format allows it, by reading an explicit length straight
    out of the format's own header (BMP stores its total file size at a
@@ -161,7 +161,7 @@ var GRAPHICS_TEXT_ITEM  = 32;
 
 /* Sane upper bound on tracked entries (real images + raw 4-byte transform-
    id gaps between them). A well-formed PureRef board — even a large mood
-   board — doesn't come close to this; a file that does is almost
+   board, doesn't come close to this; a file that does is almost
    certainly misaligned/corrupted parsing, not real data, and would
    otherwise grind for a very long time before failing anyway. Fail fast
    instead. */
@@ -278,7 +278,7 @@ function parsePurFile(buffer) {
      held for whichever PureRef format-version the reverse-engineering
      was based on. A real PureRef 2.1.x file has a variable-length
      version-string preamble instead, and its one embedded JPEG started
-     at byte ~106 — well BEFORE the old code's r.pos=224 starting point,
+     at byte ~106, well BEFORE the old code's r.pos=224 starting point,
      so the image scan below would search forward from 224 and skip
      straight past it. canvas/zoom were never even used in this
      function's return value, so there's nothing depending on the
@@ -295,20 +295,20 @@ function parsePurFile(buffer) {
 
   /* ── Read embedded images (any known format — see IMAGE_FORMATS) ──
      Finds whichever format's signature occurs EARLIEST from the current
-     position, not just PNG's — a board can freely mix PNG/JPEG/GIF/BMP
+     position, not just PNG's, a board can freely mix PNG/JPEG/GIF/BMP
      across different embedded items.
 
      Perf fix (caught by this file's own regression test, not just
      inspection): a naive version of this re-ran indexOf() for EVERY
      format on EVERY call, unconditionally. Each indexOf that finds
      nothing has to scan all the way to the end of the remaining buffer
-     to conclude that — so on a board that's all-PNG (indexOf-favorite
+     to conclude that, so on a board that's all-PNG (indexOf-favorite
      case for the other 4 formats to constantly come up empty), this
      amplified the exact O(images × buffer-length) blowup the earlier
      absStart-map fix was written specifically to eliminate (measured:
      40,000 images went from ~50ms back up to ~51s). Fixed by caching
      each format's next known position and only re-searching a format
-     once we've advanced past its cached hit — every byte in the buffer
+     once we've advanced past its cached hit, every byte in the buffer
      still only gets scanned a bounded number of times overall, same
      complexity class as the single-format version had. */
   var formatNextIdx = [];
@@ -519,7 +519,7 @@ function parsePurFile(buffer) {
      can interleave items differently enough that linking finds zero
      matches even though the images themselves were extracted
      perfectly fine. Previously that meant the import came back
-     completely empty — "No images found" — despite the file
+     completely empty, "No images found", despite the file
      genuinely containing real photos, which is a much worse failure
      mode than "found the images but couldn't recover their exact
      PureRef layout". If linking produced nothing, fall back to every

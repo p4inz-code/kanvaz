@@ -12,7 +12,7 @@
      - the existing Connections system is reused as-is for cross-card
        references; nothing here duplicates it.
 
-   Deliberately does NOT reuse annotate.js's draw functions directly —
+   Deliberately does NOT reuse annotate.js's draw functions directly , 
    that module is tightly coupled to per-card DOM positioning and a
    locally-transformed (CSS-transform) canvas. Scratch's stroke canvas is
    a full-viewport SCREEN-space overlay (not CSS-transformed with
@@ -38,7 +38,7 @@ var KanvazScratchBoard = (function() {
   var bgStyle = 'lines';
   var bgColor = '#1b1b22';
   /* Lines and grid get their OWN accent color, independent of each other
-     and of bgColor (the plain fill) — null means "not customized yet",
+     and of bgColor (the plain fill), null means "not customized yet",
      auto-derived from bgColor's light/dark-ness (isDarkColor, below) so
      existing boards look exactly as before until someone actually picks
      a custom one. */
@@ -50,7 +50,7 @@ var KanvazScratchBoard = (function() {
      behaves exactly like Board view (pan, click/drag cards, marquee-
      select) and NO stroke can be started. Found live: with a draw tool
      always armed and no way to turn it off, the user couldn't pan or
-     select cards at all while Scratch was open — "select mode on, tools
+     select cards at all while Scratch was open, "select mode on, tools
      off; select mode off, tools on" was the explicit fix requested. */
   var HEADS = ['open', 'filled', 'dot', 'none'];
   var TOOLS = ['pen', 'highlighter', 'line', 'arrow', 'rect', 'ellipse', 'triangle', 'diamond', 'star', 'eraser'];
@@ -67,7 +67,7 @@ var KanvazScratchBoard = (function() {
   var currentOpacity = 1;   /* 0.1..1, user-adjustable; highlighter still applies its own extra cap on top */
 
   /* Audit fix: setState() previously trusted a loaded board file's
-     "scratchStrokes" array completely — no cap on stroke count or points
+     "scratchStrokes" array completely, no cap on stroke count or points
      per stroke, and no per-stroke shape validation. drawStrokes() does a
      full O(strokes * points) redraw on every pan/zoom/resize frame while
      Scratch view is active (see canvas.js's applyTransform() hook), so a
@@ -229,7 +229,7 @@ var KanvazScratchBoard = (function() {
   function isActive() { return active; }
 
   /* False whenever the Select tool is active, even though Scratch itself
-     is — that's the whole point of Select: Illustrator/Figma-style "hands
+     is, that's the whole point of Select: Illustrator/Figma-style "hands
      off drawing, canvas behaves like Board view" mode. canvas.js checks
      THIS (not isActive()) to decide whether to block its own pan/
      marquee-select gestures. */
@@ -238,7 +238,7 @@ var KanvazScratchBoard = (function() {
   /* Bug avoided here: going inactive always falls back to Board (Map's
      own toggle()/updateToggleBtn() runs its own correction right after
      this, in app.js's btn-view-map handler, when the switch is actually
-     Scratch -> Map) — so restoring btnBoard's active class unconditionally
+     Scratch -> Map), so restoring btnBoard's active class unconditionally
      on deactivate is correct for both real target views, not just Board. */
   /* The Board and Map buttons are kept in step by Map View itself. Nothing to do here since
      Scratch stopped being a view. Kept so older callers do not break. */
@@ -246,7 +246,7 @@ var KanvazScratchBoard = (function() {
 
   /* ── Background rendering ──
      Deliberately a single-tier grid/ruled-line renderer, simpler than
-     canvas-grid's two-tier minor/major system — this is a plain
+     canvas-grid's two-tier minor/major system, this is a plain
      annotate-everything surface, not a precision alignment aid, so the
      extra fidelity isn't worth the complexity here. World-spaced and
      offset by the live viewport (tx/ty/scale) so it pans/zooms exactly
@@ -332,7 +332,7 @@ var KanvazScratchBoard = (function() {
       /* Bug fix: the icon never changed, only the title — always showed
          the same 3-line glyph no matter which style was active. Direct
          feedback: "when it's lines it'll show grid as next, and if grid
-         then lines" — i.e. show what clicking will switch TO (a "next
+         then lines", i.e. show what clicking will switch TO (a "next
          state" preview), the convention most cycle-toggle buttons in
          other creative tools already use, rather than a static icon or
          a same-as-current one that gives no clue what a click will do. */
@@ -341,7 +341,7 @@ var KanvazScratchBoard = (function() {
       if (svg) svg.innerHTML = BG_STYLE_ICONS[nextStyle] || BG_STYLE_ICONS.lines;
     }
     /* The accent swatch only means something for 'lines'/'grid' (the
-       plain 'color' style has no line strokes to tint) — hidden for
+       plain 'color' style has no line strokes to tint), hidden for
        'color', and re-targeted to whichever of lineAccentColor/
        gridAccentColor is relevant whenever the style changes. */
     var accentSwatch = document.getElementById('scratch-accent-color-swatch');
@@ -361,10 +361,10 @@ var KanvazScratchBoard = (function() {
 
   /* Takes a stroke-shaped object ({tool, width, opacity, ...}) rather than
      just a tool name, since width/opacity are now per-stroke (captured at
-     draw time from the toolbar's live settings — see currentWidth/
+     draw time from the toolbar's live settings, see currentWidth/
      currentOpacity) instead of one fixed value for the whole tool. The
      highlighter still enforces its own minimum width and an opacity
-     ceiling on top of whatever the user picked — a 2px "highlighter"
+     ceiling on top of whatever the user picked, a 2px "highlighter"
      wouldn't read as one, and a fully opaque one hides everything under
      it, defeating the point of a highlighter. */
   function strokeStyleFor(s) {
@@ -378,7 +378,7 @@ var KanvazScratchBoard = (function() {
      (it adds container.getBoundingClientRect().left/top so cursor math
      works anywhere on the page). strokeCanvas is an absolute, inset:0
      child of #canvas-container, so its own bounding rect is identical to
-     the container's — meaning worldToScreen's page-absolute output and
+     the container's, meaning worldToScreen's page-absolute output and
      this canvas's local (0,0)-origin coordinate space differ by exactly
      that same rect.left/top, which is also exactly what worldToScreen
      added. Recomputing from the raw viewport (tx/ty/scale) instead of
@@ -392,7 +392,7 @@ var KanvazScratchBoard = (function() {
 
   /* projectFn: optional, defaults to worldToLocal (the live canvas's own
      pan/zoom). exportRenderStrokes() (below) passes a DIFFERENT projection
-     — the export canvas's own bounding-box/scale, not the live viewport —
+    , the export canvas's own bounding-box/scale, not the live viewport , 
      so the same drawing logic renders correctly into either target. */
   function drawOneStroke(ctx, s, projectFn) {
     if (!s.points || s.points.length < 1) return;
@@ -536,7 +536,7 @@ var KanvazScratchBoard = (function() {
      partial erasing, which would need a raster (not vector) stroke model.
      Hit-tests against each stroke's actual rendered geometry in LOCAL
      canvas space (matching where the cursor really is), not just a
-     straight line between its two corner points — a rect/ellipse's real
+     straight line between its two corner points, a rect/ellipse's real
      edges, not the diagonal across its bounding box. */
 
   function distToSegment(p, a, b) {
@@ -1239,7 +1239,7 @@ var KanvazScratchBoard = (function() {
       }
       /* setPointerCapture can throw (InvalidPointerId) if the browser's
          internal pointer bookkeeping doesn't consider this pointerId
-         "active" at the moment it's called — seen from synthetic/
+         "active" at the moment it's called, seen from synthetic/
          automated input, not just real mouse/touch. It's purely an
          optimization here (keeps receiving move/up even if the cursor
          leaves the canvas mid-drag); losing it isn't fatal, an uncaught
@@ -1331,7 +1331,7 @@ var KanvazScratchBoard = (function() {
 
     /* Bug fix (found live): right-clicking while a draw/eraser tool was
        armed still opened the normal Board right-click menu (New Note,
-       Export board, etc.) — canvas.js's own contextmenu handler only
+       Export board, etc.), canvas.js's own contextmenu handler only
        checks e.target === container/world/gridCanvas, which correctly
        excludes strokeCanvas, so that specific listener was never the
        cause; whatever the exact path, the fix that's actually robust
@@ -1341,7 +1341,7 @@ var KanvazScratchBoard = (function() {
        principle as the pan-block in canvas.js. In Select mode this
        listener no-ops (isToolArmed() false) and the event passes
        through untouched, same as every other pointer event already
-       does — Board view's own right-click menu works exactly as normal
+       does, Board view's own right-click menu works exactly as normal
        there. */
     strokeCanvas.addEventListener('contextmenu', function(e) {
       if (isToolArmed()) { e.preventDefault(); e.stopPropagation(); }
@@ -1380,7 +1380,7 @@ var KanvazScratchBoard = (function() {
   /* ── Toolbar ── */
 
   /* Remembers the last drawing tool so "V" (toggleSelectTool, below) can
-     jump back to it — mirrors Illustrator/Photoshop's own "hold/press a
+     jump back to it, mirrors Illustrator/Photoshop's own "hold/press a
      key to flip to Selection, press again to return to what you were
      doing" convention. Defaults to 'pen' before any tool has ever been
      picked. */
@@ -1655,7 +1655,7 @@ var KanvazScratchBoard = (function() {
      against anywhere in Kanvaz. There is no KanvazUI.confirm() — the
      app's real confirmation mechanism is KanvazUI.showDialog(title,
      message, buttons), the same one boards.js's "Delete board?" and
-     app.js's "Unsaved changes" dialogs already use — so this now calls
+     app.js's "Unsaved changes" dialogs already use, so this now calls
      that directly instead of a function that never existed. Shared by
      both the toolbar's own clear button and properties.js's "Clean
      board" button, so there's one call site to keep in sync, not two. */

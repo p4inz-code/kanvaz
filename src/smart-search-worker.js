@@ -8,7 +8,7 @@
    ~4MB language model is real, one-time work not worth repeating per
    keystroke. Terminated the instant Smart Search is turned off, so
    nothing AI/NLP-related stays resident in memory when the user hasn't
-   asked for it — the whole point of the feature's own off switch.
+   asked for it, the whole point of the feature's own off switch.
 
    Pure JS, zero native dependencies (wink-nlp/wink-eng-lite-web-model/
    wink-distance are all dependency-free pure-JS packages) — deliberately

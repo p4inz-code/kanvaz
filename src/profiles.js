@@ -13,7 +13,7 @@
    loader.js's storage layout is shared, higher-blast-radius surface
    touched by many call sites, and is sequenced as its own follow-up
    rather than bundled in here. Likewise the dedicated "Set up your
-   profile" first-run wizard from the plan is not built yet — a fresh
+   profile" first-run wizard from the plan is not built yet, a fresh
    install auto-creates one profile named from the OS username instead,
    renameable any time via Manage Profiles. Both are known, documented
    reductions in scope, not oversights. */
@@ -80,9 +80,9 @@ function writeActiveId(userData, id) {
 }
 
 /* `opts.description` is a short free-text line (shown under the name in
-   the switcher — "Work", "3D renders", "Kid's account", whatever the
+   the switcher, "Work", "3D renders", "Kid's account", whatever the
    user wants). `opts.guest` marks a profile created via the "Add Guest
-   Profile" quick action in Manage Profiles — purely a label/badge for
+   Profile" quick action in Manage Profiles, purely a label/badge for
    now (rendered with a "Guest" tag), NOT an auto-wipe-on-exit sandbox;
    a guest profile persists its own settings/recents/recovery exactly
    like any other profile, same storage, same isolation. Building an
@@ -165,7 +165,7 @@ function ensureMigrated(userData) {
    file path from instead of userData directly. Self-heals rather than
    throwing if the active-profile pointer or manifest ever gets out of
    sync (hand-edited, a crashed mid-write, a deleted profile that was
-   still marked active) — falling back to "first profile in the
+   still marked active), falling back to "first profile in the
    manifest" and, if the manifest is somehow empty too, creating a fresh
    default profile on the spot, so a single corrupted pointer file can
    never brick the app into an unusable state. */
@@ -333,7 +333,7 @@ function deleteProfile(userData, id) {
 
   var activeId = readActiveId(userData);
   if (activeId === id) {
-    return { ok: false, error: 'cannot delete the active profile — switch first' };
+    return { ok: false, error: 'cannot delete the active profile, switch first' };
   }
 
   list.splice(idx, 1);

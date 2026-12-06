@@ -15,11 +15,11 @@ var KanvazAutoUpdateSupport = (function() {
          the running app bundle. Kanvaz ships unsigned on mac (no Apple
          Developer ID; see .github/workflows/build.yml), so calling
          checkForUpdates() there either errors with a confusing codesign
-         message or silently can't finish — worse than just being honest
+         message or silently can't finish, worse than just being honest
          upfront. Same story for the portable .exe: there's no installed
          copy for quitAndInstall() to replace.
      Both cases fall back to the same fast, reliable path: compare
-     versions and hand the user the release page — see 'update-unsupported'
+     versions and hand the user the release page, see 'update-unsupported'
      in app.js. */
   function supportFor(platform, isPortable) {
     if (platform === 'win32' && isPortable) return { ok: false, reason: 'portable' };
@@ -35,9 +35,9 @@ var KanvazAutoUpdateSupport = (function() {
   function friendlyError(err) {
     var msg = (err && err.message) || String(err || 'Unknown error');
     if (/\b404\b/.test(msg)) return "Couldn't find a release on GitHub";
-    if (/\b403\b/.test(msg)) return 'GitHub rate-limited this check — try again in a few minutes';
+    if (/\b403\b/.test(msg)) return 'GitHub rate-limited this check, try again in a few minutes';
     if (/ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN/.test(msg)) {
-      return "Couldn't check — no internet, or GitHub unreachable";
+      return "Couldn't check, no internet, or GitHub unreachable";
     }
     return "Couldn't check for updates: " + msg;
   }

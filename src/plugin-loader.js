@@ -23,12 +23,12 @@ var PLUGIN_API_VERSION = 1;
    (read/write local files): a listener accepts INBOUND connections, which
    is why it's its own permission rather than folded into 'network'. The
    only official plugin declaring it today is MCP Bridge (see
-   official-plugins/mcp-bridge) — see plugin-api.js's buildScopedAPI() for
+   official-plugins/mcp-bridge), see plugin-api.js's buildScopedAPI() for
    where this actually gates something (KanvazPluginAPI.mcpBridge is
    simply absent from a plugin's own scoped API object unless its
    manifest declares 'server'), and main.js's mcp-bridge-start handler for
    the real, main-process-side re-check that backs it (never trust the
-   renderer's say-so alone — same pattern as plugins-set-enabled below).
+   renderer's say-so alone, same pattern as plugins-set-enabled below).
 
    HONEST LIMITATION, worth stating plainly here since the permission
    name itself reads as generic: as implemented, only ONE specific
@@ -37,7 +37,7 @@ var PLUGIN_API_VERSION = 1;
    official plugin, not a generic per-plugin local-server framework. A
    third-party plugin CAN declare 'server', get approved, and see
    KanvazPluginAPI.mcpBridge present on its own scoped API (this file
-   and buildScopedAPI() don't know or care about the id restriction) —
+   and buildScopedAPI() don't know or care about the id restriction) , 
    but calling .start() will fail with a clear, honest error explaining
    why, rather than the vague permission-sounding error an earlier
    draft of this shipped with. Building real multi-tenant support (each
@@ -74,7 +74,7 @@ function getPluginsDir(userDataPath) {
 
 /* Redesign v1: which plugins are enabled is PER-PROFILE (plugin CODE
    stays machine-wide — installing a plugin is a machine-level action,
-   see docs/PROFILES_SYSTEM_PLAN.md's "what a profile owns" section) —
+   see docs/PROFILES_SYSTEM_PLAN.md's "what a profile owns" section) , 
    so every state-touching function below takes a SEPARATE `statePath`
    (the active profile's own directory) alongside `userDataPath` (still
    used only for the shared plugins/ code folder). Callers that haven't
@@ -192,7 +192,7 @@ function migrateLegacyPluginIds(dir, statePath) {
 }
 
 /* Validates a raw parsed manifest object. Returns { ok: true } or
-   { ok: false, reason: '...' } — never throws, whatever garbage is
+   { ok: false, reason: '...' }, never throws, whatever garbage is
    handed to it. */
 function validateManifest(manifest) {
   if (!manifest || typeof manifest !== 'object') {
@@ -523,7 +523,7 @@ function writePluginStorage(userDataPath, pluginId, data) {
 
   var dir = getPluginStorageDir(userDataPath);
   /* Unique per-call tmp name (pid + high-res time), not just
-     "<file>.tmp" — this write is now async (fs.promises), matching
+     "<file>.tmp", this write is now async (fs.promises), matching
      every other write path in main.js, so unlike the old synchronous
      version the event loop CAN yield mid-write; two overlapping saves
      for the same plugin must not be able to collide on one shared tmp

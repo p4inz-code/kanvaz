@@ -83,7 +83,7 @@ var KanvazInspector = (function() {
 
   /* Polish fix: these were a raw, unmodified Tailwind default palette
      (blue-500/violet-500/emerald-500/amber-500/red-500/indigo-500),
-     completely disconnected from Kanvaz's own purple-accent identity —
+     completely disconnected from Kanvaz's own purple-accent identity , 
      they read as a different design system pasted in. Recolored to sit
      in the same muted, medium-saturation register as the app's actual
      tokens (--color-accent/amber/red/green), reusing those exact values
@@ -123,8 +123,8 @@ var KanvazInspector = (function() {
      own real icon via registerCardType(id, { icon, ... }), exposed
      through KanvazPluginAPI._getAllCardTypeDefs(). Every plugin card
      showed as "❓ My Widget" here (title row, connection rows, and the
-     "Connect to" picker) even though the card's own face — rendered by
-     the plugin's render() — presumably shows the real icon correctly.
+     "Connect to" picker) even though the card's own face, rendered by
+     the plugin's render(), presumably shows the real icon correctly.
      This checks the plugin registry first, falling back to
      KanvazRefTypes for built-ins (and to that module's own ❓ default
      if a type is genuinely unknown to both). */
@@ -494,7 +494,7 @@ var KanvazInspector = (function() {
         return;
       }
       if (KanvazConnections.canAddConnection && !KanvazConnections.canAddConnection(fromRefId, targetId)) {
-        KanvazUI.toast('One of these references already has ' + KanvazConnections.MAX_CONNECTIONS_PER_NODE + ' connections — the max per node', 'error');
+        KanvazUI.toast('One of these references already has ' + KanvazConnections.MAX_CONNECTIONS_PER_NODE + ' connections, the max per node', 'error');
         return;
       }
       KanvazConnections.create(fromRefId, targetId, typeSelect.value, {
@@ -520,9 +520,9 @@ var KanvazInspector = (function() {
        unlike properties.js's panel, which already stops shortcuts from
        leaking through. Concretely: select a card, press C to open
        Connections, click "+ Add connection" (auto-focuses targetSelect,
-       a <select> — shortcuts.js's own text-input check doesn't cover
+       a <select>, shortcuts.js's own text-input check doesn't cover
        SELECT either, see the matching fix there), then press
-       Backspace/Delete out of habit to "back out" — that fired the
+       Backspace/Delete out of habit to "back out", that fired the
        global deleteSelected() and deleted the very card this dialog is
        about to connect, while the dialog stayed open pointing at a now-
        dead id. Same pattern as properties.js: swallow plain keys so

@@ -139,7 +139,7 @@
          respond to Enter when focused — no custom keydown handler
          needed, just actually focus the primary one.
          Deliberately ONLY when a button is explicitly marked
-         cls:'primary' — checked every existing showDialog() call site
+         cls:'primary', checked every existing showDialog() call site
          in this codebase before adding this, and button ordering is
          NOT a safe proxy for "which one is safe to default to": at
          least one real dialog (ui.js's "Remove plugin?") puts its
@@ -184,7 +184,7 @@
       if (boxEl) boxEl.classList.add('dialog-box-wide');
 
       /* Direct feedback: "i right clicked the vid and it says export to
-         PNG, srsly?" — same underlying scope (no real video encoder, see
+         PNG, srsly?", same underlying scope (no real video encoder, see
          canvasToBmpDataUrl's own comment on the format list above), but
          at least tell the user up front that a video card only gives up
          a still frame, not the whole clip, instead of leaving them to
@@ -195,8 +195,8 @@
         if (vcCard && vcCard.type === 'video') { hasVideoCard = true; break; }
       }
       titleEl.textContent = 'Export as…';
-      var exportMsg = ids.length > 1 ? ('Exporting ' + ids.length + ' cards — one file per card, into a folder you choose.') : 'Choose a format and quality.';
-      if (hasVideoCard) exportMsg += ' Video cards export their current frame as a still image — Kanvaz can\'t re-encode video yet.';
+      var exportMsg = ids.length > 1 ? ('Exporting ' + ids.length + ' cards, one file per card, into a folder you choose.') : 'Choose a format and quality.';
+      if (hasVideoCard) exportMsg += ' Video cards export their current frame as a still image, Kanvaz can\'t re-encode video yet.';
       msgEl.textContent = exportMsg;
       msgEl.style.display = '';
       formEl.innerHTML = '';
@@ -523,7 +523,7 @@
          sort of converter too... someone just copy pasted pics and wants
          now to create a set of img locally." Distinct from the composite
          board/selection export above (which flattens everything onto ONE
-         canvas) — this exports each image/GIF/video card's OWN media as
+         canvas), this exports each image/GIF/video card's OWN media as
          its own separate file. Works on the right-clicked card alone, or
          every image/GIF/video card in the current multi-selection if
          it's part of one (non-convertible types in that selection are
@@ -536,7 +536,7 @@
       }
       if (exportableIds.length) {
         /* Bug fix: "i right clicked the vid and it says export to PNG,
-           srsly?" — a video card CAN only "quick export" a single decoded
+           srsly?", a video card CAN only "quick export" a single decoded
            frame as a still image (no real video encoder in this app —
            see the ROADMAP note on why video-to-video is out of scope),
            which the plain "Quick export as PNG" label never made clear.
@@ -849,7 +849,7 @@
       }
 
       /* Direct feedback: "right click on search will give options open,
-         fav it with heart svg and more" — a Smart Folder chip/row (the
+         fav it with heart svg and more", a Smart Folder chip/row (the
          search bar's own row of saved-search chips, or its persistent
          twin in the Boards side panel) had no interaction besides a
          left-click-to-run and a small delete "×". `target` here is the
@@ -999,7 +999,7 @@
        until the drag ends. The 250ms auto-hide timer below doesn't
        know a drag is in progress, so it could (and did) fire mid-drag,
        yanking #top-chrome (the actual drag region) out from under the
-       user's cursor — chrome vanishes almost immediately and the
+       user's cursor, chrome vanishes almost immediately and the
        window stops moving, since there's no drag region left to drag.
        chromeDragGuard suspends the hide timer for the whole mousedown-
        to-mouseup gesture on the revealed chrome, regardless of what
@@ -1055,7 +1055,7 @@
        schedules a hide, so the chrome cannot stay open forever. */
     function chromeEdgeMouseMove(e) {
       /* clientX > 44 matches the hover strip's own real horizontal
-         extent (see #moodlock-hover-zone's left:44px in main.css) —
+         extent (see #moodlock-hover-zone's left:44px in main.css) , 
          it starts after the side panel rail on purpose, so hovering
          the rail's own top icon doesn't also spuriously reveal the
          toolbar. */
@@ -1094,7 +1094,7 @@
            swallow the mouseup on whatever element it started on, so this
            is listened for globally rather than only on chromeHoverZone/
            topChrome to guarantee chromeDragGuard always gets cleared.
-           Audit fix: mouseup alone isn't enough — if the window loses
+           Audit fix: mouseup alone isn't enough, if the window loses
            focus mid-drag (a UAC/native dialog steals focus, an OS
            snap-assist overlay appears, an Alt+Tab lands while the button
            is still down), the terminating mouseup may never be delivered
@@ -1114,7 +1114,7 @@
            pair), and a real OS drag-region's hit-testing is a known
            rough edge for hover events on Windows specifically. This
            window-level mousemove is a coordinate-based fallback that
-           doesn't depend on that one enter event ever firing — it
+           doesn't depend on that one enter event ever firing, it
            reveals whenever the cursor is anywhere near the top edge,
            regardless of whether the hover zone's own listener caught
            it. Cheap: one branch per mousemove, only registered while
@@ -1162,7 +1162,7 @@
 
     /* Real bug found via live user audit: "when I re-targeted the
        Kanvaz window, the S key (Settings open/close) wasn't working."
-       Root cause is bigger than just S — shortcuts.js's whole dispatcher
+       Root cause is bigger than just S, shortcuts.js's whole dispatcher
        has one early `if (inText) return;` gating EVERY single-key
        shortcut (S, L, F, 0, P, C, E, M, H, and more), where `inText` is
        computed from `document.activeElement`'s tag. Switching to another
@@ -1171,7 +1171,7 @@
        design, the same way switching browser tabs and back doesn't blur
        a focused field either. So editing a note, then alt-tabbing away
        and back, leaves `inText` silently true forever afterward, with no
-       visual sign anything is still "in edit mode" — every single-key
+       visual sign anything is still "in edit mode", every single-key
        shortcut just does nothing until the user happens to click that
        same field again and then click away. Forcing a blur on whatever
        was focused the moment the WINDOW itself loses focus matches what
@@ -1215,7 +1215,7 @@
     initTabMmbWindowDrag();
 
     /* Called by ui.js when the persistent "Auto-hide toolbar" setting
-       changes. Never touches the statusbar — it's a standing
+       changes. Never touches the statusbar, it's a standing
        preference, not a presentation mode. */
     function setChromeAutoHide(enabled) {
       var app = document.getElementById('app');

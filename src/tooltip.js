@@ -145,7 +145,7 @@ var KanvazTooltip = (function() {
     var to = e.relatedTarget;
     /* Moving to a DESCENDANT of the same titled element (e.g. between
        an icon and its own text label inside one button) isn't really
-       leaving it — only actually leaving the element's own subtree
+       leaving it, only actually leaving the element's own subtree
        counts. */
     if (to && currentEl.contains(to)) return;
     restoreTitle(currentEl);

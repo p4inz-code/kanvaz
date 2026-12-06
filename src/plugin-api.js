@@ -4,11 +4,11 @@
    script should call. window.KanvazPluginLoader scans for installed
    plugins via the main process and injects each enabled, already-
    approved one as a real <script src="file://..."> tag (allowed by the
-   4.2.0 CSP change — see index.html), so a plugin's code runs as a
+   4.2.0 CSP change, see index.html), so a plugin's code runs as a
    normal loaded script, not injected/eval'd text.
 
    Sandbox model: convention-based, not iframe/worker-isolated. A
-   plugin's script executes in this same page context — same trust
+   plugin's script executes in this same page context, same trust
    model as VS Code extensions, not Figma's iframe-sandboxed model. This
    is a disclosed, deliberate v1 trade-off: registerCardType() is the
    intended surface, and any future permissioned API (network,
@@ -40,7 +40,7 @@ var KanvazPluginAPI = (function() {
   /* Audit fix: renderCard() in cards.js checks built-in types (image,
      gif, video, audio, note, color, url, file) BEFORE ever consulting
      the plugin registry, so a plugin registering one of those exact ids
-     can't corrupt built-in rendering — but its own render() silently
+     can't corrupt built-in rendering, but its own render() silently
      becomes unreachable for that type, with no signal to the plugin
      author about why. Warn at registration time instead of leaving them
      to discover it by trial and error. */
@@ -57,14 +57,14 @@ var KanvazPluginAPI = (function() {
       return;
     }
     if (BUILTIN_CARD_TYPES[id] === true) {
-      console.warn('[Kanvaz Plugin] registerCardType("' + id + '") — "' + id + '" is a built-in Kanvaz card type; built-ins always take priority, so this plugin\'s render() will never actually run. Choose a unique id.');
+      console.warn('[Kanvaz Plugin] registerCardType("' + id + '"), "' + id + '" is a built-in Kanvaz card type; built-ins always take priority, so this plugin\'s render() will never actually run. Choose a unique id.');
     }
     if (!def || typeof def.render !== 'function') {
       console.error('[Kanvaz Plugin] registerCardType("' + id + '") requires at least a render(el, card) function');
       return;
     }
     if (pluginCardTypes[id]) {
-      console.warn('[Kanvaz Plugin] card type "' + id + '" was already registered — overwriting');
+      console.warn('[Kanvaz Plugin] card type "' + id + '" was already registered, overwriting');
     }
     pluginCardTypes[id] = def;
   }
@@ -100,7 +100,7 @@ var KanvazPluginAPI = (function() {
   /* registerSettingsPanel(id, { label, render(container) }) — adds a
      labeled section to the Settings panel; render() gets a plain empty
      <div> to fill in with whatever plain DOM the plugin wants (color
-     pickers, buttons, lists — no constraints beyond "it's a div"). */
+     pickers, buttons, lists, no constraints beyond "it's a div"). */
   function registerSettingsPanel(id, def) {
     if (!id || typeof id !== 'string') {
       console.error('[Kanvaz Plugin] registerSettingsPanel requires a string id');
@@ -147,7 +147,7 @@ var KanvazPluginAPI = (function() {
       return;
     }
     if (RESERVED_THEME_IDS[id] === true) {
-      console.error('[Kanvaz Plugin] registerTheme("' + id + '") — "' + id + '" is a reserved built-in theme id, choose a unique one');
+      console.error('[Kanvaz Plugin] registerTheme("' + id + '"), "' + id + '" is a reserved built-in theme id, choose a unique one');
       return;
     }
     if (!def || typeof def.css !== 'string' || !def.css || typeof def.name !== 'string' || !def.name) {
@@ -229,7 +229,7 @@ var KanvazPluginAPI = (function() {
 
   function on(event, handler) {
     if (!EVENT_NAMES[event]) {
-      console.error('[Kanvaz Plugin] on("' + event + '") — unknown event. Valid events: ' + Object.keys(EVENT_NAMES).join(', '));
+      console.error('[Kanvaz Plugin] on("' + event + '"), unknown event. Valid events: ' + Object.keys(EVENT_NAMES).join(', '));
       return function() {};
     }
     if (typeof handler !== 'function') {
@@ -381,7 +381,7 @@ var KanvazPluginAPI = (function() {
      same precedent 4.3.0 already set when it added registerCommand/on()/
      the Runtime Data API without bumping it: kanvazApiVersion is an
      exact-match compatibility gate for genuinely BREAKING changes (see
-     plugin-loader.js's validateManifest — a mismatch is a hard reject,
+     plugin-loader.js's validateManifest, a mismatch is a hard reject,
      not a "minimum supported" check), not a feature counter. A plugin
      that still declares kanvazApiVersion: 1 keeps working completely
      unchanged and can start calling any of these the moment it updates
@@ -411,7 +411,7 @@ var KanvazPluginAPI = (function() {
   function unlinkSharedCard(id) {
     if (typeof KanvazCards === 'undefined' || !KanvazCards.unlinkSharedCard) return false;
     /* Audit fix: dropped KanvazCards.unlinkSharedCard()'s return value
-       entirely — the MCP Bridge plugin's own wrapper calls this exact
+       entirely, the MCP Bridge plugin's own wrapper calls this exact
        function and had no way to tell a real unlink from a no-op (bad id,
        or a card that was never shared) as a result, so it always reported
        success. Forward the real boolean. */
@@ -439,7 +439,7 @@ var KanvazPluginAPI = (function() {
   /* Community templates catalog (Template Maker & Manager) — same
      fixed-URL, main-process-only network discipline as Browse Official
      Plugins; see main.js's templates-catalog-fetch(-item) handlers. Not
-     a generic "fetch any URL" capability — deliberately narrow. */
+     a generic "fetch any URL" capability, deliberately narrow. */
   function fetchCommunityTemplates() {
     if (typeof KanvazBridge === 'undefined' || !KanvazBridge.fetchTemplatesCatalog) {
       return Promise.resolve({ ok: false, error: 'unavailable in this build' });
@@ -546,7 +546,7 @@ var KanvazPluginAPI = (function() {
   function zoomFit() { if (typeof KanvazCanvas !== 'undefined') KanvazCanvas.zoomFit(); }
   /* Bug fix (9.5.0): a 4th entry point to the same Map View toggle the
      other three (toolbar button, "M" shortcut, Command Palette) already
-     had to be fixed for — none of them cleared Scratch Board's own
+     had to be fixed for, none of them cleared Scratch Board's own
      overlay first, leaving its full-viewport stroke canvas covering Map
      View. A plugin calling this directly hit the exact same bug. */
   function toggleMapView() {
@@ -559,7 +559,7 @@ var KanvazPluginAPI = (function() {
      a separate main-process-only file `KanvazUI_Extended.updateSettings`
      (ui.js) has no access to and never touches. The exclusion is
      structural, not a checklist this function has to remember. Returns
-     a CLONE, not KanvazUI_Extended.getSettings()'s live reference —
+     a CLONE, not KanvazUI_Extended.getSettings()'s live reference , 
      same reasoning as getCards()/getSelected() above: a caller
      mutating the object it got back directly, instead of going through
      updateSettings(), would silently desync from the real settings
@@ -609,18 +609,18 @@ var KanvazPluginAPI = (function() {
 
      What's new here is narrower and more honest about what it actually
      achieves: PERMISSION-GATED namespaces (currently just `mcpBridge`,
-     gated on the 'server' permission — see plugin-loader.js) are
+     gated on the 'server' permission, see plugin-loader.js) are
      conditionally present on the object a given plugin's own script
      sees. "Sees" is doing real work in that sentence and deserves the
      same honesty as everywhere else in this file: KanvazPluginLoader
      (below) loads plugins ONE AT A TIME and points the bare
      `window.KanvazPluginAPI` global at a scope built specifically for
-     whichever plugin's <script> tag is currently executing — but that
+     whichever plugin's <script> tag is currently executing, but that
      binding is only guaranteed correct DURING that plugin's own
      synchronous top-level execution (the documented "runs top-level and
      registers itself synchronously" convention every plugin already
      follows for the exact same reason `document.currentScript` is only
-     reliable then — see storage's PLUGIN_ID convention above). A plugin
+     reliable then, see storage's PLUGIN_ID convention above). A plugin
      that wants to use a gated namespace later (e.g. inside a Settings-
      panel button's click handler) must capture it into a local variable
      at the top of its entry file, same as PLUGIN_ID — re-reading the
@@ -651,7 +651,7 @@ var KanvazPluginAPI = (function() {
      CALLER handed it, not anything actually recorded about that caller.
      `_buildScopedAPI` (and anything else a plugin could use to re-
      derive a privileged scope for itself) must never appear in a scoped
-     copy — it's for KanvazPluginLoader's own internal use only, via the
+     copy, it's for KanvazPluginLoader's own internal use only, via the
      `baseAPI` reference it captures once at its own module-init time,
      never via a scope a plugin's script can see. */
   var NEVER_SCOPED = { _buildScopedAPI: true };
@@ -676,7 +676,7 @@ var KanvazPluginAPI = (function() {
      wrapper over KanvazBridge's own mcp-bridge-* IPC methods; the REAL
      gate is main-process-side (main.js's mcp-bridge-start handler
      re-verifies this plugin is actually approved+enabled with 'server'
-     before opening anything — never trusts the renderer's say-so alone,
+     before opening anything, never trusts the renderer's say-so alone,
      same pattern as every other plugin IPC handler). */
   var mcpBridge = {
     start: function() {
@@ -851,7 +851,7 @@ var KanvazPluginLoader = (function() {
   /* Returns a Promise that resolves once this one plugin's script has
      either loaded or failed to. Swaps window.KanvazPluginAPI to a scope
      built specifically for this plugin's declared permissions
-     immediately before injecting — see buildScopedAPI()'s big comment
+     immediately before injecting, see buildScopedAPI()'s big comment
      above for exactly what that does and doesn't guarantee. */
   function injectPlugin(plugin) {
     if (loadedIds[plugin.manifest.id]) return Promise.resolve();
@@ -886,7 +886,7 @@ var KanvazPluginLoader = (function() {
      never starts loading while plugin A's scoped window.KanvazPluginAPI
      is still the active one. Restores the full, ungated API as the
      resting global state once every plugin has finished, exactly as
-     before this change — Kanvaz's own core code (ui.js/cards.js calling
+     before this change, Kanvaz's own core code (ui.js/cards.js calling
      KanvazPluginAPI._getAllCardTypeDefs() etc.) never sees a scoped
      view, only a plugin's own script does, and only while it's loading. */
   function loadEnabledPlugins() {

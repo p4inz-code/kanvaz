@@ -110,7 +110,7 @@ var KanvazApp = (function() {
       if (KanvazBridge.linkRendererReady) KanvazBridge.linkRendererReady();
 
       /* Usability fix (2026-09-22): "Check for updates" is now driven
-         entirely by these five events from main.js's real updater — see
+         entirely by these five events from main.js's real updater, see
          its comment for why the old parallel renderer-side GitHub fetch
          is gone. #about-update-status / #about-update-btn are looked up
          fresh each time (the About screen may or may not be open when
@@ -159,12 +159,12 @@ var KanvazApp = (function() {
         }
 
         var text = reason === 'mac-unsigned'
-          ? "Kanvaz isn't signed for macOS yet, so it can't install updates automatically — check the release page for a newer version and drag it into Applications to replace this one."
-          : "Auto-update isn't supported for the portable build — check the release page for a newer version and replace this .exe yourself.";
+          ? "Kanvaz isn't signed for macOS yet, so it can't install updates automatically, check the release page for a newer version and drag it into Applications to replace this one."
+          : "Auto-update isn't supported for the portable build, check the release page for a newer version and replace this .exe yourself.";
 
         if (els.status) {
           els.status.style.color = 'var(--color-text-3)';
-          els.status.textContent = 'Auto-update not available on this build — ';
+          els.status.textContent = 'Auto-update not available on this build, ';
           var link = document.createElement('a');
           link.href = '#';
           link.style.color = 'var(--color-accent)';
@@ -187,7 +187,7 @@ var KanvazApp = (function() {
 
       /* Audit fix (live-tested): this used to fire a "found —
          downloading…" toast and silently start the download right
-         then, with no way to say no — main.js's autoDownload flag is
+         then, with no way to say no, main.js's autoDownload flag is
          now false specifically so this dialog is the actual decision
          point, not a courtesy notice after the fact. By the time this
          fires, main.js has already confirmed (via 'update-unsupported')
@@ -283,7 +283,7 @@ var KanvazApp = (function() {
     on('btn-new',       function() { KanvazBoards.newBoard(); });
     on('btn-open',      function() { KanvazBoards.openBoard(); });
     /* Bug fix: this toolbar button was wired to the PureRef-only
-       importPurFile() — see importMediaFiles()'s own comment above for
+       importPurFile(), see importMediaFiles()'s own comment above for
        the direct feedback that prompted switching it to a general
        "import any supported file" picker instead. .pur import is still
        reachable from the canvas right-click menu's own "Import .pur
@@ -447,7 +447,7 @@ var KanvazApp = (function() {
        expands any folder into the loose image/video/audio files
        directly inside it (non-recursive) and passes plain files
        straight through unchanged. Same grid-arrange behavior below
-       either way — this only changes what's IN the files array before
+       either way, this only changes what's IN the files array before
        that runs, giving the "dump a folder of images" workflow the
        same fast one-step result as an actual .pur import's own grid
        fallback (v4.6.1), without needing PureRef at all. */
@@ -557,25 +557,25 @@ var KanvazApp = (function() {
                  entirely optional — Kanvaz already added the file as a
                  real reference either way, this is purely about
                  unlocking the LIVE 3D preview on top of that. */
-              KanvazUI.toast('"' + file.name + '" added as a file reference. Kanvaz could not find Blender on this PC — if it is installed somewhere unusual, set the BLENDER_PATH environment variable to blender.exe and drop the file again. (Blender is optional, only needed for the live 3D preview.)', 'warning');
+              KanvazUI.toast('"' + file.name + '" added as a file reference. Kanvaz could not find Blender on this PC, if it is installed somewhere unusual, set the BLENDER_PATH environment variable to blender.exe and drop the file again. (Blender is optional, only needed for the live 3D preview.)', 'warning');
             } else if (err === 'MODEL_TOO_LARGE') {
               KanvazCards.createFileRefCardAtPath(pos.x, pos.y, file.path);
-              KanvazUI.toast('"' + file.name + '" converts to a model over the 250MB limit. Added it as a file reference instead — try decimating it in Blender first.', 'warning');
+              KanvazUI.toast('"' + file.name + '" converts to a model over the 250MB limit. Added it as a file reference instead, try decimating it in Blender first.', 'warning');
             } else if (err === 'EXTERNAL_TOOL_FAILED') {
               /* Direct feedback: "the .blend dropped but error came...
-                 didn't add to list" — this branch showed the error but,
+                 didn't add to list", this branch showed the error but,
                  unlike EXTERNAL_TOOL_NOT_FOUND right above it, never
                  fell back to a file-reference card, leaving nothing on
                  the board at all. Blender being installed but failing
                  to convert THIS specific file (corrupt, or using a
                  feature the conversion script can't handle) is no
                  different from Blender not being installed at all from
-                 the user's perspective — either way, live 3D preview
+                 the user's perspective, either way, live 3D preview
                  isn't happening, but the file itself is still real and
                  worth keeping a reference to. Same fallback, same
                  "something is better than nothing" reasoning. */
               KanvazCards.createFileRefCardAtPath(pos.x, pos.y, file.path);
-              KanvazUI.toast('Blender could not convert "' + file.name + '" — the file may be corrupt or use features this conversion can\'t handle. Added it as a file reference instead.', 'error');
+              KanvazUI.toast('Blender could not convert "' + file.name + '", the file may be corrupt or use features this conversion can\'t handle. Added it as a file reference instead.', 'error');
             } else {
               KanvazUI.toast('Could not load "' + file.name + '"', 'error');
             }
@@ -587,7 +587,7 @@ var KanvazApp = (function() {
             var roundedMB = Math.round(result.sizeMB);
             KanvazUI.showDialog(
               'Large file',
-              'Large file (' + roundedMB + 'MB) — may affect canvas performance. Add anyway?',
+              'Large file (' + roundedMB + 'MB), may affect canvas performance. Add anyway?',
               [
                 { label: 'Add',    cls: 'primary', action: function() { KanvazCards.createFromMedia(result, pos); } },
                 { label: 'Cancel', cls: '',         action: function() {} }
@@ -600,7 +600,7 @@ var KanvazApp = (function() {
 
           /* Warn on formats Chromium may not support */
           if (result.ext === 'mkv' || result.ext === 'avi') {
-            KanvazUI.toast(file.name + ' may not play — MKV/AVI support is limited. MP4 or WebM recommended.', 'error');
+            KanvazUI.toast(file.name + ' may not play, MKV/AVI support is limited. MP4 or WebM recommended.', 'error');
           }
         });
       })(files[i], i);
@@ -887,7 +887,7 @@ var KanvazApp = (function() {
   var commandResultsEl = null;
 
   /* Matches the search query against every registered app command
-     (KanvazCommands — the same registry Ctrl+K's palette reads from)
+     (KanvazCommands, the same registry Ctrl+K's palette reads from)
      and shows up to 3 results right under the search bar. Runs a
      command and closes the search bar on click, same "pick it and
      you're done" feel as clicking a card result. */
@@ -1119,13 +1119,13 @@ var KanvazApp = (function() {
   var smartSearchDebounceTimer = null;
   /* Bug-bounty fix: the index used to get rebuilt (full-board
      re-lemmatization, on the worker side) on every single debounced
-     keystroke, not just when the board's cards had actually changed —
+     keystroke, not just when the board's cards had actually changed , 
      independently flagged by two review angles as real, avoidable cost
      on the search-typing hot path. Indexing now happens at most once
      per search-bar session (reset whenever the bar opens/closes), and
      every subsequent keystroke only sends the query itself. A card
      edited WHILE the search bar stays open won't be reflected in Smart
-     Search's results until the bar is reopened — an accepted, disclosed
+     Search's results until the bar is reopened, an accepted, disclosed
      staleness window, since the synchronous substring pass above it is
      always accurate regardless and never depends on this index. */
   var smartSearchIndexedThisSession = false;
@@ -1148,7 +1148,7 @@ var KanvazApp = (function() {
       if (!s || !s.smartSearchEnabled) return;
       s.smartSearchEnabled = false;
       KanvazBridge.writeSettings(JSON.stringify(s));
-      if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Smart Search stopped unexpectedly and was turned off — plain search still works.', 'error');
+      if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Smart Search stopped unexpectedly and was turned off, plain search still works.', 'error');
     });
   }
 
@@ -1190,7 +1190,7 @@ var KanvazApp = (function() {
           /* Bug-bounty fix (v6.2.0, carried forward through the color
              → type filter swap): this used to unconditionally reveal
              every Smart Search match, ignoring the active filter
-             entirely — silently breaking the "must match both"
+             entirely, silently breaking the "must match both"
              contract the substring pass above already established. A
              Smart-Search-only match still has to pass the same type
              check to actually get revealed. */
@@ -1359,7 +1359,7 @@ var KanvazApp = (function() {
      (still reachable via Command Palette) would get the in-memory value
      out of sync with the actual window state the very first time it's
      called after a settings change, and flip the wrong direction.
-     Doesn't toast or re-persist — ui.js already owns that side of it. */
+     Doesn't toast or re-persist, ui.js already owns that side of it. */
   function syncAlwaysOnTop(flag) {
     alwaysOnTop = !!flag;
     KanvazBridge.setAlwaysOnTop(alwaysOnTop);
@@ -1555,7 +1555,7 @@ var KanvazApp = (function() {
      preference). Fixed by guarding both: toggleAlwaysOnTop() refuses to
      run while Top Mode is active (see above), and applySettings()
      calls noteSettingChangedDuringTopMode() below instead of live-
-     applying — keeping Top Mode's forced state in effect while still
+     applying, keeping Top Mode's forced state in effect while still
      making sure exitTopMode() restores whatever the user's LATEST real
      preference actually is, not a stale entry-time snapshot. */
   var topModeActive  = false;
@@ -1615,7 +1615,7 @@ var KanvazApp = (function() {
     document.body.classList.add('top-mode-active');
     showTopModeBadge();
 
-    KanvazUI.toast('Top Mode on — Ctrl+Shift+T to exit');
+    KanvazUI.toast('Top Mode on, Ctrl+Shift+T to exit');
   }
 
   function exitTopMode() {
@@ -1630,7 +1630,7 @@ var KanvazApp = (function() {
     /* Self-audit catch: re-check isOpen() here rather than blindly
        toggling back open. If the user manually reopened the side panel
        WHILE Top Mode was active (clicked a rail icon), it's already
-       open — toggle() would then hit its "open on this section already"
+       open, toggle() would then hit its "open on this section already"
        branch and close it right back, fighting the user's own action.
        Only reopen it here if it's still closed. */
     if (r.sidePanelWasOpen && typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.toggle
@@ -1668,7 +1668,7 @@ var KanvazApp = (function() {
      single choke point (cards.js's one delegated mousedown handler
      checks this mode first and returns immediately) rather than
      threading a check through every individual drag/resize/delete/
-     rename call site — deliberately trades "click a card to select it
+     rename call site, deliberately trades "click a card to select it
      while presenting" for a much smaller, more confidently-correct
      surface to get right and verify. Session-only, same scoping
      decision as Top Mode and view bookmarks — nothing here is ever
@@ -1749,7 +1749,7 @@ var KanvazApp = (function() {
        handlers. Clearing selection on entry means every one of those
        commands has nothing to act on (each already no-ops safely on an
        empty selection, the same convention zoomToSelection's own
-       "nothing selected" fallback already relies on) — cheaper and
+       "nothing selected" fallback already relies on), cheaper and
        more certain than gating every individual keyboard shortcut. */
     if (typeof KanvazCards !== 'undefined' && KanvazCards.deselectAll) KanvazCards.deselectAll();
 
@@ -1760,7 +1760,7 @@ var KanvazApp = (function() {
     showPresentationBadge();
 
     if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.zoomFit) KanvazCanvas.zoomFit();
-    KanvazUI.toast('Presentation Mode on — read-only, ←/→ to step through cards, Esc to exit');
+    KanvazUI.toast('Presentation Mode on, read-only, ←/→ to step through cards, Esc to exit');
   }
 
   function exitPresentationMode() {
@@ -1799,7 +1799,7 @@ var KanvazApp = (function() {
     if (document.getElementById('presentation-mode-badge')) return;
     var badge = document.createElement('div');
     badge.id = 'presentation-mode-badge';
-    badge.textContent = 'Presentation Mode — ←/→ next/prev card, Esc to exit';
+    badge.textContent = 'Presentation Mode, ←/→ next/prev card, Esc to exit';
     document.body.appendChild(badge);
   }
 
@@ -1846,7 +1846,7 @@ var KanvazApp = (function() {
        clicks/drags meant for the canvas underneath) in Map View and
        Scratch Board too, on an otherwise-empty board. Those views have
        their own affordances (Scratch's toolbar, Map's node layout) and
-       don't need — or want — Board's file-drop hint bleeding through. */
+       don't need, or want, Board's file-drop hint bleeding through. */
     var otherViewActive =
       (typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive && KanvazMapView.isActive());
     /* Drawn strokes count as content too: nothing is shown to someone who is already working. */
@@ -2006,7 +2006,7 @@ var KanvazApp = (function() {
      menu (commands.js/context menu, unchanged) for anyone who
      specifically wants that. Reuses the exact same
      KanvazMedia.loadFromFile → KanvazCards.createFromMedia pipeline a
-     real drag-and-drop already goes through — one path for "add these
+     real drag-and-drop already goes through, one path for "add these
      files to the board," not a second copy. */
   function importMediaFiles() {
     KanvazBridge.importMediaDialog().then(function(paths) {
@@ -2161,7 +2161,7 @@ var KanvazApp = (function() {
 
   /* BUG 6 fix: push the current filename + dirty state to the OS-level
      window title (taskbar, Alt-Tab preview). The #titlebar-title element
-     below only updates Kanvaz's own custom in-app titlebar — it never
+     below only updates Kanvaz's own custom in-app titlebar, it never
      touched the real window title, which stayed hardcoded to 'Kanvaz'. */
   function updateWindowTitle() {
     var name = currentBoardPath
@@ -2229,7 +2229,7 @@ var KanvazApp = (function() {
        commands.js, and shortcuts.js all call KanvazUI.showSearchBar()/
        hideSearchBar() directly. Both functions live here in KanvazApp's
        own closure (part of the larger search-bar subsystem, not moved to
-       app-ui.js), but app-ui.js's own code also calls into them — exposed
+       app-ui.js), but app-ui.js's own code also calls into them, exposed
        here so app-ui.js can delegate through KanvazApp instead of reaching
        into a closure it's no longer part of. */
     showSearchBar:     showSearchBar,

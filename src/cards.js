@@ -33,7 +33,7 @@ var KanvazCards = (function() {
      fresh document.getElementById() lookup finds, matching this
      codebase's own established getMediaEl() pattern. */
   var videoOnionState = {};
-  var selectedId = null;      /* "primary" selection — the one card that
+  var selectedId = null;      /* "primary" selection, the one card that
                                   single-target features (Annotate, Connections,
                                   Properties) act on. Always the last id in
                                   multiSelectedIds when more than one is selected. */
@@ -46,7 +46,7 @@ var KanvazCards = (function() {
                                   cards by hand (toggleCardInSelection), or
                                   canvas.js's own marquee/rubber-band drag
                                   select (Ctrl+drag or V-toggled drag on empty
-                                  canvas — see canvas.js's setMultiSelection
+                                  canvas, see canvas.js's setMultiSelection
                                   call), which feeds into this exact same
                                   state. */
   var isolateActive = false;  /* Isolate View (Shift+I, Maya's own binding
@@ -100,7 +100,7 @@ var KanvazCards = (function() {
      clearAll() itself. Before this fix, resizing a Note on Board A and
      then switching to Board B would have new Notes on B silently inherit
      Board A's size, and B's tag-autocomplete would show A's recent tags
-     — a real cross-board leak, not the "session-scoped" (single board)
+    , a real cross-board leak, not the "session-scoped" (single board)
      behavior the v5.2.0 CHANGELOG entry described. */
   function resetSessionState() {
     rememberedSizes = {};
@@ -174,7 +174,7 @@ var KanvazCards = (function() {
          this ONE delegated handler is already where every card mouse
          interaction in this app funnels through (see this file's own
          top-of-file docblock). Camera pan/zoom on the empty canvas
-         still works (canvas.js's own listeners are untouched) — only
+         still works (canvas.js's own listeners are untouched), only
          card-level interaction is suppressed. */
       if (typeof KanvazApp !== 'undefined' && ((KanvazApp.isPresentationModeActive && KanvazApp.isPresentationModeActive()) || (KanvazApp.isMoodLockActive && KanvazApp.isMoodLockActive()))) return;
       var target = e.target;
@@ -196,7 +196,7 @@ var KanvazCards = (function() {
       }
 
       /* Direct feedback: "add pan control like alt + drag left mb, take
-         reference from maya" — Maya's Alt+drag always means "navigate
+         reference from maya", Maya's Alt+drag always means "navigate
          the camera," regardless of what's under the cursor (a resize
          handle, a card, a scrub bar — everything). Bailing out here,
          before any of the specific-target checks below and without
@@ -345,7 +345,7 @@ var KanvazCards = (function() {
       e.preventDefault();
       e.stopPropagation();
       /* Same preserve-the-group/multi-selection logic as the plain-click
-         handler above — right-clicking a card that's already part of an
+         handler above, right-clicking a card that's already part of an
          active multi-selection or persistent group must not collapse it
          first, or the context menu's "Group" item (which needs 2+
          selected) could never show after a real multi-select. */
@@ -709,7 +709,7 @@ var KanvazCards = (function() {
         /* Top/bottom handles drive the height and derive the width;
            every other handle drives the width and derives the height.
            A corner follows whichever axis the pointer moved more,
-           measured as a fraction of the card's starting size — with
+           measured as a fraction of the card's starting size, with
            raw pixels a tall drag on a wide picture would barely move
            it, since the width is what would have been derived. */
         var drivesHeight = (dir === 'tc' || dir === 'bc');
@@ -743,7 +743,7 @@ var KanvazCards = (function() {
          mouse indefinitely. Anchoring to the true opposite edge (right
          edge for left-handles, bottom edge for top-handles) keeps the
          un-dragged edge genuinely stationary, which also fixes aspect-
-         lock's corner anchor drift — previously newY for a tl/tr corner
+         lock's corner anchor drift, previously newY for a tl/tr corner
          came from the raw dy even though newH had already been
          re-derived from the snapped width, so the "fixed" corner wasn't
          actually fixed. */
@@ -803,7 +803,7 @@ var KanvazCards = (function() {
      The previous PLAY/PAUSE/frame-step/onion-skin icons sat on a mix of
      10x10 and 14x14 viewBoxes with no shared margin convention, so they
      rendered at visibly different apparent sizes/weights next to icons
-     from the same toolbar — the exact "needs really better controls"
+     from the same toolbar, the exact "needs really better controls"
      inconsistency flagged in user feedback. Play/pause stay solid fills
      (the universal media-player convention, unlike the stroke-outline
      style everything else here uses) but now share the same 16x16 grid
@@ -811,7 +811,7 @@ var KanvazCards = (function() {
   /* v7.x — icon set switched to Feather Icons (MIT license,
      https://github.com/feathericons/feather) paths, verbatim, at
      Feather's native 24x24 viewBox/stroke-width. Play/pause keep a
-     solid currentColor fill instead of Feather's default outline —
+     solid currentColor fill instead of Feather's default outline , 
      legible-at-14px matters more than perfect consistency for exactly
      these two, and solid play/pause is the near-universal convention
      (YouTube, Spotify, every OS media control) even in otherwise
@@ -825,7 +825,7 @@ var KanvazCards = (function() {
   var FRAME_BACK_ICON    = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>';
   var FRAME_FORWARD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>';
   /* No direct Feather equivalent for "onion skin" (ghost the previous
-     frame) — "layers" is the closest existing Feather icon to the same
+     frame), "layers" is the closest existing Feather icon to the same
      underlying idea (stacked/overlaid frames). */
   var ONION_SKIN_ICON     = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>';
   var LOOP_ICON  = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a6 6 0 0 1 10.5-4"/><path d="M14 8a6 6 0 0 1-10.5 4"/><path d="M12 1.2v3.5H8.5"/><path d="M4 14.8v-3.5H7.5"/></svg>';
@@ -848,7 +848,7 @@ var KanvazCards = (function() {
     if (vid.paused) {
       /* Bug fix: play() returns a Promise that rejects with a benign
          AbortError/"interrupted by a call to pause()" (or "...by end of
-         playback") whenever playback is stopped again — by another
+         playback") whenever playback is stopped again, by another
          click, the card being deselected/removed, or the clip simply
          ending — before the browser finishes actually starting it. A
          bare, unhandled vid.play() turned that into an unhandled
@@ -889,10 +889,10 @@ var KanvazCards = (function() {
 
   /* ── Volume slider (v7.x) ──
      A real per-card volume LEVEL, not just the binary mute toggle that
-     existed before — feedback specifically asked for "better controls,"
+     existed before, feedback specifically asked for "better controls,"
      and a mute-only toggle with no way to set how loud something plays
      is a real gap next to any other media player. Not delegated through
-     world's central mousedown handler the way the buttons above are —
+     world's central mousedown handler the way the buttons above are , 
      a native <input type="range"> needs its own direct 'input' listener
      to track a drag, and its own mousedown stopPropagation so dragging
      the thumb doesn't start moving the card underneath it (the same
@@ -918,7 +918,7 @@ var KanvazCards = (function() {
          sound now" signal than making the user find the mute button
          too — matches how every native OS/browser volume slider
          already behaves. DOM lookup deliberately scoped inside this
-         branch — 'input' fires on every tick of a drag, and the common
+         branch, 'input' fires on every tick of a drag, and the common
          case (already unmuted) has no reason to touch the DOM at all. */
       if (v > 0 && mediaEl.muted) {
         mediaEl.muted = false;
@@ -1018,20 +1018,20 @@ var KanvazCards = (function() {
      pin, resize-to-natural, nudge, z-order, relink, object-fit, speed,
      and note/url/color content commits).
      Deliberately NOT wired into annotate.js, map-view.js, inspector.js,
-     or properties.js's own KanvazHistory.push() call sites yet — those
+     or properties.js's own KanvazHistory.push() call sites yet, those
      modules own their own state outside the canonical card object this
      event carries, and covering them is real follow-up work, not
      something forgotten. selectionChange fires from selectCard/
      selectAll/deselectAll/setMultiSelection below. */
   function emitCardEvent(type, card) {
     /* Bug fix: catches every existing (and future) 'cardUpdate' call
-       site in one place — see refreshPropertiesIfOpen()'s own comment
+       site in one place, see refreshPropertiesIfOpen()'s own comment
        below for the actual bug this closes (Properties panel going
        stale while open, e.g. the loop toggle). Systematic instead of
        patching each individual on-canvas control one at a time.
 
        Real bug caught live while testing this: passing THIS card
-       through, not refreshing unconditionally — a note card's own
+       through, not refreshing unconditionally, a note card's own
        text-editing <textarea> fires 'cardUpdate' on every blur (even
        with no real change), and blurring it is a completely ordinary
        side effect of focusing ANY other input on screen, including
@@ -1040,7 +1040,7 @@ var KanvazCards = (function() {
        card B, while some unrelated note card A's textarea happened to
        still hold focus, immediately blurred A, fired 'cardUpdate' for
        A, and wiped the whole panel (including the just-opened,
-       not-yet-saved form) — the exact "edited B, it landed on A"
+       not-yet-saved form), the exact "edited B, it landed on A"
        report. Only ever refresh for the card Properties is actually
        showing. */
     if (type === 'cardUpdate') refreshPropertiesIfOpen(card);
@@ -1051,7 +1051,7 @@ var KanvazCards = (function() {
 
   /* Bug fix: "when i'm in properties tab and i click any card it shows
      nothing but when i open tab again then it does" + "loop on/off is
-     not in sync with the card" — the Properties panel only ever
+     not in sync with the card", the Properties panel only ever
      re-rendered when its OWN section was (re)opened; nothing told it
      to refresh when the selection changed, or when a card was mutated
      from its own on-canvas controls (the loop/mute toggle icons on an
@@ -1069,12 +1069,12 @@ var KanvazCards = (function() {
      with no specific card in mind (the plain selection-change path)
      omit it and always refresh, since a selection change legitimately
      means "show whatever's selected now" unconditionally. Also skips
-     while the "+Add property" mini-form is open — even a refresh for
+     while the "+Add property" mini-form is open, even a refresh for
      the RIGHT card would otherwise discard an in-progress, unsaved
      key/value the user hasn't clicked Add on yet. */
   function refreshPropertiesIfOpen(forCard) {
     /* Live-confirmed bug fix: gates on isSectionVisible() now, not
-       isOpen() — isOpen() requires KanvazProperties' own internal
+       isOpen(), isOpen() requires KanvazProperties' own internal
        activeId to already be set, which never happens if the panel
        became visible any way OTHER than properties.js's own open()
        (clicking the Properties rail icon directly, or the side panel
@@ -1139,7 +1139,7 @@ var KanvazCards = (function() {
       /* 9.2.0 — an .obj's companion .mtl, found and embedded as text by
          main.js's model-load handler (findCompanionMtl). Bug caught live:
          this whitelist (same idea as buildFullCardRecord's own, a
-         SEPARATE list) didn't copy it from mediaResult either — the field
+         SEPARATE list) didn't copy it from mediaResult either, the field
          reached the renderer in the load result but never made it onto
          the actual card object, so loadModelIntoScene's "if (card.mtlText)"
          check never fired and every OBJ rendered with its default grey
@@ -1394,7 +1394,7 @@ var KanvazCards = (function() {
     updateCount();
 
     /* Focus the URL input immediately so typing/pasting a link is the
-       very next thing that happens — same "ready to go" feel as a new
+       very next thing that happens, same "ready to go" feel as a new
        note dropping in with the cursor already active. */
     setTimeout(function() {
       var el = document.getElementById(id);
@@ -1423,7 +1423,7 @@ var KanvazCards = (function() {
   }
 
   /* Extracted from createFileRefCard() above so a caller that already
-     HAS a path (the MCP Bridge official plugin's addReference tool —
+     HAS a path (the MCP Bridge official plugin's addReference tool , 
      see official-plugins/mcp-bridge — is the reason this exists) can
      build the exact same card without an OS file-picker dialog in the
      way. Returns the new card, or null if p is falsy. */
@@ -1432,12 +1432,12 @@ var KanvazCards = (function() {
     var id = nextId();
     /* Direct feedback: a file-reference card pointing at something with
        a real inline preview (PDF, or now an image) needs real room to
-       show it — the old flat 220x90 "compact icon + label" default
+       show it, the old flat 220x90 "compact icon + label" default
        looked fine for a plain .zip/.docx reference but absurd for a
        preview-capable one. Tracked as its own remembered-size bucket
        ('file-preview') separate from plain file refs ('file') so
        resizing one category never drags the other's default around
-       with it — you don't want a big image preview's remembered size
+       with it, you don't want a big image preview's remembered size
        forcing a plain-icon .zip card to also default huge, or vice
        versa. */
     var isPreviewable = isPdfPath(p) || isImagePath(p) || isTextPreviewPath(p) || isAdobePath(p) || isHdrPath(p) || isKraPath(p);
@@ -1635,7 +1635,7 @@ var KanvazCards = (function() {
     icon.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2 1.8-2 3.5"/><circle cx="12.5" cy="16" r="0.6" fill="currentColor" stroke="none"/></svg>';
     var label = document.createElement('div');
     label.style.cssText = 'font-size:11px;line-height:1.4;';
-    label.textContent = 'Unknown card type — needs plugin: ' + card.type;
+    label.textContent = 'Unknown card type, needs plugin: ' + card.type;
     wrap.appendChild(icon);
     wrap.appendChild(label);
     el.appendChild(wrap);
@@ -1980,7 +1980,7 @@ var KanvazCards = (function() {
      this one easy to spot in a long list" marker for the Layers panel,
      deliberately named `highlighted` rather than reusing "pin" (the
      existing `pinned` field already means lock throughout this app's
-     UI — see the lockBtn icon's own comment in renderLayersInto).
+     UI, see the lockBtn icon's own comment in renderLayersInto).
      No visibility/lock side effects, same persist pattern as
      toggleCardVisibility just above. */
   function toggleHighlight(id) {
@@ -2057,7 +2057,7 @@ var KanvazCards = (function() {
            the rename handler below always found a detached element and
            silently bailed. e.detail is the browser's own click-count
            for this sequence (1 for a lone click, 2 for the second click
-           of a double-click within the OS's double-click interval) —
+           of a double-click within the OS's double-click interval) , 
            skipping the rebuild on detail > 1 leaves that second click's
            target (which the browser resolves fresh, same visual spot)
            intact for 'dblclick' to fire on right after. */
@@ -2074,7 +2074,7 @@ var KanvazCards = (function() {
            selectCard() below triggers emitSelectionChange() ->
            refreshLayersIfOpen(), which calls renderLayersInto() and
            rebuilds every row SYNCHRONOUSLY before this function even
-           gets to the menu call — the exact same "rebuilt out from
+           gets to the menu call, the exact same "rebuilt out from
            under me" hazard the double-click fix above exists for. Any
            `nameEl` captured in this closure is stale by then, so the
            Rename override looks its row's name span up fresh, by id,
@@ -2163,7 +2163,7 @@ var KanvazCards = (function() {
         /* Terminology audit fix: this used to build its own fallback
            label (charAt(0).toUpperCase() + slice(1)), which gives "Url"
            instead of "URL", "Gif" instead of "GIF", "Model3d" instead of
-           "3D" — the exact display names the app already has, via
+           "3D", the exact display names the app already has, via
            getCardTypeLabel()/CARD_TYPE_LABELS above, just not reused
            here. */
         nameEl.textContent = (card.name && card.name.trim()) ? card.name : getCardTypeLabel(card);
@@ -2409,7 +2409,7 @@ var KanvazCards = (function() {
     img.onload = function() {
       removeSkeleton(el);
       /* GIFs don't have any loop-duration data available anywhere in
-         this codebase to show truthfully — a <img>'s naturalWidth/
+         this codebase to show truthfully, a <img>'s naturalWidth/
          Height IS available for a GIF exactly like a static image, so
          that's what's shown here rather than fabricating a duration
          field with no real data behind it. */
@@ -2497,7 +2497,7 @@ var KanvazCards = (function() {
          by pointing at the exact same unsupported file again. */
       var reason = null;
       if (vid.error && vid.error.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) {
-        reason = 'Format not supported — try re-exporting as MP4 (H.264) or WebM.';
+        reason = 'Format not supported, try re-exporting as MP4 (H.264) or WebM.';
       }
       showMediaError(el, card, reason);
     };
@@ -3003,7 +3003,7 @@ var KanvazCards = (function() {
     ta.style.cssText = 'width:100%;height:100%;font-size:' + fs + 'px;' + (card.textColor ? 'color:' + card.textColor + ';' : '');
 
     /* Real bug found via live user audit: this textarea covers 100% of
-       the card (no card-bar footer for type 'text' — see the comment
+       the card (no card-bar footer for type 'text', see the comment
        on this file's world mousedown handler), so leaving it always
        directly editable meant the card had literally no surface a
        click-drag could grab; every click hit the "inputs receive focus
@@ -3016,7 +3016,7 @@ var KanvazCards = (function() {
     if (card.frame) { el.classList.add('card-frame'); ta.placeholder = 'Frame name'; }
 
     /* Mini floating toolbar (font-size stepper + color swatch), shown only
-       while actively editing this card's text — direct request, decided
+       while actively editing this card's text, direct request, decided
        as "whatever's best and handy": full controls live in Properties
        (see renderTextSection there) for when the card isn't selected/
        being typed in, but a quick in-place control avoids having to leave
@@ -3261,7 +3261,7 @@ var KanvazCards = (function() {
 
     /* Click swatch → open Kanvaz's own color picker (colorpicker.js),
        replacing the native OS/Chromium dialog this used to open via a
-       hidden <input type="color"> proxy — same on-screen anchoring
+       hidden <input type="color"> proxy, same on-screen anchoring
        problem class the annotation and 3D-card pickers had, solved
        once for all three by not depending on a native popup at all. */
     swatch.addEventListener('click', function(e) {
@@ -3470,7 +3470,7 @@ var KanvazCards = (function() {
     /* .c4d deliberately has no entry here: the fallback below already
        prints "C4D" (a short, real-looking badge) for any <=4-char
        extension with no group match. A "cinema4d" entry would only make
-       that badge worse — "CINEMA4D" instead of "C4D" — for no benefit,
+       that badge worse, "CINEMA4D" instead of "C4D", for no benefit,
        unlike zbrush/houdini/maya above where the group name IS the
        better badge over the bare extension ("ZTL"/"HIP"/"MA" read as
        less real than "ZBRUSH"/"HOUDINI"/"MAYA"). */
@@ -3508,10 +3508,10 @@ var KanvazCards = (function() {
   }
 
   /* Direct feedback: "any image reference card should show the image
-     itself" — a file-ref card pointing at an image showed only the
+     itself", a file-ref card pointing at an image showed only the
      generic file icon, same as a .zip or .docx would. Same extension
      list main.js's 'media-load' IPC handler already allows for a real
-     (embedded) image card — reusing it here keeps "which files count as
+     (embedded) image card, reusing it here keeps "which files count as
      an image" defined in exactly one place in spirit, even though this
      path calls loadMedia() fresh per render rather than embedding. */
   function isImagePath(p) {
@@ -3554,7 +3554,7 @@ var KanvazCards = (function() {
 
   /* Electron's bundled Chromium lags a couple of years behind the
      absolute newest JS engine features by design (this project doesn't
-     chase every Electron point release) — pdfjs-dist's own "legacy"
+     chase every Electron point release), pdfjs-dist's own "legacy"
      build already backs off some of the newest syntax, but still
      assumes `Promise.withResolvers` (Chrome 119+) exists. Rather than
      chase an ever-older pdfjs-dist version hoping to find one with zero
@@ -4030,7 +4030,7 @@ var KanvazCards = (function() {
       }
       pre.textContent = res.text.length ? res.text : '(empty file)';
       if (res.truncated) {
-        note.textContent = 'Showing the first 256 KB of ' + Math.round(res.totalBytes / 1024) + ' KB — open the file to see the rest.';
+        note.textContent = 'Showing the first 256 KB of ' + Math.round(res.totalBytes / 1024) + ' KB, open the file to see the rest.';
         note.style.display = '';
       }
     }).catch(function(e) {
@@ -4065,7 +4065,7 @@ var KanvazCards = (function() {
        sense for a PDF reference exactly like any other file). The
        modifier class switches .card-file's default "center a compact
        icon+label" layout to "fill the resizable card with the preview,
-       label row pinned at the bottom" — scoped to this one card so
+       label row pinned at the bottom", scoped to this one card so
        every other file-ref card's compact look is untouched. */
     if (isPdfPath(card.path)) {
       el.classList.add('has-file-preview');
@@ -4117,7 +4117,7 @@ var KanvazCards = (function() {
       e.stopPropagation();
       if (el.dataset.justDragged) { delete el.dataset.justDragged; return; }
       /* buildFileRefCard() is only ever reached via renderCard()'s
-         card.type === 'file' branch — a 'pdf' card.type was a ghost
+         card.type === 'file' branch, a 'pdf' card.type was a ghost
          registry entry with no creation path, now removed (see
          reference-types.js), so this was permanently dead code. No
          extension filter for a generic file reference. */
@@ -4147,7 +4147,7 @@ var KanvazCards = (function() {
   }
 
   /* Rebuilds a file-ref card's in-card preview in place, without touching
-     card.path — same "dispose old, detect type, build fresh" logic
+     card.path, same "dispose old, detect type, build fresh" logic
      changeBtn above uses when re-pointing to a different file, pulled out
      so anything that needs today's file re-rendered at today's settings
      (Properties' per-card preview-quality override, currently) can call it
@@ -4191,7 +4191,7 @@ var KanvazCards = (function() {
   }
 
   /* ══════════════════════════════════════════════════════════════
-     3D model card (v7.x) — Kanvaz's 5th flagship feature.
+     3D model card (v7.x), Kanvaz's 5th flagship feature.
      Renders card.dataUrl (an embedded GLB/glTF/OBJ/FBX, per the
      "embed like image/video/audio, not file-reference like .pdf"
      architecture decision) via a vendored Three.js. This UI is
@@ -4227,7 +4227,7 @@ var KanvazCards = (function() {
 
   /* Called from ui.js's applySettings() whenever the global preview-quality
      setting changes, so every already-open 3D and PDF card re-renders at
-     the new cap immediately — changing the setting shouldn't require
+     the new cap immediately, changing the setting shouldn't require
      reopening the board to see it take effect. Adobe-file previews are not
      re-applied live here (each is a one-shot main-process decode+resize,
      not a redrawable canvas like these two) — a changed quality applies
@@ -4415,7 +4415,7 @@ var KanvazCards = (function() {
            make it read as it should, no per-format material story to
            design. computeVertexNormals() only runs when normals are
            actually missing (STL files always ship them; PLY does not
-           always) — matches Three.js's own loader examples' guidance
+           always), matches Three.js's own loader examples' guidance
            for these two formats specifically. */
         var stlOrPlyLoader = (format === 'stl') ? new three.STLLoader() : new three.PLYLoader();
         var geometry = stlOrPlyLoader.parse(model3dDataToArrayBuffer(card.dataUrl));
@@ -4428,7 +4428,7 @@ var KanvazCards = (function() {
            colored/textured Mesh by the vendored buildMesh() helper
            (greedy-meshed voxel geometry + a MeshStandardMaterial reading
            a baked palette texture, not a placeholder). Only the FIRST
-           model renders if the file has more than one — same "first
+           model renders if the file has more than one, same "first
            only" scope decision already made for multi-clip GLTF
            animations elsewhere in this function, not a new precedent. */
         var voxLoader = new three.VOXLoader();
@@ -4447,7 +4447,7 @@ var KanvazCards = (function() {
            USDA text) rather than trusting the file extension, so the
            same call handles all four extensions without a branch per
            sub-format. No animation extraction path is exposed by this
-           loader today — matches OBJLoader's own no-animation contract
+           loader today, matches OBJLoader's own no-animation contract
            above, not a gap specific to USD. */
         var usdLoader = new three.USDLoader(makeLocalOnlyLoadingManager(three));
         usdLoader.parse(model3dDataToArrayBuffer(card.dataUrl), '', function(group) {
@@ -4468,7 +4468,7 @@ var KanvazCards = (function() {
   }
 
   /* A mesh's .material is a single Material object UNLESS it has more
-     than one geometry group (multiple material "slots" — a very common
+     than one geometry group (multiple material "slots", a very common
      real-world case: most multi-part glTF/FBX exports use this), in
      which case Three.js gives it an ARRAY of materials instead. Every
      piece of code below that touches node.material needs to treat both
@@ -4546,7 +4546,7 @@ var KanvazCards = (function() {
      items: { header:'Text' } | { label, title, active, disabled, run() }.
      Closes on outside click, Escape, or picking an item. */
   var model3dMenuEl = null;
-  var model3dMenuAnchor = null;   /* the button that opened it — lets a card's dispose() tell whether THIS menu is its own */
+  var model3dMenuAnchor = null;   /* the button that opened it, lets a card's dispose() tell whether THIS menu is its own */
   function closeModel3DMenu() {
     if (model3dMenuEl && model3dMenuEl.parentNode) model3dMenuEl.parentNode.removeChild(model3dMenuEl);
     model3dMenuEl = null;
@@ -4615,7 +4615,7 @@ var KanvazCards = (function() {
      others look fine. Checking only .x (an earlier version of this check,
      here and at its two other call sites) allowed that through as
      "finite enough," producing an Infinity/NaN camera near/far or position
-     that "Reset view" — which recomputes the very same box — cannot itself
+     that "Reset view", which recomputes the very same box, cannot itself
      recover from. */
   function isFiniteBox(box) {
     return isFinite(box.min.x) && isFinite(box.min.y) && isFinite(box.min.z) &&
@@ -4728,9 +4728,9 @@ var KanvazCards = (function() {
        same reason (buildPdfPreview's scrollArea, above). */
     /* Direct feedback: "when in 3d mode if user has zoomed a lot how
        will he move even if he focuses to card since 3d is interactive
-       — add something like ctrl and middle mouse [to pan]." Alt+drag
+      , add something like ctrl and middle mouse [to pan]." Alt+drag
        already pans the whole board from anywhere, even over a card,
-       for every OTHER card type (canvas.js) — cards.js's own delegated
+       for every OTHER card type (canvas.js), cards.js's own delegated
        mousedown handler bails out on e.altKey before it would ever
        start a card drag, letting the gesture fall through to canvas.js.
        This viewport's OWN mousedown listener (below) never had that
@@ -4745,7 +4745,7 @@ var KanvazCards = (function() {
        rather than losing the race to it. Ctrl/Cmd+middle-mouse (not
        plain middle-mouse) is the 3D-specific trigger for board-pan,
        deliberately leaving plain middle-mouse-over-the-viewport free
-       for OrbitControls' own dolly/zoom — a real, professional-
+       for OrbitControls' own dolly/zoom, a real, professional-
        3D-viewport convention worth keeping, not just an oversight. */
     viewport.addEventListener('mousedown', function(e) {
       if (e.altKey || ((e.ctrlKey || e.metaKey) && e.button === 1)) {
@@ -4836,7 +4836,7 @@ var KanvazCards = (function() {
       }
       setLighting(card.lighting, false);
       var controls = new three.OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = false; /* render-on-demand, not a continuous loop — see 'change' handler below */
+      controls.enableDamping = false; /* render-on-demand, not a continuous loop, see 'change' handler below */
       controls.screenSpacePanning = true;
 
       var matcapTex = buildMatcapTexture(THREE);
@@ -4892,7 +4892,7 @@ var KanvazCards = (function() {
       });
 
       /* v8.x polish item: persist camera orbit position across saves/
-         reloads — previously deliberate v7.4.0 scope ("every load
+         reloads, previously deliberate v7.4.0 scope ("every load
          reframes to a default view"), revisited now that 3D is this
          line's flagship identity rather than a launch-scope footnote.
          Saved on OrbitControls' own 'end' event (fires once per
@@ -4998,7 +4998,7 @@ var KanvazCards = (function() {
 
       /* ── Toolbar: background color + reset view ──
          Kanvaz's own color picker (colorpicker.js) instead of a native
-         <input type="color"> — same reasoning as the color-card swatch
+         <input type="color">, same reasoning as the color-card swatch
          and the annotation toolbar's custom-color button. */
       function setBgColor(hex, persist) {
         scene.background = new THREE.Color(hex);
@@ -5293,11 +5293,11 @@ var KanvazCards = (function() {
         setActiveModeButton(card.renderMode || 'normal');
         sizeToCard();
         /* Restore a saved camera position/target if this card has one
-           (see the OrbitControls 'end' listener above) — only on first
+           (see the OrbitControls 'end' listener above), only on first
            load, never overriding a fresh frameModel3DCamera() call that
            a real geometry change (a relink, a format-changed reload)
            should still get. "Reset view" (resetCamera(), below) always
-           re-frames regardless of what's saved, by design — this is
+           re-frames regardless of what's saved, by design, this is
            the only place the saved position is ever actually restored. */
         if (card.cameraPosition && card.cameraTarget) {
           camera.position.set(card.cameraPosition.x, card.cameraPosition.y, card.cameraPosition.z);
@@ -5359,14 +5359,14 @@ var KanvazCards = (function() {
           var thumbCtx = thumbCanvas.getContext('2d');
           thumbCtx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, 160, 120);
           model3DThumbCache[card.id] = thumbCanvas.toDataURL('image/jpeg', 0.72);
-        } catch (thumbErr) { /* best-effort only — a lost/tainted WebGL context shouldn't break the card itself */ }
+        } catch (thumbErr) { /* best-effort only, a lost/tainted WebGL context shouldn't break the card itself */ }
       }, function(err) {
         console.warn('[Kanvaz] 3D model load failed:', err);
         clearLoadingState(el);
         el.classList.remove('card-model3d-loading');
         viewport.style.display = 'none';
         toolbar.style.display = 'none';
-        showMediaError(el, card, 'Could not load this 3D model — the file may be corrupt, or (for .gltf) reference external files Kanvaz can\'t reach.');
+        showMediaError(el, card, 'Could not load this 3D model, the file may be corrupt, or (for .gltf) reference external files Kanvaz can\'t reach.');
       });
     }).catch(function(e) {
       console.error('[Kanvaz] Three.js failed to load:', e);
@@ -5441,7 +5441,7 @@ var KanvazCards = (function() {
     if (card.sharedId) {
       var sharedIcon = document.createElement('span');
       sharedIcon.className = 'card-bar-shared-icon';
-      sharedIcon.title = 'Shared across boards — editing it here updates every board it appears on';
+      sharedIcon.title = 'Shared across boards, editing it here updates every board it appears on';
       sharedIcon.textContent = '⛓';
       titleRow.appendChild(sharedIcon);
     }
@@ -5482,7 +5482,7 @@ var KanvazCards = (function() {
     name.className = 'card-bar-title ellipsis';
     if (card.type === 'note') {
       /* Preview the note's own text instead of the generic "Note" name,
-         once there's something to show — kept in sync live by the
+         once there's something to show, kept in sync live by the
          'input' listener in buildNoteCard. */
       var notePreview = (card.text || '').trim();
       name.textContent = notePreview
@@ -5701,7 +5701,7 @@ var KanvazCards = (function() {
      the set that bulk-capable operations (delete, duplicate, pin, hide
      annotations, nudge) act on. Single-target features (Annotate,
      Connections inspector, Properties panel) should keep using
-     getSelected() below, which returns just the one "primary" id — it
+     getSelected() below, which returns just the one "primary" id, it
      doesn't make sense to pop open 40 Properties panels at once. */
   function getSelectedIds() {
     if (multiSelectedIds.length) return multiSelectedIds.slice();
@@ -5771,7 +5771,7 @@ var KanvazCards = (function() {
           { label: 'Delete', cls: 'danger', action: function() { doDelete(id); } },
           /* v8.x dialog-polish: 'primary' here drives showDialog()'s
              Enter-to-confirm focus onto the safe choice, not a visual
-             preference — see the identical note on boards.js's own
+             preference, see the identical note on boards.js's own
              "Delete board?" dialog for the full reasoning. */
           { label: 'Cancel', cls: 'primary', action: function() {} }
         ]
@@ -5871,14 +5871,14 @@ var KanvazCards = (function() {
      optional confirm-dialog gate deleteCard() applies for human
      misclicks. Meant for programmatic callers (the MCP Bridge official
      plugin's deleteCard tool is the reason this exists) where the
-     caller's own action already WAS the deliberate confirmation — a
+     caller's own action already WAS the deliberate confirmation, a
      blocking dialog only a human can see would hang an AI-driven
      request waiting for a click that will never come. Still lands in
      undo history exactly like a manual delete, so it's just as
      reversible either way. */
   function deleteCardImmediate(id) {
     if (!cards[id]) {
-      console.error('[Kanvaz] deleteCardImmediate("' + id + '") — no card with that id, nothing deleted');
+      console.error('[Kanvaz] deleteCardImmediate("' + id + '"), no card with that id, nothing deleted');
       return;
     }
     doDelete(id);
@@ -5941,19 +5941,19 @@ var KanvazCards = (function() {
      official-plugins/mcp-bridge/server.js's updateCard tool: that's a
      separate, standalone Node/ESM script with no way to import this
      array directly. Update both if this list ever changes.
-     'properties' (4.5.0) — the same custom key-value object the
+     'properties' (4.5.0), the same custom key-value object the
      Properties panel (properties.js) edits in place; there's no
      dedicated get/set API for it, it's just a plain object field on
      the card, exactly like `tags`. If the Properties panel happens to
      be open for this exact card when a caller patches it this way,
-     the panel's own DOM won't refresh until it's reopened — a known,
+     the panel's own DOM won't refresh until it's reopened, a known,
      minor gap, not something this pass fixes. */
   var UPDATABLE_FIELDS = ['name', 'text', 'url', 'color', 'tags', 'properties', 'x', 'y', 'w', 'h', 'pinned'];
 
   function updateCardData(id, patch) {
     var card = cards[id];
     if (!card) {
-      console.error('[Kanvaz] updateCardData("' + id + '") — no card with that id, nothing changed');
+      console.error('[Kanvaz] updateCardData("' + id + '"), no card with that id, nothing changed');
       return null;
     }
     if (!patch || typeof patch !== 'object') {
@@ -5967,7 +5967,7 @@ var KanvazCards = (function() {
       if (Object.prototype.hasOwnProperty.call(patch, k) && UPDATABLE_FIELDS.indexOf(k) === -1) ignored.push(k);
     }
     if (ignored.length) {
-      console.warn('[Kanvaz] updateCardData("' + id + '") — ignoring field(s) not in UPDATABLE_FIELDS: ' + ignored.join(', '));
+      console.warn('[Kanvaz] updateCardData("' + id + '"), ignoring field(s) not in UPDATABLE_FIELDS: ' + ignored.join(', '));
     }
 
     for (var i = 0; i < UPDATABLE_FIELDS.length; i++) {
@@ -6048,7 +6048,7 @@ var KanvazCards = (function() {
   function setTagsCore(id, tags) {
     var card = cards[id];
     if (!card) {
-      console.error('[Kanvaz] setTags("' + id + '") — no card with that id, nothing changed');
+      console.error('[Kanvaz] setTags("' + id + '"), no card with that id, nothing changed');
       return null;
     }
     /* Bug-bounty fix (v5.3.0): used to noteRecentTag() every tag in the
@@ -6142,13 +6142,13 @@ var KanvazCards = (function() {
       /* Audit fix: pluginData is arbitrary, plugin-controlled data with
          no guarantee of being JSON-safe (circular reference, a
          function, etc.). An uncaught clone failure here used to abort
-         duplicateCardCore() entirely — and duplicateSelected()'s batch
+         duplicateCardCore() entirely, and duplicateSelected()'s batch
          loop has no per-item try/catch, so one bad plugin card inside a
          multi-select duplicate silently aborted the WHOLE batch partway
          through, with nothing added and no error shown for that or any
          later card in the selection. Fall back to a shallow copy with
          pluginData dropped rather than hard-failing the batch. */
-      console.error('[Kanvaz] duplicate: card "' + id + '" could not be deep-cloned (likely non-JSON-safe pluginData) — duplicating without it:', e.message);
+      console.error('[Kanvaz] duplicate: card "' + id + '" could not be deep-cloned (likely non-JSON-safe pluginData), duplicating without it:', e.message);
       newCard = {};
       for (var k in src) {
         if (Object.prototype.hasOwnProperty.call(src, k)) newCard[k] = src[k];
@@ -6218,7 +6218,7 @@ var KanvazCards = (function() {
     try {
       renderCard(c);
     } catch (e) {
-      console.error('[Kanvaz] createCardFromSerialized: card "' + c.id + '" (type "' + c.type + '") failed to render — removing it:', e.message);
+      console.error('[Kanvaz] createCardFromSerialized: card "' + c.id + '" (type "' + c.type + '") failed to render, removing it:', e.message);
       delete cards[c.id];
       return null;
     }
@@ -6327,7 +6327,7 @@ var KanvazCards = (function() {
        unknown target board id, or the currently-active board). A failed
        call left the card with a sharedId set and a live registry entry
        for it, but zero board instances actually pointing at it anywhere
-       — an orphaned "shared" card that isn't shared with anything, and
+      , an orphaned "shared" card that isn't shared with anything, and
        whose badge never synced (syncSharedBadge only runs on success)
        so the inconsistency wasn't even visible. Track whether sharedId
        was newly assigned here so a failure can roll it — and the
@@ -6373,7 +6373,7 @@ var KanvazCards = (function() {
     syncSharedBadge(card);
     KanvazApp.markDirty();
     KanvazHistory.push();
-    KanvazUI.toast('Unlinked — this is now its own independent copy');
+    KanvazUI.toast('Unlinked, this is now its own independent copy');
     return true;
   }
 
@@ -6392,7 +6392,7 @@ var KanvazCards = (function() {
       if (!existing) {
         var b = document.createElement('span');
         b.className = 'card-bar-shared-icon';
-        b.title = 'Shared across boards — editing it here updates every board it appears on';
+        b.title = 'Shared across boards, editing it here updates every board it appears on';
         b.textContent = '⛓';
         titleRow.insertBefore(b, titleRow.firstChild);
       }
@@ -6478,7 +6478,7 @@ var KanvazCards = (function() {
      field, shared-card content included. Used by BOTH serialise() (which
      then splits a shared card's record into registry-content + stub) and
      serialiseForHistory() (which needs the complete record every time,
-     never a stub — see that function's own comment for why). Pulled out
+     never a stub, see that function's own comment for why). Pulled out
      so the two callers can't drift on which fields exist or what their
      defaults are. */
   function buildFullCardRecord(c) {
@@ -6572,7 +6572,7 @@ var KanvazCards = (function() {
          View's transient hide, which never touches this field). */
       hidden:       c.hidden       || false,
       /* v8.9 — Layers panel "highlight" star, direct request: "since
-         locking is diff [from] pinning" — the existing `pinned` field
+         locking is diff [from] pinning", the existing `pinned` field
          is already labeled "Pin" throughout the app's UI (right-click
          menu, P shortcut, Shortcuts overlay) but actually means LOCK
          (comment on the lockBtn icon in renderLayersInto explains why).
@@ -6651,7 +6651,7 @@ var KanvazCards = (function() {
   /* v6.4.0 — used by history.js for undo/redo snapshots ONLY, never for
      the save file. Undo needs the complete live state of every card
      exactly as it was at that point in time, including a shared card's
-     full content — serialise()'s stub/registry split is wrong here: the
+     full content, serialise()'s stub/registry split is wrong here: the
      registry is a single mutable object with no undo history of its
      own, so restoring an old STUB against the CURRENT registry content
      would silently "un-revert" any shared-card edit undo is trying to
@@ -6682,7 +6682,7 @@ var KanvazCards = (function() {
          (b) a FULL record with content already present — from
              KanvazHistory's undo/redo (serialiseForHistory() always
              returns full records, see its own comment for why). An
-             undo/redo that reverts a shared card's content IS an edit —
+             undo/redo that reverts a shared card's content IS an edit , 
              like any other edit to a shared card, it must be pushed back
              into the registry so other boards see the reverted content
              too, not silently ignored in favor of whatever's currently
@@ -6817,7 +6817,7 @@ var KanvazCards = (function() {
           }
         }
       } catch (e) {
-        console.error('[Kanvaz] failed to load card' + (c && c.id ? ' "' + c.id + '"' : '') + ' — skipping it, the rest of the board will still load:', e.message);
+        console.error('[Kanvaz] failed to load card' + (c && c.id ? ' "' + c.id + '"' : '') + ', skipping it, the rest of the board will still load:', e.message);
       }
     }
     updateEmptyState();
@@ -6932,7 +6932,7 @@ var KanvazCards = (function() {
      (Chromium has real per-canvas pixel limits, and nothing needs a
      print-resolution export of a reference board). Falls back to a
      plain labeled rectangle for card types with no single obvious
-     "real content" to rasterize (url/file/model3d/audio/unknown) —
+     "real content" to rasterize (url/file/model3d/audio/unknown) , 
      still useful as a layout reference, just not pixel-faithful. */
   var MAX_EXPORT_DIM = 4096;
   var EXPORT_PADDING = 40;
@@ -6969,7 +6969,7 @@ var KanvazCards = (function() {
        ONLY Scratch content and no cards at all couldn't be exported at
        all ("Nothing to export", even though there was clearly something
        to export). Folding Scratch's own world-space stroke bounds into
-       this function's bounding box — and no longer bailing out on zero
+       this function's bounding box, and no longer bailing out on zero
        cards if strokes exist — fixes both. */
     var scratchBounds = (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.getStrokesWorldBounds)
       ? KanvazScratchBoard.getStrokesWorldBounds() : null;
@@ -7004,7 +7004,7 @@ var KanvazCards = (function() {
 
     /* Reading order (top-to-bottom, left-to-right) so overlapping cards
        stack the same way they visually do on the real board (z-order
-       isn't captured here — this is a flat export, not a live scene). */
+       isn't captured here, this is a flat export, not a live scene). */
     relevant.sort(function(a, b) { return (a.z || 0) - (b.z || 0); });
 
     for (var k = 0; k < relevant.length; k++) {
@@ -7226,7 +7226,7 @@ var KanvazCards = (function() {
      dragging any member already moves the whole group for free via the
      existing multi-select group-drag in startDrag(). Deliberately just
      a shared `groupId` string on each card, no separate group entity to
-     keep in sync — "every card with this id" IS the group. */
+     keep in sync, "every card with this id" IS the group. */
   function getGroupMembers(groupId) {
     if (!groupId) return [];
     var allIds = getAllIds();
@@ -7502,7 +7502,7 @@ var KanvazCards = (function() {
     /* persist:false (drag-to-scrub Properties panel fields — see
        properties.js) applies the live value every tick, same as any
        other caller, but skips markDirty/history/emitCardEvent on every
-       single pixel of mouse movement — same reasoning as nudge()'s own
+       single pixel of mouse movement, same reasoning as nudge()'s own
        debounce just above: recording 60 history entries for one drag
        gesture would flood undo. The scrub handler calls this once more
        with persist left at its default (true) on mouseup for the real
@@ -7542,7 +7542,7 @@ var KanvazCards = (function() {
 
   /* ── 3D render-mode picker ──
      Direct feedback: give the Normal/Wireframe/Matcap/Reset-Camera
-     controls a second way in besides hovering the card's own toolbar —
+     controls a second way in besides hovering the card's own toolbar , 
      a right-click context menu entry, same "already-live model3dInstances
      controls object, no separate state to keep in sync" approach
      properties.js's own 3D View section already uses. Modeled on
@@ -7741,7 +7741,7 @@ var KanvazCards = (function() {
     if (!others.length) {
       var empty = document.createElement('div');
       empty.style.cssText = 'font-size:12px;color:var(--color-text-3);padding:6px;';
-      empty.textContent = 'No other boards yet — create one first.';
+      empty.textContent = 'No other boards yet, create one first.';
       picker.appendChild(empty);
     }
 
@@ -7802,7 +7802,7 @@ var KanvazCards = (function() {
 
   /* Dev Mode — bulk-generate N synthetic note cards for stress-testing
      render/scroll/zoom performance at scale. Deliberately bypasses
-     createNote()'s per-card selectCard()/focus()/history-push — doing
+     createNote()'s per-card selectCard()/focus()/history-push, doing
      that N times for N=50-100 would thrash badly. One history push,
      one render pass, at the end. */
   function generateTestCards(n, baseX, baseY) {

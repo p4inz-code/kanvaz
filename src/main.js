@@ -95,7 +95,7 @@ function rejectNonLocal(filePath) {
 }
 
 /* electron-updater is a real dependency (see package.json), but it's
-   wrapped in try/catch anyway — if it's ever missing (e.g. a stripped
+   wrapped in try/catch anyway, if it's ever missing (e.g. a stripped
    dev checkout without a full npm install) the app should still start
    normally with updates simply unavailable, not crash on require(). */
 var autoUpdater = null;
@@ -185,7 +185,7 @@ function getMcpBridgeSocketPath() {
 /* Asks the renderer to run one MCP tool call (createCard, listCards,
    ...) and resolves with its result. No existing IPC pattern in this
    file does a main→renderer→main round trip (every other push here —
-   'update-available', 'recovery-available', etc. — is fire-and-forget),
+   'update-available', 'recovery-available', etc., is fire-and-forget),
    so this builds the small amount of correlation plumbing that needs:
    a generated request id, a pending-promise map, and a timeout so one
    stuck/ignored request can't leak a promise forever. */
@@ -208,14 +208,14 @@ function invokeRenderer(method, args) {
 
 /* One connection = one client session (the standalone stdio shim script
    in official-plugins/mcp-bridge/server.js, spawned by Claude Desktop/
-   Code's own MCP client machinery — Kanvaz itself never spawns or
+   Code's own MCP client machinery, Kanvaz itself never spawns or
    manages that process). Framing is newline-delimited JSON, one request
    or response object per line — deliberately the simplest thing that
    works rather than a heavier framed-binary protocol.
 
    Audit correction: the line above used to call this "a trusted same-
    machine, already-permissioned local channel, not anything untrusted
-   input needs defending against at the byte level" — true for WHO can
+   input needs defending against at the byte level", true for WHO can
    reach this listener at all (see SECURITY.md's MCP Bridge section for
    the honest, current statement of that), but not a reason to skip a
    basic resource-safety cap: a connecting process that simply never
@@ -272,7 +272,7 @@ function handleMcpBridgeConnection(socket) {
       })(lines[i]);
     }
   });
-  socket.on('error', function() { /* client disconnected mid-write, etc. — nothing to clean up per-socket */ });
+  socket.on('error', function() { /* client disconnected mid-write, etc., nothing to clean up per-socket */ });
 }
 
 function startMcpBridgeServer() {
@@ -424,7 +424,7 @@ function stopMcpBridgeServer() {
   }
   mcpBridgePending = {};
   mcpBridgeToken = null;
-  try { mcpAuth.removeTokenFile(app.getPath('userData')); } catch (e) { /* app not ready — nothing to remove */ }
+  try { mcpAuth.removeTokenFile(app.getPath('userData')); } catch (e) { /* app not ready, nothing to remove */ }
   if (!mcpBridgeServer) return Promise.resolve();
   var server = mcpBridgeServer;
   mcpBridgeServer = null;
@@ -435,12 +435,12 @@ function stopMcpBridgeServer() {
 
 /* ── URL card preview fetch (v5.0.0) ──
    The ONLY network call in Kanvaz that isn't a user-clicked "check for
-   updates"/"browse plugins" action — but it's still explicit-per-use,
+   updates"/"browse plugins" action, but it's still explicit-per-use,
    not silent or background: it only fires when the user clicks a URL
    card's "Fetch preview" button, never on paste/type/load. Disclosed in
    SECURITY.md and the URL card's own tooltip. Kept in the main process
    (not a renderer fetch()) so it isn't subject to the target site's own
-   CORS policy — most sites don't send CORS headers at all, which would
+   CORS policy, most sites don't send CORS headers at all, which would
    silently break this for the majority of real URLs if done client-side. */
 var MAX_URL_PREVIEW_HTML_BYTES  = 512 * 1024;
 var MAX_URL_PREVIEW_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -526,7 +526,7 @@ function findKanvazArg(argv, cwd) {
   for (var i = 0; i < argv.length; i++) {
     var a = argv[i];
     /* A flag can end in ".kanvaz" too ("--recent-file=x.kanvaz", or any
-       future/third-party flag) without being one — openable-types.js's own
+       future/third-party flag) without being one, openable-types.js's own
        argv filter already skips anything starting with "-" for exactly
        this reason; this older, .kanvaz-specific path needs the same
        guard, or a crafted launch argument could make Kanvaz silently open
@@ -720,7 +720,7 @@ if (!gotLock) {
 function createWindow(hasStartupFile) {
   /* Reset per new window. allowClose is only ever flipped to true right
      before a deliberate close (see 'force-close' below); without this
-     reset, macOS can hit a stale `true` here — window-all-closed doesn't
+     reset, macOS can hit a stale `true` here, window-all-closed doesn't
      quit on darwin, and app.on('activate') can spawn a fresh window
      after the last one closes, which would then skip the unsaved-
      changes check on its own first close attempt. */
@@ -728,7 +728,7 @@ function createWindow(hasStartupFile) {
 
   /* Redesign v1 Phase 2: the renderer's Start Screen must not appear at
      all when this launch is going straight to a specific .kanvaz file
-     (double-click a file, "Open with Kanvaz") — passed as a launch-time
+     (double-click a file, "Open with Kanvaz"), passed as a launch-time
      flag rather than an IPC round-trip so the renderer can skip it
      synchronously at boot, before Boards.init() ever calls
      showStartupScreen(), avoiding a startup-screen flash underneath the
@@ -756,7 +756,7 @@ function createWindow(hasStartupFile) {
          + no nodeIntegration the contextBridge surface was the ONLY thing
          between a compromised renderer and the OS, with Chromium's own OS
          sandbox switched off underneath it. preload.js needs nothing a
-         sandboxed preload lacks — only require('electron') (contextBridge,
+         sandboxed preload lacks, only require('electron') (contextBridge,
          ipcRenderer) and process.argv, which sandboxed preloads provide —
          so this costs nothing and restores the process-level containment
          layer (matters more while Electron 22's Chromium is EOL). */
@@ -951,7 +951,7 @@ function registerIPC() {
      floor while it's active, and restore the standard floor immediately
      on exit. Channel name kept as -moodlock- internally rather than
      renamed, to avoid an unrelated cross-file rename churning this
-     diff — it's an implementation detail, not user-facing. */
+     diff, it's an implementation detail, not user-facing. */
   ipcMain.on('window-set-moodlock-size', function(event, active) {
     if (!mainWindow) return;
     if (active) {
@@ -1005,7 +1005,7 @@ function registerIPC() {
      *Sync variant. On Windows specifically, Electron's sync dialogs
      block the ENTIRE main process until closed AND the parent window
      stops repainting/responding to input for that whole time (electron/
-     electron#802) — clicking the "frozen" Kanvaz window while one of
+     electron#802), clicking the "frozen" Kanvaz window while one of
      these is open (or slow to appear/focus) is exactly what makes
      Windows play its "this window can't respond right now" ding, which
      read as "windows is giving notification sound when i click kanvaz
@@ -1118,7 +1118,7 @@ function registerIPC() {
      app — same idea as double-clicking it in Explorer.
 
      Security note: unlike the dialog above, the path passed here can
-     come from a .kanvaz file's saved data — including one someone
+     come from a .kanvaz file's saved data, including one someone
      else shared — not just a file the user picked in this session. A
      board is just JSON, so a card's "path" field could in principle
      be crafted to point at a local executable/script, and openPath()
@@ -1231,7 +1231,7 @@ function registerIPC() {
 
   /* v7.x — reads a PDF's raw bytes for the file-reference card's live
      in-card preview (scroll/zoom via pdfjs-dist, vendored in
-     src/vendor/pdfjs/ — see PLUGIN... no, this isn't a plugin, see
+     src/vendor/pdfjs/, see PLUGIN... no, this isn't a plugin, see
      THIRD_PARTY_NOTICES.md for the Apache-2.0 attribution). Deliberately
      NOT the same path media-load() above uses: that one returns a data
      URL meant to be EMBEDDED into the card and the save file forever —
@@ -1424,14 +1424,14 @@ function registerIPC() {
   /* 9.2.0 — an .obj's material file. Real workflow: most OBJ exporters
      (Substance Painter, Maya, ZBrush's GoZ, Blender) write a companion
      .mtl alongside the .obj and reference it with an "mtllib <name>" line
-     — that name isn't guaranteed to match the .obj's own basename, so the
+    , that name isn't guaranteed to match the .obj's own basename, so the
      real reference is checked first and a same-basename guess is only the
      fallback. Read here (not by the renderer) because it's a filesystem
      lookup relative to the .obj's own path, same "main process touches
      disk, renderer only gets bytes" boundary every other loader here
      already respects. Texture maps the .mtl references (map_Kd, etc.) are
-     NOT embedded or resolved — same disclosed limitation as FBX's external
-     textures (see README's Known limitations) — cards.js's MTLLoader is
+     NOT embedded or resolved, same disclosed limitation as FBX's external
+     textures (see README's Known limitations), cards.js's MTLLoader is
      given a local-only LoadingManager so it can't attempt to fetch them
      from anywhere either. */
   function findCompanionMtl(objPath, objText) {
@@ -1452,7 +1452,7 @@ function registerIPC() {
       for (var i = 0; i < names.length; i++) {
         var n = names[i].replace(/^["']|["']$/g, '');
         /* No separator (blocks "../evil.mtl"), no colon (blocks an NTFS
-           alternate-data-stream reference like "C:evil.mtl" — a bare drive
+           alternate-data-stream reference like "C:evil.mtl", a bare drive
            letter isn't a separator, so the check above alone wouldn't
            catch it), and not a bare "." or ".." (path.join(dir, '..')
            would otherwise walk up a directory with no separator in sight
@@ -1577,7 +1577,7 @@ function registerIPC() {
   /* Detection lives in src/blender-detect.js (Node-only, unit-tested).
      Found live 2026-09-20: this used to check only 14 hardcoded
      C:Program FilesBlender FoundationBlender 3.0-5.0 paths and fall
-     back to a bare "blender" — so a Blender 5.2.1 at F:Blender was
+     back to a bare "blender", so a Blender 5.2.1 at F:Blender was
      invisible and the user got the "install Blender" toast while having
      it installed. The result is cached (the lookup can spawn `reg`), and
      re-validated so an uninstall/move is noticed. Returns null when not
@@ -1660,7 +1660,7 @@ function registerIPC() {
 
   /* Blender conversions run one at a time. Each instance is a real, heavy
      process (its own Python interpreter, full scene load); a user who drops
-     in several .blend files at once — or "Open with Kanvaz" on a multi-select
+     in several .blend files at once, or "Open with Kanvaz" on a multi-select
      — used to spawn one Blender per file simultaneously, which on a modest
      machine is a good way to make all of them time out together instead of
      finishing one after another. */
@@ -1716,7 +1716,7 @@ function registerIPC() {
         try { proc.kill(); } catch (e) { cleanupOutput(); }   /* already gone: no 'exit' coming, so clean up now */
         reject(new Error('Blender took longer than ' + (BLENDER_CONVERT_TIMEOUT_MS / 1000) + 's and was stopped'));
       }, BLENDER_CONVERT_TIMEOUT_MS);
-      proc.stdout.on('data', function() { /* drain only — never read, never buffered */ });
+      proc.stdout.on('data', function() { /* drain only, never read, never buffered */ });
       proc.stderr.on('data', function(d) { stderr = (stderr + d.toString()).slice(-4000); });
       proc.on('error', function(e) {
         if (settled) return;
@@ -1816,7 +1816,7 @@ function registerIPC() {
 
   /* recent.json on disk stays a plain array of path strings (the
      format recent-add/recent-remove below already read and write,
-     and the one existing installs' saved files are already in) — no
+     and the one existing installs' saved files are already in), no
      migration needed. This handler is the only place that enriches
      it with a real mtime for the Home Screen's "Edited X ago" text,
      computed fresh per call rather than stored, and it's also the one
@@ -1940,7 +1940,7 @@ function registerIPC() {
       if (!fs.existsSync(recovPath)) return { ok: false };
       var data = fs.readFileSync(recovPath, 'utf8');
       /* v8.x dialog-polish addition: mtimeMs lets the recovery dialog
-         say "from 12 min ago" instead of a generic "an unsaved board" —
+         say "from 12 min ago" instead of a generic "an unsaved board" , 
          additive field, doesn't change the existing {ok, data} contract
          any caller already relies on. */
       var stats = fs.statSync(recovPath);
@@ -2146,12 +2146,12 @@ function registerIPC() {
 
   /* ── IPC: Dropped-folder expansion (4.8.0) ──
      e.dataTransfer.files gives the renderer a File object for whatever
-     was dropped, folder included — but a folder's "File" is just an
+     was dropped, folder included, but a folder's "File" is just an
      opaque zero-byte entry, not its contents. The renderer has no
      filesystem access at all (contextIsolation:true, no nodeIntegration
-     — see this file's own header), so resolving "is this a folder, and
+    , see this file's own header), so resolving "is this a folder, and
      if so what's in it" has to happen here. Same media extensions
-     media.js's own IMAGE_EXTS/GIF_EXTS/VIDEO_EXTS/AUDIO_EXTS accept —
+     media.js's own IMAGE_EXTS/GIF_EXTS/VIDEO_EXTS/AUDIO_EXTS accept , 
      duplicated rather than required cross-module since media.js is a
      classic-script renderer file, not something this main-process
      module can require(). Non-recursive on purpose: "a folder of loose
@@ -2316,7 +2316,7 @@ function registerIPC() {
      under the profile's own directory, plus a synthesized profile.json
      carrying the manifest-level fields (name/description/avatarDataUrl/
      guest) that live in the SHARED profiles/manifest.json, not inside
-     the profile's own folder — without it, an imported profile would
+     the profile's own folder, without it, an imported profile would
      have no name or avatar at all. */
   function addDirToZip(zip, dir, prefix) {
     var entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -2397,7 +2397,7 @@ function registerIPC() {
         if (!f.dir) declaredTotal += (f._data && f._data.uncompressedSize) || 0;
       }
       if (declaredTotal > MAX_PLUGIN_EXTRACTED_BYTES) {
-        throw new Error('profile archive declares ' + Math.round(declaredTotal / (1024 * 1024)) + 'MB uncompressed — too large to be a real profile export');
+        throw new Error('profile archive declares ' + Math.round(declaredTotal / (1024 * 1024)) + 'MB uncompressed, too large to be a real profile export');
       }
 
       return zip.file('profile.json').async('string').then(function(metaRaw) {
@@ -2417,7 +2417,7 @@ function registerIPC() {
             var file = zip.files[relPath];
             if (file.dir) return;
             var destPath = path.resolve(path.join(targetDir, relPath));
-            if (destPath.indexOf(resolvedTargetDir) !== 0) return; /* zip-slip guard — skip, don't abort the whole import */
+            if (destPath.indexOf(resolvedTargetDir) !== 0) return; /* zip-slip guard, skip, don't abort the whole import */
             writes.push(file.async('nodebuffer').then(function(data) {
               writtenTotal += data.length;
               if (writtenTotal > MAX_PLUGIN_EXTRACTED_BYTES) {
@@ -2455,7 +2455,7 @@ function registerIPC() {
      reach one, so no exclusion list is needed; the safety comes from
      what's simply never touched here, not from filtering. Redesign v1
      Phase 2: this resets the CURRENT profile's own preferences, same as
-     it always reset "the app's" preferences before profiles existed —
+     it always reset "the app's" preferences before profiles existed , 
      it does not touch the profile manifest or any other profile. */
   ipcMain.handle('reset-app-data', function(event, clearCaches) {
     try {
@@ -2523,7 +2523,7 @@ function registerIPC() {
     }
 
     /* Portable Windows exe / unsigned mac build: the real download-and-
-       install path can't work here (see auto-update-support.js) — tell
+       install path can't work here (see auto-update-support.js), tell
        the user right away, pointing them at the release page instead,
        rather than firing a check that will only error or hang. */
     var support = AutoUpdateSupport.supportFor(process.platform, !!process.env.PORTABLE_EXECUTABLE_FILE);
@@ -2535,18 +2535,18 @@ function registerIPC() {
     clearUpdateCheckTimer();
     updateCheckTimer = setTimeout(function() {
       updateCheckTimer = null;
-      if (mainWindow) mainWindow.webContents.send('update-error', { message: 'Timed out contacting GitHub — check your connection and try again' });
+      if (mainWindow) mainWindow.webContents.send('update-error', { message: 'Timed out contacting GitHub, check your connection and try again' });
     }, 15000);
 
     /* electron-updater both emits its own 'error' event AND rejects this
        promise for the same failure (verified in electron-updater's own
-       AppUpdater.js) — wireAutoUpdaterEvents' autoUpdater.on('error', ...)
+       AppUpdater.js), wireAutoUpdaterEvents' autoUpdater.on('error', ...)
        already forwards that as 'update-error' and clears the timer, so
        nothing here needs to duplicate it. The rejection is still caught
        (a bare .catch keeps Node from logging an unhandled-rejection
        warning); only a SYNCHRONOUS throw from calling checkForUpdates()
-       itself — before electron-updater's own machinery could ever emit
-       'error' — needs its own path. */
+       itself, before electron-updater's own machinery could ever emit
+       'error', needs its own path. */
     try {
       var pending = autoUpdater.checkForUpdates();
       if (pending && typeof pending.catch === 'function') pending.catch(function() { /* handled via the 'error' event */ });
@@ -2606,10 +2606,10 @@ function registerIPC() {
   });
 
   /* Audit fix: parsePurFile() used to run directly, synchronously, right
-     here — on the main process, which also owns the native window's
+     here, on the main process, which also owns the native window's
      message pump. Any nontrivial .pur file (real PureRef boards routinely
      embed hundreds of images) blocked the ENTIRE app, not just this
-     import, showing as "(Not Responding)". Runs in a worker_thread now —
+     import, showing as "(Not Responding)". Runs in a worker_thread now , 
      pur-import.js is pure Buffer/CPU work with zero Electron dependencies,
      so it needs no other IPC access from inside the worker. A 30s timeout
      is a backstop against a worker itself hanging on some edge case the
@@ -2668,11 +2668,11 @@ function registerIPC() {
 
   /* ── Smart Search (v6.3.0) ──
      A long-lived worker, unlike pur-import's one-shot-per-call worker
-     above — loading wink-nlp's ~4MB language model is real, one-time
+     above, loading wink-nlp's ~4MB language model is real, one-time
      work not worth repeating on every keystroke. Spawned ONLY when the
      user turns Smart Search on (smart-search-set-enabled) and killed the
      instant it's off, so nothing NLP-related sits resident in memory
-     for anyone who hasn't opted in — the point of the feature's own off
+     for anyone who hasn't opted in, the point of the feature's own off
      switch, not just a cosmetic toggle in Settings. (The three vars this
      reads/writes are declared at module scope up top, not here — see
      the comment there for why.) */
@@ -2682,7 +2682,7 @@ function registerIPC() {
      to only exist on the crash path. Disabling Smart Search while an
      index/query call was still in flight used to reassign
      smartSearchPending to a fresh object without settling what was in
-     the old one first, permanently hanging that caller's promise —
+     the old one first, permanently hanging that caller's promise , 
      the exact bug the crash handler already knew to avoid, just not
      carried through to this second path that needed the same fix. */
   function settleAllSmartSearchPending(failure) {
@@ -2802,7 +2802,7 @@ function registerIPC() {
 
   /* ── Recent changelog (Home Screen "What's New") ──
      Reads CHANGELOG.md straight off disk and regex-extracts just the
-     "## [version] — headline" lines — no network call, same offline
+     "## [version], headline" lines, no network call, same offline
      discipline as the bundled templates below. Deliberately doesn't
      parse the bullet lists under each heading: version + one-line
      headline is what the changelog's own entries put right there for
@@ -2836,7 +2836,7 @@ function registerIPC() {
 
   /* ── Board templates (v5.1.0) ──
      Bundled with the app itself (assets/templates/), not fetched from
-     anywhere — unlike Browse Official Plugins' catalog, this needs no
+     anywhere, unlike Browse Official Plugins' catalog, this needs no
      network call at all. Renderer has no filesystem access of its own,
      so both listing and loading go through the main process; the id is
      re-validated against the manifest's own list (not trusted directly
@@ -3186,7 +3186,7 @@ function registerIPC() {
 
     /* Same size backstop as profiles-import above: check the file's real
        size before reading it fully into memory, rather than trusting
-       that "it's just JSON" caps it naturally — a template's cards can
+       that "it's just JSON" caps it naturally, a template's cards can
        carry embedded image/video dataUrls same as a board file can, so
        nothing stops a corrupt or hostile file from being enormous. */
     return fs.promises.stat(openPath[0]).then(function(stat) {
@@ -3207,11 +3207,11 @@ function registerIPC() {
       /* Support-version gate: a template exported by a future Kanvaz with
          a higher format version may use fields this build doesn't know
          how to read. Refuse clearly rather than inserting a partially-
-         understood card array — the same "tell the user, don't guess"
+         understood card array, the same "tell the user, don't guess"
          rule main.js's plugin-loader.js applies to kanvazApiVersion. */
       var fileVersion = typeof data.kanvazTemplateFormatVersion === 'number' ? data.kanvazTemplateFormatVersion : 1;
       if (fileVersion > TEMPLATE_FORMAT_VERSION) {
-        throw new Error('this template was made with a newer version of Kanvaz (format v' + fileVersion + ', this build supports up to v' + TEMPLATE_FORMAT_VERSION + ') — update Kanvaz to open it');
+        throw new Error('this template was made with a newer version of Kanvaz (format v' + fileVersion + ', this build supports up to v' + TEMPLATE_FORMAT_VERSION + '), update Kanvaz to open it');
       }
       return {
         ok: true,
@@ -3313,7 +3313,7 @@ function registerIPC() {
        e.g. already deleted, or simply made up — fell through that check
        and still passed pluginId straight to removePlugin(), which
        unconditionally deletes state[pluginId]. That allowed any caller
-       to wipe a completely unrelated, real plugin's approval/enabled state —
+       to wipe a completely unrelated, real plugin's approval/enabled state , 
        silently forcing it back to needsConsent — via
        removePlugin('bogus-folder', 'victim.plugin.id').) */
     var idToClear = null;
@@ -3322,7 +3322,7 @@ function registerIPC() {
       var match = scanned.filter(function(p) { return p.folder === pluginFolder; })[0];
       if (match && match.valid) {
         if (match.manifest.id !== pluginId) {
-          return { ok: false, error: 'folder/id mismatch — refusing to remove' };
+          return { ok: false, error: 'folder/id mismatch, refusing to remove' };
         }
         idToClear = pluginId; /* positively confirmed — safe to clear */
       }
@@ -3353,7 +3353,7 @@ function registerIPC() {
      cap payload size (see plugin-loader.js) so a runaway/malicious
      write can't freeze the main process or exhaust disk. */
   /* Redesign v1: per-plugin storage (a plugin's saved presets/settings)
-     is user content/preference, so it's per-profile too — same
+     is user content/preference, so it's per-profile too, same
      getActiveProfileDir() resolution as settings/recent/recovery. */
   ipcMain.handle('plugins-storage-get', function(event, pluginId) {
     try {
@@ -3491,7 +3491,7 @@ function registerIPC() {
      rather than trusted blind, in case a future catalog format ever
      lets it point somewhere else. Extraction guards against zip-slip
      (a crafted entry path escaping the target folder) the same way
-     board-container.js's own unpack path does — resolve every entry's
+     board-container.js's own unpack path does, resolve every entry's
      real destination and refuse (skip, not abort the whole install) any
      that resolve outside pluginDir. Still goes through the exact same
      scanPlugins()/consent-dialog path as any other plugin afterward —
@@ -3525,7 +3525,7 @@ function registerIPC() {
          output, so a small crafted zip could expand to gigabytes and
          exhaust disk during extraction, the exact DoS a size cap is
          supposed to prevent. Two layers: reject upfront using each
-         entry's declared uncompressed size (no decompression needed —
+         entry's declared uncompressed size (no decompression needed , 
          cheap, catches almost everything) via JSZip's internal
          `_data.uncompressedSize` (not a stable public API, hence the
          defensive fallback to 0 if the shape ever changes), THEN keep a
@@ -3538,7 +3538,7 @@ function registerIPC() {
         if (!f.dir) declaredTotal += (f._data && f._data.uncompressedSize) || 0;
       }
       if (declaredTotal > MAX_PLUGIN_EXTRACTED_BYTES) {
-        return Promise.reject(new Error('plugin archive declares ' + Math.round(declaredTotal / (1024 * 1024)) + 'MB uncompressed — exceeds the ' + Math.round(MAX_PLUGIN_EXTRACTED_BYTES / (1024 * 1024)) + 'MB limit'));
+        return Promise.reject(new Error('plugin archive declares ' + Math.round(declaredTotal / (1024 * 1024)) + 'MB uncompressed, exceeds the ' + Math.round(MAX_PLUGIN_EXTRACTED_BYTES / (1024 * 1024)) + 'MB limit'));
       }
 
       var writtenTotal = 0;
@@ -3549,7 +3549,7 @@ function registerIPC() {
           var file = zip.files[relPath];
           if (file.dir) return;
           var destPath = path.resolve(path.join(targetDir, relPath));
-          if (destPath.indexOf(resolvedTargetDir) !== 0) return; /* zip-slip guard — skip, don't abort the whole install */
+          if (destPath.indexOf(resolvedTargetDir) !== 0) return; /* zip-slip guard, skip, don't abort the whole install */
           writes.push(file.async('nodebuffer').then(function(data) {
             if (aborted) return;
             writtenTotal += data.length;
@@ -3590,7 +3590,7 @@ function registerIPC() {
      Audit fix — honesty gap in the ERROR message, not the gate itself:
      the 'server' permission (plugin-loader.js) is worded generically,
      as if any plugin declaring it gets a working local listener. It
-     doesn't — this single listener is reserved for one specific
+     doesn't, this single listener is reserved for one specific
      plugin id, full stop, a single-tenant piece of infrastructure, not
      a generic per-plugin local-server framework (that's real future
      work, not attempted this pass). A well-behaved THIRD-PARTY plugin
@@ -3610,13 +3610,13 @@ function registerIPC() {
     if (!plugin) {
       return Promise.resolve({
         ok: false,
-        error: 'This build\'s local MCP listener is reserved for the official MCP Bridge plugin (' + MCP_BRIDGE_PLUGIN_ID + '). A generic per-plugin local-server capability isn\'t implemented yet — declaring the "server" permission unlocks KanvazPluginAPI.mcpBridge, but only that one plugin id can actually start the listener.'
+        error: 'This build\'s local MCP listener is reserved for the official MCP Bridge plugin (' + MCP_BRIDGE_PLUGIN_ID + '). A generic per-plugin local-server capability isn\'t implemented yet, declaring the "server" permission unlocks KanvazPluginAPI.mcpBridge, but only that one plugin id can actually start the listener.'
       });
     }
     var authorized = plugin.valid && plugin.enabled &&
       plugin.approvedPermissions && plugin.approvedPermissions.indexOf('server') !== -1;
     if (!authorized) {
-      return Promise.resolve({ ok: false, error: 'MCP Bridge isn\'t approved and enabled yet — go to Settings → Plugins, approve it, then turn it on.' });
+      return Promise.resolve({ ok: false, error: 'MCP Bridge isn\'t approved and enabled yet, go to Settings → Plugins, approve it, then turn it on.' });
     }
     return startMcpBridgeServer().catch(function(e) {
       return { ok: false, error: e.message };
@@ -3656,7 +3656,7 @@ function registerIPC() {
    no network I/O); the actual check only fires from the 'check-for-updates'
    IPC handler, which only fires when the user clicks the button. Once
    they've asked, autoDownload quietly finishes the job in the background
-   and installs only on their explicit "Restart & Install" — never a
+   and installs only on their explicit "Restart & Install", never a
    surprise relaunch while someone's mid-edit.
 
    Usability fix (2026-09-22): the click used to fire two independent

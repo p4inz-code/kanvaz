@@ -4,7 +4,7 @@
 
    Locked shape, deliberately minimal for v1:
      - ONE global list, file-level (same tier as connections[]/sharedCards
-       in boards.js — not nested under any one board's own cards[]).
+       in boards.js, not nested under any one board's own cards[]).
      - A task has: text, done/not-done, an OPTIONAL link to one card
        (click jumps to its board and zooms to it), and up to 5 subtasks.
      - Subtasks gate the parent's done state, but ONLY when subtasks
@@ -13,7 +13,7 @@
      - No undo/redo for v1 (same call already made for Scratch Board
        strokes) — never touches KanvazHistory.
      - Flat list for v1; grouped-by-linked-board is a real, agreed
-       fast-follow, not built now — kept out of the data model's way by
+       fast-follow, not built now, kept out of the data model's way by
        not needing a migration (cardLink is already per-task). */
 
 var KanvazTaskTracker = (function() {
@@ -192,7 +192,7 @@ var KanvazTaskTracker = (function() {
   }
 
   /* null when the task has no subtasks (nothing to show an aggregate
-     for) — the caller (renderInto) only shows the "N/M: P%" line when
+     for), the caller (renderInto) only shows the "N/M: P%" line when
      this is non-null, matching "visible at a glance... not just bare
      checkmarks with no aggregate" for tasks that actually have parts. */
   function getProgress(t) {
@@ -296,7 +296,7 @@ var KanvazTaskTracker = (function() {
     addInput.style.cssText = 'flex:1;padding:7px 9px;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:6px;color:var(--color-text);font-family:var(--font-ui);font-size:12px;transition:border-color 0.12s;';
     /* Global focus-outline removal (direct request, main.css) means an
        input needs its OWN visible focus cue or it looks completely
-       inert while typing — same accent-border convention the dialog's
+       inert while typing, same accent-border convention the dialog's
        own text input already uses. */
     addInput.addEventListener('focus', function() { addInput.style.borderColor = 'var(--color-accent)'; });
     addInput.addEventListener('blur', function() { addInput.style.borderColor = 'var(--color-border)'; });
@@ -333,7 +333,7 @@ var KanvazTaskTracker = (function() {
     if (!tasks.length) {
       var empty = document.createElement('div');
       empty.style.cssText = 'font-size:12px;color:var(--color-text-3);text-align:center;padding:24px 8px;';
-      empty.textContent = 'No tasks yet — add one above to start tracking your work on this file.';
+      empty.textContent = 'No tasks yet, add one above to start tracking your work on this file.';
       body.appendChild(empty);
     }
 

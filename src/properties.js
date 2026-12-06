@@ -66,7 +66,7 @@ var KanvazProperties = (function() {
   var SECTION_TITLE_CSS = 'font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--color-text);margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid var(--color-border);';
 
   /* Direct feedback: "when we hover and drag in Maya, Adobe, Figma these
-     values change — apply that to every box containing numbers." The
+     values change, apply that to every box containing numbers." The
      Transform section (renderTransformSection, below) already had its
      own private copy of this for X/Y/W/H; pulled out here as a shared
      helper so every OTHER numeric field in this panel (Scratch Board's
@@ -155,16 +155,16 @@ var KanvazProperties = (function() {
      on isOpen() — silently no-op on every subsequent selection change,
      and the panel never updates until a manual close/reopen (which
      goes through open() and sets activeId for the first time) "fixes"
-     it — exactly the reported "I have to refresh it" behavior. This
-     asks the real question for refresh purposes — "is the Properties
-     section the one currently visible" — with no activeId dependency. */
+     it, exactly the reported "I have to refresh it" behavior. This
+     asks the real question for refresh purposes, "is the Properties
+     section the one currently visible", with no activeId dependency. */
   function isSectionVisible() {
     return typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.isSectionOpen('properties');
   }
 
   /* Bug fix: "when i'm in properties tab and i click any card it shows
      nothing but when i open tab again then it does" + "loop on/off is
-     not in sync with the card" — cards.js now calls this (via
+     not in sync with the card", cards.js now calls this (via
      refreshPropertiesIfOpen()) on every selection change and every
      'cardUpdate' plugin event, so this panel never needs a manual
      close/reopen to catch up with either a different card being
@@ -193,7 +193,7 @@ var KanvazProperties = (function() {
      reopening Properties via the rail icon kept showing the first
      card's properties instead of the new selection. A real properties/
      inspector panel (Photoshop, Illustrator) always reflects whatever
-     is currently selected — there's no "pin to a specific object"
+     is currently selected, there's no "pin to a specific object"
      concept — so this now re-syncs to the live selection on every
      render instead of latching once. */
   function renderInto(container) {
@@ -240,7 +240,7 @@ var KanvazProperties = (function() {
        ...) still reach the global handler regardless of focus here.
        Self-review fix: `container` is the persistent #side-panel-content
        element, re-used across every render (only its CHILDREN get wiped
-       by innerHTML='' above) — attaching this listener unconditionally
+       by innerHTML='' above), attaching this listener unconditionally
        on every renderInto() call stacked a new one each time the
        Properties section was switched to, never removed, each retaining
        its own closure. Guard with a one-time marker so this attaches
@@ -350,7 +350,7 @@ var KanvazProperties = (function() {
   /* ── Scratch Board — the panel's content while that view is open and no
      card is selected (there's nothing else this panel could show). Reads
      and writes KanvazScratchBoard's live state directly through its
-     exported getters/setters — the same ones the Scratch toolbar's own
+     exported getters/setters, the same ones the Scratch toolbar's own
      inputs call, so this panel and the toolbar can never drift out of
      sync with each other. */
   function renderScratchBoardSection(container) {
@@ -692,8 +692,8 @@ var KanvazProperties = (function() {
   /* ── Tags ── Originally added alongside the small on-card tag bar
      (easy to miss and cramped on a small card), even though tags are
      one of the three things search actually matches against (name/
-     type/tag — see app.js's applySearchFilter). v8.9.0, direct
-     request: tag editing lives here ONLY now — cards.js's own in-card
+     type/tag, see app.js's applySearchFilter). v8.9.0, direct
+     request: tag editing lives here ONLY now, cards.js's own in-card
      tag bar (buildTagBar/showTagInput) was removed entirely, this
      section is the sole place tags get added, removed, or viewed.
      Goes through KanvazCards.setTags() (a full-array replace with its
@@ -746,7 +746,7 @@ var KanvazProperties = (function() {
     addInput.style.cssText = 'width:60px;padding:3px 8px;background:transparent;border:1px dashed var(--color-border-2);border-radius:999px;color:var(--color-text);font-family:var(--font-ui);font-size:11px;outline:none;';
 
     /* Direct feedback: "remove the tag stuff [from cards], keep it in
-       Properties only" — the in-card tag bar's own input had a real
+       Properties only", the in-card tag bar's own input had a real
        autocomplete dropdown (recent + board-wide tags, filtered as you
        type); this is the equivalent for the one remaining tag editor,
        via a native <datalist> instead of rebuilding that floating
@@ -907,7 +907,7 @@ var KanvazProperties = (function() {
 
   /* ── Adjustments — non-destructive brightness/contrast/saturation via
      CSS filter() (cards.js's setAdjustment/getFilterCss), never touching
-     the card's own dataUrl. Image/GIF/video only — a filter on a note or
+     the card's own dataUrl. Image/GIF/video only, a filter on a note or
      color swatch has no visual meaning. Live update on drag (matching
      Opacity's own convention above), one history push per completed
      drag rather than one per tick. */
@@ -1028,7 +1028,7 @@ var KanvazProperties = (function() {
      value" (see preview-quality.js); a card can only ever push its own
      quality UP or DOWN from that, never lie about what it's set to. A
      display preference, not board content, so it doesn't push an undo step
-     — same reasoning as a PDF card's own zoom/page (KanvazApp.markDirty()
+    , same reasoning as a PDF card's own zoom/page (KanvazApp.markDirty()
      only). onApply, if given, re-renders that specific card immediately
      (the 3D controls object has one; PDF/Adobe just rebuild their own
      preview). */
@@ -1068,7 +1068,7 @@ var KanvazProperties = (function() {
      the same live render-mode/background state the toolbar itself
      drives, not a second copy of it. Only shows once the model has
      actually finished loading (getModel3DControls returns null before
-     then) — the section just doesn't render meanwhile rather than
+     then), the section just doesn't render meanwhile rather than
      showing controls that would silently no-op. */
   function renderModel3DSection(body, card, cardId) {
     if (card.type !== 'model3d') return;
@@ -1602,7 +1602,7 @@ var KanvazProperties = (function() {
     body.appendChild(toolRow);
 
     /* Direct request: brush/tool width must be adjustable here, not
-       just the floating toolbar's 3 quick-pick buttons — same numeric-
+       just the floating toolbar's 3 quick-pick buttons, same numeric-
        input pattern Scratch Board's own Width row already uses. */
     var widthRow = document.createElement('div');
     widthRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;';

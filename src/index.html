@@ -2,30 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- script-src 'self' file:' — the "file:" addition (4.2.0) is a narrow,
+  <!-- script-src 'self' file:', the "file:" addition (4.2.0) is a narrow,
        deliberate loosening scoped to the plugin system: it allows loading a
        <script src="file://..."> pointing at a user-installed plugin's entry
        file, and nothing else. It does NOT add 'unsafe-inline' or
-       'unsafe-eval' — inline scripts and eval/Function-from-string are still
+       'unsafe-eval', inline scripts and eval/Function-from-string are still
        fully blocked everywhere in the app, including inside plugin code.
-       worker-src is set explicitly to 'self' (audit fix, 4.2.0) — without
+       worker-src is set explicitly to 'self' (audit fix, 4.2.0), without
        it, an unset worker-src falls back through child-src to script-src,
        which would implicitly let the same file: grant spin up a
        new Worker('file:///...') too. Nothing in the app does this today,
        but there's no reason to leave that door open. -->
   <!-- Note on defense-in-depth vs. the plugin trust model: CSP protects
        against script/content INJECTION (e.g. a stray innerHTML bug). It
-       does not and cannot sandbox an APPROVED plugin's own code — that
+       does not and cannot sandbox an APPROVED plugin's own code, that
        plugin's script is intentionally allowed to run, same page context
        as the rest of the app. See SECURITY.md and the comment above the
        plugin IPC handlers in main.js for the actual trust boundary. -->
 
-  <!-- connect-src gained "blob:" in 7.4.x — found live, not by static
+  <!-- connect-src gained "blob:" in 7.4.x, found live, not by static
        review: Three.js's GLTFLoader prefers ImageBitmapLoader for
        embedded texture images (createImageBitmap is supported here), and
        ImageBitmapLoader's load() path is fetch()-based, not a plain
        <img src>. It creates a blob: URL for each embedded texture and
-       fetch()'s it — a fetch of ANY scheme, including blob:, is governed
+       fetch()'s it, a fetch of ANY scheme, including blob:, is governed
        by connect-src, not img-src (img-src only gates direct <img>/CSS
        url() loads). Without "blob:" here, every embedded GLB/glTF
        texture silently failed to decode — Normal mode rendered
@@ -33,14 +33,14 @@
        either, while the network-security intent (offline-only) is
        untouched: a blob: URL is a same-process, locally-generated
        object reference, never real network egress. -->
-  <!-- connect-src gained "data:" the same way — found via live user
+  <!-- connect-src gained "data:" the same way, found via live user
        audit, not static review: cards.js's generateWaveform() reads an
        audio card's own embedded dataUrl via fetch() before handing the
        bytes to decodeAudioData(), and fetch() of ANY scheme (including
        data:) is governed by connect-src, same class of gap "blob:"
        above already fixed for a different loader. Without it, every
        single audio card's waveform silently failed to generate,
-       forever — generateWaveform()'s own catch() swallows the error,
+       forever, generateWaveform()'s own catch() swallows the error,
        so this shipped invisibly. media-src already trusted "data:" for
        the exact same embedded-card-content case (the <audio> element
        itself loads fine); a data: URI is inline, self-contained bytes
@@ -107,20 +107,20 @@
     <div id="titlebar-controls">
       <!-- Direct feedback: "remove save as in corner near minimize
            totally since save and save as are almost the same so one of
-           em must be removed completely" — the titlebar's dedicated
+           em must be removed completely", the titlebar's dedicated
            Save-As button (formerly id="btn-export") sat one click away
            from Save on the regular toolbar and did nothing a titlebar
-           button earns its place for. Save As itself isn't gone — still
+           button earns its place for. Save As itself isn't gone, still
            reachable via Ctrl+Shift+S and the Command Palette
            (core.saveBoardAs) for the genuine "write a copy under a new
-           name" case — only this redundant titlebar shortcut to it is
+           name" case, only this redundant titlebar shortcut to it is
            removed.
            data-tooltip, not title: these 3 buttons sit inside #titlebar's
            -webkit-app-region:drag ancestor (they're individually marked
            no-drag so clicks work, but Windows' own drag-region hit-
            testing can still let a native OS tooltip through for a plain
            title attribute here, unstyled and out of Kanvaz's theme,
-           bypassing tooltip.js's suppression entirely — confirmed live,
+           bypassing tooltip.js's suppression entirely, confirmed live,
            not theoretical). data-tooltip isn't a real HTML attribute
            the browser acts on, so there's nothing native left to leak;
            tooltip.js reads it as a second source, same custom UI. -->

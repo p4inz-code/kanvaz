@@ -5,9 +5,9 @@
    encodePng() (one PNG encoder for the whole app, not two).
 
    Radiance HDR (.hdr/.pic): the RGBE format, "new" RLE scanlines or flat.
-   Decode algorithm ported from three.js's own HDRLoader (r186) — same
+   Decode algorithm ported from three.js's own HDRLoader (r186), same
    header parser, same run-length decoder, same RGBE->float formula
-   (scale = 2^(E-128)/255) — so this reads exactly what the renderer's own
+   (scale = 2^(E-128)/255), so this reads exactly what the renderer's own
    3D-card HDR handling would, just run here instead of in a <canvas>.
 
    OpenEXR (.exr): header + scanline parsing is this module's own (OpenEXR's
@@ -19,7 +19,7 @@
    loudly. An EXR using one of those is refused with a plain, honest reason
    instead of guessing. NONE and RLE still cover a real share of EXRs
    (uncompressed renders, and RLE is a common "just make it smaller,
-   losslessly" choice) — this is a disclosed limitation, same class as
+   losslessly" choice), this is a disclosed limitation, same class as
    "External textures next to an FBX are not loaded" already is.
 
    Both paths carry real dynamic range (values that can be far above 1.0 or
@@ -113,12 +113,12 @@ function downscaleFloatRGB(width, height, floatRGB, maxSide) {
 }
 
 /* ── Radiance HDR / RGBE ──
-   Ported from three.js's HDRLoader (r186) — same header regexes, same
+   Ported from three.js's HDRLoader (r186), same header regexes, same
    "new-style RLE" detection (first 4 bytes of a scanline are
    2,2,hi(width),lo(width) with width in [8,0x7fff]), same per-channel
    run-length decode, same RGBE->linear-float formula. See that loader's
    own comments (adapted from graphics.cornell.edu/~bjw/rgbe.html) for the
-   format's history — this is a faithful, from-scratch Node port, not a
+   format's history, this is a faithful, from-scratch Node port, not a
    copy of its (browser-oriented, TypedArray-of-an-ArrayBuffer) code. */
 function readHdr(buf) {
   var pos = 0;
@@ -286,7 +286,7 @@ function readExrHeader(buf) {
   if (flags & 0x200) throw new Error('multipart EXR files are not supported');
   if (flags & 0x1000) throw new Error('deep-data EXR files are not supported');
   var isTiled = !!(flags & 0x100);
-  if (isTiled) throw new Error('tiled EXR files are not supported yet — only scanline images');
+  if (isTiled) throw new Error('tiled EXR files are not supported yet, only scanline images');
 
   var pos = 8;
   var attrs = {};
@@ -308,7 +308,7 @@ function readExrHeader(buf) {
   var compression = buf.readUInt8(compressionAttr.offset);
   if (compression !== 0 && compression !== 1) {
     var names = { 2: 'ZIPS', 3: 'ZIP', 4: 'PIZ', 5: 'PXR24', 6: 'B44', 7: 'B44A', 8: 'DWAA', 9: 'DWAB' };
-    throw new Error('this EXR uses ' + (names[compression] || ('compression method ' + compression)) + ' compression, which Kanvaz does not decode yet — only uncompressed and RLE EXRs preview for now');
+    throw new Error('this EXR uses ' + (names[compression] || ('compression method ' + compression)) + ' compression, which Kanvaz does not decode yet, only uncompressed and RLE EXRs preview for now');
   }
 
   var dw = dataWindowAttr.offset;
@@ -471,7 +471,7 @@ function previewFile(filePath, opts) {
       ok: true, kind: 'image', mime: 'image/png',
       bytes: adobePreview.encodePng(small.width, small.height, rgba),
       width: small.width, height: small.height,
-      note: 'Tone-mapped preview (auto-exposure + Reinhard) — not colour-managed'
+      note: 'Tone-mapped preview (auto-exposure + Reinhard), not colour-managed'
     };
   } catch (e) {
     return { ok: false, reason: e.message };

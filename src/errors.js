@@ -114,7 +114,7 @@ var KanvazErrors = (function() {
          file, a locked file, whatever) had no way to tell us anything
          more useful than "it said E999." Now appends a short excerpt of
          the real detail (JS error message, or the string itself) right
-         in the toast — still capped short so it doesn't turn into a
+         in the toast, still capped short so it doesn't turn into a
          wall of stack trace text over the board. */
       var toastMsg = msg + ' ' + action + ' (' + code + ')';
       var detailStr = (detail && detail.message) ? detail.message : (detail ? String(detail) : '');
@@ -133,7 +133,7 @@ var KanvazErrors = (function() {
     /* Audit fix: these two handlers used to build their own toast text
        by hand from the raw JS error message + file:line, instead of
        calling handle('UNKNOWN', ...) like every other failure path in
-       the app — which produces the polished "E999: An unexpected error
+       the app, which produces the polished "E999: An unexpected error
        occurred... [action]" message this module's own catalog already
        defines for exactly this case. That inconsistency matters more
        now than it used to: since a plugin's entry script runs in the

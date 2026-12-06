@@ -73,11 +73,11 @@ var KanvazCanvas = (function() {
     applyTransform();
 
     /* Bug fix: "the grid is not at all squares it look rectangle... when
-       side panel opens" — a plain window 'resize' listener only fires
+       side panel opens", a plain window 'resize' listener only fires
        when the OS window itself changes size. Opening/closing the side
        panel (or Properties/Boards/Settings switching width) shrinks or
        grows this canvas container via flexbox with the window staying
-       exactly the same size — no 'resize' event ever fires, so
+       exactly the same size, no 'resize' event ever fires, so
        gridCanvas.width/height (the canvas's actual pixel buffer,
        resizeGrid()'s job) went stale while the container's CSS box kept
        changing size out from under it. The browser then stretches the
@@ -129,7 +129,7 @@ var KanvazCanvas = (function() {
      during pan/zoom; invalidated via a MutationObserver on data-theme
      rather than chasing every place that attribute gets set (built-in
      theme toggle in three separate files, plus any plugin-authored
-     theme) — one central invalidation point that can't miss a caller. */
+     theme), one central invalidation point that can't miss a caller. */
   var cachedAccentRgb = null;
 
   function getAccentRgb() {
@@ -339,7 +339,7 @@ var KanvazCanvas = (function() {
   }
 
   /* Audit fix: board load/switch used to call panTo(savedTx, savedTy)
-     then setZoom(savedScale) — but setZoom's pivot math REWRITES tx/ty
+     then setZoom(savedScale), but setZoom's pivot math REWRITES tx/ty
      based on the ratio between the CURRENT scale (whatever the previous
      board happened to be at) and the new one, immediately overwriting
      the pan just restored. The board would land somewhere else on
@@ -509,10 +509,10 @@ var KanvazCanvas = (function() {
        stays faintly visible everywhere the user can actually zoom to.
        The separate density-based minorFade/majorFade below (screen-
        space line spacing, not raw scale) still handles the "lines too
-       close together look like a solid wash" problem on its own — this
+       close together look like a solid wash" problem on its own, this
        change only affects the extreme-zoom-out zero-out, not that. */
     /* Direct feedback: the grid should "still be visible when more zoom
-       and more zoom out" — the top end used to fade linearly to a true
+       and more zoom out", the top end used to fade linearly to a true
        0 exactly AT ZOOM_MAX, same shape as the low-end bug already
        fixed once above. Same fix, same reasoning: floor it below full
        transparency instead of letting it reach 0 within the reachable
@@ -747,7 +747,7 @@ var KanvazCanvas = (function() {
       }
 
       /* Audit fix: a plain `else` branch here treated ANY non-negative
-         deltaY as "zoom out" — including deltaY === 0, which is exactly
+         deltaY as "zoom out", including deltaY === 0, which is exactly
          what a horizontal scroll (Shift+wheel, or a trackpad's
          horizontal swipe) reports. That silently zoomed the canvas OUT
          on a gesture with no vertical intent at all. Explicitly no-op
@@ -813,7 +813,7 @@ var KanvazCanvas = (function() {
          so the same event still bubbles up here right after, and nothing
          stopped it from ALSO starting a pan/marquee-select underneath the
          stroke being drawn. The user felt this as "the arrow tool pans
-         the screen instead of drawing" — both were actually happening at
+         the screen instead of drawing", both were actually happening at
          once, and the pan's continuous tx/ty changes (which strokes are
          re-projected through on every redraw) are what made the drawn
          stroke look like it never landed. Bailing out here whenever a
@@ -873,7 +873,7 @@ var KanvazCanvas = (function() {
       }
 
       /* Direct feedback: "add pan control like alt + drag left mb, take
-         reference from maya" — Alt+left-drag pans from anywhere,
+         reference from maya", Alt+left-drag pans from anywhere,
          including over a card, not just empty canvas (cards.js's own
          mousedown handler bails out early on e.altKey specifically so
          this reaches here instead of starting a card drag/resize). */
@@ -961,12 +961,12 @@ var KanvazCanvas = (function() {
       var vHit = vScratch ? vAct === 'scratch.select' : (KanvazShortcuts.getKeymap().resolve(e, {}) === 'core.marquee');
       if (vHit) {
         /* Bug fix (found live): "V" while Scratch Board is open did
-           nothing useful — Board view's own marquee-select toggle below
+           nothing useful, Board view's own marquee-select toggle below
            doesn't mean anything there (Scratch's own canvas-authority
            model, not Board's selection system, is what's active). The
            user's own request: V should flip between Select (canvas acts
            like Board view) and the last drawing tool, from WITHIN
-           Scratch view — that's a completely different toggle, owned by
+           Scratch view, that's a completely different toggle, owned by
            scratch-board.js, so it takes "V" over entirely while Scratch
            is active instead of falling through to marquee mode. */
         if (vScratch) {
@@ -1035,12 +1035,12 @@ var KanvazCanvas = (function() {
     marqueeModeOn = !!on;
     if (container) container.classList.toggle('marquee-mode', marqueeModeOn);
     if (typeof KanvazUI !== 'undefined' && KanvazUI.toast) {
-      KanvazUI.toast(marqueeModeOn ? 'Selection mode on — drag to box-select (V or Esc to exit)' : 'Selection mode off');
+      KanvazUI.toast(marqueeModeOn ? 'Selection mode on, drag to box-select (V or Esc to exit)' : 'Selection mode off');
     }
   }
 
   /* Resolves whatever format --color-accent happens to be (hex/rgb/hsl/
-     named — themes and plugin themes aren't guaranteed to use any one
+     named, themes and plugin themes aren't guaranteed to use any one
      of these) into an rgba() string at a fixed low alpha, via a 1x1
      canvas readback — the one reliable, format-agnostic way to parse an
      arbitrary CSS color string in JS without a real color-parsing
@@ -1097,7 +1097,7 @@ var KanvazCanvas = (function() {
     if (marqueeEl) marqueeEl.style.display = 'none';
 
     /* A click with no real drag (box smaller than a few px) is a plain
-       click, not a selection attempt — matches the existing "click
+       click, not a selection attempt, matches the existing "click
        empty canvas = deselect" convention below rather than selecting
        nothing via an accidental zero-size box. */
     if (Math.abs(clientX - marqueeStartX) < 3 && Math.abs(clientY - marqueeStartY) < 3) {

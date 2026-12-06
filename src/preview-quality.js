@@ -3,7 +3,7 @@
    pixel ratio, PDF canvas DPI) and properties.js (the per-card override row)
    can never disagree about what "High" means.
 
-   Global default is 'low' (Settings → Preview Quality) — a deliberately
+   Global default is 'low' (Settings → Preview Quality), a deliberately
    conservative default, since "High" on a large/complex board can
    genuinely slow a modest machine down; anyone who wants sharper previews
    opts in, per the same reasoning Smart Search's default-off already uses.
@@ -80,7 +80,7 @@ var KanvazPreviewQuality = (function() {
   /* Shown next to the High option in Settings and on the per-card override
      — the friendly, specific warning the owner asked for instead of a bare
      "this might be slow." */
-  var HIGH_WARNING = 'High-quality previews use more GPU/CPU — a board with several 3D or PDF cards may run slower or get warm on a laptop. Safe to try; switch back to Medium or Low any time.';
+  var HIGH_WARNING = 'High-quality previews use more GPU/CPU, a board with several 3D or PDF cards may run slower or get warm on a laptop. Safe to try; switch back to Medium or Low any time.';
 
   return {
     LEVELS: LEVELS,

@@ -87,7 +87,7 @@ function checkOpenable(p, platform) {
   }
   var ext = extOf(p, platform);
   if (ext && UNSAFE_OPEN_EXTENSIONS.indexOf(ext) !== -1) {
-    return { ok: false, reason: 'Kanvaz won\'t open ' + ext.toUpperCase() + ' files directly for safety — open it from your file manager if you trust the source.' };
+    return { ok: false, reason: 'Kanvaz won\'t open ' + ext.toUpperCase() + ' files directly for safety, open it from your file manager if you trust the source.' };
   }
   /* macOS `open` runs an extensionless Unix executable in Terminal, and
      Linux desktops can run one too; on Windows an extensionless file is
