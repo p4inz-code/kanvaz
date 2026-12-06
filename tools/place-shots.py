@@ -47,7 +47,7 @@ jobs = {
     's1': crop_ratio(dark, crop_board, 1200, 480),
     's2': crop_ratio(radial, (150, 470, 1450, 990), 1200, 480),
     's3': crop_ratio(settings, (308, 200, 1654, 738), 1200, 480),
-    's4': crop_ratio(light, crop_board, 1200, 480),
+    's4': crop_ratio(light, (590, 768, 1470, 1120), 1200, 480),
 }
 for n, im in jobs.items():
     im.save(os.path.join(ROOT, 'assets/home/' + n + '.jpg'), quality=88, optimize=True)
