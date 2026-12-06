@@ -1085,7 +1085,7 @@ var KanvazMapView = (function() {
 
   function show() {
     init();
-    active = true;
+    active = true; document.body.classList.add("map-view-on");
     if (typeof KanvazScratchBoard !== 'undefined') KanvazScratchBoard.setActive(false);
     if (typeof KanvazIsland !== 'undefined') KanvazIsland.onViewChange();
     container.style.display = '';
@@ -1106,7 +1106,7 @@ var KanvazMapView = (function() {
   }
 
   function hide() {
-    active = false;
+    active = false; document.body.classList.remove("map-view-on");
     if (typeof KanvazScratchBoard !== 'undefined') KanvazScratchBoard.setActive(true);
     if (typeof KanvazIsland !== 'undefined') KanvazIsland.onViewChange();
     hasRenderedOnce = false;

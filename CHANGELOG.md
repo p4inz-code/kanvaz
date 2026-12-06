@@ -5,6 +5,9 @@ All notable changes to Kanvaz are documented here.
 ## [Unreleased]
 
 ### Added
+- **PureRef 2.x files import properly.** A real PureRef 2.1.4 board is a database, and Kanvaz now reads it as one. Every picture comes in as its own card with its name, GIFs stay GIFs, and each card lands where it was on the PureRef board. If the item list is damaged, the pictures still come in, in a grid. Checked on boards saved by PureRef 2.1.4 itself (part of #48, which stays open until a tester confirms).
+- **Fixed: two minimaps in Map view.** The board minimap and the Map view minimap showed on top of each other. Only one shows now.
+- **Fixed: the Map view grid stopped short after Tab.** Hiding the panels left the grid at its old size, with an empty strip on the right and bottom. It resizes to fit now.
 - **Fixed: the old list menu popped up after a slow right-click.** If you held the right button for about a second, picked from the wheel and let go, the old list menu appeared on top. The list menu is now only an option (Settings, Right-click menu, List) and never opens after a wheel pick.
 - **Fixed: the cursor over a card's rotate corner** no longer depends on the screen refreshing, so it also shows when the window is behind another.
 - **3D cards: Lighting presets** (Studio, Soft, Flat) in Properties, saved with the card. The Turntable switch is our own check box now, not the system one. **Fixed:** the numbers in the new Location, Size and Rotation boxes were clipped off the right edge of the Properties panel.

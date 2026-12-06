@@ -122,7 +122,11 @@ var KanvazShortcuts = (function() {
       var sp = document.getElementById('side-panel');
       if (sp && !document.body.classList.contains('focus-canvas')) document.documentElement.style.setProperty('--sp-w', sp.offsetWidth + 'px');
       document.body.classList.toggle('focus-canvas');
-      if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) setTimeout(KanvazCanvas.drawGrid, 340);
+      /* The canvas grows or shrinks once the panels finish sliding. Map View sizes its own grid on a window resize, so tell it too. */
+      setTimeout(function() {
+        if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.drawGrid) KanvazCanvas.drawGrid();
+        try { window.dispatchEvent(new Event('resize')); } catch (err) { /* ignore */ }
+      }, 340);
     },
     'core.handTool': function() {
       if (typeof KanvazIsland !== 'undefined') KanvazIsland.setHand(!KanvazCanvas.isHandTool());

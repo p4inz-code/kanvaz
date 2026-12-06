@@ -5097,3 +5097,6 @@ html[data-contrast="high"] .bp-vec { border: 2px solid var(--color-border-2); }
 html[data-contrast="high"] .bp-tab { border: 1px solid var(--color-border); }
 html[data-contrast="high"] .bp-tab.on { background: var(--color-accent); color: var(--color-text-inv); border-color: var(--color-text); }
 body.focus-canvas #bp-tabs { display: none !important; }
+
+/* Only one minimap at a time: Map view has its own, so the board one steps aside. */
+body.map-view-on #minimap-wrap { display: none !important; }

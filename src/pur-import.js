@@ -270,17 +270,41 @@ function parsePurFile(buffer) {
   var dbRead = null;
   try { dbRead = readPurDatabase(buffer); } catch (e1) { dbRead = null; }
   if (dbRead && dbRead.images.length) {
-    var DB_COLS = 4, DB_CELL = 480, DB_GAP = 32, dbResults = [], dbi;
-    for (dbi = 0; dbi < dbRead.images.length; dbi++) {
-      var di = dbRead.images[dbi];
+    var DB_COLS = 4, DB_CELL = 480, DB_GAP = 32, dbResults = [], dbi, placed = false;
+    var byId = {}, itemById = {}, ii, it;
+    for (dbi = 0; dbi < dbRead.images.length; dbi++) byId[dbRead.images[dbi].id] = dbRead.images[dbi];
+    for (ii = 0; ii < dbRead.items.length; ii++) itemById[dbRead.items[ii].id] = dbRead.items[ii];
+    for (ii = 0; ii < dbRead.imageItems.length; ii++) {
+      it = dbRead.imageItems[ii];
+      var pic = byId[it.image], itm = itemById[it.id];
+      if (!pic || !itm) continue;
+      var a = itm.m, c2 = it.m;
       dbResults.push({
-        dataUrl: 'data:' + di.mime + ';base64,' + di.buf.toString('base64'),
-        x: (dbi % DB_COLS) * (DB_CELL + DB_GAP), y: Math.floor(dbi / DB_COLS) * (DB_CELL + DB_GAP),
-        scaleX: 1, scaleY: 1, name: di.name, zLayer: dbi
+        dataUrl: pic.dataUrl || (pic.dataUrl = 'data:' + pic.mime + ';base64,' + pic.buf.toString('base64')),
+        x: Math.round(a[0] * c2[6] + a[3] * c2[7] + a[6]), y: Math.round(a[1] * c2[6] + a[4] * c2[7] + a[7]),
+        scaleX: Math.sqrt(a[0] * a[0] + a[1] * a[1]) * Math.sqrt(c2[0] * c2[0] + c2[1] * c2[1]) || 1,
+        scaleY: Math.sqrt(a[3] * a[3] + a[4] * a[4]) * Math.sqrt(c2[3] * c2[3] + c2[4] * c2[4]) || 1,
+        name: itm.name || pic.name, zLayer: itm.z === null ? ii : itm.z
       });
     }
-    return { images: dbResults, count: dbResults.length, skippedGaps: dbRead.skipped, laidOutAsGrid: true, singleFallback: false, fromDatabase: true,
-      diagnostics: describePur(buffer, [], []) + '\ndatabase pictures: ' + dbResults.length + ', skipped cells: ' + dbRead.skipped };
+    placed = dbResults.length > 0;
+    /* Pictures with no readable place (a damaged item list) still come in, in a grid under the placed ones. */
+    var used = {}, gx = 0, gy = 0, extra = 0;
+    for (ii = 0; ii < dbRead.imageItems.length; ii++) used[dbRead.imageItems[ii].image] = true;
+    if (placed) { for (ii = 0; ii < dbResults.length; ii++) gy = Math.max(gy, dbResults[ii].y); gy += DB_CELL + DB_GAP; }
+    for (dbi = 0; dbi < dbRead.images.length; dbi++) {
+      var di = dbRead.images[dbi];
+      if (placed && used[di.id]) continue;
+      dbResults.push({
+        dataUrl: di.dataUrl || (di.dataUrl = 'data:' + di.mime + ';base64,' + di.buf.toString('base64')),
+        x: (extra % DB_COLS) * (DB_CELL + DB_GAP), y: gy + Math.floor(extra / DB_COLS) * (DB_CELL + DB_GAP),
+        scaleX: 1, scaleY: 1, name: di.name, zLayer: 100000 + dbi
+      });
+      extra++;
+    }
+    dbResults.sort(function(p, q) { return p.zLayer - q.zLayer; });
+    return { images: dbResults, count: dbResults.length, skippedGaps: dbRead.skipped, laidOutAsGrid: !placed || extra > 0, singleFallback: false, fromDatabase: true, placed: placed,
+      diagnostics: describePur(buffer, [], []) + '\ndatabase pictures: ' + dbRead.images.length + ', placed: ' + (dbResults.length - extra) + ', skipped cells: ' + dbRead.skipped };
   }
 
   var r = new PurReader(buffer);
@@ -799,7 +823,7 @@ function dbReadCell(buf, pageStart, cellOffset, P) {
     if (p + local + 4 > buf.length) return null;
     ovf = buf.readUInt32BE(p + local);
   }
-  return { plen: plen, local: local, p: p, hl: hl.v, types: types, sizes: sizes, ovf: ovf, P: P };
+  return { rid: b.v, plen: plen, local: local, p: p, hl: hl.v, types: types, sizes: sizes, ovf: ovf, P: P };
 }
 
 function dbPayload(buf, cell) {
@@ -824,6 +848,24 @@ function dbColumn(data, cell, i) {
   return data.slice(off, off + cell.sizes[i]);
 }
 
+function dbNumber(data, cell, i) {
+  var t = cell.types[i], c = dbColumn(data, cell, i);
+  if (t === 8) return 0;
+  if (t === 9) return 1;
+  if (t >= 1 && t <= 6 && c.length) return c.readIntBE(0, Math.min(6, c.length));
+  if (t === 7 && c.length === 8) return c.readDoubleBE(0);
+  return null;
+}
+
+/* A QTransform as PureRef writes it: 4 bytes of size, 1 byte of flag, then nine big-endian doubles. */
+function dbTransform(text) {
+  var b = dbTextBytes(text);
+  if (b.length < 77 || b.readUInt32BE(0) !== 0x50) return null;
+  var m = [], k;
+  for (k = 0; k < 9; k++) { m.push(b.readDoubleBE(5 + k * 8)); if (!isFinite(m[k])) return null; }
+  return m;
+}
+
 /* A value PureRef stored as text instead of bytes comes back UTF-8 encoded, one code point per original byte. */
 function dbTextBytes(buf) { return Buffer.from(buf.toString('utf8'), 'latin1'); }
 
@@ -837,7 +879,7 @@ function sniffMime(b) {
 }
 
 function readPurDatabase(buf) {
-  var P = 4096, images = [], seenSum = {}, pages = Math.floor(buf.length / P) + 1, pg, skipped = 0;
+  var P = 4096, images = [], seenSum = {}, itemRows = [], imgItems = [], pages = Math.floor(buf.length / P) + 1, pg, skipped = 0;
   /* A real SQLite header (inside the file) tells the page size. */
   var magic = Buffer.from('SQLite format 3\u0000', 'latin1'), at = indexOf(buf, magic, 0);
   if (at !== -1 && at + 18 <= buf.length) {
@@ -857,6 +899,20 @@ function readPurDatabase(buf) {
       var cell = dbReadCell(buf, base, co, P);
       if (!cell) { skipped++; continue; }
       var t = cell.types;
+      /* items: parent, id, name, transform, sort_order, z ... ; items_images: image, speed, id, state, image_transform, bounds ... */
+      if (t.length >= 5 && cell.plen < 4000) {
+        var odd = function(x) { return x >= 13 && x % 2 === 1; };
+        var dd = dbPayload(buf, cell);
+        if (dd) {
+          if (t[1] === 0 && odd(t[3]) && cell.sizes[3] >= 77) {
+            var tm = dbTransform(dbColumn(dd, cell, 3).toString('utf8'));
+            if (tm) itemRows.push({ id: cell.rid, name: t[2] === 0 ? '' : dbColumn(dd, cell, 2).toString('utf8'), m: tm, z: t.length > 5 ? dbNumber(dd, cell, 5) : null });
+          } else if (t[2] === 0 && t[1] !== 0 && odd(t[4]) && cell.sizes[4] >= 77) {
+            var im2 = dbTransform(dbColumn(dd, cell, 4).toString('utf8'));
+            if (im2) imgItems.push({ id: cell.rid, image: dbNumber(dd, cell, 0), m: im2 });
+          }
+        }
+      }
       /* images: id, source_type, origin, source, format, checksum, data, width, height */
       if (t.length < 7 || cell.plen < 64) continue;
       var isText = function(x) { return x >= 13 && x % 2 === 1; };
@@ -873,10 +929,10 @@ function readPurDatabase(buf) {
       seenSum[sum] = 1;
       var src = dbColumn(data, cell, 3).toString('utf8') || dbColumn(data, cell, 2).toString('utf8');
       var base2 = String(src).split(/[\\/]/).pop().replace(/\.[A-Za-z0-9]{1,5}$/, '');
-      images.push({ buf: bytes, mime: mime, name: base2 || 'image', checksum: sum, page: pg });
+      images.push({ buf: bytes, mime: mime, name: base2 || 'image', checksum: sum, page: pg, id: cell.rid });
     }
   }
-  return { images: images, skipped: skipped, pageSize: P };
+  return { images: images, items: itemRows, imageItems: imgItems, skipped: skipped, pageSize: P };
 }
 
 

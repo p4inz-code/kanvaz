@@ -14,6 +14,13 @@ module.exports = async function(cdp) {
   var info = await ev("(function(){var c=document.querySelector('.card img');return c?{w:c.naturalWidth,h:c.naturalHeight}:null})()");
   check('it is the real 1564 x 736 picture (EXIF turned), not the 256 px preview', info && info.w * info.h === 736 * 1564, JSON.stringify(info));
   check('the card is named after the file', (await ev("KanvazCards&&KanvazCards.getAllCardData?JSON.stringify(KanvazCards.getAllCardData()).indexOf('Tanjirou')!==-1:true")));
+  /* a board PureRef 2.1.4 saved with four pictures (two JPEG, a GIF, a small JPEG) at known places */
+  var f2 = 'C:/Users/Admin/AppData/Local/Temp/kzpur/multi.pur';
+  var b2 = await ev("document.querySelectorAll('.card').length");
+  await ev("KanvazApp.handleDroppedFiles([{path:" + JSON.stringify(f2) + ",name:'multi.pur'}],{x:200,y:200}); 1"); await cdp.sleep(4500);
+  var a2 = await ev("document.querySelectorAll('.card').length");
+  check('the four-picture board makes four separate cards', a2 - b2 === 4, b2 + ' -> ' + a2);
+  check('the GIF is still a GIF', (await ev("[].some.call(document.querySelectorAll('.card img'),function(i){return i.src.indexOf('data:image/gif')===0})")));
   await cdp.shot('C:/Users/Admin/AppData/Local/Temp/pur-real.png');
   console.log((fail ? 'FAIL: ' : 'PASS: ') + pass + ' passed, ' + fail + ' failed');
   return { pass: pass, fail: fail };
