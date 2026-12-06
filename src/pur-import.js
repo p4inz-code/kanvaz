@@ -19,20 +19,12 @@ var IMAGE_FORMATS = [
   {
     mime: 'image/png',
     head: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    findEnd: function(buf, headIdx) {
-      var foot = Buffer.from([0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]);
-      var footIdx = indexOf(buf, foot, headIdx + 8);
-      return footIdx === -1 ? -1 : footIdx + 12;
-    }
+    findEnd: pngEnd
   },
   {
     mime: 'image/jpeg',
     head: Buffer.from([0xFF, 0xD8, 0xFF]),
-    findEnd: function(buf, headIdx) {
-      var eoi = Buffer.from([0xFF, 0xD9]);
-      var endIdx = indexOf(buf, eoi, headIdx + 3);
-      return endIdx === -1 ? -1 : endIdx + 2;
-    }
+    findEnd: jpegEnd
   },
   {
     mime: 'image/gif',
@@ -78,14 +70,88 @@ var IMAGE_FORMATS = [
   }
 ];
 
-/* GIF's trailer is a single byte (0x3B) — inherently less unambiguous
-   than PNG/JPEG's multi-byte markers, but this is a best-effort scanner
-   to begin with (see the file header note on the format being reverse-
-   engineered), and a bare 0x3B this soon after a real GIF header is
-   overwhelmingly likely to be the actual trailer, not a false hit. */
+/* GIF: the end is found by walking the file's own blocks (header, colour tables, extensions, image data), never by looking for a
+   0x3B byte. 0x3B is also an ordinary value inside compressed picture data, so the old search cut animated GIFs short, which is
+   why a GIF could come in as a still or a broken picture. If the walk finds something wrong it falls back to the old search. */
 function gifEnd(buf, headIdx) {
+  var p = headIdx + 6, n = buf.length;
+  function subBlocks(q) {
+    while (q < n) {
+      var len = buf[q++];
+      if (len === 0) return q;
+      q += len;
+    }
+    return -1;
+  }
+  if (p + 7 > n) return -1;
+  var flags = buf[p + 4];
+  p += 7;
+  if (flags & 0x80) p += 3 * (1 << ((flags & 7) + 1));
+  var guard = 0;
+  while (p < n && guard++ < 200000) {
+    var b = buf[p++];
+    if (b === 0x3B) return p;
+    if (b === 0x21) {                       /* extension: label, then sub-blocks */
+      p++;
+      p = subBlocks(p);
+      if (p === -1) break;
+    } else if (b === 0x2C) {                /* image: 9 byte descriptor, optional colour table, code size, sub-blocks */
+      if (p + 9 > n) break;
+      var f2 = buf[p + 8];
+      p += 9;
+      if (f2 & 0x80) p += 3 * (1 << ((f2 & 7) + 1));
+      p++;
+      p = subBlocks(p);
+      if (p === -1) break;
+    } else {
+      break;
+    }
+  }
   var trailerIdx = buf.indexOf(0x3B, headIdx + 6);
   return trailerIdx === -1 ? -1 : trailerIdx + 1;
+}
+
+/* JPEG: walk the segments. The first FF D9 is not always the end, because a JPEG can carry a small JPEG thumbnail inside its
+   EXIF data and that thumbnail ends with its own FF D9. After the scan header (FF DA) the picture data runs until a marker that
+   is not a restart marker or a stuffed FF 00. */
+function jpegEnd(buf, headIdx) {
+  var p = headIdx + 2, n = buf.length, guard = 0;
+  while (p + 1 < n && guard++ < 100000) {
+    if (buf[p] !== 0xFF) { p++; continue; }
+    var m = buf[p + 1];
+    if (m === 0xFF) { p++; continue; }
+    if (m === 0xD9) return p + 2;
+    if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { p += 2; continue; }
+    if (p + 3 >= n) break;
+    var len = buf.readUInt16BE(p + 2);
+    if (len < 2) break;
+    p += 2 + len;
+    if (m === 0xDA) {                       /* entropy coded data follows */
+      while (p + 1 < n) {
+        if (buf[p] === 0xFF && buf[p + 1] !== 0x00 && !(buf[p + 1] >= 0xD0 && buf[p + 1] <= 0xD7) && buf[p + 1] !== 0xFF) break;
+        p++;
+      }
+    }
+  }
+  var eoi = Buffer.from([0xFF, 0xD9]);
+  var endIdx = indexOf(buf, eoi, headIdx + 3);
+  return endIdx === -1 ? -1 : endIdx + 2;
+}
+
+/* PNG: walk the chunks until IEND (length, type, data, CRC). */
+function pngEnd(buf, headIdx) {
+  var p = headIdx + 8, n = buf.length, guard = 0;
+  while (p + 12 <= n && guard++ < 100000) {
+    var len = buf.readUInt32BE(p), type = buf.toString('latin1', p + 4, p + 8);
+    var next = p + 12 + len;
+    if (next > n) break;
+    if (type === 'IEND') return next;
+    if (!/^[A-Za-z]{4}$/.test(type)) break;
+    p = next;
+  }
+  var foot = Buffer.from([0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130]);
+  var footIdx = indexOf(buf, foot, headIdx + 8);
+  return footIdx === -1 ? -1 : footIdx + 12;
 }
 
 /* Kept for readable references elsewhere in this file (item/footer
@@ -517,6 +583,41 @@ function describePur(buf, images, items) {
 }
 
 
+
+/* ── Salvage ──
+   The strict reader above needs the board's layout records. When they cannot be read (a newer PureRef, a damaged file) this
+   reader ignores them completely and just lifts every whole picture out of the bytes, in file order, into a grid. It has no
+   structure to get wrong, so it works on anything that holds pictures. */
+function salvagePurFile(buffer) {
+  var images = [];
+  if (!buffer || !buffer.length) return { images: [], count: 0, laidOutAsGrid: true, skippedGaps: 0, singleFallback: false, salvaged: true, diagnostics: describePur(Buffer.alloc(0), [], []) };
+  var next = [], f, pos = 0, guard = 0, MIN = 2048, seen = {};
+  for (f = 0; f < IMAGE_FORMATS.length; f++) next.push(-2);
+  while (pos < buffer.length - 8 && guard++ < 200000) {
+    var best = null;
+    for (f = 0; f < IMAGE_FORMATS.length; f++) {
+      if (next[f] === -2 || (next[f] !== -1 && next[f] < pos)) next[f] = indexOf(buffer, IMAGE_FORMATS[f].head, pos);
+      if (next[f] !== -1 && (!best || next[f] < best.at)) best = { at: next[f], fmt: IMAGE_FORMATS[f] };
+    }
+    if (!best) break;
+    var end;
+    try { end = best.fmt.findEnd(buffer, best.at); } catch (e) { end = -1; }
+    if (end === -1 || end <= best.at) { pos = best.at + 1; continue; }
+    var piece = buffer.slice(best.at, end);
+    if (piece.length >= MIN) {
+      var key = piece.length + ':' + piece.slice(0, 32).toString('hex') + piece.slice(piece.length - 16).toString('hex');
+      if (!seen[key]) { seen[key] = true; images.push({ absStart: best.at, absEnd: end, pngBuf: piece, isDup: false, mime: best.fmt.mime }); }
+    }
+    pos = end;
+  }
+  var results = [], col = 0, row = 0;
+  for (var i = 0; i < images.length && i < 5000; i++) {
+    results.push({ dataUrl: 'data:' + images[i].mime + ';base64,' + images[i].pngBuf.toString('base64'), x: col * 344, y: row * 344, scaleX: 1, scaleY: 1, name: 'image-' + (i + 1), zLayer: i });
+    col++; if (col >= 4) { col = 0; row++; }
+  }
+  return { images: results, count: results.length, laidOutAsGrid: true, skippedGaps: 0, singleFallback: results.length === 1, salvaged: true, diagnostics: describePur(buffer, images, []) };
+}
+
 /* ── Item readers ── */
 
 function readGraphicsImageItem(r) {
@@ -624,4 +725,4 @@ function indexOf(haystack, needle, fromIndex) {
 }
 
 
-module.exports = { parsePurFile: parsePurFile };
+module.exports = { parsePurFile: parsePurFile, salvagePurFile: salvagePurFile, describePur: describePur, _internals: { gifEnd: gifEnd, jpegEnd: jpegEnd, pngEnd: pngEnd, IMAGE_FORMATS: IMAGE_FORMATS } };

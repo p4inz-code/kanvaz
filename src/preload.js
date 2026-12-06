@@ -111,6 +111,7 @@ contextBridge.exposeInMainWorld('KanvazBridge', {
   /* PureRef import */
   openPurDialog:   function() { return ipcRenderer.invoke('dialog-open-pur'); },
   importPur:       function(p) { return ipcRenderer.invoke('pur-import', p); },
+  importPurBuffer: function(bytes) { return ipcRenderer.invoke('pur-import-buffer', bytes); },
 
   /* Plugins — reviewAndEnablePlugin takes only a folder name; the main
      process re-reads that plugin's manifest itself and gates approval

@@ -424,7 +424,7 @@ var KanvazApp = (function() {
       var p = '';
       if (f && f.path !== undefined && typeof f.path === 'string' && !f.__kanvazResolved) p = f.path;
       if (!p && typeof KanvazBridge !== 'undefined' && KanvazBridge.getPathForFile) p = KanvazBridge.getPathForFile(f);
-      out.push({ path: p, name: (f && f.name) || '', __kanvazResolved: true });
+      out.push({ path: p, name: (f && f.name) || '', __kanvazResolved: true, file: f });
     }
     return out;
   }
@@ -433,8 +433,10 @@ var KanvazApp = (function() {
     files = normalizeDroppedFiles(files);
     /* Intercept .pur files — route to PureRef importer */
     for (var p = 0; p < files.length; p++) {
-      if (files[p].path && files[p].path.toLowerCase().slice(-4) === '.pur') {
-        importPurFromPath(files[p].path);
+      var purName = (files[p].path || files[p].name || '').toLowerCase();
+      if (purName.slice(-4) === '.pur') {
+        if (files[p].path) importPurFromPath(files[p].path);
+        else if (files[p].file) importPurFromFile(files[p].file);
         return;
       }
     }
@@ -1249,6 +1251,14 @@ var KanvazApp = (function() {
     var items = e.clipboardData && e.clipboardData.items;
     if (!items) return;
 
+    /* PureRef's own "copy as file" puts a .pur file on the clipboard. */
+    var clipFiles = e.clipboardData.files;
+    if (clipFiles && clipFiles.length) {
+      for (var cf = 0; cf < clipFiles.length; cf++) {
+        if (/\.pur$/i.test(clipFiles[cf].name || '')) { e.preventDefault(); importPurFromFile(clipFiles[cf]); return; }
+      }
+    }
+
     /* Cards copied with Ctrl+C come back first, unless the clipboard was replaced since. */
     var el0 = document.activeElement;
     var tag0 = el0 && el0.tagName;
@@ -2045,21 +2055,42 @@ var KanvazApp = (function() {
     });
   }
 
+  /* One place that turns the reader's answer into what the person sees. A picture is never lost silently: if nothing could be
+     read, a window says why in plain words and offers the private file report to attach to a bug. */
+  function showPurFailure(result) {
+    var why = (result && result.error) ? String(result.error) : 'Kanvaz could not find any pictures in this file.';
+    KanvazUI.showDialog(
+      'This PureRef file could not be imported',
+      why + ' Nothing was added to your board. If the file opens fine in PureRef, please send the file report with the bug report. It holds no pictures and no text from your board.',
+      [
+        { label: 'Copy file report', cls: 'primary', action: function() {
+          var rep = (result && result.diagnostics) ? String(result.diagnostics) : 'PureRef file report\nno details were available: ' + why;
+          if (navigator.clipboard) navigator.clipboard.writeText(rep).then(function() { KanvazUI.toast('File report copied', 'success'); });
+        } },
+        { label: 'Close', cls: '', action: function() {} }
+      ]
+    );
+  }
+
+  function handlePurResult(result) {
+    if (!result || !result.ok) { showPurFailure(result); return; }
+    if (result.count === 0) { showPurFailure({ error: 'Kanvaz could not find any pictures in this file.', diagnostics: result.diagnostics }); return; }
+    placePurImages(result.images);
+    notePurLayout(result);
+  }
+
   function importPurFromPath(purPath) {
     KanvazUI.toast('Importing PureRef file…', 'success');
-    KanvazBridge.importPur(purPath).then(function(result) {
-      if (!result.ok) {
-        KanvazErrors.handle('LOAD_FAIL', result.error);
-        return;
-      }
-      if (result.count === 0) {
-        KanvazUI.toast('No images found in .pur file', 'error');
-        return;
-      }
-      placePurImages(result.images);
-      notePurLayout(result);
-    }).catch(function(e) {
-      KanvazErrors.handle('LOAD_FAIL', e);
+    KanvazBridge.importPur(purPath).then(handlePurResult).catch(function(e) {
+      showPurFailure({ error: 'The import stopped unexpectedly: ' + (e && e.message ? e.message : 'unknown error') });
+    });
+  }
+
+  /* A .pur that arrives as bytes (pasted or dropped from another app, so it has no path on this computer). */
+  function importPurFromFile(file) {
+    KanvazUI.toast('Importing PureRef file…', 'success');
+    file.arrayBuffer().then(function(ab) { return KanvazBridge.importPurBuffer(new Uint8Array(ab)); }).then(handlePurResult).catch(function(e) {
+      showPurFailure({ error: 'The file could not be read: ' + (e && e.message ? e.message : 'unknown error') });
     });
   }
 
@@ -2105,7 +2136,8 @@ var KanvazApp = (function() {
             ok: true,
             dataUrl: img.dataUrl,
             name: img.name || 'pur-image',
-            type: 'image',
+            /* A GIF stays a GIF card so it keeps moving (it used to be forced to a still picture). */
+            type: (KanvazMedia.getTypeFromDataUrl && KanvazMedia.getTypeFromDataUrl(img.dataUrl)) || 'image',
             originalPath: null,
             sizeMB: 0,
             naturalW: natW,

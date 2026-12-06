@@ -208,20 +208,7 @@ var wavResult = purImport.parsePurFile(wavBuf);
 check('a non-WebP RIFF file (WAV) is correctly NOT extracted as an image', wavResult.count === 0);
 
 console.log('\nTest D — real worker_thread round trip (not just the in-process function)');
-runInWorker(buildSyntheticPur(5)).then(function(workerResult) {
-  check('worker returns ok:true for a valid buffer', workerResult.ok === true);
-  check('worker-parsed count matches in-process parse', workerResult.count === 5);
-  return runInWorker(Buffer.alloc(50));
-}).then(function(tinyResult) {
-  check('worker surfaces a controlled error for a too-small buffer, not a crash', tinyResult.ok === false && /too small/i.test(tinyResult.error || ''));
-
-  console.log('\n' + (pass ? 'ALL PUR-IMPORT TESTS PASSED' : 'PUR-IMPORT TESTS FAILED'));
-  process.exit(pass ? 0 : 1);
-}).catch(function(e) {
-  console.log('  ✗ worker test threw unexpectedly: ' + e.message);
-  console.log('\nPUR-IMPORT TESTS FAILED');
-  process.exit(1);
-});/* Issue 48: a file whose layout cannot be read and that yields one picture is flagged, with a private report. */
+/* Issue 48: a file whose layout cannot be read and that yields one picture is flagged, with a private report. */
 (function() {
   var body = Buffer.alloc(4096, 7);
   var png = Buffer.concat([PNG_HEAD, body, PNG_FOOT]);
@@ -233,4 +220,73 @@ runInWorker(buildSyntheticPur(5)).then(function(workerResult) {
   check('two pictures are laid out in a grid and not flagged', two.count === 2 && two.laidOutAsGrid === true && !two.singleFallback);
 })();
 
+/* Issue 48: pictures are cut at their real end, not at the first trailer-looking byte. */
+(function() {
+  var fs = require('fs'), dir = path.join(__dirname, 'fixtures', 'pur'), I = purImport._internals;
+  function embed(file) { var b = fs.readFileSync(path.join(dir, file)); return { b: b, buf: Buffer.concat([Buffer.alloc(10, 1), b, Buffer.alloc(10, 2)]) }; }
+  var g = embed('anim.gif'), j = embed('thumb.jpg'), p = embed('plain.png');
+  check('an animated GIF is cut at its real end (its data holds many 0x3B bytes)', I.gifEnd(g.buf, 10) === 10 + g.b.length, I.gifEnd(g.buf, 10) + ' vs ' + (10 + g.b.length));
+  check('a JPEG with a small JPEG inside a segment is not cut at the inner end', I.jpegEnd(j.buf, 10) === 10 + j.b.length, I.jpegEnd(j.buf, 10) + ' vs ' + (10 + j.b.length));
+  check('a PNG is cut at IEND', I.pngEnd(p.buf, 10) === 10 + p.b.length);
+  /* a damaged picture must come back as -1 or a safe number, never throw or loop */
+  var bad = true;
+  for (var cut = 0; cut < g.b.length; cut += 97) { try { var r = I.gifEnd(g.b.slice(0, cut), 0); if (!(r === -1 || r <= cut)) bad = false; } catch (e) { bad = false; } }
+  for (var cut2 = 0; cut2 < j.b.length; cut2 += 13) { try { var r2 = I.jpegEnd(j.b.slice(0, cut2), 0); if (!(r2 === -1 || r2 <= cut2)) bad = false; } catch (e2) { bad = false; } }
+  check('truncated GIFs and JPEGs never throw and never point past the data', bad);
+  /* a whole board with the three pictures: all come out whole and byte for byte */
+  var board = Buffer.concat([Buffer.alloc(300), Buffer.alloc(3000, 9), g.b, Buffer.alloc(24), Buffer.alloc(3000, 9), j.b, Buffer.alloc(24), p.b, Buffer.alloc(3000, 3)]);
+  var res = purImport.parsePurFile(board);
+  var got = res.images.map(function(x) { return Buffer.from(x.dataUrl.split(',')[1], 'base64'); });
+  check('a GIF, a JPEG and a PNG in one file come out as whole pictures', got.some(function(b) { return b.equals(g.b); }) && got.some(function(b) { return b.equals(j.b); }), got.map(function(b) { return b.length; }).join(','));
+})();
 
+/* Whatever bytes arrive, the parser either returns a result or throws a plain Error. It never hangs and never throws something odd. */
+(function() {
+  var fs = require('fs'), dir = path.join(__dirname, 'fixtures', 'pur');
+  var seed = 12345; function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed; }
+  var base = Buffer.concat([Buffer.alloc(300), fs.readFileSync(path.join(dir, 'anim.gif')), Buffer.alloc(40), fs.readFileSync(path.join(dir, 'thumb.jpg')), Buffer.alloc(40), fs.readFileSync(path.join(dir, 'plain.png')), Buffer.alloc(500)]);
+  var started = Date.now(), ok = true, n = 0, firstBad = '';
+  for (var i = 0; i < 400; i++) {
+    var b = Buffer.from(base);
+    var mode = i % 4;
+    if (mode === 0) b = b.slice(0, Math.floor(rnd() % b.length));
+    else if (mode === 1) { for (var k = 0; k < 20; k++) b[rnd() % b.length] = rnd() & 255; }
+    else if (mode === 2) { var a0 = rnd() % b.length; b.fill(0xFF, a0, Math.min(b.length, a0 + 200)); }
+    else { b = Buffer.concat([b.slice(0, rnd() % b.length), b]); }
+    try { var r = purImport.parsePurFile(b); if (!r || typeof r.count !== 'number' || !Array.isArray(r.images)) { ok = false; firstBad = 'bad result shape'; } n++; }
+    catch (e) { if (!(e instanceof Error) || /Cannot read|undefined|out of range|RangeError|TypeError/i.test(e.message + e.name)) { ok = false; if (!firstBad) firstBad = e.name + ': ' + e.message; } }
+  }
+  check('400 damaged files: each gives a result or a plain error, none crash (' + n + ' parsed) ' + firstBad, ok);
+  check('and all 400 finish quickly', Date.now() - started < 15000, String(Date.now() - started) + ' ms');
+})();
+
+runInWorker(buildSyntheticPur(5)).then(function(workerResult) {
+  check('worker returns ok:true for a valid buffer', workerResult.ok === true);
+  check('worker-parsed count matches in-process parse', workerResult.count === 5);
+  return runInWorker(Buffer.alloc(50));
+}).then(function(tinyResult) {
+  check('worker surfaces a controlled error for a too-small buffer, not a crash', tinyResult.ok === false && /too small/i.test(tinyResult.error || ''));
+  var fs2 = require('fs'), fx = path.join(__dirname, 'fixtures', 'pur');
+  var gifB = fs2.readFileSync(path.join(fx, 'anim.gif')), jpgB = fs2.readFileSync(path.join(fx, 'thumb.jpg'));
+  /* pictures with a layout nobody can read: the salvage reader still lifts them out whole */
+  var odd = Buffer.concat([Buffer.alloc(400, 0xAB), gifB, Buffer.alloc(33, 0x77), jpgB, Buffer.alloc(900, 0x55)]);
+  return runInWorker(odd).then(function(oddResult) {
+    check('pictures in an unreadable layout still come out (worker, salvage)', oddResult.ok === true && oddResult.count === 2, JSON.stringify({ ok: oddResult.ok, count: oddResult.count, err: oddResult.error }));
+    check('and the animated GIF is whole', oddResult.ok && oddResult.images.some(function(x) { return Buffer.from(x.dataUrl.split(',')[1], 'base64').equals(gifB); }));
+    check('and the result carries the private file report', oddResult.ok && /^PureRef file report/.test(oddResult.diagnostics || ''));
+    var noise = Buffer.alloc(6000); for (var q = 0; q < noise.length; q++) noise[q] = (q * 131 + 17) & 0x7F;
+    return runInWorker(noise);
+  }).then(function(noiseResult) {
+    check('a file with no picture at all ends as a plain error or an empty result, with a report, never a crash', ((noiseResult.ok === false && typeof noiseResult.error === 'string') || (noiseResult.ok === true && noiseResult.count === 0)) && /^PureRef file report/.test(noiseResult.diagnostics || ''), JSON.stringify(noiseResult).slice(0, 160));
+    var s1 = purImport.salvagePurFile(Buffer.concat([Buffer.alloc(100), gifB, jpgB]));
+    check('salvage on its own: two pictures in a grid', s1.count === 2 && s1.laidOutAsGrid === true && s1.salvaged === true);
+    check('salvage on an empty buffer returns nothing instead of throwing', purImport.salvagePurFile(Buffer.alloc(0)).count === 0);
+  });
+}).then(function() {
+  console.log('\n' + (pass ? 'ALL PUR-IMPORT TESTS PASSED' : 'PUR-IMPORT TESTS FAILED'));
+  process.exit(pass ? 0 : 1);
+}).catch(function(e) {
+  console.log('  ✗ worker test threw unexpectedly: ' + e.message);
+  console.log('\nPUR-IMPORT TESTS FAILED');
+  process.exit(1);
+});

@@ -2615,40 +2615,55 @@ function registerIPC() {
      is a backstop against a worker itself hanging on some edge case the
      parser's own internal caps don't catch; terminate() either way so the
      worker doesn't linger. */
+  var PUR_MAX_BYTES = 1024 * 1024 * 1024;   /* 1 GB: larger than any board seen, small enough that reading it cannot exhaust memory */
+  function runPurWorker(buffer) {
+    return new Promise(function(resolve) {
+      var worker = new Worker(path.join(__dirname, 'pur-import-worker.js'));
+      var settled = false;
+      var timeout = setTimeout(function() {
+        if (settled) return;
+        settled = true;
+        worker.terminate();
+        resolve({ ok: false, error: 'Reading this file took too long, so Kanvaz stopped. It may be very large or in a layout Kanvaz does not know yet.' });
+      }, 120000);
+      worker.once('message', function(result) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        worker.terminate();
+        resolve(result);
+      });
+      worker.once('error', function(e) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        worker.terminate();
+        resolve({ ok: false, error: 'The reader stopped unexpectedly: ' + (e && e.message ? e.message : 'unknown error') });
+      });
+      worker.postMessage(buffer);
+    });
+  }
   ipcMain.handle('pur-import', function(event, filePath) {
     var nonLocal = rejectNonLocal(filePath);
     if (nonLocal) return Promise.resolve(nonLocal);
-    return fs.promises.readFile(filePath).then(function(buffer) {
-      return new Promise(function(resolve) {
-        var worker = new Worker(path.join(__dirname, 'pur-import-worker.js'));
-        var settled = false;
-        var timeout = setTimeout(function() {
-          if (settled) return;
-          settled = true;
-          worker.terminate();
-          resolve({ ok: false, error: 'Import timed out — this .pur file may be too large or use an unsupported format variant' });
-        }, 30000);
-
-        worker.once('message', function(result) {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timeout);
-          worker.terminate();
-          resolve(result);
-        });
-        worker.once('error', function(e) {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timeout);
-          worker.terminate();
-          resolve({ ok: false, error: e.message });
-        });
-
-        worker.postMessage(buffer);
-      });
+    return fs.promises.stat(filePath).then(function(st) {
+      if (!st.isFile()) return { ok: false, error: 'That is not a file.' };
+      if (st.size > PUR_MAX_BYTES) return { ok: false, error: 'That file is larger than 1 GB, which is more than Kanvaz can read in one go.' };
+      return fs.promises.readFile(filePath).then(runPurWorker);
     }).catch(function(e) {
-      return { ok: false, error: e.message };
+      return { ok: false, error: 'The file could not be opened: ' + (e && e.message ? e.message : 'unknown error') };
     });
+  });
+  /* The same reader for bytes that arrive without a path: a .pur pasted or dropped from another app. */
+  ipcMain.handle('pur-import-buffer', function(event, bytes) {
+    try {
+      var buf = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
+      if (!buf.length) return Promise.resolve({ ok: false, error: 'The file was empty.' });
+      if (buf.length > PUR_MAX_BYTES) return Promise.resolve({ ok: false, error: 'That file is larger than 1 GB, which is more than Kanvaz can read in one go.' });
+      return runPurWorker(buf);
+    } catch (e) {
+      return Promise.resolve({ ok: false, error: 'The file could not be read: ' + (e && e.message ? e.message : 'unknown error') });
+    }
   });
 
   /* ── Smart Search (v6.3.0) ──

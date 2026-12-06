@@ -325,6 +325,7 @@ var KanvazMedia = (function() {
   return {
     getType:          getType,
     getTypeFromName:  getTypeFromName,
+    getTypeFromDataUrl: getTypeFromDataUrl,
     isSupported:      isSupported,
     getNaturalSize:   getNaturalSize,
     getVideoSize:     getVideoSize,
