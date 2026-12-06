@@ -4715,3 +4715,29 @@ body.titlebar-removed.moodlock-active #top-chrome { left: 62px; }
 #statusbar { margin: 8px 8px 8px; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; }
 .moodlock-active #titlebar { margin: 0; background: transparent; border: 0; border-radius: 0; }
 body.presentation-mode-active #titlebar, body.presentation-mode-active #statusbar { margin: 0; }
+
+/* The island joins the rest of the chrome: same surface, border and corner. It can sit on any edge, or anywhere. */
+.island { background: var(--color-surface-2); border-radius: 0 8px 8px 8px; }
+.island-grip { display: flex; align-items: center; justify-content: center; width: 16px; align-self: stretch; flex-shrink: 0; color: var(--color-text-3); cursor: grab; border-radius: 3px; touch-action: none; }
+.island-grip:hover, .island-grip:focus-visible { color: var(--color-text); background: var(--color-surface); }
+.island-grip:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.island.island-dragging { cursor: grabbing; transition: none; box-shadow: 0 12px 28px var(--color-shadow); }
+.island.island-dragging .island-grip { cursor: grabbing; }
+.island.island-pos-bottom { top: auto; bottom: 12px; }
+.island.island-pos-free { transform: none; max-width: none; }
+.island.island-pos-left, .island.island-pos-right { top: 50%; transform: translateY(-50%); flex-direction: column; max-width: none; max-height: calc(100% - 24px); overflow: visible; }
+.island.island-pos-left { left: 12px; }
+.island.island-pos-right { left: auto; right: 12px; }
+.island.island-pos-left .island-grip, .island.island-pos-right .island-grip { width: auto; height: 16px; align-self: stretch; }
+.island.island-pos-left .island-grip svg, .island.island-pos-right .island-grip svg { transform: rotate(90deg); }
+.island.island-pos-left .island-sep, .island.island-pos-right .island-sep { width: 20px; height: 1px; margin: 4px 0; }
+.island.island-pos-left .view-toggle-wrap, .island.island-pos-right .view-toggle-wrap { flex-direction: column; }
+.island.island-pos-left .island-tray, .island.island-pos-right .island-tray { flex-direction: column; max-width: none; max-height: 0; }
+.island.island-pos-left.open .island-tray, .island.island-pos-right.open .island-tray { max-height: 640px; }
+.island.island-pos-left .island-chev svg, .island.island-pos-right .island-chev svg { transform: rotate(90deg); }
+.island.island-pos-left.open .island-chev svg, .island.island-pos-right.open .island-chev svg { transform: rotate(270deg); }
+#side-panel { padding-bottom: 0; }
+.island.island-pos-left .island-tray, .island.island-pos-right .island-tray { display: grid; grid-template-columns: repeat(2, auto); justify-items: center; gap: 3px; }
+.island.island-pos-left .island-tray .island-sep, .island.island-pos-right .island-tray .island-sep { grid-column: 1 / -1; justify-self: stretch; width: auto; }
+.island.island-pos-left .island-tray > *, .island.island-pos-right .island-tray > * { min-width: 0; }
+.island.island-pos-left .island-tray .island-sep, .island.island-pos-right .island-tray .island-sep { display: none; }

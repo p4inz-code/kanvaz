@@ -207,6 +207,9 @@ var KanvazUI_Extended = (function() {
     /* 9.9.0: default island tools the person hid (button ids) and up to four command ids they added. */
     islandHidden:     [],
     islandCustom:     [],
+    /* 9.9.2: where the island sits: top, bottom, left, right, or free (dragged by its grip; islandFree holds the spot as fractions of the board). */
+    islandPos:        'top',
+    islandFree:       null,
     doubleClickCreatesNote: false,
     leftDragPan:      true,
     /* Issue 27 — for drawing tablets, whose pen button sends
@@ -598,6 +601,7 @@ var KanvazUI_Extended = (function() {
     }
 
     applyTitleBarRemoved(!!settings.titleBarRemoved);
+    if (typeof KanvazIsland !== 'undefined' && KanvazIsland.applyPosition) KanvazIsland.applyPosition(settings);
     if (typeof KanvazAppearance !== 'undefined') KanvazAppearance.apply(settings);
 
     /* Dev Mode: FPS / render-time overlay */

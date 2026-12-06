@@ -284,9 +284,84 @@ var KanvazIsland = (function() {
     document.body.appendChild(ov);
   }
 
+  /* Where the island sits. 'free' uses islandFree, the top-left corner as fractions of the board, so it
+     stays in the same place when the window is resized. */
+  var POS = ['top', 'bottom', 'left', 'right', 'free'];
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function applyPosition(s) {
+    if (!island) return;
+    s = s || (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings ? KanvazUI_Extended.getSettings() : null) || {};
+    var pos = POS.indexOf(s.islandPos) === -1 ? 'top' : s.islandPos;
+    var f = s.islandFree;
+    if (pos === 'free' && !(f && typeof f.x === 'number' && typeof f.y === 'number')) pos = 'top';
+    for (var i = 0; i < POS.length; i++) island.classList.remove('island-pos-' + POS[i]);
+    island.classList.add('island-pos-' + pos);
+    island.style.left = ''; island.style.top = '';
+    if (pos === 'free') {
+      var cc = el('canvas-container'); if (!cc) return;
+      var cw = cc.clientWidth, ch = cc.clientHeight;
+      island.style.left = Math.round(clamp(f.x * cw, 0, Math.max(0, cw - island.offsetWidth))) + 'px';
+      island.style.top = Math.round(clamp(f.y * ch, 0, Math.max(0, ch - island.offsetHeight))) + 'px';
+    }
+  }
+
+  /* The grip: drag to put the island anywhere on the board, double-click to send it back to the top. */
+  function initGrip() {
+    var grip = document.createElement('div');
+    grip.className = 'island-grip'; grip.setAttribute('role', 'button'); grip.setAttribute('tabindex', '0');
+    grip.setAttribute('aria-label', 'Move the island. Arrow keys nudge it, double-click puts it back'); grip.title = 'Drag to move the island. Double-click puts it back';
+    grip.innerHTML = '<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/><circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/><circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/></svg>';
+    island.insertBefore(grip, island.firstChild);
+    var drag = null;
+    function save(left, top) {
+      var cc = el('canvas-container'); if (!cc) return;
+      var cw = cc.clientWidth || 1, ch = cc.clientHeight || 1;
+      if (typeof KanvazUI_Extended !== 'undefined') KanvazUI_Extended.updateSettings({ islandPos: 'free', islandFree: { x: clamp(left / cw, 0, 1), y: clamp(top / ch, 0, 1) } });
+    }
+    grip.addEventListener('pointerdown', function(e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      var cc = el('canvas-container'), r = island.getBoundingClientRect(), cr = cc.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, cr: cr, moved: false };
+      island.classList.add('island-pos-free'); island.classList.add('island-dragging');
+      try { grip.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+    });
+    grip.addEventListener('pointermove', function(e) {
+      if (!drag) return;
+      drag.moved = true;
+      var cc = el('canvas-container');
+      var left = clamp(e.clientX - drag.cr.left - drag.dx, 0, Math.max(0, cc.clientWidth - island.offsetWidth));
+      var top = clamp(e.clientY - drag.cr.top - drag.dy, 0, Math.max(0, cc.clientHeight - island.offsetHeight));
+      island.style.left = Math.round(left) + 'px'; island.style.top = Math.round(top) + 'px';
+    });
+    function end() {
+      if (!drag) return;
+      var moved = drag.moved; drag = null;
+      island.classList.remove('island-dragging');
+      if (moved) save(parseFloat(island.style.left) || 0, parseFloat(island.style.top) || 0); else applyPosition();
+    }
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+    grip.addEventListener('dblclick', function() { if (typeof KanvazUI_Extended !== 'undefined') KanvazUI_Extended.updateSettings({ islandPos: 'top', islandFree: null }); });
+    /* Keyboard: arrows nudge by 10px (Shift 40), so the island can be placed without a mouse or pen. */
+    grip.addEventListener('keydown', function(e) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d) return;
+      e.preventDefault(); e.stopPropagation();
+      var cc = el('canvas-container'), r = island.getBoundingClientRect(), cr = cc.getBoundingClientRect(), step = e.shiftKey ? 40 : 10;
+      var left = clamp(r.left - cr.left + d[0] * step, 0, Math.max(0, cc.clientWidth - island.offsetWidth));
+      var top = clamp(r.top - cr.top + d[1] * step, 0, Math.max(0, cc.clientHeight - island.offsetHeight));
+      island.classList.add('island-pos-free');
+      island.style.left = Math.round(left) + 'px'; island.style.top = Math.round(top) + 'px';
+      save(left, top);
+    });
+    window.addEventListener('resize', function() { applyPosition(); });
+  }
+
   function init() {
     island = el('island');
     if (!island) return;
+    initGrip();
     tray = el('island-tray');
     chev = el('btn-island-tray');
 
@@ -341,7 +416,7 @@ var KanvazIsland = (function() {
     var more = el('island-more');
     if (more) more.addEventListener('click', openCustomise);
     if (typeof KanvazCommands !== 'undefined') KanvazCommands.registerCommand('island.customise', { label: 'Edit the island tools', run: openCustomise });
-    if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded) KanvazUI_Extended.whenSettingsLoaded().then(function() { applyCustomisation(); setTimeout(applyCustomisation, 3000); });
+    if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded) KanvazUI_Extended.whenSettingsLoaded().then(function() { applyPosition(); applyCustomisation(); setTimeout(applyCustomisation, 3000); });
     refreshTitles();
     /* Bindings can change in Settings, so titles are refreshed when the tray opens too. */
     onViewChange();
@@ -351,6 +426,6 @@ var KanvazIsland = (function() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  return { iconMarkup: function(name) { return CUSTOM_ICONS[name] || CUSTOM_ICONS['command']; }, openCustomise: openCustomise, applyCustomisation: applyCustomisation, setHand: setHand, toggleTray: toggleTray, onViewChange: onViewChange, refreshTitles: refreshTitles, setOpen: setOpen };
+  return { applyPosition: applyPosition, iconMarkup: function(name) { return CUSTOM_ICONS[name] || CUSTOM_ICONS['command']; }, openCustomise: openCustomise, applyCustomisation: applyCustomisation, setHand: setHand, toggleTray: toggleTray, onViewChange: onViewChange, refreshTitles: refreshTitles, setOpen: setOpen };
 
 })();

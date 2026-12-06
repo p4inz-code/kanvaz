@@ -5,6 +5,7 @@ All notable changes to Kanvaz are documented here.
 ## [Unreleased]
 
 ### Added
+- **Move the island anywhere.** Drag the grip at the left end of the island and drop it where you like, or pick Top, Bottom, Left or Right in Settings, Cards and tools, Island position. The grip also moves with the arrow keys (Shift for bigger steps) and a double-click puts it back at the top. Left and Right lay the tools out in a column. Settings closes when you click the board.
 - **Tab hides the whole window, smoothly.** The title bar slides up, the status bar down, the side panel to the left and the board grows to fill the space. Press Tab again and they settle back. Reduced motion skips the slide. The window can still be moved with Tab and the middle mouse button.
 - **A new Settings window.** A rail of groups, a search over every setting, a name and one sentence on each row, a "changed" mark and a reset arrow on anything that differs from the default, and Reset all. It is not modal, so you see the board change as you set things. Keys, Plugins and Blender, and Advanced keep their existing screens inside it. Command Palette entries for single settings open it with the name already searched.
 - **Remove the title bar (#44).** Settings, Window, Title bar: Show, Auto-hide or Remove. Remove puts Undo, Redo, New, Open, Import, Save, Help, your profile, MoodLock and the window buttons in a column at the foot of the side rail, and keeps a thin strip along the top for dragging the window. Not offered on macOS.

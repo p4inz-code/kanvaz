@@ -285,7 +285,7 @@ var KanvazBoards = (function() {
     });
 
     var heading = document.createElement('div');
-    heading.textContent = 'SMART FOLDERS';
+    heading.textContent = 'Smart folders';
     heading.style.cssText = 'font-size:10px;font-weight:600;letter-spacing:0.06em;color:var(--color-text-3);padding:10px 8px 4px;';
     container.appendChild(heading);
 

@@ -109,6 +109,8 @@ var KanvazSettingsModel = (function() {
           { key: 'cropMode', label: 'When you crop a picture', type: 'seg', options: [['shrink', 'Card shrinks'], ['keep', 'Card keeps size']], keys: 'crop size' }
         ] },
         { name: 'Island', rows: [
+          { key: 'islandPos', label: 'Island position', help: 'Or drag the grip at the left end of the island to put it anywhere', type: 'select', options: [['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right'], ['free', 'Where I dragged it']], keys: 'toolbar move place dock drag customise layout' },
+          { type: 'button', label: 'Put the island back', help: 'Returns it to the top centre', button: 'Reset', action: 'islandReset', keys: 'toolbar move reset position' },
           { type: 'button', label: 'Island tools', help: 'Hide tools and add your own', button: 'Edit', action: 'island', keys: 'toolbar customise tools' }
         ] }
       ] },

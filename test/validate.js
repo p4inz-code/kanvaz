@@ -422,6 +422,18 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2i. Island position and Settings closing on a board click */
+section('5n2i. Island position');
+(function() {
+  var uiS = fs.readFileSync(path.join(SRC, 'ui.js'), 'utf8'), model = fs.readFileSync(path.join(SRC, 'settings-model.js'), 'utf8');
+  var isl = fs.readFileSync(path.join(SRC, 'island.js'), 'utf8'), win = fs.readFileSync(path.join(SRC, 'settings-window.js'), 'utf8'), css = fs.readFileSync(path.join(SRC, 'main.css'), 'utf8');
+  if (/islandPos:\s*'top'/.test(uiS) && /islandFree:\s*null/.test(uiS)) ok('islandPos and islandFree have defaults'); else bad('islandPos/islandFree defaults are missing in ui.js');
+  if (/key: 'islandPos'/.test(model) && /action: 'islandReset'/.test(model)) ok('Settings has an island position row and a reset button'); else bad('the island position rows are missing in settings-model.js');
+  if (/island-grip/.test(isl) && /applyPosition/.test(isl) && /ArrowLeft/.test(isl)) ok('the island has a grip that drags, nudges with arrow keys and applies the saved spot'); else bad('island.js lacks the grip or applyPosition');
+  if (/onCanvasDown/.test(win) && /closest\('\.island'\)/.test(win)) ok('a click on the board closes Settings, the island keeps its own clicks'); else bad('Settings does not close on a board click');
+  if (/island-pos-left/.test(css) && /island-pos-right/.test(css) && /island-pos-bottom/.test(css)) ok('CSS covers top, bottom, left, right and free'); else bad('island position CSS is missing');
+})();
+
 /* 5n2h. Readability floor */
 section('5n2h. Readability floor');
 (function() {

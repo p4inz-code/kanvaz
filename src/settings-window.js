@@ -294,6 +294,7 @@ var KanvazSettingsWindow = (function() {
   }
 
   var ACTIONS = {
+    islandReset: function() { if (typeof KanvazUI_Extended !== 'undefined') KanvazUI_Extended.updateSettings({ islandPos: 'top', islandFree: null }); },
     island: function() { if (typeof KanvazIsland !== 'undefined') KanvazIsland.openCustomise(); },
     repair: function() { if (typeof KanvazDoctor !== 'undefined') KanvazDoctor.open(); },
     openInstall: function() { KanvazBridge.installOpen('install'); },
@@ -457,6 +458,13 @@ var KanvazSettingsWindow = (function() {
     if (((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && (e.key === 'f' || e.key === 'F')))) { e.preventDefault(); e.stopPropagation(); searchEl.focus(); searchEl.select(); }
   }
 
+  /* A click on the board closes Settings, the way a popover does. The island keeps its own clicks. */
+  function onCanvasDown(e) {
+    if (e.button !== 0 || !winEl) return;
+    if (e.target && e.target.closest && e.target.closest('.island')) return;
+    close();
+  }
+
   function open(group) {
     if (winEl) { if (group) { currentGroup = group; query = ''; searchEl.value = ''; refresh(); } return; }
     if (group) currentGroup = group;
@@ -475,6 +483,8 @@ var KanvazSettingsWindow = (function() {
     footEl = el('div', 'sw-ft'); winEl.appendChild(footEl);
     document.body.appendChild(winEl);
     document.addEventListener('keydown', onKey, true);
+    var cc = document.getElementById('canvas-container');
+    if (cc) cc.addEventListener('mousedown', onCanvasDown, true);
     refresh();
     var rb = document.getElementById('rail-settings'); if (rb) rb.classList.add('active');
     /* The search box is not focused on open: pressing S then typing must not type into it. Press / or Ctrl+F in the window to search. */
@@ -484,6 +494,8 @@ var KanvazSettingsWindow = (function() {
   function close() {
     if (!winEl) return;
     document.removeEventListener('keydown', onKey, true);
+    var cc = document.getElementById('canvas-container');
+    if (cc) cc.removeEventListener('mousedown', onCanvasDown, true);
     if (winEl.parentNode) winEl.parentNode.removeChild(winEl);
     winEl = bodyEl = railEl = searchEl = footEl = null; query = '';
     var rb = document.getElementById('rail-settings'); if (rb) rb.classList.remove('active');

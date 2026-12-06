@@ -20,8 +20,8 @@
 
 /* The island arrives with the app and its buttons answer the pointer. */
 @keyframes kz-island-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  from { opacity: 0; translate: 0 -8px; }
+  to   { opacity: 1; translate: 0 0; }
 }
 .island { animation: kz-island-in var(--motion-slow) var(--motion-ease) both; }
 .island .toolbar-btn,
@@ -55,7 +55,7 @@
 /* The search bar drops from the island and the results follow. */
 @keyframes kz-search-in {
   from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  to   { opacity: 1; translate: 0 0; }
 }
 #search-bar { animation: kz-search-in var(--motion-base) var(--motion-ease) both !important; }
 
@@ -69,12 +69,15 @@
    the side panel left, and the board grows to fill the gap. shortcuts.js sets --sp-w to the side panel's
    width just before it toggles the class, so the slide ends exactly off screen. */
 #side-panel, #titlebar, #statusbar, .island {
-  transition: margin var(--motion-slow) var(--motion-ease), opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
+  transition: margin var(--motion-slow) var(--motion-ease), opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease), translate var(--motion-slow) var(--motion-ease);
 }
 .focus-canvas #side-panel { margin-left: calc(-1 * var(--sp-w, 80px)); opacity: 0; pointer-events: none; }
 .focus-canvas #titlebar { margin-top: calc(-1 * (var(--titlebar-h) + 10px)); opacity: 0; pointer-events: none; -webkit-app-region: no-drag; }
 .focus-canvas #statusbar { margin-bottom: calc(-1 * (var(--statusbar-h) + 10px)); opacity: 0; pointer-events: none; }
-.focus-canvas .island { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(-12px); animation: none; }
+.focus-canvas .island { opacity: 0; pointer-events: none; translate: 0 -12px; animation: none; }
+.focus-canvas .island.island-pos-bottom { translate: 0 12px; }
+.focus-canvas .island.island-pos-left { translate: -12px 0; }
+.focus-canvas .island.island-pos-right { translate: 12px 0; }
 
 /* Selection handles keep their size on screen whatever the zoom. canvas.js sets --inv-zoom on the board. */
 .resize-handle { --inv-zoom: 1; }
@@ -87,9 +90,9 @@
 /* The canvas is a rounded surface with a thin margin around it, so the board reads as the thing in the
    middle of the window. */
 #canvas-container {
-  margin: 6px;
-  border-radius: 12px;
-  border: 1px solid var(--color-border);
+  margin: 8px 8px 0 8px;
+  border-radius: 0 8px 8px 8px;
+  border: 1px solid var(--color-border-2);
 }
 .focus-canvas #canvas-container { margin: 0; border-radius: 0; border-color: transparent; transition: margin var(--motion-slow) var(--motion-ease), border-radius var(--motion-slow) var(--motion-ease); }
 
