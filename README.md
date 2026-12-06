@@ -35,11 +35,11 @@ There is no account, no cloud and no subscription. The canvas and your files sta
 <tr>
 <td width="50%" align="center">
 <sub>Dark theme</sub><br><br>
-<img src="assets/screenshot-showcase-dark-v9.6.0.png" alt="Kanvaz reference board in dark theme: image, note, color and URL cards with a Related To connection" width="100%">
+<img src="assets/screenshot-showcase-dark-v9.9.2.png" alt="Kanvaz reference board in dark theme: image, note, color and URL cards with a Related To connection" width="100%">
 </td>
 <td width="50%" align="center">
 <sub>Light theme</sub><br><br>
-<img src="assets/screenshot-showcase-light-v9.6.0.png" alt="The same Kanvaz reference board in light theme" width="100%">
+<img src="assets/screenshot-showcase-light-v9.9.2.png" alt="The same Kanvaz reference board in light theme" width="100%">
 </td>
 </tr>
 </table>
@@ -50,11 +50,11 @@ There is no account, no cloud and no subscription. The canvas and your files sta
 <br>
 
 <p align="center">
-  <img src="assets/screenshot-home-v9.6.0.png" alt="Kanvaz Home Screen: first-launch welcome overlay with pointers for dropping files, right-clicking and shortcuts" width="720">
+  <img src="assets/screenshot-home-v9.9.2.png" alt="Kanvaz Home Screen: first-launch welcome overlay with pointers for dropping files, right-clicking and shortcuts" width="720">
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-mapview-v9.6.0.png" alt="Kanvaz Map View: node-editor-style graph of cards, color-coded by type, with connection ports" width="720">
+  <img src="assets/screenshot-mapview-v9.9.2.png" alt="Kanvaz Map View: node-editor-style graph of cards, color-coded by type, with connection ports" width="720">
   <br><sub>Map View shows every card as a node, color-coded by type and wired together with typed connections.</sub>
 </p>
 
@@ -69,7 +69,7 @@ There is no account, no cloud and no subscription. The canvas and your files sta
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-tasktracker-v9.6.0.png" alt="Kanvaz Task Tracker side panel section with tasks, subtasks, progress and a completion toast" width="720">
+  <img src="assets/screenshot-tasktracker-v9.9.2.png" alt="Kanvaz Task Tracker side panel section with tasks, subtasks, progress and a completion toast" width="720">
   <br><sub>Task Tracker is a to-do list beside your board, with subtasks and per-task card links.</sub>
 </p>
 
@@ -232,19 +232,19 @@ Windows (installer and portable):
 ```bash
 npm run build:win
 ```
-Output: `dist/Kanvaz-Setup-9.9.1.exe`, `dist/Kanvaz-9.9.1.exe` (portable) and `dist/Kanvaz-9.9.1-win.zip` (the unpacked app, no installer)
+Output: `dist/Kanvaz-Setup-9.9.2.exe`, `dist/Kanvaz-9.9.2.exe` (portable) and `dist/Kanvaz-9.9.2-win.zip` (the unpacked app, no installer)
 
 macOS:
 ```bash
 npm run build:mac
 ```
-Output: `dist/Kanvaz-9.9.1-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.1.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
+Output: `dist/Kanvaz-9.9.2-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.2.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
 
 Linux:
 ```bash
 npm run build:linux
 ```
-Output: `dist/Kanvaz-9.9.1.AppImage`
+Output: `dist/Kanvaz-9.9.2.AppImage`
 
 </details>
 

@@ -6,7 +6,7 @@ description: "The Kanvaz side panel: layers, properties and the task tracker bes
 
 # Side panel
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.2.*
 
 The left rail is the home for everything that isn't the canvas itself, four sections, each toggleable from its own rail icon or a
 shortcut, remembering whichever section you last had open.
@@ -31,6 +31,9 @@ whatever your workflow needs (artist, source, shot number, license,
 anything).
 
 ![The Properties panel for a selected text card](assets/properties-panel.png)
+
+The panel is laid out like Blender's Properties: Location, Size and Rotation each sit in one joined box (X over Y, W over H). Drag any number to change it. Info shows the type, the size and the card's ID. Sections fold with the arrow beside their name.
+
 
 ## Layers
 

@@ -6,7 +6,7 @@ description: "Fast answers to the questions people ask most about Kanvaz, groupe
 
 # Frequently asked questions
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.2.*
 
 Short answers first, with a link to the full page when there is one. Can't find yours? Press `/` to search the whole guide, or see [Contact and support](contact.html).
 

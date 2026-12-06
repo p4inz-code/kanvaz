@@ -6,7 +6,7 @@ description: "From install to your first Kanvaz reference board in about five mi
 
 # Quick start
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.2.*
 
 Get from a fresh install to a working reference board in under five
 minutes.
@@ -25,12 +25,11 @@ There's no account, no sign-in, and no network call on first launch
 Kanvaz is fully offline. See [About Kanvaz](about.html) for what that
 actually means in practice.
 
-## 2. The first-run welcome
+## 2. The Home window
 
-The first time you open Kanvaz, a short welcome card walks through the
-three things worth knowing immediately: drop any file onto the canvas,
-right-click for the add-a-card menu, and `?` opens the full shortcut
-list at any time. Dismiss it and you land on the **Home Screen**.
+Kanvaz opens on **Home**, a small window in the middle of the board. A slideshow of the app runs along the top. Under it, New board lists a blank board and a few templates, and Recent boards lists the boards you opened last. Open a board, What's new and Settings are at the foot. Two small chips sit under the window: Support P4inz, and Don't show on start.
+
+Click the board behind the window, or press `Esc`, and Home goes away. Kanvaz does not walk you through a welcome card first. Drop any file onto the canvas, right-click for the wheel and press `?` for the shortcut list whenever you want them.
 
 ## 3. Start a board
 

@@ -25,6 +25,13 @@ More groups in the window:
 - **Plugins** has search that understands what a plugin does, filters (On, Off, Needs review, Official, Yours, Problems) and sort.
 - **Window and install** shows this install and has Repair, open the install folder, open settings and logs, reinstall and uninstall.
 
+- **High contrast** is in Appearance. It gives the whole app stronger text, bold borders and thick focus rings, over any theme and accent.
+- **Task corner** shows your open tasks in a corner of the board. You pick the corner, the size, which tasks and how many.
+- **Animations** off stops every animation in the app, including the small ones on buttons and panels.
+- **Links** show a small box before Kanvaz opens a web address. It has a Don't ask again box.
+- **Pen tablet mode** is suggested the first time Kanvaz sees a pen. Say yes and the Pen and touch group is set up for you.
+- Every number box can be changed by dragging it. Shift moves in tens, Alt in tenths, and a click lets you type.
+
 Text in the interface cannot be selected or dragged by accident. Fields where you type, logs and error messages can.
 
 The sections below describe the options themselves, and are still right.

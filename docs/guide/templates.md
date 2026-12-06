@@ -6,7 +6,7 @@ description: "Kanvaz templates: start a board from a built-in layout or save you
 
 # Templates
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.2.*
 
 Three ways to start from an existing layout instead of a blank board:
 built-in templates, your own saved templates, and community templates, the last two both via the official **Template Maker** plugin.

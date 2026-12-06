@@ -6,7 +6,7 @@ description: "How the Kanvaz infinite canvas works: moving, resizing, aligning a
 
 # Board view
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.2.*
 
 Board View is the main canvas, a free-form 2D space where reference
 cards live, get arranged, and get connected. It's the default view
@@ -32,6 +32,10 @@ recognizes:
 | Color | A named/hex color swatch, click it to open Kanvaz's own color picker |
 | URL | A link-out reference card |
 | File | A reference to a file Kanvaz can't preview inline (still tracked, still linkable) |
+
+## Notes and text
+
+Notes are rich text all the time. Double-click a word, or select any text, and a small bar shows up with bold, italic, underline, colour, highlight, lists and indent. There is no Markdown to learn and no preview mode. Paste text onto the board and it becomes a note. Paste a web address and it becomes a link card. The search box finds words inside notes too.
 
 ## Cropping a picture
 

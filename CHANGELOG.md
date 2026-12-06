@@ -4,6 +4,8 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.2] — 2026-12-07 — A small Home window, rich notes, corner rotation, high contrast and a PureRef reader that finds every picture
+
 ### Added
 - **PureRef 2.x files import properly.** A real PureRef 2.1.4 board is a database, and Kanvaz now reads it as one. Every picture comes in as its own card with its name, GIFs stay GIFs, and each card lands where it was on the PureRef board. If the item list is damaged, the pictures still come in, in a grid. Checked on boards saved by PureRef 2.1.4 itself (part of #48, which stays open until a tester confirms).
 - **Fixed: two minimaps in Map view.** The board minimap and the Map view minimap showed on top of each other. Only one shows now.
