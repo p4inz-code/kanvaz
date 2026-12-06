@@ -347,10 +347,11 @@ var KanvazCommands = (function() {
   function rowStyle(isSelected) {
     return [
       'display:flex', 'align-items:center', 'justify-content:space-between',
-      'gap:12px', 'padding:8px 12px', 'border-radius:var(--radius-md)',
+      'gap:12px', 'padding:0 14px', 'min-height:36px', 'border-radius:0', 'position:relative',
       'cursor:pointer', 'font-size:13px',
       'color:' + (isSelected ? 'var(--color-text)' : 'var(--color-text-2)'),
-      'background:' + (isSelected ? 'var(--color-surface-2)' : 'transparent')
+      'background:' + (isSelected ? 'var(--color-accent-bg)' : 'transparent'),
+      'box-shadow:' + (isSelected ? 'inset 2px 0 0 var(--color-accent)' : 'none')
     ].join(';');
   }
 
@@ -368,28 +369,32 @@ var KanvazCommands = (function() {
 
     var panel = document.createElement('div');
     panel.style.cssText = [
-      'width:480px', 'max-width:90vw', 'max-height:60vh',
+      'width:560px', 'max-width:90vw', 'max-height:60vh',
       'background:var(--color-surface)', 'border:1px solid var(--color-border-2)',
-      'border-radius:var(--radius-lg)', 'box-shadow:0 16px 48px var(--color-shadow)',
+      'border-radius:0 8px 8px 8px', 'box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 12px 28px var(--color-shadow), 0 28px 56px var(--color-shadow)',
       'display:flex', 'flex-direction:column', 'overflow:hidden',
       'animation:about-card-in 0.15s cubic-bezier(0.16,1,0.3,1)'
     ].join(';');
     panel.onclick = function(e) { e.stopPropagation(); };
 
     var inputRow = document.createElement('div');
-    inputRow.style.cssText = 'padding:12px 14px;border-bottom:1px solid var(--color-border-2);flex-shrink:0;';
+    inputRow.style.cssText = 'padding:14px 18px;border-bottom:1px solid var(--color-border-2);flex-shrink:0;';
+    inputRow.className = 'cp-input-row';
 
     inputEl = document.createElement('input');
     inputEl.type = 'text';
-    inputEl.placeholder = 'Type a command…';
+    inputEl.placeholder = 'Type a command';
+    inputEl.setAttribute('aria-label', 'Command');
+    inputEl.setAttribute('role', 'combobox');
     inputEl.style.cssText = [
       'width:100%', 'background:transparent', 'border:none', 'outline:none',
-      'color:var(--color-text)', 'font-family:var(--font-ui)', 'font-size:14px'
+      'color:var(--color-text)', 'font-family:var(--font-ui)', 'font-size:16px'
     ].join(';');
     inputRow.appendChild(inputEl);
 
     listEl = document.createElement('div');
-    listEl.style.cssText = 'overflow-y:auto;padding:6px;flex:1;';
+    listEl.style.cssText = 'overflow-y:auto;padding:6px 0;flex:1;';
+    listEl.setAttribute('role', 'listbox');
 
     panel.appendChild(inputRow);
     panel.appendChild(listEl);
@@ -449,6 +454,7 @@ var KanvazCommands = (function() {
       (function(cmd, idx) {
         var row = document.createElement('div');
         row.style.cssText = rowStyle(idx === selectedIndex);
+        row.setAttribute('role', 'option'); row.setAttribute('aria-selected', String(idx === selectedIndex));
 
         var label = document.createElement('span');
         label.textContent = cmd.label;
@@ -464,7 +470,7 @@ var KanvazCommands = (function() {
              for a two-line, platform-check-plus-replace — see the
              other copy's own comment for the fuller writeup. */
           sc.textContent = (typeof KanvazPlatform !== 'undefined') ? KanvazPlatform.label(cmd.shortcut) : cmd.shortcut;
-          sc.style.cssText = 'font-family:var(--font-mono);font-size:11px;color:var(--color-text-3);flex-shrink:0;';
+          sc.style.cssText = 'font-family:var(--font-mono);font-size:12px;color:var(--color-text-3);flex-shrink:0;';
           row.appendChild(sc);
         }
 

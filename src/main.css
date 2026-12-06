@@ -4660,3 +4660,15 @@ body[data-density="large"] .profiles-colour { width: 36px; height: 36px; }
 #startup-screen::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; pointer-events: none; z-index: 2; background: repeating-linear-gradient(90deg, var(--color-text-3) 0 1px, transparent 1px 48px) top / 100% 7px no-repeat, repeating-linear-gradient(90deg, var(--color-border-2) 0 1px, transparent 1px 8px) top / 100% 4px no-repeat; opacity: .7; }
 #startup-screen button:focus-visible, #startup-screen [tabindex]:focus-visible, .modal-overlay button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .about-dl-text, .update-card, .update-card * { min-height: 0; }
+
+/* Command palette ruler along its top edge, like the other windows. */
+#command-palette-overlay .cp-input-row { position: relative; }
+#command-palette-overlay .cp-input-row::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: repeating-linear-gradient(90deg, var(--color-text-3) 0 1px, transparent 1px 48px) top / 100% 7px no-repeat, repeating-linear-gradient(90deg, var(--color-border-2) 0 1px, transparent 1px 8px) top / 100% 4px no-repeat; opacity: .7; pointer-events: none; }
+
+/* Crop, export and message windows share the same shell as About and Settings: a square top-left corner, a hairline
+   border and the three-layer shadow. */
+.crop-panel, .dialog-box-wide { border-radius: 0 8px 8px 8px !important; border-color: var(--color-border-2); box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 12px 28px var(--color-shadow), 0 28px 56px var(--color-shadow) !important; }
+.crop-head { position: relative; padding-top: 4px; }
+.crop-head::before { content: ""; position: absolute; left: -20px; right: -20px; top: -18px; height: 7px; background: repeating-linear-gradient(90deg, var(--color-text-3) 0 1px, transparent 1px 48px) top / 100% 7px no-repeat, repeating-linear-gradient(90deg, var(--color-border-2) 0 1px, transparent 1px 8px) top / 100% 4px no-repeat; opacity: .7; pointer-events: none; }
+.dialog-export-row select, .dialog-export-row input { border-radius: 6px; }
+.dialog-export-row label { font-size: 12px; }
