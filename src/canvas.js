@@ -148,11 +148,18 @@ var KanvazCanvas = (function() {
   /* ── Transform ── */
 
   var sharpenTimer = null;
-  var movingTimer = null;
+  var movingTimer = null, invZoomTimer = null, invZoomValue = '1';
   function applyTransform() {
     clampTranslate();
     world.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
-    world.style.setProperty('--inv-zoom', String(1 / (scale || 1)));   /* handles stay one size on screen */
+    /* Handles stay one size on screen. Changing a custom property on the board makes the browser re-check all of its
+       thousands of descendants on every wheel step (40 ms a step on 250 cards), so during movement only the selected
+       cards get the value, and the board gets it once the view settles. */
+    invZoomValue = String(1 / (scale || 1));
+    var invSel = world.querySelectorAll('.card.selected');
+    for (var iz = 0; iz < invSel.length; iz++) invSel[iz].style.setProperty('--inv-zoom', invZoomValue);
+    if (invZoomTimer) clearTimeout(invZoomTimer);
+    invZoomTimer = setTimeout(function() { invZoomTimer = null; world.style.setProperty('--inv-zoom', invZoomValue); }, 120);
     /* Keep the board on its own layer while the view moves (smooth), then drop it a moment after the last change
        so the browser re-rasterizes at the real zoom. A layer promoted with will-change keeps the pixels it was
        first drawn with, which is why images and note text stayed soft after zooming in until the pointer touched them. */

@@ -1054,6 +1054,18 @@ var KanvazApp = (function() {
     applySearchFilter(searchInput ? searchInput.value : '');
   }
 
+  /* One lower-case string holding everything searchable about a card. Rich text is reduced to its words. */
+  function cardSearchText(card) {
+    var parts = [card.name, card.type, card.text && String(card.text).replace(/<[^>]*>/g, ' '), card.url, card.path && String(card.path).split(/[\/]/).pop(), card.modelFormat];
+    if (card.tags && card.tags.length) parts.push(card.tags.join(' '));
+    if (card.annotations && card.annotations.length) {
+      for (var i = 0; i < card.annotations.length; i++) { var a = card.annotations[i]; if (a && a.text) parts.push(a.text); }
+    }
+    if (card.properties) { for (var k in card.properties) { parts.push(k); parts.push(String(card.properties[k])); } }
+    if (card.frame) parts.push('frame');
+    return parts.filter(function(x) { return x; }).join(' ').toLowerCase();
+  }
+
   function applySearchFilter(query) {
     var q = query.trim().toLowerCase();
     var allCards = KanvazCards.getAll();
@@ -1070,15 +1082,13 @@ var KanvazApp = (function() {
 
       var textOk = true;
       if (q) {
-        var nameMatch = (card.name || '').toLowerCase().indexOf(q) !== -1;
-        var typeMatch = (card.type || '').toLowerCase().indexOf(q) !== -1;
-        var tagMatch = false;
-        if (card.tags && card.tags.length) {
-          for (var t = 0; t < card.tags.length; t++) {
-            if (card.tags[t].toLowerCase().indexOf(q) !== -1) { tagMatch = true; break; }
-          }
-        }
-        textOk = nameMatch || typeMatch || tagMatch;
+        /* Every word you type has to be found somewhere on the card: its name, type, tags, the text inside a note or text
+           card, a link, a file name, annotations or custom properties. So "rim light" finds a note that says it, even when
+           the card's name is just "Note". */
+        var hay = cardSearchText(card);
+        var words = q.split(/\s+/);
+        textOk = true;
+        for (var wi = 0; wi < words.length; wi++) { if (words[wi] && hay.indexOf(words[wi]) === -1) { textOk = false; break; } }
       }
 
       var typeOk = !activeTypeFilter || card.type === activeTypeFilter;

@@ -5,6 +5,10 @@ All notable changes to Kanvaz are documented here.
 ## [Unreleased]
 
 ### Added
+- **Search finds what is inside a card.** Every word you type must be found somewhere on the card: its name, type, tags, the text in a note or text card, a link, a file name, annotations or custom properties. A note called Note that says "rim light" now answers to "rim light".
+- **Every window and dialog shares the island look,** including Welcome back, Doctor and Shortcuts: a sharp top-left corner, a hairline and a real drop shadow. Properties labels are in plain sentence case.
+- **The old First run welcome screen is gone.** Home is the first thing you see. The three small islands under Home sit on one line.
+- **Much smoother zoom on big boards.** Zooming a board of 250 cards ran at 17 frames a second and now runs at 60. The cost was the browser re-checking every element on each wheel step.
 - **Fixed: typing no longer fires shortcuts.** Pressing S (or any key) while writing in a rich text note opened Settings or switched tools, because the shortcut check only knew about plain text boxes. Any editable surface, and any key sent while an input method is composing, now counts as typing.
 - **Fixed: the rotate handle did not turn picture cards** when you grabbed its icon. The whole handle works now (issue 38).
 - **Fixed: the title bar auto-hide is quick.** It hides after the 250 ms grace and a 180 ms slide, with no extra wait (issue 44).

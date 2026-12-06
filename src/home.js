@@ -125,8 +125,8 @@ var KanvazHome = (function() {
     /* Small islands */
     var chips = el('div', 'hm-chips');
     var sup = el('button', 'hm-chip sup'); sup.type = 'button'; sup.innerHTML = svg('heart', true);
-    var st = el('span'); st.innerHTML = '<b>Support P4inz</b> and keep Kanvaz free'; sup.appendChild(st); sup.addEventListener('click', A.support);
-    var tip = el('div', 'hm-chip tip'); tip.appendChild(el('span', '', 'Tip: press ')); tip.appendChild(el('b', '', 'Tab')); tip.appendChild(el('span', '', ' to hide every panel'));
+    var st = el('span'); st.innerHTML = '<b>Support P4inz</b>'; sup.appendChild(st); sup.addEventListener('click', A.support);
+    var tip = el('div', 'hm-chip tip'); tip.appendChild(el('b', '', 'Tab')); tip.appendChild(el('span', '', ' hides every panel'));
     var skip = el('button', 'hm-chip'); skip.type = 'button'; skip.setAttribute('role', 'checkbox'); skip.setAttribute('aria-checked', o.skipOnStart ? 'true' : 'false');
     var mark = el('span', 'kz-check' + (o.skipOnStart ? ' on' : '')); skip.appendChild(mark); skip.appendChild(el('span', '', "Don't show on start"));
     skip.addEventListener('click', function() { var on = !mark.classList.contains('on'); mark.classList.toggle('on', on); skip.setAttribute('aria-checked', on ? 'true' : 'false'); o.setSkip(on); });

@@ -6,7 +6,8 @@ module.exports = async function(cdp) {
   async function mouse(t, x, y, b, bs) { await cdp.send('Input.dispatchMouseEvent', { type: t, x: x, y: y, button: b || 'none', buttons: bs || 0, clickCount: 1 }); }
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true }); await cdp.send('Page.reload', { ignoreCache: true }); await cdp.sleep(4500);
   await ev("(function(){var f=document.getElementById('first-run');if(f)f.remove();var s=document.getElementById('startup-screen');if(s)s.remove();var b=[].filter.call(document.querySelectorAll('button'),function(x){return x.textContent.trim()==='Discard'})[0];if(b)b.click();return 1})()");
-  await cdp.sleep(300);
+  await ev("KanvazCards.clearAll(); KanvazUI_Extended.updateSettings({contextStyle:'radial',radialDesign:'pie',radialSize:100,radialWheels:null,taskWidget:{show:false}}); KanvazCanvas.zoomReset(); document.querySelectorAll('.task-widget').forEach(function(e){e.remove()}); 1");
+  await cdp.sleep(500);
   /* empty board: Board wheel, slot 1 (straight up) is New note */
   var n0 = await ev("Object.keys(KanvazCards.getAll()).length");
   await mouse('mouseMoved', 800, 500); await mouse('mousePressed', 800, 500, 'right', 2);

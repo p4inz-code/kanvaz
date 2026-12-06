@@ -2277,108 +2277,13 @@ var KanvazUI_Extended = (function() {
 
   /* ── First run welcome ── */
 
-  function showFirstRunIfNeeded() {
-    KanvazBridge.firstRunCheck().then(function(result) {
-      if (!result || result.done) return;
-      doShowFirstRun();
-    }).catch(function(e) {
-      console.warn('[Kanvaz] firstRunCheck IPC failed:', e);
-    });
-  }
-
-  function doShowFirstRun() {
-
-    var overlay = document.createElement('div');
-    overlay.id = 'first-run';
-    overlay.style.cssText = [
-      'position:fixed',
-      'inset:0',
-      /* Polish fix: was a bespoke near-opaque rgba() unique to this one
-         screen, not even matching --color-overlay's alpha model. This
-         is a new user's very first impression of the app — it should
-         look like it belongs to the same design system as every other
-         overlay, not a one-off. */
-      'background:var(--color-overlay)',
-      'z-index:99999',
-      'display:flex',
-      'align-items:center',
-      'justify-content:center',
-      'animation:modal-overlay-in 0.15s ease-out'
-    ].join(';');
-
-    var box = document.createElement('div');
-    box.style.cssText = [
-      'background:var(--color-surface)',
-      'border:1px solid var(--color-border-2)',
-      'border-radius:var(--radius-lg)',
-      'padding:36px 32px',
-      'width:360px',
-      'text-align:center',
-      'box-shadow:0 24px 64px var(--color-shadow)',
-      'animation:about-card-in 0.2s cubic-bezier(0.16,1,0.3,1)'
-    ].join(';');
-
-    /* Audit fix: this tip used to unconditionally say "Double-click /
-       Create a sticky note anywhere on the canvas" — but
-       doubleClickCreatesNote defaults to false (see ui.js settings
-       schema), so a brand-new user following this exact first-run tip
-       would double-click and see nothing happen. Mirror the same
-       settings-aware branching already used for the empty-canvas hint
-       text above, so first-run only ever describes what will actually
-       occur. */
-    var firstRunSettings = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
-    var secondTipRow = (firstRunSettings && firstRunSettings.doubleClickCreatesNote)
-      ? '<div><div style="font-size:13px;color:var(--color-text);margin-bottom:2px;">Double-click</div><div style="font-size:12px;color:var(--color-text-3);">Create a sticky note anywhere on the canvas</div></div>'
-      : '<div><div style="font-size:13px;color:var(--color-text);margin-bottom:2px;">Right-click</div><div style="font-size:12px;color:var(--color-text-3);">Open the canvas menu to add a note or reference</div></div>';
-
-    box.innerHTML = [
-      '<img src="../assets/icons/icon-128.png" width="52" height="52" alt="" style="margin-bottom:16px;">',
-      '<div style="font-size:24px;font-weight:700;color:var(--color-text);margin-bottom:6px;">Welcome to Kanvaz</div>',
-      '<div style="font-size:14px;color:var(--color-text-3);margin-bottom:28px;line-height:1.6;">Collect, connect and understand your references. All offline.</div>',
-      '<div style="text-align:left;margin-bottom:24px;">',
-        /* Polish fix: the drop/double-click tip icons were raw Unicode
-           glyphs (⬇, ✱) standing in front of what's otherwise an
-           all-vector, hand-drawn stroke-icon UI (see index.html's
-           toolbar icons — stroke-width:1.5, currentColor). Replaced
-           with small SVGs in that same convention so first-run doesn't
-           visually clash with the rest of the app. "?" in the third
-           tip is left as literal text since it names the actual key to
-           press, not a decorative stand-in. */
-        '<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;">',
-          '<div style="width:28px;height:28px;border-radius:6px;background:var(--color-accent-bg);border:1px solid var(--color-accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--color-accent);"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v7M4 5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 10v1.5A1.5 1.5 0 003.5 13h7A1.5 1.5 0 0012 11.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>',
-          '<div><div style="font-size:13px;color:var(--color-text);margin-bottom:2px;">Drop any file</div><div style="font-size:12px;color:var(--color-text-3);">Images, GIFs, and videos land right on the canvas</div></div>',
-        '</div>',
-        '<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;">',
-          '<div style="width:28px;height:28px;border-radius:6px;background:var(--color-surface-2);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--color-text-2);"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="2.75" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.2" opacity="0.4"/></svg></div>',
-          secondTipRow,
-        '</div>',
-        '<div style="display:flex;gap:12px;align-items:flex-start;">',
-          '<div style="width:28px;height:28px;border-radius:6px;background:var(--color-surface-2);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;">?</div>',
-          '<div><div style="font-size:13px;color:var(--color-text);margin-bottom:2px;">Press ? anytime</div><div style="font-size:12px;color:var(--color-text-3);">Opens the full keyboard shortcuts list</div></div>',
-        '</div>',
-      '</div>'
-    ].join('');
-
-    var startBtn = document.createElement('button');
-    startBtn.textContent = 'Start using Kanvaz';
-    startBtn.style.cssText = 'width:100%;padding:11px;background:var(--color-accent);border:none;border-radius:8px;color:#fff;font-family:var(--font-ui);font-size:14px;font-weight:600;cursor:pointer;transition:background 0.1s;';
-    startBtn.onmouseenter = function() { startBtn.style.background = 'var(--color-accent-dim)'; };
-    startBtn.onmouseleave = function() { startBtn.style.background = 'var(--color-accent)'; };
-    startBtn.onclick = function() {
-      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-    };
-    box.appendChild(startBtn);
-
-    overlay.appendChild(box);
-    document.body.appendChild(overlay);
-  }
+  /* The old First run welcome screen is gone (owner, 2026-12-07): Home is the first thing a new person sees. */
 
   /* ── Init ── */
 
   function init() {
     loadSettings();
     initMinimap();
-    showFirstRunIfNeeded();
     registerSettingsSearchCommands();
 
     /* Plugins (4.2.0): re-scan whenever the window regains focus, so a
