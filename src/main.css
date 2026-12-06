@@ -4359,10 +4359,10 @@ body.titlebar-removed #titlebar { display: none; }
 .sw-chg { font: 12px var(--font-mono); color: var(--color-accent); }
 .sw-rs { width: 24px; height: 24px; border: 0; background: none; color: var(--color-text-2); cursor: pointer; border-radius: 4px; font-size: 14px; }
 .sw-rs:hover { color: var(--color-text); background: var(--color-surface-2); }
-.sw-switch { width: 34px; height: 18px; border: 1px solid var(--color-text-3); background: none; position: relative; cursor: pointer; flex-shrink: 0; border-radius: 0 3px 3px 3px; padding: 0; }
-.sw-switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; background: var(--color-text-3); }
+.sw-switch { width: 40px; height: 24px; border: 1px solid var(--color-text-3); background: none; position: relative; cursor: pointer; flex-shrink: 0; border-radius: 0 3px 3px 3px; padding: 0; }
+.sw-switch::after { content: ""; position: absolute; left: 4px; top: 4px; width: 14px; height: 14px; background: var(--color-text-3); }
 .sw-switch.on { border-color: var(--color-accent); background: var(--color-accent-bg); }
-.sw-switch.on::after { left: 19px; background: var(--color-accent); }
+.sw-switch.on::after { left: 22px; background: var(--color-accent); }
 .sw-seg { display: inline-flex; border: 1px solid var(--color-border-2); border-radius: 0 6px 6px 6px; flex-shrink: 0; }
 .sw-seg button { height: 28px; padding: 0 12px; background: none; border: 0; color: var(--color-text-2); font: 12px var(--font-ui); cursor: pointer; }
 .sw-seg button + button { border-left: 1px solid var(--color-border-2); }
@@ -4392,3 +4392,11 @@ body.titlebar-removed #titlebar { display: none; }
 .card.selected .rotate-handle, .card.rotating .rotate-handle { opacity: 1; }
 .card.rotating .rotate-handle { cursor: grabbing; background: var(--color-accent-bg); }
 .card.card-frame .rotate-handle { display: none; }
+
+/* Audit 2026-12-06: controls are at least 24 px, and the older blocks shown inside the window have no text under 12 px. */
+.sw-row input[type="number"], .sw-row .kz-num { min-height: 28px; }
+.sw-row input[type="number"] { height: 28px; }
+.sw-legacy, .sw-legacy * { min-height: 0; }
+.sw-legacy [style*="font-size:9px"], .sw-legacy [style*="font-size:10px"], .sw-legacy [style*="font-size:11px"], .sw-legacy [style*="font-size: 9px"], .sw-legacy [style*="font-size: 10px"], .sw-legacy [style*="font-size: 11px"] { font-size: 12px !important; }
+.sw-legacy button, .sw-legacy summary { min-height: 28px; }
+.sw-t { min-width: 200px; }
