@@ -25,8 +25,8 @@ html[data-theme="light"] .dim{background:rgba(30,30,60,.25)}
 /* splash */
 .splash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:600px;display:flex;flex-direction:column;gap:8px}
 .card{overflow:hidden}
-.show{position:relative;height:240px;background:var(--canvas);border-bottom:1px solid var(--border-2);overflow:hidden}
-.slide{position:absolute;inset:0;opacity:0;transform:translateX(14px);transition:opacity .38s var(--settle),transform .38s var(--settle);display:grid;place-items:center;padding:20px}
+.show{position:relative;height:250px;background:var(--canvas);border-bottom:1px solid var(--border-2);overflow:hidden}
+.slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.025);transition:opacity .5s var(--settle),transform .9s var(--settle)}
 .slide.on{opacity:1;transform:none}
 .cap{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--text);background:var(--surface-2);border:1px solid var(--border-2);border-radius:0 5px 5px 5px;padding:3px 9px;box-shadow:var(--elev-btn)}
 .ver{position:absolute;right:12px;top:10px;font:11.5px ui-monospace,Consolas,monospace;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border-2);padding:2px 8px;border-radius:0 5px 5px 5px;box-shadow:var(--elev-btn)}
@@ -56,6 +56,27 @@ html[data-theme="light"] .dim{background:rgba(30,30,60,.25)}
 button{font:inherit;color:var(--text);background:var(--btn);border:1px solid var(--border);border-radius:0 6px 6px 6px;padding:5px 12px;cursor:pointer;box-shadow:var(--elev-btn)}button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
 .note{position:fixed;left:12px;bottom:10px;z-index:9;font-size:11.5px;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border-2);padding:4px 10px;border-radius:0 6px 6px 6px}
 html[data-motion="off"] .slide{transition:none}
+
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 38%,transparent 62%,rgba(0,0,0,.6));pointer-events:none}
+html[data-theme="light"] .shade{background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 38%,transparent 62%,rgba(0,0,0,.5))}
+.brand{position:absolute;left:16px;top:12px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:21px;letter-spacing:.01em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.ver{color:#fff;background:rgba(18,18,24,.72);border-color:rgba(255,255,255,.25)}
+.cap{color:#fff;background:rgba(18,18,24,.78);border-color:rgba(255,255,255,.22);transition:opacity .25s}
+.ticks{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}
+.ticks b{width:28px;height:5px;background:rgba(255,255,255,.28);position:relative;cursor:pointer;display:block;overflow:hidden}
+.ticks b i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.ticks b.done i{transform:scaleX(1)}
+.ticks b.on i{animation:fill 4.2s linear forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+.show:hover .ticks b.on i{animation-play-state:paused}
+html[data-motion="off"] .ticks b.on i{animation:none;transform:scaleX(1)}
+.splash .card{animation:rise .42s var(--settle) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.splash .row2 .isl{animation:rise .42s .08s var(--settle) both}
+html[data-motion="off"] .splash .card,html[data-motion="off"] .splash .row2 .isl{animation:none}
+.it:focus-visible,.chip:focus-visible,.ticks b:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.it kbd{margin-left:auto;font:11px ui-monospace,Consolas,monospace;color:var(--text-3);border:1px solid var(--border);border-radius:0 3px 3px 3px;padding:0 5px;background:var(--canvas)}
+.it.hv:not(.noaccent){background:var(--accent-bg)}
 </style>
 </head>
 <body>
@@ -72,36 +93,38 @@ html[data-motion="off"] .slide{transition:none}
 <div class="splash">
   <div class="isl card">
     <div class="show" id="show">
-      <div class="sw"></div>
-      <div class="brand">Kanvaz</div><div class="ver">9.9.2</div>
-      <div class="slide on"><div class="mk"><div class="mc g1" style="width:150px;height:110px"><div class="b"></div><div class="bar">IMAGE</div></div><div class="mc" style="width:120px;height:140px;padding:10px;font-size:12px;color:var(--text-2)">Check the rim light against shot 12.<div style="flex:1"></div><div class="bar" style="margin:0 -10px -10px">NOTE</div></div><div class="mc g2" style="width:170px;height:96px"><div class="b"></div><div class="bar">VIDEO</div></div></div><div class="cap">One board for all your references</div></div>
-      <div class="slide"><div class="pie"><i style="left:60px;top:6px"></i><i style="right:6px;top:60px"></i><i style="left:60px;bottom:6px"></i><i style="left:6px;top:60px"></i></div><div class="cap">The right-click wheel, made yours</div></div>
-      <div class="slide"><div class="mk"><div class="mc" style="width:90px;height:120px;padding:8px;font-size:10px;color:var(--text-2)"><b>Transform</b><div style="margin-top:6px;border:1px solid var(--border);height:16px"></div><div style="margin-top:4px;border:1px solid var(--border);height:16px"></div></div><div class="mc g3" style="width:200px;height:130px"><div class="b"></div><div class="bar">IMAGE</div></div></div><div class="cap">Properties, Layers and Tasks as islands</div></div>
-      <div class="slide"><div class="mk"><div class="mc" style="width:220px;height:100px;padding:12px;font-size:13px;color:var(--text)">Rich text, bold, links and colour<div style="flex:1"></div><div class="bar" style="margin:0 -12px -12px">NOTE</div></div></div><div class="cap">Rich text on notes</div></div>
-      <div class="dots" id="dots"><b class="on"></b><b></b><b></b><b></b></div>
+      <img class="slide on" src="slides/s1.png" alt="A Kanvaz board with pictures, a note and colours" draggable="false">
+      <img class="slide" src="slides/s2.png" alt="The right-click wheel on a picture" draggable="false">
+      <img class="slide" src="slides/s3.png" alt="The Settings window" draggable="false">
+      <img class="slide" src="slides/s4.png" alt="The same board in the light theme" draggable="false">
+      <div class="shade"></div>
+      <div class="brand"><img src="logo.png" alt="" width="26" height="26"><span>Kanvaz</span></div>
+      <div class="ver">9.9.2</div>
+      <div class="cap" id="cap">One board for all your references</div>
+      <div class="ticks" id="ticks"><b><i></i></b><b><i></i></b><b><i></i></b><b><i></i></b></div>
     </div>
     <div class="cols">
       <div><h4>New board</h4>
-        <div class="it hv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M12 11v6M9 14h6"/></svg>Blank board</div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/></svg>Mood board</div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v12H3zM3 7l3-4h12l3 4"/></svg>Film and VFX</div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 12h12M12 6v12"/><circle cx="12" cy="12" r="9"/></svg>Game art</div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>Character design</div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>All templates (14)</div>
+        <div tabindex="0" class="it hv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M12 11v6M9 14h6"/></svg>Blank board<kbd>Ctrl N</kbd></div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/></svg>Mood board</div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v12H3zM3 7l3-4h12l3 4"/></svg>Film and VFX</div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 12h12M12 6v12"/><circle cx="12" cy="12" r="9"/></svg>Game art</div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>Character design</div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>All templates (14)</div>
       </div>
       <div><h4>Recent boards</h4>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Harbour at dusk<span class="when">2 h</span></div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Seq 01 lighting<span class="when">Yesterday</span></div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Creature refs<span class="when">Mon</span></div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Pitch deck stills<span class="when">3 Dec</span></div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Props wall<span class="when">30 Nov</span></div>
-        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>More boards</div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Harbour at dusk<span class="when">2 h</span></div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Seq 01 lighting<span class="when">Yesterday</span></div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Creature refs<span class="when">Mon</span></div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Pitch deck stills<span class="when">3 Dec</span></div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Props wall<span class="when">30 Nov</span></div>
+        <div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>More boards</div>
       </div>
     </div>
     <div class="sep"></div>
     <div class="foot">
-      <div><div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h7l2 2h9v11H3z"/></svg>Open a board</div><div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/><path d="M12 8v4l3 2"/></svg>Recover last session</div></div>
-      <div><div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>What's new in 9.9.2</div><div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Settings</div></div>
+      <div><div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h7l2 2h9v11H3z"/></svg>Open a board<kbd>Ctrl O</kbd></div><div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/><path d="M12 8v4l3 2"/></svg>Recover last session</div></div>
+      <div><div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>What's new in 9.9.2</div><div tabindex="0" class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Settings<kbd>S</kbd></div></div>
     </div>
   </div>
   <div class="row2">
@@ -115,10 +138,12 @@ var h=document.documentElement,$=function(i){return document.getElementById(i)};
 function th(t,hc){h.setAttribute('data-theme',t);hc?h.setAttribute('data-contrast','high'):h.removeAttribute('data-contrast');['a','b','c'].forEach(function(i){$(i).classList.remove('on')});$(hc?'c':(t==='light'?'b':'a')).classList.add('on')}
 $('a').onclick=function(){th('dark',0)};$('b').onclick=function(){th('light',0)};$('c').onclick=function(){th(h.getAttribute('data-theme'),1)};
 $('d').onclick=function(){var off=h.getAttribute('data-motion')==='off';off?h.removeAttribute('data-motion'):h.setAttribute('data-motion','off');this.classList.toggle('on',!off)};
-var sl=[].slice.call(document.querySelectorAll('.slide')),dt=[].slice.call($('dots').children),n=0,timer;
-function go(i){n=(i+sl.length)%sl.length;sl.forEach(function(s,k){s.classList.toggle('on',k===n)});dt.forEach(function(d,k){d.classList.toggle('on',k===n)})}
-function start(){stop();if(h.getAttribute('data-motion')==='off')return;timer=setInterval(function(){go(n+1)},4200)}function stop(){clearInterval(timer)}
-dt.forEach(function(d,k){d.onclick=function(){go(k);start()}});$('show').onmouseenter=stop;$('show').onmouseleave=start;start();
+var sl=[].slice.call(document.querySelectorAll('.slide')),tk=[].slice.call($('ticks').children),caps=['One board for all your references','The right-click wheel, made yours','Settings that change the board as you move them','Dark, light and high contrast'],n=0,timer;
+function go(i){n=(i+sl.length)%sl.length;sl.forEach(function(s,k){s.classList.toggle('on',k===n)});tk.forEach(function(t,k){t.classList.remove('on','done');if(k<n)t.classList.add('done');if(k===n){void t.offsetWidth;t.classList.add('on')}});$('cap').textContent=caps[n]}
+function start(){clearTimeout(timer);if(h.getAttribute('data-motion')==='off')return;timer=setTimeout(function(){go(n+1);start()},4200)}
+function stop(){clearTimeout(timer)}
+tk.forEach(function(t,k){t.setAttribute('tabindex','0');t.setAttribute('role','button');t.onclick=function(){go(k);start()};t.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go(k);start()}}});
+$('show').onmouseenter=stop;$('show').onmouseleave=function(){go(n);start()};go(0);start();
 </script>
 </body>
 </html>
