@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Kanvaz 9.9.2 animations, proposed</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --canvas:#0B0B0E;--surface:#1B1B24;--surface-2:#252531;--border:#34344A;--border-2:#474762;--text:#DCDCE8;--text-2:#A8A8C0;--text-3:#8E8EB0;--inv:#0E0E10;
+  --accent:#9D7FFF;--accent-bg:rgba(157,127,255,.16);--green:#5ED3A0;
+  --elev-btn:0 1px 2px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.18);--elev-field:inset 0 1px 2px rgba(0,0,0,.4);--elev-panel:0 2px 4px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);
+  --settle:cubic-bezier(.22,.9,.3,1);--corner:0 8px 8px 8px;
+}
+html[data-theme="light"]{--canvas:#E9E9F0;--surface:#fff;--surface-2:#F2F2F7;--border:#C4C4D2;--border-2:#A9A9BC;--text:#1A1A2E;--text-2:#4A4A64;--text-3:#5C5C78;--inv:#fff;--accent:#6A4DE0;--accent-bg:rgba(106,77,224,.12);--green:#1F9D6A;--elev-btn:0 1px 2px rgba(30,30,60,.18);--elev-field:inset 0 1px 2px rgba(30,30,60,.14);--elev-panel:0 2px 4px rgba(30,30,60,.12),0 10px 24px rgba(30,30,60,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:13px/1.45 system-ui,'Segoe UI',Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--border-2)}
+.bar b{margin-right:auto;font-size:15px}
+button{font:inherit;color:var(--text);background:rgba(255,255,255,.045);border:1px solid var(--border);border-radius:0 6px 6px 6px;padding:6px 14px;cursor:pointer;box-shadow:var(--elev-btn);transition:transform .1s var(--settle),background .14s var(--settle)}
+button:hover{background:rgba(255,255,255,.09)}
+button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 70px;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+.demo{background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--corner);box-shadow:var(--elev-panel);padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.demo h3{margin:0;font-size:14px}.demo p{margin:0;color:var(--text-3);font-size:12px}
+.stage{flex:1;min-height:150px;background:var(--canvas);border:1px solid var(--border);border-radius:var(--corner);box-shadow:var(--elev-field);display:grid;place-items:center;position:relative;overflow:hidden;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:24px 24px}
+.spec{font:11.5px ui-monospace,Consolas,monospace;color:var(--text-3)}
+/* 1 press */
+.press{padding:10px 26px;background:var(--accent);color:var(--inv);border-color:var(--accent);font-weight:600}
+.press:active,.press.down{transform:scale(.965);box-shadow:var(--elev-field);transition:transform .07s ease-out}
+.press.back{transition:transform .22s var(--settle)}
+/* 2 task done */
+.tk{display:flex;align-items:center;gap:10px;width:260px;padding:10px 12px;background:var(--surface);border:1px solid var(--border-2);border-radius:var(--corner);box-shadow:var(--elev-btn)}
+.cb{width:18px;height:18px;border:1.5px solid var(--border-2);border-radius:0 4px 4px 4px;background:var(--canvas);box-shadow:var(--elev-field);position:relative;flex:none;transition:background .16s var(--settle),border-color .16s var(--settle)}
+.cb svg{position:absolute;inset:1px;width:13px;height:13px;overflow:visible}
+.cb path{fill:none;stroke:var(--inv);stroke-width:2.4;stroke-linecap:square;stroke-dasharray:16;stroke-dashoffset:16}
+.tx{position:relative;transition:color .2s var(--settle)}
+.tx:after{content:"";position:absolute;left:0;top:52%;height:1.5px;width:100%;background:var(--text-3);transform:scaleX(0);transform-origin:left}
+.tk.done{animation:rowsettle .34s var(--settle)}
+.tk.done .cb{background:var(--accent);border-color:var(--accent)}
+.tk.done .cb path{animation:draw .22s .05s var(--settle) forwards}
+.tk.done .tx{color:var(--text-3)}.tk.done .tx:after{animation:strike .26s .1s var(--settle) forwards}
+.tk.done .mk{animation:mk .5s var(--settle) forwards}
+.mk{position:absolute;inset:-1px;pointer-events:none;opacity:0}
+.mk i{position:absolute;width:7px;height:7px;border:2px solid var(--accent)}
+.mk i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0}.mk i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0}
+.mk i:nth-child(3){left:-4px;bottom:-4px;border-right:0;border-top:0}.mk i:nth-child(4){right:-4px;bottom:-4px;border-left:0;border-top:0}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes strike{to{transform:scaleX(1)}}
+@keyframes rowsettle{0%{transform:translateY(0)}35%{transform:translateY(2px)}100%{transform:translateY(0)}}
+@keyframes mk{0%{opacity:0;transform:scale(1.14)}30%{opacity:1}100%{opacity:0;transform:scale(1)}}
+/* 3 switch */
+.sw{width:48px;height:26px;background:var(--canvas);border:1px solid var(--border-2);border-radius:0 6px 6px 6px;box-shadow:var(--elev-field);position:relative;cursor:pointer;transition:background .18s var(--settle),border-color .18s var(--settle)}
+.sw i{position:absolute;left:2px;top:2px;width:20px;height:20px;background:var(--text-2);border-radius:0 4px 4px 4px;box-shadow:var(--elev-btn);transition:transform .22s var(--settle),background .18s var(--settle),width .12s var(--settle)}
+.sw:active i{width:25px}
+.sw.on{background:var(--accent-bg);border-color:var(--accent)}.sw.on i{transform:translateX(22px);background:var(--accent)}.sw.on:active i{transform:translateX(17px)}
+/* 4 card drop */
+.card{width:150px;height:96px;background:var(--surface);border:1px solid var(--border-2);border-radius:0 12px 12px 12px;box-shadow:0 2px 4px rgba(0,0,0,.3),0 8px 20px rgba(0,0,0,.28);position:absolute;left:30px;top:30px;display:grid;place-items:center;font-size:12px;color:var(--text-2)}
+.card.lift{transform:translate(0,-4px);box-shadow:0 6px 10px rgba(0,0,0,.35),0 18px 34px rgba(0,0,0,.4);transition:transform .14s var(--settle),box-shadow .14s var(--settle)}
+.card.drop{animation:drop .34s var(--settle)}
+@keyframes drop{0%{transform:translate(0,-4px)}60%{transform:translate(0,1px)}100%{transform:translate(0,0)}}
+.snap{position:absolute;width:150px;height:96px;border:1px dashed var(--accent);pointer-events:none;opacity:0}
+.snap.show{animation:snap .5s var(--settle)}
+@keyframes snap{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+/* 5 panel unfold */
+.rail{position:absolute;left:12px;top:12px;bottom:12px;width:44px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--corner);box-shadow:var(--elev-panel)}
+.pan{position:absolute;left:64px;top:12px;bottom:12px;width:190px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--corner);box-shadow:var(--elev-panel);clip-path:inset(0 100% 0 0);opacity:.0;padding:10px;font-size:12px;color:var(--text-2)}
+.pan.open{animation:unfold .3s var(--settle) forwards}.pan.close{animation:unfold .22s var(--settle) reverse forwards}
+@keyframes unfold{from{clip-path:inset(0 100% 0 0);opacity:0;transform:translateX(-10px)}to{clip-path:inset(0 0 0 0);opacity:1;transform:none}}
+/* 6 tick sweep */
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);min-width:210px;background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--corner);box-shadow:var(--elev-panel);padding:10px 14px 14px;font-size:12.5px;opacity:0;pointer-events:none}
+.toast .tr{position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--border-2) 0 1px,transparent 1px 8px) bottom/100% 4px no-repeat}
+.toast .sweep{position:absolute;left:0;bottom:0;height:6px;width:100%;background:repeating-linear-gradient(90deg,var(--accent) 0 1px,transparent 1px 8px) bottom/100% 6px no-repeat;clip-path:inset(0 100% 0 0)}
+.toast.go{animation:toastin .3s var(--settle) forwards}
+.toast.go .sweep{animation:sweep 1.6s linear .15s forwards}
+.toast.out{animation:toastout .24s var(--settle) forwards}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toastout{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-8px)}}
+@keyframes sweep{to{clip-path:inset(0 0 0 0)}}
+/* reduce motion: stops everything */
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{animation:none!important;transition:none!important}
+html[data-motion="off"] .tk.done .cb path{stroke-dashoffset:0!important}html[data-motion="off"] .tk.done .tx:after{transform:scaleX(1)!important}
+html[data-motion="off"] .pan.open{clip-path:none;opacity:1}html[data-motion="off"] .toast.go{opacity:1;transform:translate(-50%,0)}
+html[data-motion="off"] .toast.go .sweep{clip-path:none}
+</style>
+</head>
+<body>
+<div class="bar"><b>Kanvaz 9.9.2: six animations, proposed</b>
+ <button id="m">Reduce motion: off</button><button id="t">Light</button></div>
+<main>
+
+<section class="demo"><h3>1. Press</h3><p>The SaaS style click. The button sinks 3.5 percent in 70 ms and settles back in 220 ms. No ripple, no bounce.</p>
+ <div class="stage"><button class="press" id="p1">Save changes</button></div><div class="spec">press 70 ms ease-out, release 220 ms settle</div></section>
+
+<section class="demo"><h3>2. Task done</h3><p>The tick draws itself, a line wipes through the text, the row dips 2 px and settles, and four crop marks flash around it.</p>
+ <div class="stage"><div class="tk" id="tk"><span class="cb"><svg viewBox="0 0 13 13"><path d="M2 7l3 3 6-7"/></svg></span><span class="tx">Match the rim light to shot 12</span><span class="mk"><i></i><i></i><i></i><i></i></span></div></div>
+ <div style="display:flex;gap:8px"><button id="tkb">Complete it</button><button id="tkr">Reset</button></div><div class="spec">tick 220 ms, wipe 260 ms, settle 340 ms, marks 500 ms</div></section>
+
+<section class="demo"><h3>3. Switch</h3><p>The knob slides with a settle and stretches while you press it. The track fills with the accent.</p>
+ <div class="stage"><div class="sw" id="sw"><i></i></div></div><div class="spec">slide 220 ms settle, press stretch 120 ms</div></section>
+
+<section class="demo"><h3>4. Card drop</h3><p>A card lifts 4 px with a deeper shadow while you hold it. On drop it settles and a dashed frame marks where it landed.</p>
+ <div class="stage" id="st4"><div class="snap" id="sn"></div><div class="card" id="cd">Card</div></div>
+ <div style="display:flex;gap:8px"><button id="cdb">Pick up and drop</button></div><div class="spec">lift 140 ms, drop 340 ms, frame 500 ms</div></section>
+
+<section class="demo"><h3>5. Panel unfold</h3><p>A panel opens from the rail edge: it unfolds left to right with a short slide. Closing reverses it faster.</p>
+ <div class="stage" id="st5"><div class="rail"></div><div class="pan" id="pn">Properties<br>Layers<br>Tasks</div></div>
+ <div style="display:flex;gap:8px"><button id="pnb">Open or close</button></div><div class="spec">open 300 ms, close 220 ms</div></section>
+
+<section class="demo"><h3>6. Tick sweep</h3><p>A confirmation drops in from the top and a tick scale sweeps along its lower edge as the time runs out.</p>
+ <div class="stage" id="st6"><div class="toast" id="ts">Board saved<div class="tr"></div><div class="sweep"></div></div></div>
+ <div style="display:flex;gap:8px"><button id="tsb">Show it</button></div><div class="spec">in 300 ms, sweep 1.6 s linear, out 240 ms</div></section>
+
+</main>
+<script>
+var h=document.documentElement,$=function(i){return document.getElementById(i)};
+$('m').onclick=function(){var off=h.getAttribute('data-motion')==='off';if(off)h.removeAttribute('data-motion');else h.setAttribute('data-motion','off');this.textContent='Reduce motion: '+(off?'off':'on');this.classList.toggle('on',!off)};
+$('t').onclick=function(){var l=h.getAttribute('data-theme')==='light';h.setAttribute('data-theme',l?'dark':'light');this.textContent=l?'Light':'Dark'};
+var p=$('p1');p.addEventListener('pointerdown',function(){p.classList.remove('back');p.classList.add('down')});
+['pointerup','pointerleave'].forEach(function(e){p.addEventListener(e,function(){if(p.classList.contains('down')){p.classList.remove('down');p.classList.add('back');setTimeout(function(){p.classList.remove('back')},260)}})});
+$('tkb').onclick=function(){var t=$('tk');t.classList.remove('done');void t.offsetWidth;t.classList.add('done')};
+$('tkr').onclick=function(){$('tk').classList.remove('done')};
+$('sw').onclick=function(){this.classList.toggle('on')};
+$('cdb').onclick=function(){var c=$('cd'),s=$('sn');c.classList.remove('drop');c.classList.add('lift');
+ setTimeout(function(){c.style.left=(c.style.left==='170px'?'30px':'170px');c.style.top=(c.style.top==='50px'?'30px':'50px');s.style.left=c.style.left;s.style.top=c.style.top;
+ setTimeout(function(){c.classList.remove('lift');c.classList.add('drop');s.classList.remove('show');void s.offsetWidth;s.classList.add('show')},60)},420)};
+var open=false;$('pnb').onclick=function(){var q=$('pn');open=!open;q.classList.remove('open','close');void q.offsetWidth;q.classList.add(open?'open':'close')};
+$('tsb').onclick=function(){var t=$('ts');t.classList.remove('go','out');void t.offsetWidth;t.classList.add('go');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('go');t.classList.add('out')},1900)};
+</script>
+</body>
+</html>

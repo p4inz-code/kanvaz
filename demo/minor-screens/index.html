@@ -106,6 +106,28 @@ html[data-contrast="high"] .li.sel{background:var(--color-accent);color:var(--co
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%}
 @media(max-width:1000px){.row3{grid-template-columns:1fr}}
 .note-hint{font-size:12px;color:var(--color-text-3);max-width:760px;margin:6px 0 0}
+
+/* blender-style properties */
+.bp{display:flex;gap:8px;padding:8px;width:340px}
+.bp .tabs{display:flex;flex-direction:column;gap:4px;padding:4px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:0 6px 6px 6px;box-shadow:var(--elev-btn);align-self:flex-start}
+.bp .tabs .tb{width:30px;height:30px;display:grid;place-items:center;border-radius:0 4px 4px 4px;color:var(--color-text-3);background:var(--btn-fill);border:1px solid transparent}
+.bp .tabs .tb.on{background:var(--color-accent-bg);color:var(--color-accent);border-color:var(--color-accent)}
+.bp .col{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pn{background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:0 6px 6px 6px;box-shadow:var(--elev-btn);overflow:hidden}
+.pn>.ph{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;font-size:12px;font-weight:600;background:var(--color-surface-2);cursor:pointer}
+.pn>.ph svg{width:10px;height:10px;color:var(--color-text-3);transition:transform .2s var(--ease)}
+.pn.shut>.ph svg{transform:rotate(-90deg)}.pn.shut>.pb{display:none}
+.pn>.pb{padding:8px 8px 10px;display:grid;gap:5px;border-top:1px solid var(--color-border-2)}
+.rw{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:6px;font-size:12px}
+.rw>span{color:var(--color-text-3);text-align:right}
+.vec{display:grid;border:1px solid var(--color-border);border-radius:0 4px 4px 4px;overflow:hidden;box-shadow:var(--elev-field);background:var(--color-canvas)}
+.vec>div{display:flex;justify-content:space-between;align-items:center;height:22px;padding:0 8px;font:12px ui-monospace,Consolas,monospace;border-top:1px solid var(--color-border);cursor:ew-resize}
+.vec>div:first-child{border-top:0}.vec>div i{font-style:normal;font-family:system-ui,sans-serif;color:var(--color-text-3)}
+.vec>div:hover{background:var(--btn-fill-hi)}
+.vec.h{grid-auto-flow:column;grid-auto-columns:1fr}.vec.h>div{border-top:0;border-left:1px solid var(--color-border)}.vec.h>div:first-child{border-left:0}
+.fl{height:22px;display:flex;align-items:center;padding:0 8px;border:1px solid var(--color-border);border-radius:0 4px 4px 4px;background:var(--color-canvas);box-shadow:var(--elev-field);font-size:12px}
+.fl.bar{position:relative;overflow:hidden}.fl.bar b{position:absolute;left:0;top:0;bottom:0;width:62%;background:var(--color-accent-bg);border-right:2px solid var(--color-accent)}.fl.bar span{position:relative}
+.ck{display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -175,6 +197,32 @@ html[data-contrast="high"] .li.sel{background:var(--color-accent);color:var(--co
   </div>
 </div>
 
+
+<h2>2b. Properties, laid out like Blender<small>Vertical tabs on the left, collapsible panels, label on the left and field on the right, joined X Y Z fields that you drag. Same logic as Blender, drawn in our island style: one sharp corner, hairlines, small shadows, no extra chrome.</small></h2>
+<div class="row">
+  <div class="isl bp">
+    <div class="tabs"><div class="tb on">▣</div><div class="tb">◧</div><div class="tb">✎</div><div class="tb">☰</div></div>
+    <div class="col">
+      <div class="pn"><div class="ph"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 3l4 4 4-4z"/></svg><span>Card</span></div><div class="pb">
+        <div class="rw"><span>Name</span><div class="fl">Harbour at dusk</div></div>
+        <div class="rw"><span>Type</span><div class="fl" style="color:var(--color-text-3)">Note</div></div></div></div>
+      <div class="pn"><div class="ph"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 3l4 4 4-4z"/></svg><span>Transform</span></div><div class="pb">
+        <div class="rw"><span>Location</span><div class="vec"><div><i>X</i>240 px</div><div><i>Y</i>-120 px</div></div></div>
+        <div class="rw"><span>Size</span><div class="vec"><div><i>W</i>420 px</div><div><i>H</i>280 px</div></div></div>
+        <div class="rw"><span>Rotation</span><div class="fl bar"><b></b><span>0 deg</span></div></div>
+        <div class="rw"><span>Layer</span><div class="fl">3</div></div></div></div>
+      <div class="pn"><div class="ph"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 3l4 4 4-4z"/></svg><span>Text</span></div><div class="pb">
+        <div class="rw"><span>Mode</span><div class="segc"><div class="on">Plain</div><div>Rich</div></div></div>
+        <div class="rw"><span>Size</span><div class="fl bar"><b style="width:48%"></b><span>15 px</span></div></div>
+        <div class="rw"><span>Wrap</span><div class="ck"><span class="cb on" style="display:inline-grid"></span><span style="text-align:left;color:var(--color-text-2)">Wrap long lines</span></div></div></div></div>
+      <div class="pn shut"><div class="ph"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 3l4 4 4-4z"/></svg><span>Tags</span></div><div class="pb"></div></div>
+      <div class="pn"><div class="ph"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 3l4 4 4-4z"/></svg><span>Info</span></div><div class="pb">
+        <div class="rw"><span>Characters</span><div class="fl" style="color:var(--color-text-3)">214</div></div>
+        <div class="rw"><span>Words</span><div class="fl" style="color:var(--color-text-3)">37</div></div></div></div>
+    </div>
+  </div>
+  <div style="max-width:340px" class="cap">Panels open and close from their header. The tabs jump between Card, Layers, Annotate and Tasks, like Blender's property tabs. Every number field is draggable on its whole box, the way a Blender field is.</div>
+</div>
 <h2>3. Chrome: rail, island and the depth pass<small>Every control has a faint fill, a hairline and a small drop shadow. Dividers use the strong border colour. Active is an accent fill plus an outline, never colour alone.</small></h2>
 <div class="row">
   <div class="isl rail"><div class="rb on">▦</div><div class="rb">☰</div><div class="rb">◧</div><div class="rb">☑</div><div class="rb">⚙</div></div>

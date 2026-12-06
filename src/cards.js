@@ -1937,7 +1937,7 @@ var KanvazCards = (function() {
   }
 
   /* Direct feedback: "layer labels? to highlight any layer if user
-     wants... since locking is diff pinning" — a purely visual "make
+     wants... since locking is diff pinning": a purely visual "make
      this one easy to spot in a long list" marker for the Layers panel,
      deliberately named `highlighted` rather than reusing "pin" (the
      existing `pinned` field already means lock throughout this app's
@@ -2106,7 +2106,7 @@ var KanvazCards = (function() {
         var groupMembers = card.groupId ? getGroupMembers(card.groupId) : [];
         if (groupMembers.length > 1) {
           var groupBtn = document.createElement('span');
-          groupBtn.title = 'Part of a group (' + groupMembers.length + ') — click to select all';
+          groupBtn.title = 'Part of a group (' + groupMembers.length + '): click to select all';
           groupBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4a3.5 3.5 0 0 1 3.5 3.5v4"/></svg>';
           groupBtn.style.cssText = 'cursor:pointer;line-height:0;color:var(--color-text-3);flex-shrink:0;';
           groupBtn.onclick = function(e) {
@@ -3224,7 +3224,7 @@ var KanvazCards = (function() {
           var chip = document.createElement('div');
           chip.className = 'color-palette-chip';
           chip.style.background = swatchHex;
-          chip.title = swatchHex.toUpperCase() + ' — click to use, right-click to remove';
+          chip.title = swatchHex.toUpperCase() + ': click to use, right-click to remove';
           chip.addEventListener('click', function(e) {
             e.stopPropagation();
             if (el.dataset.justDragged) { delete el.dataset.justDragged; return; }
@@ -3610,7 +3610,7 @@ var KanvazCards = (function() {
 
   /* Card id -> pdf.js document instance, so removeCardCore()/clearAll()/
      the "Change file" re-point-away-from-PDF path can .destroy() it.
-     Audit fix: this didn't exist before — a PDF preview's pdf.js document
+     Audit fix: this didn't exist before: a PDF preview's pdf.js document
      (which owns its own decoded-page cache and, for the Worker build,
      a live Worker thread) was never released on delete, a real memory
      leak matching the same class of bug already fixed for video/audio
@@ -5936,7 +5936,7 @@ var KanvazCards = (function() {
      programmatic edit; NOT what drag/resize should use, which is why
      they keep their own lighter-weight paths). */
   /* Kept in sync BY HAND with the zod `patch` schema in
-     official-plugins/mcp-bridge/server.js's updateCard tool — that's a
+     official-plugins/mcp-bridge/server.js's updateCard tool: that's a
      separate, standalone Node/ESM script with no way to import this
      array directly. Update both if this list ever changes.
      'properties' (4.5.0) — the same custom key-value object the
@@ -6573,7 +6573,7 @@ var KanvazCards = (function() {
          (comment on the lockBtn icon in renderLayersInto explains why).
          A second, unrelated "pin" meaning in the same panel would be
          genuinely confusing, so this is named `highlighted` and shown
-         as a star, not another "pin" — a purely visual "make this one
+         as a star, not another "pin": a purely visual "make this one
          easy to spot in a long list" marker, no locking/visibility
          side effects of its own. */
       highlighted:  c.highlighted  || false,
@@ -7072,7 +7072,7 @@ var KanvazCards = (function() {
     KanvazBridge.exportImageSave(name, dataUrl, fmt).then(function(res) {
       if (!res || res.cancelled) return;
       if (!res.ok) {
-        if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Export failed — ' + (res.error || 'unknown error'), 'error');
+        if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Export failed: ' + (res.error || 'unknown error'), 'error');
         return;
       }
       if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Exported as ' + fmt.toUpperCase());

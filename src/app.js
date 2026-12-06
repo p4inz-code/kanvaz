@@ -1610,7 +1610,7 @@ var KanvazApp = (function() {
     if (document.getElementById('top-mode-badge')) return;
     var badge = document.createElement('div');
     badge.id = 'top-mode-badge';
-    badge.textContent = 'Top Mode — Ctrl+Shift+T to exit';
+    badge.textContent = 'Top Mode: Ctrl+Shift+T to exit';
     document.body.appendChild(badge);
   }
 
@@ -2095,7 +2095,7 @@ var KanvazApp = (function() {
       ? currentBoardPath.split(/[\\/]/).pop()
       : 'Untitled';
     if (typeof KanvazBridge !== 'undefined' && KanvazBridge.setWindowTitle) {
-      KanvazBridge.setWindowTitle('Kanvaz — ' + name + (boardDirty ? ' *' : ''));
+      KanvazBridge.setWindowTitle('Kanvaz | ' + name + (boardDirty ? ' *' : ''));
     }
   }
 

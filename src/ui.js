@@ -211,6 +211,8 @@ var KanvazUI_Extended = (function() {
     islandPos:        'top',
     /* 9.9.2: app-wide high contrast, in Appearance. */
     highContrast:     false,
+    /* 9.9.2: the to-do list pinned to a corner of the board (Settings, Appearance, Task corner). */
+    taskWidget:       { show: false, corner: 'br', size: 'm', which: 'open', max: 5 },
     islandFree:       null,
     doubleClickCreatesNote: false,
     leftDragPan:      true,
@@ -237,6 +239,7 @@ var KanvazUI_Extended = (function() {
     radialWheels:     null,
     radialOpeners:    { Actions: 'Right', Arrange: 'Off', Style: 'Off' },
     /* 9.9.2 pen and touch */
+    penSuggest:       true,
     penTabletMode:    false,
     touchGestures:    true,
     pinchZoom:        true,
@@ -604,6 +607,7 @@ var KanvazUI_Extended = (function() {
 
     applyTitleBarRemoved(!!settings.titleBarRemoved);
     if (typeof KanvazIsland !== 'undefined' && KanvazIsland.applyPosition) KanvazIsland.applyPosition(settings);
+    if (typeof KanvazTaskTracker !== 'undefined' && KanvazTaskTracker.refreshWidget) KanvazTaskTracker.refreshWidget();
     if (typeof KanvazAppearance !== 'undefined') KanvazAppearance.apply(settings);
 
     /* Dev Mode: FPS / render-time overlay */
@@ -726,7 +730,7 @@ var KanvazUI_Extended = (function() {
       } else {
         for (var ei = 0; ei < errLog.length; ei++) {
           var e = errLog[ei];
-          infoLines.push('  [' + e.time + '] ' + e.code + ': ' + e.message + (e.detail ? ' — ' + e.detail : ''));
+          infoLines.push('  [' + e.time + '] ' + e.code + ': ' + e.message + (e.detail ? ': ' + e.detail : ''));
         }
       }
     }
@@ -832,7 +836,7 @@ var KanvazUI_Extended = (function() {
         if (toggle) toggle.click();
       }
       setTimeout(function() {
-        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.scrollIntoView({ block: 'center', behavior: (typeof KanvazAppearance !== 'undefined' && KanvazAppearance.scrollBehavior) ? KanvazAppearance.scrollBehavior() : 'smooth' });
         var prevBg = el.style.background;
         var prevTransition = el.style.transition;
         el.style.transition = 'background 0.25s';
@@ -1023,7 +1027,7 @@ var KanvazUI_Extended = (function() {
       { key: 'gridStyle',       label: 'Grid style',            type: 'select', options: [
         ['reference', 'Reference (default)'],
         ['3d',        '3D — origin axes'],
-        ['gamedev',   'Game Dev — tile grid'],
+        ['gamedev',   'Game Dev: tile grid'],
         ['ruled',     'Ruled lines']
       ] },
       { key: 'gridColor',       label: 'Grid colour',           type: 'color' },
@@ -1591,7 +1595,7 @@ var KanvazUI_Extended = (function() {
 
     var info = document.createElement('div');
     info.style.cssText = 'font-size:12px;color:var(--color-text);';
-    info.textContent = plugin.manifest.name + ' — v' + plugin.manifest.version;
+    info.textContent = plugin.manifest.name + ': v' + plugin.manifest.version;
     top.appendChild(info);
 
     if (plugin.needsConsent) {
@@ -1635,7 +1639,7 @@ var KanvazUI_Extended = (function() {
           } else if (newEnabled && typeof KanvazPluginLoader !== 'undefined') {
             KanvazPluginLoader.loadEnabledPlugins();
           } else if (!newEnabled) {
-            KanvazUI.toast('Disabled — takes effect after restart', 'success');
+            KanvazUI.toast('Disabled: takes effect after restart', 'success');
           }
         });
       };
@@ -1778,7 +1782,7 @@ var KanvazUI_Extended = (function() {
 
           var name = document.createElement('div');
           name.style.cssText = 'font-size:12px;color:var(--color-text);font-weight:500;';
-          name.textContent = entry.name + ' — v' + entry.version;
+          name.textContent = entry.name + ': v' + entry.version;
           top.appendChild(name);
 
           var alreadyIn = !!installedIds[entry.id];

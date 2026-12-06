@@ -113,7 +113,7 @@ module.exports = async function(cdp) {
   await set({ doubleClickCreatesNote: false });
 
   /* ---- snap to the grid on card move ---- */
-  await ev("KanvazCanvas.zoomReset()");
+  await ev("KanvazCards.clearAll()"); await ev("KanvazCanvas.zoomReset()"); await cdp.sleep(200);
   var id = await ev("(function(){var c=KanvazCards.createNote(100,100);return c&&c.id||c})()");
   await cdp.sleep(250);
   async function dragCard(dx, dy) {

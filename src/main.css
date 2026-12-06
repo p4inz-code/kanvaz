@@ -4857,3 +4857,61 @@ html[data-contrast="high"] .sw-row, html[data-contrast="high"] .sw-sec::after { 
 .dialog h2 { font-weight: 600; }
 .dialog-link-url { background: var(--color-canvas); border-radius: 0 5px 5px 5px; box-shadow: var(--elev-field); color: var(--color-text); font-size: 12px; }
 .dialog-link-checkbox-row input { accent-color: var(--color-accent); }
+
+/* Number boxes: no browser spinner (rule 1), a left-right cursor for the drag (rule 14). */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; display: none; }
+input[type="number"]:not(:focus):not(:disabled) { cursor: ew-resize; }
+body.kz-number-dragging, body.kz-number-dragging * { cursor: ew-resize !important; user-select: none !important; }
+
+/* The link warning is a small island, not a full dialog. */
+.dialog.dialog-small { padding: 14px 16px; min-width: 0; width: 340px; max-width: calc(100vw - 32px); }
+.dialog.dialog-small h2 { font-size: 14px; margin: 0 0 4px; overflow-wrap: anywhere; }
+.dialog.dialog-small #dialog-message { font-size: 12.5px; margin: 0 0 10px; color: var(--color-text-2); }
+.dialog.dialog-small .dialog-link-form { gap: 10px; margin-bottom: 12px; }
+.dialog.dialog-small .dialog-link-url { padding: 6px 8px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal; user-select: text; }
+.dialog.dialog-small .dialog-btns .btn { padding: 5px 14px; }
+.dialog-link-checkbox-row { outline-offset: 2px; }
+.kz-check { width: 15px; height: 15px; flex: none; border: 1.5px solid var(--color-border-2); border-radius: 0 3px 3px 3px; background: var(--color-canvas); box-shadow: var(--elev-field); position: relative; }
+.kz-check.on { background: var(--color-accent); border-color: var(--color-accent); }
+.kz-check.on::after { content: ""; position: absolute; left: 3px; top: 2px; width: 7px; height: 3px; border-left: 2px solid var(--color-text-inv); border-bottom: 2px solid var(--color-text-inv); transform: rotate(-45deg); }
+.dialog-link-checkbox-row:focus-visible { outline: 2px solid var(--color-accent); }
+
+/* Rail icons keep their original size (30 px buttons, 16 px icons). */
+.moodlock-active #top-chrome, #moodlock-hover-zone { left: 62px; }
+
+/* Reduce motion (p4inz rule 16): the Animations switch (data-motion="off") and the system setting stop everything. */
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Task corner on the board, and its preview in Settings. */
+.task-widget { position: absolute; z-index: 60; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: var(--elev-panel); padding: 8px 10px 10px; color: var(--color-text); font-family: var(--font-ui); }
+.task-widget.tw-s { width: 190px; font-size: 11.5px; }
+.task-widget.tw-m { width: 240px; font-size: 12.5px; }
+.task-widget.tw-l { width: 310px; font-size: 14px; }
+.task-widget.tw-tl { top: 12px; left: 12px; }
+.task-widget.tw-tr { top: 12px; right: 12px; }
+.task-widget.tw-bl { bottom: 12px; left: 12px; }
+.task-widget.tw-br { bottom: 12px; right: 12px; }
+.tw-hd { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; margin-bottom: 6px; }
+.tw-count { font-weight: 400; color: var(--color-text-3); font-family: var(--font-mono); font-size: 0.92em; }
+.tw-bar { height: 4px; background: var(--color-border); margin-bottom: 8px; box-shadow: var(--elev-field); overflow: hidden; }
+.tw-bar i { display: block; height: 100%; background: var(--color-accent); transition: width var(--motion-base, 220ms) var(--ease-settle, ease); }
+.tw-row { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; line-height: 1.35; }
+.tw-row .kz-check { margin-top: 1px; padding: 0; cursor: pointer; }
+.tw-row.done .tw-text { text-decoration: line-through; color: var(--color-text-3); }
+.tw-text { min-width: 0; overflow-wrap: anywhere; }
+.tw-empty { color: var(--color-text-3); padding: 4px 0; }
+.sw-tprev-board { position: relative; height: 190px; background: var(--color-canvas); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: var(--elev-field); overflow: hidden; }
+.sw-tprev-board .task-widget { box-shadow: var(--elev-btn); }
+.sw-tprev-board .task-widget.tw-l { width: 280px; }
+html[data-contrast="high"] .task-widget { border-width: 2px; box-shadow: none; }
+
+/* Suggestion island for Pen tablet mode. */
+.pen-suggest { position: fixed; left: 50%; bottom: 44px; translate: -50% 0; z-index: 100002; width: 380px; max-width: calc(100vw - 32px); background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: var(--elev-panel), inset 0 1px 0 var(--edge-light); padding: 12px 14px; animation: kz-rise 240ms var(--ease-settle, ease) both; }
+.pen-suggest .ps-text { font-size: 12.5px; color: var(--color-text-2); margin-bottom: 10px; line-height: 1.45; }
+.pen-suggest .ps-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pen-suggest .btn { padding: 5px 12px; }
+@keyframes kz-rise { from { opacity: 0; translate: -50% 8px; } to { opacity: 1; translate: -50% 0; } }

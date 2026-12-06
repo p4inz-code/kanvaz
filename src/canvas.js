@@ -277,7 +277,7 @@ var KanvazCanvas = (function() {
   function recallViewBookmark(slot) {
     var v = viewBookmarks[slot];
     if (!v) {
-      if (typeof KanvazUI !== 'undefined') KanvazUI.toast('No view saved for ' + slot + ' — Ctrl+' + slot + ' to save one', 'error');
+      if (typeof KanvazUI !== 'undefined') KanvazUI.toast('No view saved for ' + slot + ': Ctrl+' + slot + ' to save one', 'error');
       return;
     }
     setViewport(v.tx, v.ty, v.scale);

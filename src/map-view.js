@@ -1042,6 +1042,9 @@ var KanvazMapView = (function() {
 
   function animateCameraTo(targetTx, targetTy, targetScale, durationMs) {
     cancelCameraAnim();
+    if (typeof KanvazAppearance !== 'undefined' && KanvazAppearance.reducedMotion && KanvazAppearance.reducedMotion()) {
+      tx = targetTx; ty = targetTy; scale = targetScale; applyTransform(); updateZoomDisplay(); return;
+    }
     var fromTx = tx, fromTy = ty, fromScale = scale;
     var startTime = null;
 
@@ -2445,7 +2448,7 @@ var KanvazMapView = (function() {
           var el = document.getElementById(refId);
           if (el) {
             KanvazCards.selectCard(refId);
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.scrollIntoView({ behavior: (typeof KanvazAppearance !== 'undefined' && KanvazAppearance.scrollBehavior) ? KanvazAppearance.scrollBehavior() : 'smooth', block: 'center' });
           }
         }
       },

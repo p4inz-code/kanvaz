@@ -46,6 +46,14 @@ var KanvazSettingsModel = (function() {
           { key: 'imageBorder', label: 'Picture card border', help: 'The line around pictures and GIFs', type: 'seg', options: [['hairline', 'Hairline'], ['none', 'None'], ['accent', 'Accent']], keys: 'outline frame' },
           { key: 'hideImageChrome', label: 'Hide the title and border on picture cards', help: 'For boards that are a wall of pictures', type: 'switch', keys: 'chrome clean' }
         ] },
+        { name: 'Task corner', rows: [
+          { key: 'taskWidget.show', label: 'Show tasks on the board', help: 'Pins your to-do list to a corner so it is always in view', type: 'switch', keys: 'todo list tasks corner widget pin' },
+          { key: 'taskWidget.corner', label: 'Corner', type: 'seg', options: [['tl', 'Top left'], ['tr', 'Top right'], ['bl', 'Bottom left'], ['br', 'Bottom right']], showIf: 'taskWidget.show', keys: 'position place where' },
+          { key: 'taskWidget.size', label: 'Size', type: 'seg', options: [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], showIf: 'taskWidget.show', keys: 'bigger smaller text' },
+          { key: 'taskWidget.which', label: 'Shows', type: 'seg', options: [['open', 'Open tasks'], ['all', 'All tasks']], showIf: 'taskWidget.show', keys: 'done finished hide' },
+          { key: 'taskWidget.max', label: 'How many', help: 'The most tasks shown at once', type: 'slider', min: 3, max: 8, step: 1, unit: '', showIf: 'taskWidget.show', keys: 'count limit rows' },
+          { type: 'taskpreview', label: 'Preview', showIf: 'taskWidget.show', keys: 'sample' }
+        ] },
         { name: 'Motion and detail', rows: [
           { key: 'animationsOn', label: 'Animations', help: 'Off also stills a moving background', type: 'switch', keys: 'motion reduce transitions' },
           { key: 'showMinimap', label: 'Minimap', type: 'switch', keys: 'overview map corner' },
@@ -74,7 +82,8 @@ var KanvazSettingsModel = (function() {
       ] },
       { id: 'pen', name: 'Pen and touch', blurb: 'For drawing tablets and touch screens. One switch turns the set on.', sections: [
         { name: 'Pen tablet mode', rows: [
-          { key: 'penTabletMode', label: 'Pen tablet mode', help: 'Large controls, touch gestures and pen pressure together', type: 'switch', keys: 'tablet wacom touch screen stylus drawing' }
+          { key: 'penTabletMode', label: 'Pen tablet mode', help: 'Large controls, touch gestures and pen pressure together', type: 'switch', keys: 'tablet wacom touch screen stylus drawing' },
+          { key: 'penSuggest', label: 'Suggest pen tablet mode', help: 'Offers the mode when Kanvaz sees a pen or a touch screen in use', type: 'switch', keys: 'tablet detect ask suggestion' }
         ] },
         { name: 'Gestures on the board', rows: [
           { key: 'touchGestures', label: 'Touch gestures', help: 'Two fingers move the board. Master switch for the rows below', type: 'switch', keys: 'finger multitouch' },

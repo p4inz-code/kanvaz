@@ -17,7 +17,7 @@ var SETTINGS_VERSION = 5;
 var DEFAULTS = (new Function('SETTINGS_VERSION', 'return ' + ui.slice(start + 'var SETTINGS_DEFAULTS = '.length, end)))(SETTINGS_VERSION);
 
 var G = M.build({ mac: false, themes: [['dark', 'Dark'], ['light', 'Light']] });
-var DRAWN = ['switch', 'seg', 'select', 'slider', 'number', 'color', 'accent', 'font', 'fonts', 'bgfile', 'button', 'readability', 'preview', 'installinfo', 'wheeleditor'];
+var DRAWN = ['switch', 'seg', 'select', 'slider', 'number', 'color', 'accent', 'font', 'fonts', 'bgfile', 'button', 'readability', 'preview', 'taskpreview', 'installinfo', 'wheeleditor'];
 var VIRTUAL = ['_titleBar'];   /* a key the window turns into two real settings */
 
 function testHierarchy() {
@@ -41,7 +41,7 @@ function testRows() {
     var r = it.row, where = it.group.id + ' / ' + it.section.name + ' / ' + r.label;
     assert.ok(DRAWN.indexOf(r.type) !== -1, 'a control type the window can draw: ' + r.type + ' in ' + where);
     assert.ok(r.label && r.label.length > 1, 'row has a label: ' + where);
-    if (r.type !== 'preview') { assert.ok(!labels[r.label], 'label is unique: ' + r.label); labels[r.label] = 1; }
+    if (r.type !== 'preview' && r.type !== 'taskpreview') { assert.ok(!labels[r.label], 'label is unique: ' + r.label); labels[r.label] = 1; }
     assert.ok(!/[—–→]/.test(r.label + (r.help || '')), 'no dash or arrow in: ' + where);
     if (r.key) {
       if (VIRTUAL.indexOf(r.key) === -1) {

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Kanvaz 9.9.2 Home, proposed</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--canvas:#0B0B0E;--chrome:#121217;--surface:#1B1B24;--surface-2:#252531;--surface-3:#30303F;--border:#34344A;--border-2:#474762;--text:#DCDCE8;--text-2:#A8A8C0;--text-3:#8E8EB0;--inv:#0E0E10;--accent:#9D7FFF;--accent-rgb:157,127,255;--accent-bg:rgba(157,127,255,.16);--red:#F0505A;
+--edge:rgba(255,255,255,.05);--elev-btn:0 1px 2px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.18);--elev-field:inset 0 1px 2px rgba(0,0,0,.4);--elev-panel:0 2px 4px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);--btn:rgba(255,255,255,.045);--btn-hi:rgba(255,255,255,.09);--settle:cubic-bezier(.22,.9,.3,1);--corner:0 8px 8px 8px}
+html[data-theme="light"]{--canvas:#E9E9F0;--chrome:#DDDDE6;--surface:#fff;--surface-2:#F2F2F7;--surface-3:#E6E6EE;--border:#C4C4D2;--border-2:#A9A9BC;--text:#1A1A2E;--text-2:#4A4A64;--text-3:#5C5C78;--inv:#fff;--accent:#6A4DE0;--accent-rgb:106,77,224;--accent-bg:rgba(106,77,224,.12);--red:#B3261E;--edge:rgba(255,255,255,.9);--elev-btn:0 1px 2px rgba(30,30,60,.18);--elev-field:inset 0 1px 2px rgba(30,30,60,.14);--elev-panel:0 2px 4px rgba(30,30,60,.12),0 10px 24px rgba(30,30,60,.14);--btn:rgba(30,30,60,.04);--btn-hi:rgba(30,30,60,.09)}
+html[data-contrast="high"]{--canvas:#000;--chrome:#000;--surface:#0A0A0F;--surface-2:#14141C;--surface-3:#1E1E2A;--border:#9A9AB8;--border-2:#D0D0E8;--text:#fff;--text-2:#F0F0FA;--text-3:#D8D8EC;--inv:#000;--accent:#C9B8FF;--accent-rgb:201,184,255;--accent-bg:rgba(201,184,255,.28);--elev-btn:none;--elev-field:none;--elev-panel:none;--edge:transparent;--btn:transparent;--btn-hi:rgba(255,255,255,.22)}
+html[data-contrast="high"][data-theme="light"]{--canvas:#fff;--chrome:#fff;--surface:#fff;--surface-2:#F3F3F8;--border:#3C3C54;--border-2:#000;--text:#000;--text-2:#101018;--text-3:#26263A;--inv:#fff;--accent:#3B1FA8;--accent-rgb:59,31,168;--accent-bg:rgba(59,31,168,.2);--btn-hi:rgba(0,0,0,.14)}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;background:var(--canvas);color:var(--text);font:13px/1.4 system-ui,'Segoe UI',Arial,sans-serif;user-select:none}
+/* the app behind the splash */
+.app{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:8px}
+.isl{background:var(--surface-2);border:1px solid var(--border-2);border-radius:var(--corner);box-shadow:var(--elev-panel),inset 0 1px 0 var(--edge)}
+.tb{height:36px;display:flex;align-items:center;padding:0 12px;gap:10px;color:var(--text-3)}
+.mid{display:grid;grid-template-columns:56px 1fr;gap:8px;min-height:0}
+.rail{padding:8px 0;display:flex;flex-direction:column;gap:6px;align-items:center}.rail i{width:30px;height:30px;border-radius:0 6px 6px 6px;background:var(--btn);box-shadow:var(--elev-btn);display:block}
+.board{border:1px solid var(--border-2);border-radius:var(--corner);background:var(--canvas);background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:24px 24px;box-shadow:var(--elev-panel)}
+.sb{height:26px}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:2}
+html[data-theme="light"] .dim{background:rgba(30,30,60,.25)}
+/* splash */
+.splash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:600px;display:flex;flex-direction:column;gap:8px}
+.card{overflow:hidden}
+.show{position:relative;height:240px;background:var(--canvas);border-bottom:1px solid var(--border-2);overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;transform:translateX(14px);transition:opacity .38s var(--settle),transform .38s var(--settle);display:grid;place-items:center;padding:20px}
+.slide.on{opacity:1;transform:none}
+.cap{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--text);background:var(--surface-2);border:1px solid var(--border-2);border-radius:0 5px 5px 5px;padding:3px 9px;box-shadow:var(--elev-btn)}
+.ver{position:absolute;right:12px;top:10px;font:11.5px ui-monospace,Consolas,monospace;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border-2);padding:2px 8px;border-radius:0 5px 5px 5px;box-shadow:var(--elev-btn)}
+.brand{position:absolute;left:16px;top:12px;font-weight:700;font-size:22px;letter-spacing:.01em}
+.dots{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}.dots b{width:16px;height:4px;background:var(--border-2);cursor:pointer;transition:background .2s}.dots b.on{background:var(--accent)}
+.sw{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:24px 24px;opacity:.7}
+.mk{position:relative;display:flex;gap:12px;align-items:flex-end}
+.mc{background:var(--surface);border:1px solid var(--border-2);border-radius:0 10px 10px 10px;box-shadow:0 2px 4px rgba(0,0,0,.3),0 8px 18px rgba(0,0,0,.3);overflow:hidden;display:flex;flex-direction:column}
+.mc .b{flex:1}.mc .bar{height:22px;background:var(--surface-2);border-top:1px solid var(--border-2);padding:3px 8px;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--accent)}
+.g1{background:linear-gradient(135deg,#3a2f6b,#1b5a74 55%,#7a3b5a)}.g2{background:linear-gradient(135deg,#143a4a,#2c1b50)}.g3{background:linear-gradient(135deg,#5a3b2a,#27405a)}
+.pie{width:150px;height:150px;border:1px solid var(--border-2);border-radius:50%;position:relative;background:var(--surface-2);box-shadow:var(--elev-panel)}
+.pie:before{content:"";position:absolute;inset:44px;border:1px solid var(--border-2);border-radius:50%;background:var(--surface)}
+.pie i{position:absolute;width:30px;height:30px;background:var(--btn);border:1px solid var(--border);border-radius:0 5px 5px 5px;box-shadow:var(--elev-btn)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:14px 16px 8px}
+.cols h4{margin:0 0 6px;font-size:12px;font-weight:500;color:var(--text-3);padding:0 8px}
+.it{display:flex;align-items:center;gap:9px;height:28px;padding:0 8px;border-radius:0 5px 5px 5px;font-size:13px;cursor:pointer;color:var(--text)}
+.it:hover,.it.hv{background:var(--btn-hi)}.it svg{width:15px;height:15px;flex:none;color:var(--text-2)}
+.it .when{margin-left:auto;font-size:11.5px;color:var(--text-3)}
+.sep{height:1px;background:var(--border-2);margin:6px 16px 0}
+.foot{display:grid;grid-template-columns:1fr 1fr;padding:6px 16px 12px}
+.row2{display:flex;gap:8px;justify-content:center}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:12.5px;color:var(--text-2);cursor:pointer}
+.chip:hover{color:var(--text);background:var(--surface-3)}
+.chip b{color:var(--text);font-weight:600}.chip .heart{color:var(--red)}
+.chip.sup{border-color:var(--accent)}.chip.sup svg{color:var(--red)}
+.bar2{position:fixed;top:10px;right:12px;z-index:9;display:flex;gap:8px}
+button{font:inherit;color:var(--text);background:var(--btn);border:1px solid var(--border);border-radius:0 6px 6px 6px;padding:5px 12px;cursor:pointer;box-shadow:var(--elev-btn)}button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.note{position:fixed;left:12px;bottom:10px;z-index:9;font-size:11.5px;color:var(--text-3);background:var(--surface-2);border:1px solid var(--border-2);padding:4px 10px;border-radius:0 6px 6px 6px}
+html[data-motion="off"] .slide{transition:none}
+</style>
+</head>
+<body>
+<div class="bar2"><button id="a" class="on">Dark</button><button id="b">Light</button><button id="c">High contrast</button><button id="d">Reduce motion</button></div>
+<div class="note">Sample content: this page is a design preview. Recent boards, names and times are placeholders.</div>
+
+<div class="app">
+  <div class="isl tb"><span>Kanvaz</span><span style="margin-left:auto">Board 1</span></div>
+  <div class="mid"><div class="isl rail"><i></i><i></i><i></i><i></i><i></i></div><div class="board"></div></div>
+  <div class="isl sb"></div>
+</div>
+<div class="dim"></div>
+
+<div class="splash">
+  <div class="isl card">
+    <div class="show" id="show">
+      <div class="sw"></div>
+      <div class="brand">Kanvaz</div><div class="ver">9.9.2</div>
+      <div class="slide on"><div class="mk"><div class="mc g1" style="width:150px;height:110px"><div class="b"></div><div class="bar">IMAGE</div></div><div class="mc" style="width:120px;height:140px;padding:10px;font-size:12px;color:var(--text-2)">Check the rim light against shot 12.<div style="flex:1"></div><div class="bar" style="margin:0 -10px -10px">NOTE</div></div><div class="mc g2" style="width:170px;height:96px"><div class="b"></div><div class="bar">VIDEO</div></div></div><div class="cap">One board for all your references</div></div>
+      <div class="slide"><div class="pie"><i style="left:60px;top:6px"></i><i style="right:6px;top:60px"></i><i style="left:60px;bottom:6px"></i><i style="left:6px;top:60px"></i></div><div class="cap">The right-click wheel, made yours</div></div>
+      <div class="slide"><div class="mk"><div class="mc" style="width:90px;height:120px;padding:8px;font-size:10px;color:var(--text-2)"><b>Transform</b><div style="margin-top:6px;border:1px solid var(--border);height:16px"></div><div style="margin-top:4px;border:1px solid var(--border);height:16px"></div></div><div class="mc g3" style="width:200px;height:130px"><div class="b"></div><div class="bar">IMAGE</div></div></div><div class="cap">Properties, Layers and Tasks as islands</div></div>
+      <div class="slide"><div class="mk"><div class="mc" style="width:220px;height:100px;padding:12px;font-size:13px;color:var(--text)">Rich text, bold, links and colour<div style="flex:1"></div><div class="bar" style="margin:0 -12px -12px">NOTE</div></div></div><div class="cap">Rich text on notes</div></div>
+      <div class="dots" id="dots"><b class="on"></b><b></b><b></b><b></b></div>
+    </div>
+    <div class="cols">
+      <div><h4>New board</h4>
+        <div class="it hv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M12 11v6M9 14h6"/></svg>Blank board</div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/></svg>Mood board</div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h18v12H3zM3 7l3-4h12l3 4"/></svg>Film and VFX</div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 12h12M12 6v12"/><circle cx="12" cy="12" r="9"/></svg>Game art</div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>Character design</div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>All templates (14)</div>
+      </div>
+      <div><h4>Recent boards</h4>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Harbour at dusk<span class="when">2 h</span></div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Seq 01 lighting<span class="when">Yesterday</span></div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Creature refs<span class="when">Mon</span></div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Pitch deck stills<span class="when">3 Dec</span></div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/></svg>Props wall<span class="when">30 Nov</span></div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>More boards</div>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="foot">
+      <div><div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h7l2 2h9v11H3z"/></svg>Open a board</div><div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/><path d="M12 8v4l3 2"/></svg>Recover last session</div></div>
+      <div><div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>What's new in 9.9.2</div><div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Settings</div></div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="isl chip sup"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg><span><b>Support P4inz</b> and keep Kanvaz free</span></div>
+    <div class="isl chip"><span>Tip: press <b>Tab</b> to hide every panel</span></div>
+    <div class="isl chip"><span>Don't show on start</span></div>
+  </div>
+</div>
+<script>
+var h=document.documentElement,$=function(i){return document.getElementById(i)};
+function th(t,hc){h.setAttribute('data-theme',t);hc?h.setAttribute('data-contrast','high'):h.removeAttribute('data-contrast');['a','b','c'].forEach(function(i){$(i).classList.remove('on')});$(hc?'c':(t==='light'?'b':'a')).classList.add('on')}
+$('a').onclick=function(){th('dark',0)};$('b').onclick=function(){th('light',0)};$('c').onclick=function(){th(h.getAttribute('data-theme'),1)};
+$('d').onclick=function(){var off=h.getAttribute('data-motion')==='off';off?h.removeAttribute('data-motion'):h.setAttribute('data-motion','off');this.classList.toggle('on',!off)};
+var sl=[].slice.call(document.querySelectorAll('.slide')),dt=[].slice.call($('dots').children),n=0,timer;
+function go(i){n=(i+sl.length)%sl.length;sl.forEach(function(s,k){s.classList.toggle('on',k===n)});dt.forEach(function(d,k){d.classList.toggle('on',k===n)})}
+function start(){stop();if(h.getAttribute('data-motion')==='off')return;timer=setInterval(function(){go(n+1)},4200)}function stop(){clearInterval(timer)}
+dt.forEach(function(d,k){d.onclick=function(){go(k);start()}});$('show').onmouseenter=stop;$('show').onmouseleave=start;start();
+</script>
+</body>
+</html>

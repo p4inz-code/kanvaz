@@ -102,9 +102,44 @@ var KanvazPenTouch = (function() {
     void wasCount;
   }
 
+  /* Suggest Pen tablet mode when a pen (or a coarse touch screen) is in use and the mode is off. Custom island,
+     one suggestion per session, "Don't ask again" is remembered in Settings, Pen and touch. */
+  var suggested = false, touchCount = 0;
+  function suggestState() {
+    var s = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
+    return s ? { on: !!s.penTabletMode, ask: s.penSuggest !== false } : null;
+  }
+  function suggestMode() {
+    var st = suggestState();
+    if (suggested || !st || st.on || !st.ask || document.getElementById('pen-suggest')) return;
+    suggested = true;
+    var box = document.createElement('div'); box.id = 'pen-suggest'; box.className = 'pen-suggest'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Pen tablet mode');
+    var tx = document.createElement('div'); tx.className = 'ps-text';
+    tx.textContent = 'Using a pen or touch? Pen tablet mode gives you bigger controls, touch gestures and pen pressure.';
+    var row = document.createElement('div'); row.className = 'ps-row';
+    function btn(label, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = label; b.onclick = function() { close(); fn(); }; row.appendChild(b); return b; }
+    function close() { if (box.parentNode) box.parentNode.removeChild(box); }
+    var yes = btn('Turn it on', 'primary', function() { applyMode(true); });
+    btn('Not now', '', function() {});
+    btn("Don't ask again", '', function() { KanvazUI_Extended.updateSettings({ penSuggest: false }); });
+    box.appendChild(tx); box.appendChild(row); document.body.appendChild(box);
+    box.addEventListener('keydown', function(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    setTimeout(function() { try { yes.focus(); } catch (e) { /* ignore */ } }, 0);
+  }
+  function noteInput(e) {
+    if (e.pointerType === 'pen') suggestMode();
+    else if (e.pointerType === 'touch') { touchCount++; if (touchCount >= 6) suggestMode(); }
+  }
+
   function init() {
     var box = document.getElementById('canvas-container');
     if (!box) return;
+    box.addEventListener('pointerdown', noteInput, true);
+    try {
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded) {
+        KanvazUI_Extended.whenSettingsLoaded().then(function() { setTimeout(suggestMode, 2500); });
+      }
+    } catch (e) { /* ignore */ }
     box.addEventListener('pointerdown', onDown, true);
     box.addEventListener('pointermove', onMove, true);
     box.addEventListener('pointerup', onUp, true);
@@ -118,7 +153,7 @@ var KanvazPenTouch = (function() {
     else KanvazUI_Extended.updateSettings({ penTabletMode: false });
   }
 
-  var api = { init: init, pressureFactor: pressureFactor, penRole: penRole, applyMode: applyMode, CURVES: CURVES, HOLD_MS: HOLD_MS };
+  var api = { suggestMode: suggestMode, init: init, pressureFactor: pressureFactor, penRole: penRole, applyMode: applyMode, CURVES: CURVES, HOLD_MS: HOLD_MS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   return api;
 })();

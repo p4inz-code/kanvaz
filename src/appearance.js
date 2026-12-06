@@ -243,13 +243,27 @@ var KanvazAppearance = (function() {
   function fire(info) { for (var i = 0; i < listeners.length; i++) { try { listeners[i](info || {}); } catch (e) {} } }
   function onChange(fn) { listeners.push(fn); }
 
+  /* Reduce motion (p4inz rule 16): the Animations switch and the system setting both stop everything. */
+  var lastSettings = null, mq = null;
+  function systemReduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function reducedMotion() { return systemReduced() || !!(lastSettings && lastSettings.animationsOn === false); }
+  function applyMotion() {
+    if (reducedMotion()) root.setAttribute('data-motion', 'off'); else root.removeAttribute('data-motion');
+    if (reducedMotion()) { try { var an = document.getAnimations ? document.getAnimations() : []; for (var i = 0; i < an.length; i++) { try { an[i].finish(); } catch (x) { /* ignore */ } } } catch (e) { /* ignore */ } }
+  }
+  function scrollBehavior() { return reducedMotion() ? 'auto' : 'smooth'; }
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    try { mq = window.matchMedia('(prefers-reduced-motion: reduce)'); if (mq.addEventListener) mq.addEventListener('change', applyMotion); } catch (e) { /* ignore */ }
+  }
+
   function apply(s) {
     if (!s || !document.body) return;
+    lastSettings = s; applyMotion();
     applyContrast(s); applyAccent(s); applyDensity(s); applyTextSize(s); applyFonts(s); applyWall(s);
   }
 
   return {
-    apply: apply, onChange: onChange, listFonts: listFonts, clampSize: clampSize,
+    apply: apply, onChange: onChange, reducedMotion: reducedMotion, scrollBehavior: scrollBehavior, listFonts: listFonts, clampSize: clampSize,
     getReadability: function() { return readability; },
     contrast: contrast, hexToRgb: hexToRgb, neededTint: neededTint, DEFAULT_ACCENT_NOTE: DEFAULT_ACCENT_NOTE
   };

@@ -225,7 +225,7 @@ var KanvazSidePanel = (function() {
     } else {
       btn.textContent = initial;
     }
-    btn.title = (profile && profile.name) ? profile.name + ' — About, Shortcuts, Profile' : 'About, Shortcuts, Profile';
+    btn.title = (profile && profile.name) ? profile.name + ': About, Shortcuts, Profile' : 'About, Shortcuts, Profile';
   }
 
   /* ── Account corner menu (About/Shortcuts/Profile) ──

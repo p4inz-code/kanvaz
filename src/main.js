@@ -3176,7 +3176,7 @@ function registerIPC() {
        nothing stops a corrupt or hostile file from being enormous. */
     return fs.promises.stat(openPath[0]).then(function(stat) {
       if (stat.size > MAX_PLUGIN_EXTRACTED_BYTES) {
-        throw new Error('file is ' + Math.round(stat.size / (1024 * 1024)) + 'MB — too large to be a real template export');
+        throw new Error('file is ' + Math.round(stat.size / (1024 * 1024)) + 'MB: too large to be a real template export');
       }
       return fs.promises.readFile(openPath[0], 'utf8');
     }).then(function(raw) {

@@ -27,6 +27,69 @@ var KanvazTaskTracker = (function() {
 
   function markDirty() {
     if (typeof KanvazApp !== 'undefined' && KanvazApp.markDirty) KanvazApp.markDirty();
+    refreshWidget();
+  }
+
+  /* ---------- Task corner: the to-do list pinned to a corner of the board ----------
+     Where it sits, how big it is and which tasks it shows are Settings, Appearance, Task corner. */
+  var WIDGET_DEFAULTS = { show: false, corner: 'br', size: 'm', which: 'open', max: 5 };
+  var CORNERS = ['tl', 'tr', 'bl', 'br'], SIZES = ['s', 'm', 'l'];
+  function widgetOpts(o) {
+    if (!o) {
+      var st = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
+      o = st && st.taskWidget;
+    }
+    var w = {}, k;
+    for (k in WIDGET_DEFAULTS) w[k] = (o && o[k] !== undefined) ? o[k] : WIDGET_DEFAULTS[k];
+    if (CORNERS.indexOf(w.corner) === -1) w.corner = 'br';
+    if (SIZES.indexOf(w.size) === -1) w.size = 'm';
+    w.which = w.which === 'all' ? 'all' : 'open';
+    w.max = Math.max(3, Math.min(8, parseInt(w.max, 10) || 5));
+    w.show = !!w.show;
+    return w;
+  }
+
+  /* Draws the card into `box`. `list` is the tasks to use, `live` makes the check boxes work. */
+  function drawWidget(box, w, list, live) {
+    box.className = 'task-widget tw-' + w.corner + ' tw-' + w.size;
+    box.innerHTML = '';
+    var done = 0, i;
+    for (i = 0; i < list.length; i++) if (list[i].done) done++;
+    var hd = document.createElement('div'); hd.className = 'tw-hd';
+    var ti = document.createElement('span'); ti.className = 'tw-title'; ti.textContent = 'Tasks';
+    var ct = document.createElement('span'); ct.className = 'tw-count'; ct.textContent = done + ' of ' + list.length;
+    hd.appendChild(ti); hd.appendChild(ct); box.appendChild(hd);
+    var bar = document.createElement('div'); bar.className = 'tw-bar';
+    var fill = document.createElement('i'); fill.style.width = (list.length ? Math.round(done / list.length * 100) : 0) + '%';
+    bar.appendChild(fill); box.appendChild(bar);
+    var shown = 0;
+    for (i = 0; i < list.length && shown < w.max; i++) {
+      if (w.which === 'open' && list[i].done) continue;
+      shown++;
+      (function(t) {
+        var row = document.createElement('div'); row.className = 'tw-row' + (t.done ? ' done' : '');
+        var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'kz-check' + (t.done ? ' on' : '');
+        cb.setAttribute('role', 'checkbox'); cb.setAttribute('aria-checked', t.done ? 'true' : 'false'); cb.setAttribute('aria-label', 'Done: ' + t.text);
+        if (live) cb.addEventListener('click', function() { toggleTask(t.id); });
+        var tx = document.createElement('span'); tx.className = 'tw-text'; tx.textContent = t.text;
+        row.appendChild(cb); row.appendChild(tx); box.appendChild(row);
+      })(list[i]);
+    }
+    if (!shown) { var em = document.createElement('div'); em.className = 'tw-empty'; em.textContent = list.length ? 'All done' : 'No tasks yet'; box.appendChild(em); }
+  }
+
+  var widgetEl = null;
+  function refreshWidget() {
+    var w = widgetOpts(), host = typeof document !== 'undefined' ? document.getElementById('canvas-container') : null;
+    if (!host) return;
+    if (!w.show) { if (widgetEl && widgetEl.parentNode) widgetEl.parentNode.removeChild(widgetEl); widgetEl = null; return; }
+    if (!widgetEl) {
+      widgetEl = document.createElement('div');
+      var stop = ['mousedown', 'mouseup', 'dblclick', 'contextmenu', 'wheel', 'pointerdown', 'auxclick'];
+      for (var i = 0; i < stop.length; i++) widgetEl.addEventListener(stop[i], function(e) { e.stopPropagation(); });
+      host.appendChild(widgetEl);
+    }
+    drawWidget(widgetEl, w, tasks, true);
   }
 
   function getTask(id) {
@@ -129,7 +192,7 @@ var KanvazTaskTracker = (function() {
   }
 
   /* null when the task has no subtasks (nothing to show an aggregate
-     for) — the caller (renderInto) only shows the "N/M — P%" line when
+     for) — the caller (renderInto) only shows the "N/M: P%" line when
      this is non-null, matching "visible at a glance... not just bare
      checkmarks with no aggregate" for tasks that actually have parts. */
   function getProgress(t) {
@@ -168,6 +231,7 @@ var KanvazTaskTracker = (function() {
         subtasks: subtasks
       });
     }
+    refreshWidget();
   }
 
   /* ── UI (side-panel section, dispatched from sidepanel.js like Boards/
@@ -382,7 +446,7 @@ var KanvazTaskTracker = (function() {
       progWrap.style.cssText = 'margin-top:8px;margin-left:24px;';
       var progLabel = document.createElement('div');
       progLabel.style.cssText = 'font-size:10px;color:var(--color-text-3);margin-bottom:3px;';
-      progLabel.textContent = progress.done + '/' + progress.total + ' — ' + progress.pct + '%';
+      progLabel.textContent = progress.done + '/' + progress.total + ': ' + progress.pct + '%';
       progWrap.appendChild(progLabel);
       var barTrack = document.createElement('div');
       barTrack.style.cssText = 'height:4px;background:var(--color-surface-3, rgba(255,255,255,0.08));border-radius:2px;overflow:hidden;';
@@ -527,6 +591,9 @@ var KanvazTaskTracker = (function() {
     serialise: serialise,
     deserialise: deserialise,
     renderInto: renderInto,
+    refreshWidget: refreshWidget,
+    drawWidget: drawWidget,
+    widgetOpts: widgetOpts,
     jumpToCard: jumpToCard,
     MAX_SUBTASKS: MAX_SUBTASKS
   };

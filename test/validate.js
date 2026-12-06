@@ -422,6 +422,16 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2k. Every number box can be dragged (p4inz rule 14) */
+section('5n2k. Number boxes');
+(function() {
+  var html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8'), css = fs.readFileSync(path.join(SRC, 'main.css'), 'utf8');
+  if (/<script src="number-drag\.js"><\/script>/.test(html)) ok('number-drag.js is loaded, so every number box drags'); else bad('number-drag.js is not in index.html');
+  if (/::-webkit-inner-spin-button/.test(css) && /ew-resize/.test(css)) ok('the browser spinner is hidden and the drag cursor is set'); else bad('number box CSS is missing');
+  var W = require(path.join(SRC, 'number-drag.js'));
+  if (W.valueFor(10, 5, 1, {}) === 15 && W.valueFor(10, 5, 1, { shift: true }) === 60 && W.valueFor(10, 5, 1, { alt: true }) === 10.5 && W.valueFor(10, 500, 1, {}, 0, 100) === 100) ok('drag maths: step, Shift x10, Alt x0.1, clamped to min and max'); else bad('number-drag valueFor is wrong');
+})();
+
 /* 5n2j. Every link out of the app asks first */
 section('5n2j. Link warning');
 (function() {

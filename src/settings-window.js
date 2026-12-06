@@ -282,6 +282,17 @@ var KanvazSettingsWindow = (function() {
       '<div class="sw-prev-note">A sample. Your board changes at the same time, so you can watch both.</div>';
     return w;
   }
+  /* A small board with the task corner drawn where it will sit. It uses your own tasks, or a labelled sample when you have none. */
+  function ctlTaskPreview() {
+    var w = el('div', 'sw-tprev');
+    var board = el('div', 'sw-tprev-board'); var box = el('div'); board.appendChild(box); w.appendChild(board);
+    var opts = (typeof KanvazTaskTracker !== 'undefined') ? KanvazTaskTracker.widgetOpts(S().taskWidget) : null;
+    var real = (typeof KanvazTaskTracker !== 'undefined') ? KanvazTaskTracker.getAll() : [];
+    var list = real.length ? real : [{ id: 's1', text: 'Block in the lighting', done: true }, { id: 's2', text: 'Match the rim light to shot 12', done: false }, { id: 's3', text: 'Export the contact sheet', done: false }];
+    if (opts) { opts.show = true; KanvazTaskTracker.drawWidget(box, opts, list, false); }
+    w.appendChild(el('div', 'sw-prev-note', real.length ? 'Your tasks. The board changes at the same time.' : 'A sample, you have no tasks yet. The board changes at the same time.'));
+    return w;
+  }
   function ctlInstallInfo() {
     var w = el('div', 'sw-install', 'Reading install details');
     KanvazBridge.installInfo().then(function(f) {
@@ -345,6 +356,7 @@ var KanvazSettingsWindow = (function() {
 
   function buildRow(r, tk, crumb) {
     if (r.type === 'preview') return ctlPreview();
+    if (r.type === 'taskpreview') return ctlTaskPreview();
     if (r.type === 'wheeleditor') { var we = el('div', 'rme sw-row wide'); if (typeof KanvazRadial !== 'undefined') KanvazRadial.renderEditor(we); return we; }
     if (r.type === 'readability') { var rr = el('div', 'sw-row wide'); rr.appendChild(ctlReadability()); return rr; }
     if (r.type === 'installinfo') { var ir = el('div', 'sw-row wide'); ir.appendChild(ctlInstallInfo()); return ir; }

@@ -517,7 +517,7 @@ function writePluginStorage(userDataPath, pluginId, data) {
   if (Buffer.byteLength(json, 'utf8') > MAX_PLUGIN_STORAGE_BYTES) {
     return Promise.resolve({
       ok: false,
-      error: 'storage write rejected — exceeds the ' + (MAX_PLUGIN_STORAGE_BYTES / (1024 * 1024)) + 'MB per-plugin limit'
+      error: 'storage write rejected: exceeds the ' + (MAX_PLUGIN_STORAGE_BYTES / (1024 * 1024)) + 'MB per-plugin limit'
     });
   }
 

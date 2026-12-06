@@ -174,14 +174,14 @@ var KanvazCardsExport = (function() {
         if (!KanvazBridge.exportImageSave) return;
         KanvazBridge.exportImageSave(files[0].name, files[0].dataUrl, fmt).then(function(res) {
           if (!res || res.cancelled) return;
-          if (!res.ok) { if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Export failed — ' + (res.error || 'unknown error'), 'error'); return; }
+          if (!res.ok) { if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Export failed: ' + (res.error || 'unknown error'), 'error'); return; }
           if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Exported as ' + fmt.toUpperCase());
         });
       } else {
         if (!KanvazBridge.exportImagesBatch) return;
         KanvazBridge.exportImagesBatch(files, fmt).then(function(res) {
           if (!res || res.cancelled) return;
-          if (!res.ok) { if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Export failed — ' + (res.error || 'unknown error'), 'error'); return; }
+          if (!res.ok) { if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Export failed: ' + (res.error || 'unknown error'), 'error'); return; }
           if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Exported ' + res.written + ' file' + (res.written === 1 ? '' : 's') + ' as ' + fmt.toUpperCase());
         });
       }

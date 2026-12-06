@@ -369,7 +369,7 @@ var KanvazInspector = (function() {
         var el = document.getElementById(tid);
         if (el) {
           KanvazCards.selectCard(tid);
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.scrollIntoView({ behavior: (typeof KanvazAppearance !== 'undefined' && KanvazAppearance.scrollBehavior) ? KanvazAppearance.scrollBehavior() : 'smooth', block: 'center' });
         }
       };
     })(targetId);

@@ -136,6 +136,27 @@ says which version it was written for. Old plans that are no longer true are cor
 Use the available skills for the work (design critique, code review, testing, documentation, release
 checklist, security review). The short list is in `docs/SKILLS_TOP5.md` where it exists.
 
+## 14. Every number box can be dragged
+
+Every box that holds a number, in the app, in a preview and in a plugin screen, can be changed by
+dragging: drag its label (or the box itself) left or right. Shift moves in big steps, Alt in tiny
+steps, the arrow keys step it, and a click lets you type. The cursor shows a left-right arrow over it.
+A number box without a drag is a bug, and a check in the test suite guards it. Added on the owner's word, 2026-12-06.
+
+## 15. Text cannot be selected, except errors and logs
+
+Everywhere in the app and in previews, text on screen cannot be selected, dragged or highlighted. Only
+two things may be selected and copied: error messages and logs. Fields a person types in (a note, a
+text card, a name box, a search box) are editing surfaces, not display text, so they work normally.
+Added on the owner's word, 2026-12-06.
+
+## 16. Reduce motion stops every animation
+
+The "Animations" switch in Settings and the system "reduce motion" setting both stop every animation
+and transition in the app, including movement made in code (camera glides, slides, completion
+effects). Nothing may move after either one is on. A test counts the running animations and must find
+none. Added on the owner's word, 2026-12-06.
+
 ---
 
-*Version 2, 2026-12-05 (rule 1 now covers previews and a shared custom part set, added on the owner's word). Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*
+*Version 4, 2026-12-06 (rules 15 and 16, text selection and reduce motion, added on the owner's word). Version 3: rule 14, every number box can be dragged. Version 2, 2026-12-05: rule 1 covers previews and a shared custom part set. Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*

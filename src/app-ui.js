@@ -155,6 +155,7 @@
     function closeDialog() {
       var overlay = document.getElementById('dialog-overlay');
       if (overlay) overlay.classList.remove('visible');
+      var dbox = document.getElementById('dialog-box'); if (dbox) dbox.classList.remove('dialog-small');
       var input = document.getElementById('dialog-input');
       if (input) input.style.display = 'none';
       var exportForm = document.getElementById('dialog-export-form');
@@ -321,10 +322,10 @@
       var host = '';
       try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) { host = ''; }
       var plain = /^http:\/\//i.test(url);
-      titleEl.textContent = 'Leaving Kanvaz';
-      msgEl.textContent = host
-        ? 'This link goes to ' + host + ' and opens in your browser. Only go ahead if you trust where it came from.' + (plain ? ' It is not encrypted (http).' : '')
-        : 'This link opens in your browser. Only go ahead if you trust where it came from.';
+      var box = document.getElementById('dialog-box');
+      if (box) box.classList.add('dialog-small');
+      titleEl.textContent = host ? 'Open ' + host + '?' : 'Open this link?';
+      msgEl.textContent = 'It opens in your browser, outside Kanvaz.' + (plain ? ' This link is not encrypted.' : '');
       msgEl.style.display = '';
       formEl.innerHTML = '';
       formEl.style.display = 'flex';
@@ -335,24 +336,32 @@
       urlBox.textContent = url;
       formEl.appendChild(urlBox);
 
-      var checkRow = document.createElement('label');
+      /* Our own check box, not the system one. */
+      var checkRow = document.createElement('div');
       checkRow.className = 'dialog-link-checkbox-row';
-      var checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
+      checkRow.setAttribute('role', 'checkbox');
+      checkRow.setAttribute('aria-checked', 'false');
+      checkRow.setAttribute('tabindex', '0');
+      var checkbox = { checked: false };
+      var mark = document.createElement('span');
+      mark.className = 'kz-check';
       var checkText = document.createElement('span');
-      checkText.textContent = "Don't warn me about links again";
-      checkRow.appendChild(checkbox);
+      checkText.textContent = "Don't ask again";
+      function flip() { checkbox.checked = !checkbox.checked; checkRow.setAttribute('aria-checked', checkbox.checked ? 'true' : 'false'); mark.classList.toggle('on', checkbox.checked); }
+      checkRow.addEventListener('click', flip);
+      checkRow.addEventListener('keydown', function(e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); flip(); } });
+      checkRow.appendChild(mark);
       checkRow.appendChild(checkText);
       formEl.appendChild(checkRow);
 
       var noBtn = document.createElement('button');
       noBtn.className = 'btn';
-      noBtn.textContent = 'Stay in Kanvaz';
+      noBtn.textContent = 'Cancel';
       noBtn.onclick = closeDialog;
 
       var yesBtn = document.createElement('button');
       yesBtn.className = 'btn primary';
-      yesBtn.textContent = 'Open the link';
+      yesBtn.textContent = 'Open';
       yesBtn.onclick = function() {
         closeDialog();
         if (checkbox.checked && typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.updateSettings) {
