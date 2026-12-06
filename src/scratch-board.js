@@ -103,6 +103,7 @@ var KanvazScratchBoard = (function() {
         if (typeof s.angle === 'number' && isFinite(s.angle) && s.angle) st.angle = ((s.angle % 360) + 360) % 360;
         if (s.fill === true) st.fill = true;
         if (HEADS.indexOf(s.head) !== -1 && s.head !== 'open') st.head = s.head;
+        if (tool === 'arrow' && typeof s.bend === 'number' && isFinite(s.bend) && s.bend) st.bend = Math.max(-2, Math.min(2, Math.round(s.bend * 100) / 100));
         if (typeof s.headSize === 'number' && isFinite(s.headSize) && s.headSize !== 12) st.headSize = Math.max(6, Math.min(60, s.headSize));
         if (typeof s.fillColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(s.fillColor)) st.fillColor = s.fillColor;
         if (typeof s.fillAlpha === 'number' && isFinite(s.fillAlpha) && s.fillAlpha !== 28) st.fillAlpha = Math.max(5, Math.min(100, Math.round(s.fillAlpha)));
@@ -470,16 +471,33 @@ var KanvazScratchBoard = (function() {
 
   /* Arrow heads (issue 45): open (two strokes), filled triangle, dot, or none. The head size is in pixels and
      scales a little with the line thickness so a thick arrow never has a tiny head. */
+  /* Curved arrows (issue 45): s.bend pushes the middle of the arrow sideways by bend times the half-length, which
+     bends it into a quadratic curve. 0 is straight. The control point is mid + bend * (-dy, dx). */
+  function bendControl(x1, y1, x2, y2, bend) {
+    return { x: (x1 + x2) / 2 - bend * (y2 - y1), y: (y1 + y2) / 2 + bend * (x2 - x1) };
+  }
+  function curvePoints(a, b, bend, n) {
+    var q = bendControl(a.x, a.y, b.x, b.y, bend), out = [];
+    for (var i = 0; i <= n; i++) {
+      var tt = i / n, u = 1 - tt;
+      out.push({ x: u * u * a.x + 2 * u * tt * q.x + tt * tt * b.x, y: u * u * a.y + 2 * u * tt * q.y + tt * tt * b.y });
+    }
+    return out;
+  }
+
   function drawArrow(ctx, x1, y1, x2, y2, s) {
     var head = (s && s.head) || 'open';
     var size = (s && s.headSize) || 12;
-    var angle = Math.atan2(y2 - y1, x2 - x1);
+    var bend = (s && s.bend) || 0;
+    var q = bend ? bendControl(x1, y1, x2, y2, bend) : null;
+    /* The head points along the end of the curve: from the control point to the tip. */
+    var angle = q ? Math.atan2(y2 - q.y, x2 - q.x) : Math.atan2(y2 - y1, x2 - x1);
     var ex = x2, ey = y2;
     if (head === 'filled') { ex = x2 - size * 0.8 * Math.cos(angle); ey = y2 - size * 0.8 * Math.sin(angle); }
     else if (head === 'dot') { ex = x2 - size * 0.35 * Math.cos(angle); ey = y2 - size * 0.35 * Math.sin(angle); }
     ctx.beginPath();
     ctx.moveTo(x1, y1);
-    ctx.lineTo(ex, ey);
+    if (q) ctx.quadraticCurveTo(q.x, q.y, ex, ey); else ctx.lineTo(ex, ey);
     ctx.stroke();
     if (head === 'none') return;
     if (head === 'open') {
@@ -545,6 +563,11 @@ var KanvazScratchBoard = (function() {
     }
     if (pts.length < 2) return [];
     var a = worldToLocal(pts[0]), b = worldToLocal(pts[1]);
+    if (s.tool === 'arrow' && s.bend) {
+      var cp = curvePoints(a, b, s.bend, 16), cs = [];
+      for (var ci = 0; ci < cp.length - 1; ci++) cs.push([cp[ci], cp[ci + 1]]);
+      return cs;
+    }
     if (s.tool === 'line' || s.tool === 'arrow') return [[a, b]];
     if (s.tool === 'rect') {
       var x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x);
@@ -831,8 +854,12 @@ var KanvazScratchBoard = (function() {
         strokeCtx.beginPath(); strokeCtx.moveTo(topMid.x, topMid.y); strokeCtx.lineTo(f.rot.x, f.rot.y); strokeCtx.stroke();
         strokeCtx.fillStyle = bg;
         strokeCtx.beginPath(); strokeCtx.arc(f.rot.x, f.rot.y, 5.5, 0, Math.PI * 2); strokeCtx.fill(); strokeCtx.stroke();
-        if (!f.ang) {
-          for (var h = 0; h < 4; h++) { strokeCtx.fillRect(c[h].x - 4.5, c[h].y - 4.5, 9, 9); strokeCtx.strokeRect(c[h].x - 4.5, c[h].y - 4.5, 9, 9); }
+        for (var h = 0; h < 4; h++) { strokeCtx.fillRect(c[h].x - 4.5, c[h].y - 4.5, 9, 9); strokeCtx.strokeRect(c[h].x - 4.5, c[h].y - 4.5, 9, 9); }
+        var bph = bendHandleLocal(s);
+        if (bph) {
+          /* The bend handle: a small diamond on the middle of the arrow. Drag it sideways to curve the arrow. */
+          strokeCtx.beginPath(); strokeCtx.moveTo(bph.x, bph.y - 6); strokeCtx.lineTo(bph.x + 6, bph.y); strokeCtx.lineTo(bph.x, bph.y + 6); strokeCtx.lineTo(bph.x - 6, bph.y); strokeCtx.closePath();
+          strokeCtx.fill(); strokeCtx.stroke();
         }
       }
       strokeCtx.restore();
@@ -875,7 +902,7 @@ var KanvazScratchBoard = (function() {
         }
         continue;
       }
-      var pts = s.points;
+      var pts = (s.tool === 'arrow' && s.bend && s.points.length >= 2) ? curvePoints(s.points[0], s.points[1], s.bend, 16) : s.points;
       if (pts.length === 1) { if (Math.hypot(q.x - pts[0].x, q.y - pts[0].y) <= reach) return i; continue; }
       for (var j = 0; j < pts.length - 1; j++) {
         if (distToSegment(q, pts[j], pts[j + 1]) <= reach) return i;
@@ -884,12 +911,24 @@ var KanvazScratchBoard = (function() {
     return -1;
   }
 
+  /* Where the bend handle of a selected arrow sits, in canvas pixels: the middle of the curve, turned with the stroke. */
+  function bendHandleLocal(s) {
+    if (s.tool !== 'arrow' || s.points.length < 2) return null;
+    var a = worldToLocal(s.points[0]), b = worldToLocal(s.points[1]);
+    var q = bendControl(a.x, a.y, b.x, b.y, s.bend || 0);
+    var m = { x: 0.25 * a.x + 0.5 * q.x + 0.25 * b.x, y: 0.25 * a.y + 0.5 * q.y + 0.25 * b.y };
+    if (s.angle) { var c = worldToLocal(strokeCenterWorld(s)); m = rotPt(m.x, m.y, c.x, c.y, s.angle); }
+    return m;
+  }
+
   function hitHandle(lp) {
     if (selected.length !== 1) return null;
     var s = strokes[selected[0]];
     if (!s) return null;
     var f = frameLocal(s);
     if (Math.hypot(lp.sx - f.rot.x, lp.sy - f.rot.y) <= HANDLE) return { kind: 'rotate', f: f };
+    var bh = bendHandleLocal(s);
+    if (bh && Math.hypot(lp.sx - bh.x, lp.sy - bh.y) <= HANDLE) return { kind: 'bend', f: f };
     /* 9.9.2 (beta lab issue 4): the corners work on a turned shape too. */
     for (var i = 0; i < 4; i++) if (Math.hypot(lp.sx - f.corners[i].x, lp.sy - f.corners[i].y) <= HANDLE) return { kind: 'resize', corner: i, f: f };
     return null;
@@ -931,6 +970,17 @@ var KanvazScratchBoard = (function() {
       na = ((na % 360) + 360) % 360;
       if (e.shiftKey) na = (Math.round(na / 15) * 15) % 360;
       strokes[selected[0]].angle = Math.round(na * 10) / 10;
+    } else if (gesture.kind === 'bend') {
+      s = strokes[selected[0]];
+      var pa = s.points[0], pb = s.points[1], wq = toWorld(lp.sx, lp.sy);
+      if (s.angle) { var cw = strokeCenterWorld(s); wq = rotPt(wq.x, wq.y, cw.x, cw.y, -s.angle); }
+      var bdx = pb.x - pa.x, bdy = pb.y - pa.y, blen2 = bdx * bdx + bdy * bdy;
+      if (blen2 > 1) {
+        var bv = 2 * ((wq.x - (pa.x + pb.x) / 2) * -bdy + (wq.y - (pa.y + pb.y) / 2) * bdx) / blen2;
+        if (e.shiftKey) bv = Math.round(bv * 4) / 4;
+        if (Math.abs(bv) < 0.02) bv = 0;
+        s.bend = Math.max(-2, Math.min(2, Math.round(bv * 100) / 100));
+      }
     } else if (gesture.kind === 'resize') {
       s = strokes[selected[0]];
       var snap = gesture.snaps[0], b0 = { minx: Infinity, miny: Infinity, maxx: -Infinity, maxy: -Infinity };
@@ -1064,6 +1114,7 @@ var KanvazScratchBoard = (function() {
       '<label class="ssb-f" id="ssb-fawrap"><span>Fill opacity</span><input type="number" id="ssb-fa" min="5" max="100" step="5"></label>' +
       '<label class="ssb-f" id="ssb-hdwrap"><span>Arrow head</span><select id="ssb-hd"><option value="open">Open</option><option value="filled">Filled</option><option value="dot">Dot</option><option value="none">None</option></select></label>' +
       '<label class="ssb-f" id="ssb-hswrap"><span>Head size</span><input type="number" id="ssb-hs" min="6" max="60" step="1"></label>' +
+      '<label class="ssb-f" id="ssb-cvwrap"><span>Curve</span><input type="number" id="ssb-cv" min="-100" max="100" step="5"></label>' +
       '<label class="ssb-f"><span>Thickness</span><input type="number" id="ssb-thk" min="' + MIN_WIDTH + '" max="' + MAX_WIDTH + '" step="1"></label>' +
       '<label class="ssb-f" id="ssb-angwrap"><span>Angle</span><input type="number" id="ssb-ang" min="0" max="359" step="1"></label>' +
       '<input type="color" id="ssb-col" class="scratch-color-swatch" title="Outline colour">';
@@ -1084,6 +1135,7 @@ var KanvazScratchBoard = (function() {
           else if (kind === 'fa') s.fillAlpha = Math.max(5, Math.min(100, Math.round(v)));
           else if (kind === 'hd') s.head = v;
           else if (kind === 'hs') s.headSize = Math.max(6, Math.min(60, v));
+          else if (kind === 'cv') { s.bend = Math.max(-1, Math.min(1, v / 100)); if (!s.bend) delete s.bend; }
         }
         requestRedraw();
         if (commit) markDirty();
@@ -1107,6 +1159,9 @@ var KanvazScratchBoard = (function() {
     fa.addEventListener('input', function() { var v = parseFloat(fa.value); if (isFinite(v)) apply('fa', v, false); });
     fa.addEventListener('change', function() { var v = parseFloat(fa.value); if (isFinite(v)) apply('fa', v, true); });
     hd.addEventListener('change', function() { apply('hd', hd.value, true); });
+    var cvEl = document.getElementById('ssb-cv');
+    cvEl.addEventListener('input', function() { var v = parseFloat(cvEl.value); if (isFinite(v)) apply('cv', v, false); });
+    cvEl.addEventListener('change', function() { var v = parseFloat(cvEl.value); if (isFinite(v)) apply('cv', v, true); });
     hs.addEventListener('input', function() { var v = parseFloat(hs.value); if (isFinite(v)) apply('hs', v, false); });
     hs.addEventListener('change', function() { var v = parseFloat(hs.value); if (isFinite(v)) apply('hs', v, true); });
     col.addEventListener('input', function() { apply('c', col.value, false); });
@@ -1137,6 +1192,10 @@ var KanvazScratchBoard = (function() {
     document.getElementById('ssb-fawrap').style.display = isFilled ? '' : 'none';
     document.getElementById('ssb-hdwrap').style.display = isArrow ? '' : 'none';
     document.getElementById('ssb-hswrap').style.display = isArrow ? '' : 'none';
+    /* Curve only for a selected arrow: a new arrow is drawn straight and bent afterwards. */
+    document.getElementById('ssb-cvwrap').style.display = (s && s.tool === 'arrow') ? '' : 'none';
+    var cvBox = document.getElementById('ssb-cv');
+    if (s && document.activeElement !== cvBox) cvBox.value = Math.round((s.bend || 0) * 100);
     fcEl.value = (s ? (s.fillColor || s.color) : (currentFillColor || currentColor)) || '#7C5CFC';
     if (document.activeElement !== faEl) faEl.value = s ? (s.fillAlpha || 28) : currentFillAlpha;
     hdEl.value = s ? (s.head || 'open') : currentHead;
