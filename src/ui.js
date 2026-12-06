@@ -377,7 +377,7 @@ var KanvazUI_Extended = (function() {
      window buttons live in that bar. */
   var titleBarHomes = null;
   function applyTitleBarRemoved(on) {
-    if (document.body.classList.contains('platform-mac')) on = false;
+    if (document.documentElement.classList.contains('platform-mac')) on = false;
     var rail = document.getElementById('side-panel-rail');
     if (!rail) return;
     var isOn = document.body.classList.contains('titlebar-removed');

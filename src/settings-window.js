@@ -24,7 +24,7 @@ var KanvazSettingsWindow = (function() {
       var l = KanvazPluginAPI._getAllThemes();
       for (var i = 0; i < l.length; i++) themes.push([l[i].id, l[i].name]);
     }
-    return M.build({ mac: document.body.classList.contains('platform-mac'), themes: themes });
+    return M.build({ mac: document.documentElement.classList.contains('platform-mac'), themes: themes });
   }
 
   /* ---------- reading and writing a setting, live ---------- */

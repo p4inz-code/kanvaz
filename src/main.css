@@ -4524,3 +4524,13 @@ input, textarea, [contenteditable="true"], [contenteditable=""], .selectable, .s
 .sw-msg, .sw-read, .update-error, .update-error *, .card-note .note-body, .card-text .text-body { -webkit-user-select: text; user-select: text; }
 html::selection, body *::selection { background: var(--color-accent-bg); }
 input::selection, textarea::selection, .selectable *::selection, .toast.error *::selection { background: rgba(var(--color-accent-rgb), 0.4); }
+
+/* ── Window buttons that look like the system's own (9.9.2) ──
+   macOS uses the native traffic lights (close, minimise, full screen), placed by Electron. Linux gets round buttons
+   in the style of GNOME. Windows keeps the square caption buttons. */
+.platform-linux #titlebar-controls { gap: 6px; padding: 0 10px; align-items: center; }
+.platform-linux #titlebar-controls .titlebar-btn { width: 26px; height: 26px; border-radius: 50%; background: var(--color-surface-2); color: var(--color-text-2); display: inline-flex; align-items: center; justify-content: center; }
+.platform-linux #titlebar-controls .titlebar-btn:hover { background: var(--color-surface-3); color: var(--color-text); }
+.platform-linux #titlebar-controls #btn-close:hover { background: var(--color-red); color: #fff; }
+.platform-linux #titlebar-controls #btn-moodlock { order: -1; }
+.platform-mac #titlebar-controls #btn-moodlock { margin-right: 4px; }
