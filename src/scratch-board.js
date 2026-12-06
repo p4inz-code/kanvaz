@@ -890,9 +890,8 @@ var KanvazScratchBoard = (function() {
     if (!s) return null;
     var f = frameLocal(s);
     if (Math.hypot(lp.sx - f.rot.x, lp.sy - f.rot.y) <= HANDLE) return { kind: 'rotate', f: f };
-    if (!f.ang) {
-      for (var i = 0; i < 4; i++) if (Math.hypot(lp.sx - f.corners[i].x, lp.sy - f.corners[i].y) <= HANDLE) return { kind: 'resize', corner: i, f: f };
-    }
+    /* 9.9.2 (beta lab issue 4): the corners work on a turned shape too. */
+    for (var i = 0; i < 4; i++) if (Math.hypot(lp.sx - f.corners[i].x, lp.sy - f.corners[i].y) <= HANDLE) return { kind: 'resize', corner: i, f: f };
     return null;
   }
 
@@ -941,6 +940,9 @@ var KanvazScratchBoard = (function() {
       }
       var cn = gesture.extra.corner, fixedX = (cn === 0 || cn === 3) ? b0.maxx : b0.minx, fixedY = (cn === 0 || cn === 1) ? b0.maxy : b0.miny;
       var wp = toWorld(lp.sx, lp.sy);
+      var rang = s.angle || 0, c0w = { x: (b0.minx + b0.maxx) / 2, y: (b0.miny + b0.maxy) / 2 };
+      /* A turned shape is resized in its own unturned axes: bring the pointer back into them first. */
+      if (rang) wp = rotPt(wp.x, wp.y, c0w.x, c0w.y, -rang);
       if (e.shiftKey && b0.maxx > b0.minx && b0.maxy > b0.miny) {
         var ar = (b0.maxx - b0.minx) / (b0.maxy - b0.miny), ddx = wp.x - fixedX, ddy = wp.y - fixedY;
         if (Math.abs(ddx) / ar > Math.abs(ddy)) ddy = (ddy < 0 ? -1 : 1) * Math.abs(ddx) / ar; else ddx = (ddx < 0 ? -1 : 1) * Math.abs(ddy) * ar;
@@ -951,6 +953,18 @@ var KanvazScratchBoard = (function() {
       for (i = 0; i < snap.length; i++) {
         s.points[i].x = ow > 0.0001 ? nminx + (snap[i].x - b0.minx) / ow * (nmaxx - nminx) : snap[i].x;
         s.points[i].y = oh > 0.0001 ? nminy + (snap[i].y - b0.miny) / oh * (nmaxy - nminy) : snap[i].y;
+      }
+      if (rang) {
+        /* The shape turns about the centre of its box, and the box has changed. Slide the points so the corner
+           opposite the handle stays exactly where it was on the board. */
+        var nb = { minx: Infinity, miny: Infinity, maxx: -Infinity, maxy: -Infinity };
+        for (i = 0; i < s.points.length; i++) {
+          if (s.points[i].x < nb.minx) nb.minx = s.points[i].x; if (s.points[i].x > nb.maxx) nb.maxx = s.points[i].x;
+          if (s.points[i].y < nb.miny) nb.miny = s.points[i].y; if (s.points[i].y > nb.maxy) nb.maxy = s.points[i].y;
+        }
+        var c1w = { x: (nb.minx + nb.maxx) / 2, y: (nb.miny + nb.maxy) / 2 };
+        var Fw = rotPt(fixedX, fixedY, c0w.x, c0w.y, rang), F2 = rotPt(fixedX, fixedY, c1w.x, c1w.y, rang);
+        for (i = 0; i < s.points.length; i++) { s.points[i].x += Fw.x - F2.x; s.points[i].y += Fw.y - F2.y; }
       }
     }
     syncStyleBar();
