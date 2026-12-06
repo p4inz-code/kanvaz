@@ -52,6 +52,14 @@ kbd{font:12px var(--mono);border:1px solid var(--field);border-bottom-width:2px;
 .cover{position:absolute;inset:0;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px}
 .codes{width:100%;border-collapse:collapse}.codes th{text-align:left;font-weight:500;font-size:12px;color:var(--ink3);padding:8px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}.codes td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}.codes td b{color:var(--ink);font-weight:500}.codes tr:hover td{background:var(--s1)}
 .rules{list-style:none;display:grid;gap:8px;color:var(--ink2)}.rules li{display:flex;gap:10px}.rules li .lu{margin-top:3px;color:var(--ok)}.rules.no li .lu{color:var(--bad-t)}
+/* hairline pass: no boxes, lines and ticks instead */
+.cell{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0}
+.nav{background:transparent}.tab.on{background:none;box-shadow:inset 2px 0 var(--acc)}.tab:hover{background:none}
+.err{background:transparent;border:0;border-top:1px solid var(--line);border-left:0;border-radius:0;padding:16px 0}.err.lv-fatal{background:transparent}
+.err.lv-info .ic,.err.lv-fatal .ic{color:var(--info)}.err.lv-ok .ic{color:var(--ok)}.err.lv-warn .ic,.err.lv-err .ic{color:var(--warn-t)}
+.mock{background-color:transparent;border-radius:0 8px 8px 8px}.menu,.toast,.tip,.dlgm .b{border-radius:0 6px 6px 6px}
+.chip{background:transparent;border:1px solid var(--line2)}.seg{background:transparent;border:1px solid var(--line2);padding:0}.seg button{border-radius:0}.seg button.on{background:var(--accbg);box-shadow:inset 0 -2px var(--acc)}
+.sec{font:12px var(--mono);color:var(--ink3);font-weight:400}.main h2{letter-spacing:-.01em}
 </style></head><body>
 <div class="shell"><nav class="nav" id="nav" aria-label="Sections"></nav><main class="main" id="main"></main></div>
 <script src="icons.js"></script>
