@@ -2173,6 +2173,7 @@ var KanvazApp = (function() {
   }
 
   return {
+    handleCloseRequest: handleCloseRequest,
     showRecoveryDialog: showRecoveryDialog,
     toggleAlwaysOnTop: toggleAlwaysOnTop,
     syncAlwaysOnTop:   syncAlwaysOnTop,

@@ -141,11 +141,11 @@ var KanvazCards = (function() {
   function bindRotateZones() {
     var box = document.getElementById('canvas-container');
     if (!box) return;
-    var raf = 0, lastEv = null;
     box.addEventListener('mousemove', function(e) {
-      lastEv = e;
-      if (raf) return;
-      raf = requestAnimationFrame(function() { raf = 0; if (lastEv) box.classList.toggle('rot-zone', !!rotateZoneHit(lastEv) && !document.body.classList.contains('kz-rotating')); });
+      /* Only a selected card has a zone, so most moves cost nothing. No animation frame is used: it paused in a covered window. */
+      if (!selectedId) { if (box.classList.contains('rot-zone')) box.classList.remove('rot-zone'); return; }
+      var hit = !!rotateZoneHit(e) && !document.body.classList.contains('kz-rotating');
+      if (hit !== box.classList.contains('rot-zone')) box.classList.toggle('rot-zone', hit);
     });
     box.addEventListener('mouseleave', function() { box.classList.remove('rot-zone'); });
     box.addEventListener('mousedown', function(e) {

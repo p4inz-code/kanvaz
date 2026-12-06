@@ -21,6 +21,13 @@ module.exports = async function(cdp) {
   check('letting go picks it (a note appears)', (await ev("Object.keys(KanvazCards.getAll()).length")) === n0 + 1);
   check('the wheel closes after a pick', (await ev("KanvazRadial.isOpen()")) === false);
   check('the old list menu did not open as well', (await ev("(function(){var m=document.getElementById('context-menu');return !m||getComputedStyle(m).display==='none'||m.hidden})()")) === true);
+  /* a slow right-click (held for over a second) must not bring the old list menu up afterwards */
+  await ev("KanvazCards.clearAll(); 1"); await cdp.sleep(200);
+  await mouse('mouseMoved', 800, 500); await mouse('mousePressed', 800, 500, 'right', 2);
+  await cdp.sleep(1300);
+  await mouse('mouseMoved', 800, 430, 'right', 2); await cdp.sleep(200);
+  await mouse('mouseReleased', 800, 430, 'right', 0); await cdp.sleep(500);
+  check('after a slow right-click and pick, the old list menu stays closed', (await ev("(function(){var m=document.getElementById('context-menu');return !m||getComputedStyle(m).display==='none'})()")) === true);
   /* tap: release in the hub keeps it open, then click picks */
   await ev("document.activeElement && document.activeElement.blur && document.activeElement.blur()");
   await cdp.key('Escape','Escape'); await cdp.sleep(100);

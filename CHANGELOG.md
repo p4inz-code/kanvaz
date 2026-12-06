@@ -5,6 +5,9 @@ All notable changes to Kanvaz are documented here.
 ## [Unreleased]
 
 ### Added
+- **A tab strip beside the panel** (Card, Layers, Tasks), like Blender's property tabs. It stays put when a panel redraws and hides for Boards.
+- **Fixed: the old list menu popped up after a slow right-click.** If you held the right button for about a second, picked from the wheel and let go, the old list menu appeared on top. The list menu is now only an option (Settings, Right-click menu, List) and never opens after a wheel pick.
+- **Fixed: the cursor over a card's rotate corner** no longer depends on the screen refreshing, so it also shows when the window is behind another.
 - **3D cards: Lighting presets** (Studio, Soft, Flat) in Properties, saved with the card. The Turntable switch is our own check box now, not the system one. **Fixed:** the numbers in the new Location, Size and Rotation boxes were clipped off the right edge of the Properties panel.
 - **Rich text is simple now.** Notes and text cards are always rich: no Aa switch and no Markdown button. Double-click a word and the formatting bar appears over it. The bar has size, font, style, bold, italic, underline, strike, a colour grid and a highlight grid (our own, not the system picker), alignment, bullets, numbers, checklists, indent, link and clear. Notes from older boards open with their words. Pasting a link makes a link card and pasting text makes a note.
 - **Fixed: the space key did nothing while typing in a rich note,** because the board's pan shortcut swallowed it.

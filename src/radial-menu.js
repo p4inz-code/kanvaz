@@ -231,7 +231,9 @@ var KanvazRadial = (function() {
     return true;
   }
 
-  function close() { if (svg) { svg.style.display = 'none'; svg.innerHTML = ''; } var tb = document.getElementById('radial-tabs'); if (tb && tb.parentNode) tb.parentNode.removeChild(tb); open = null; }
+  /* The window for swallowing the system's own contextmenu event counts from when the wheel closes, not from when it opened: a
+     slow right-click (holding for a second) used to let the old list menu pop up after the pick. */
+  function close() { handledAt = Date.now(); if (svg) { svg.style.display = 'none'; svg.innerHTML = ''; } var tb = document.getElementById('radial-tabs'); if (tb && tb.parentNode) tb.parentNode.removeChild(tb); open = null; }
 
   /* ---------- opening it ---------- */
   function cardUnder(target) {
@@ -279,6 +281,7 @@ var KanvazRadial = (function() {
 
   function onMove(e) { if (open) pointerTo(e); }
   function onUp(e) {
+    if (open) handledAt = Date.now();
     if (!open || !open.held || open.by !== e.button) return;
     open.held = false;
     if (S().radialFlick !== false && (open.sel >= 0 || open.selOuter >= 0)) pick();

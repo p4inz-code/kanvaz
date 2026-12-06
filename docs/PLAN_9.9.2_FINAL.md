@@ -22,7 +22,7 @@ Nothing in 9.9.2 is pushed. The owner tests the build first. The last push was b
 | Rich text for notes and text cards | Built and tested |
 | Home window (slideshow, New board, Recent boards, actions, three islands) | Built and tested |
 | 21 templates with frames, Start here note, starter tasks | Built and tested (`templates-live-test`, `npm run validate` 5n2l) |
-| Properties, Layers, Tasks as islands | Built. Looked at in the app once. Needs a pass in Light and both high contrast themes |
+| Properties, Layers, Tasks as islands, with the Card, Layers, Tasks tab strip | Built and tested (`panels-live-test`). Looked at in dark, light and high contrast light |
 | Six animations | Built. Reduce motion test passes |
 | Island that moves, Tab hides every panel, links ask first, number boxes drag | Built and tested |
 | Rotate every card, curved arrows, remove the title bar | Built and tested (`issues-live-test`) |

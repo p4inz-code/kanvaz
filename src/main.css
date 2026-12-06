@@ -5087,3 +5087,13 @@ body.kz-rotating, body.kz-rotating * { cursor: url("data:image/svg+xml;utf8,<svg
 /* High contrast: the joined boxes keep one border, not a border inside a border. */
 html[data-contrast="high"] .bp-cell input[type="number"] { border: 0 !important; }
 html[data-contrast="high"] .bp-vec { border: 2px solid var(--color-border-2); }
+
+/* Panel tab strip: a column beside the panel (Card, Layers, Tasks), like Blender's property tabs. */
+#bp-tabs { display: flex; flex-direction: column; gap: 4px; padding: 10px 0 0 6px; flex: none; align-self: stretch; }
+.bp-tab { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; color: var(--color-text-3); background: var(--btn-fill); border: 1px solid transparent; border-radius: 0 5px 5px 5px; box-shadow: var(--elev-btn); cursor: pointer; }
+.bp-tab:hover { color: var(--color-text); background: var(--btn-fill-hi); }
+.bp-tab.on { color: var(--color-accent); background: var(--color-accent-bg); border-color: var(--color-accent); }
+.bp-tab:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+html[data-contrast="high"] .bp-tab { border: 1px solid var(--color-border); }
+html[data-contrast="high"] .bp-tab.on { background: var(--color-accent); color: var(--color-text-inv); border-color: var(--color-text); }
+body.focus-canvas #bp-tabs { display: none !important; }

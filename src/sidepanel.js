@@ -101,9 +101,38 @@ var KanvazSidePanel = (function() {
     }
   }
 
+  /* The vertical tab strip (Card, Layers, Tasks) lives beside the panel, not inside it, so it survives every re-render of the
+     panel. It shows for those three sections only. */
+  var tabsEl = null;
+  var TAB_DEFS = [
+    ['Card', 'properties', '<rect x="4" y="3" width="16" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
+    ['Layers', 'layers', '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'],
+    ['Tasks', 'tasks', '<path d="M9 11l3 3 8-8"/><path d="M20 12v7H4V5h11"/>']
+  ];
+  function buildTabs() {
+    if (tabsEl || !contentEl || !contentEl.parentNode) return;
+    tabsEl = document.createElement('div'); tabsEl.id = 'bp-tabs'; tabsEl.className = 'bp-tabs'; tabsEl.setAttribute('role', 'tablist'); tabsEl.setAttribute('aria-label', 'Panels');
+    for (var d = 0; d < TAB_DEFS.length; d++) (function(def) {
+      var tb = document.createElement('button'); tb.type = 'button'; tb.className = 'bp-tab'; tb.setAttribute('data-sec', def[1]); tb.setAttribute('role', 'tab'); tb.setAttribute('aria-label', def[0]); tb.title = def[0];
+      tb.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + def[2] + '</svg>';
+      tb.onclick = function() { if (currentSection !== def[1]) showSection(def[1]); };
+      tabsEl.appendChild(tb);
+    })(TAB_DEFS[d]);
+    contentEl.parentNode.insertBefore(tabsEl, contentEl);
+  }
+  function syncTabs() {
+    buildTabs();
+    if (!tabsEl) return;
+    var show = isOpenFlag && (currentSection === 'properties' || currentSection === 'layers' || currentSection === 'tasks');
+    tabsEl.style.display = show ? '' : 'none';
+    var tbs = tabsEl.querySelectorAll('.bp-tab');
+    for (var t = 0; t < tbs.length; t++) { var on = tbs[t].getAttribute('data-sec') === currentSection; tbs[t].classList.toggle('on', on); tbs[t].setAttribute('aria-selected', on ? 'true' : 'false'); }
+  }
+
   function updateContentVisibility() {
     if (!contentEl) return;
     contentEl.classList.toggle('collapsed', !isOpenFlag);
+    syncTabs();
   }
 
   /* Tears down whatever the PREVIOUS section left behind that needs
