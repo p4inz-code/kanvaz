@@ -788,6 +788,12 @@ function createWindow(hasStartupFile) {
     setTimeout(function() { keepOnTop.raise(); }, 120);
     setTimeout(function() { keepOnTop.raise(); }, 700);
   });
+  /* Clipping the window (Win+Shift+S, Print Screen) must not fight the always-on-top watchdog. */
+  mainWindow.webContents.on('before-input-event', function(ev, input) {
+    if (input.type !== 'keyDown') return;
+    var k = String(input.key || '').toLowerCase();
+    if (k === 'printscreen' || (input.meta && input.shift && k === 's')) keepOnTop.pause(20000);
+  });
   mainWindow.on('show', function() { keepOnTop.raise(); });
   mainWindow.on('restore', function() { keepOnTop.raise(); });
   mainWindow.on('blur', function() { setTimeout(function() { keepOnTop.raise(); }, 2000); });

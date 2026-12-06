@@ -4691,3 +4691,27 @@ body[data-density="large"] .profiles-colour { width: 36px; height: 36px; }
 #side-panel-content.collapsed { border: 0; box-shadow: none; margin-left: -8px; }
 body.presentation-mode-active #side-panel { padding: 0; }
 .sw-body { margin-top: 8px; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 6px 16px var(--color-shadow); padding: 12px 24px 24px; }
+
+/* Motion pass: one easing and a few calmer timings. Everything is skipped for reduced motion (below). */
+:root { --ease-settle: cubic-bezier(0.22, 0.9, 0.3, 1); --t-fast: 140ms; --t-mid: 240ms; }
+.rail-btn, .sw-rb, .toolbar-btn, .titlebar-btn { transition: background var(--t-fast) var(--ease-settle), color var(--t-fast) var(--ease-settle), box-shadow var(--t-fast) var(--ease-settle); }
+#side-panel-content { transition: width var(--t-mid) var(--ease-settle), margin-left var(--t-mid) var(--ease-settle), opacity var(--t-mid) var(--ease-settle); }
+#side-panel-content.collapsed { opacity: 0; }
+.sw-win { animation: sw-settle var(--t-mid) var(--ease-settle) both; }
+@keyframes sw-settle { from { opacity: 0; transform: translate(-50%, calc(-50% + 6px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
+
+/* Auto-hide toolbar: the revealed bar is an island that settles down from the top edge. It waits a moment before leaving so a slip of the mouse does not hide it. */
+.moodlock-active #top-chrome { left: 62px; right: 8px; top: 8px; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 8px 20px var(--color-shadow); transform: translateY(calc(-100% - 12px)); transition: transform 300ms var(--ease-settle) 450ms, opacity 220ms ease 450ms; }
+.moodlock-active.moodlock-reveal #top-chrome { transform: translateY(0); opacity: 1; transition: transform 220ms var(--ease-settle), opacity 140ms ease; }
+#moodlock-hover-zone { left: 62px; right: 8px; }
+body.titlebar-removed.moodlock-active #top-chrome { left: 62px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-btn, .sw-rb, .toolbar-btn, .titlebar-btn, #side-panel-content, .moodlock-active #top-chrome, .sw-win { transition: none !important; animation: none !important; }
+}
+
+/* The title bar and status bar float as islands too, so every piece of chrome shares one shape. */
+#titlebar { margin: 8px 8px 0; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; }
+#statusbar { margin: 8px 8px 8px; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; }
+.moodlock-active #titlebar { margin: 0; background: transparent; border: 0; border-radius: 0; }
+body.presentation-mode-active #titlebar, body.presentation-mode-active #statusbar { margin: 0; }

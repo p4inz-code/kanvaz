@@ -33,8 +33,10 @@ function create(opts) {
   var clearIntervalFn = opts.clearInterval || clearInterval;
   var intervalMs = opts.intervalMs || DEFAULT_INTERVAL_MS;
 
+  var nowFn = opts.now || Date.now;
   var wanted = false;
   var timer = null;
+  var pausedUntil = 0;
 
   function usable(w) {
     return !!w && !(w.isDestroyed && w.isDestroyed());
@@ -58,6 +60,7 @@ function create(opts) {
   /* Put the window back on top without taking focus from whatever the user is using. */
   function raise() {
     if (!wanted) return false;
+    if (nowFn() < pausedUntil) return false;
     var w = getWindow();
     if (!usable(w)) return false;
     if (!w.isVisible() || w.isMinimized()) return false;
@@ -81,6 +84,10 @@ function create(opts) {
     timer = null;
   }
 
+  /* A screenshot or clip (Win+Shift+S, Print Screen) puts a capture overlay on top. Re-raising Kanvaz over it
+     makes the clip impossible, so the watchdog rests for a while after those keys. */
+  function pause(ms) { pausedUntil = nowFn() + (ms || 20000); }
+
   function set(flag) {
     wanted = !!flag;
     var w = getWindow();
@@ -91,6 +98,7 @@ function create(opts) {
   return {
     set: set,
     raise: raise,
+    pause: pause,
     isWanted: function() { return wanted; },
     hasWatchdog: function() { return !!timer; }
   };

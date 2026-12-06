@@ -25,10 +25,12 @@ function fakeWindow(over) {
   for (var k in (over || {})) w[k] = over[k];
   return w;
 }
+var clock = { t: 1000 };
 function make(win, platform) {
   var timers = [];
   var api = kot.create({
     getWindow: function() { return win; }, platform: platform || 'win32',
+    now: function() { return clock.t; },
     setInterval: function(fn, ms) { var t = { fn: fn, ms: ms, cleared: false }; timers.push(t); return t; },
     clearInterval: function(t) { t.cleared = true; }
   });
@@ -98,6 +100,15 @@ function run() {
   var w4 = fakeWindow(); var m4 = make(w4, 'win32'); m4.api.set(true);
   assert.deepStrictEqual(w4.calls, [['setAlwaysOnTop', true, undefined]], 'Windows/Linux keep the plain call');
   console.log('  ✓ macOS uses the screen-saver level + visibleOnFullScreen; Windows/Linux keep the plain call');
+
+  /* a screenshot or clip must not be fought by the watchdog */
+  var w5 = fakeWindow(); var m5 = make(w5, 'win32'); m5.api.set(true); w5.onTop = true; w5.focused = false;
+  m5.api.pause(20000);
+  assert.strictEqual(m5.api.raise(), false, 'paused: no moveTop');
+  assert.strictEqual(count(w5, 'moveTop'), 0);
+  clock.t += 21000;
+  assert.strictEqual(m5.api.raise(), true, 'after the pause it raises again');
+  console.log('  ✓ a capture shortcut pauses the raise for a while, then it resumes');
 }
 
 try {
