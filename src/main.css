@@ -4683,3 +4683,11 @@ body[data-density="large"] .profiles-colour { width: 36px; height: 36px; }
 #radial-tabs button:hover { color: var(--color-text); }
 .pin-row .profiles-dialog-btn { min-height: 36px; padding: 0 16px; font-size: 13px; }
 .pin-row .profiles-dialog-btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-text-inv); font-weight: 600; }
+
+/* Island chrome: the icon rail, the side panel and the Settings content float with a gap, same surface and corner as the toolbar island. */
+#side-panel { padding: 8px 0 8px 8px; box-sizing: border-box; gap: 8px; }
+#side-panel-rail { background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 6px 16px var(--color-shadow); }
+#side-panel-content { background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 6px 16px var(--color-shadow); }
+#side-panel-content.collapsed { border: 0; box-shadow: none; margin-left: -8px; }
+body.presentation-mode-active #side-panel { padding: 0; }
+.sw-body { margin-top: 8px; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 6px 16px var(--color-shadow); padding: 12px 24px 24px; }
