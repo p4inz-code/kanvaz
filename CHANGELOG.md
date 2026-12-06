@@ -27,7 +27,7 @@ All notable changes to Kanvaz are documented here.
 - **Arrow heads.** Choose Open, Filled, Dot or None, and set the head size, for new arrows or the selected one. Part of #45.
 - **Fill colour and fill opacity for shapes,** so a fill no longer has to match the outline. Part of beta lab issue 4.
 - **Island tools you add show an icon,** not a cut-off word. The full name is the hint.
-- **A new About window.** Version, engine, platform and credits in a title block, a release tape you can hover, and Copy version info.
+- **A new About window.** Version, engine, platform and credits in a title block, the download bar while an update arrives, and Copy version info.
 
 ### Changed
 - **Error messages are calmer.** Each one says what happened, whether your work is safe and what to do next, in plain words. No red, no arrows, no menus that do not exist. The code sits at the end for helpers.

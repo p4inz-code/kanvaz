@@ -1801,15 +1801,23 @@ var KanvazUI_Extended = (function() {
   /* About: a drafting-desk title block. Left: logo, name, version and the update line. Right: build facts and credits.
      Under them a release tape, one tick per minor version, with a note for each major (hover or arrow keys). Every
      value is read from the running app, nothing is typed in by hand except the release notes below. */
-  var ABOUT_RELEASES = [
-    ['9.3', 'OBJ materials, HDR and EXR previews'],
-    ['9.4', 'Krita previews, Clip Studio and Procreate files recognised'],
-    ['9.5', 'Task Tracker, notes and connections in Map View'],
-    ['9.6', 'BMP export, a link check before leaving the app'],
-    ['9.7', 'AI Export plugin and Mac installers for both chips'],
-    ['9.8', 'Overwrite protection for shared drives'],
-    ['9.9', 'The island toolbar, drawing on the board, the Doctor']
-  ];
+
+  /* The one-line download bar inside About: text, then a ruler-thin line that fills as the file arrives. app.js calls
+     this on every progress event and About calls it when it opens mid-download. */
+  window.kzRenderAboutProgress = function(info) {
+    var st = document.getElementById('about-update-status');
+    if (!st || typeof KanvazUpdateFormat === 'undefined') return;
+    var pct = KanvazUpdateFormat.percent(info || {});
+    var textEl = st.querySelector('.about-dl-text'), fill = st.querySelector('.upd-line i');
+    if (!textEl || !fill) {
+      st.innerHTML = '<div class="about-dl-text"></div><div class="upd-line" role="progressbar" aria-label="Update download" aria-valuemin="0" aria-valuemax="100"><i></i></div>';
+      textEl = st.querySelector('.about-dl-text'); fill = st.querySelector('.upd-line i');
+    }
+    var line = KanvazUpdateFormat.line(info || {});
+    textEl.textContent = 'Downloading ' + pct + '%' + (line ? ', ' + line : '');
+    fill.style.transform = 'scaleX(' + (pct / 100) + ')';
+    st.querySelector('.upd-line').setAttribute('aria-valuenow', String(pct));
+  };
 
   function aboutPlatform() {
     var ua = navigator.userAgent || '', el = /Electron\/(\d+)/.exec(ua);
@@ -1832,19 +1840,7 @@ var KanvazUI_Extended = (function() {
     box.setAttribute('aria-label', 'About Kanvaz');
 
     var appVersion = (typeof KanvazBoards !== 'undefined' && KanvazBoards.getVersion) ? KanvazBoards.getVersion() : '';
-    var vp = /^(\d+)\.(\d+)\.(\d+)/.exec(appVersion) || [0, 9, 9, 0];
-    var curMajor = Math.max(0, Math.min(ABOUT_RELEASES.length - 1, Number(vp[2]) - 3));
-    var curTick = curMajor * 10 + Math.max(0, Math.min(9, Number(vp[3])));
     var plat = aboutPlatform();
-
-    var ticks = '';
-    for (var i = 0; i < ABOUT_RELEASES.length * 10; i++) {
-      ticks += '<i class="' + (i % 10 === 0 ? 'm ' : '') + (i === curTick ? 'now' : '') + '" data-i="' + i + '"></i>';
-    }
-    var lbls = '';
-    for (var k = 0; k < ABOUT_RELEASES.length; k++) {
-      lbls += '<span class="' + (k === curMajor ? 'cur' : '') + '" style="left:' + (k * 10 / (ABOUT_RELEASES.length * 10 - 1) * 100).toFixed(2) + '%">' + ABOUT_RELEASES[k][0] + '</span>';
-    }
 
     box.innerHTML =
       '<div class="ab-hd"><h2>About Kanvaz</h2><span class="ab-m">KZ ' + appVersion + '</span>' +
@@ -1866,8 +1862,6 @@ var KanvazUI_Extended = (function() {
           '<dl class="ab-tb"><dt>Author</dt><dd>Atharva Patil | P4inz | P4inz Interactive Labs</dd><dt>Testing</dt><dd>Rad and Gabriel</dd><dt>Home</dt><dd>Navi Mumbai, India</dd></dl>' +
         '</div>' +
       '</div>' +
-      '<div class="ab-tape"><div class="ab-sh">Releases</div><div class="ab-tk" id="about-tape" role="img" aria-label="Release history from 9.3 to ' + appVersion + '">' + ticks + '</div>' +
-        '<div class="ab-lbls">' + lbls + '</div><div class="ab-read" id="about-read"></div></div>' +
       '<div class="ab-foot" id="about-foot"></div>';
 
     var foot = box.querySelector('#about-foot');
@@ -1899,17 +1893,6 @@ var KanvazUI_Extended = (function() {
     });
     foot.appendChild(copyBtn);
 
-    /* The release tape: hover or focus a tick to read that release. */
-    var read = box.querySelector('#about-read');
-    function showRelease(idx) {
-      var m = Math.floor(idx / 10), j = idx % 10, rel = ABOUT_RELEASES[m];
-      read.innerHTML = '<b>' + rel[0] + (j ? '.' + j : '') + '</b>  ' + (j ? 'A patch on the way to ' + rel[0] + '.' : rel[1]);
-    }
-    showRelease(curTick);
-    var tape = box.querySelector('#about-tape');
-    tape.addEventListener('mouseover', function(e) { var t = e.target.closest ? e.target.closest('i') : null; if (t) showRelease(Number(t.getAttribute('data-i'))); });
-    tape.addEventListener('mouseleave', function() { showRelease(curTick); });
-
     function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); document.removeEventListener('keydown', onKey, true); }
     function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
     document.addEventListener('keydown', onKey, true);
@@ -1917,6 +1900,8 @@ var KanvazUI_Extended = (function() {
     overlay.appendChild(box);
     document.body.appendChild(overlay);
     overlay.onclick = function(e) { if (e.target === overlay) close(); };
+    /* If an update is already downloading, show its bar at once instead of waiting for the next progress event. */
+    if (window.KanvazLastUpdateProgress && typeof window.kzRenderAboutProgress === 'function') window.kzRenderAboutProgress(window.KanvazLastUpdateProgress);
     updateBtn.focus();
   }
 
