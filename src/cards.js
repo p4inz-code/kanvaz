@@ -2853,6 +2853,58 @@ var KanvazCards = (function() {
       .replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   }
 
+  /* ── Rich text for notes and text cards (9.9.2, issue 41) ──
+     The textarea stays the default and the way every older board reads. A small "Aa" button switches a card to Rich:
+     the words become a cleaned HTML fragment in card.rich (see rich-text.js), the plain words stay in card.text, and
+     the floating format bar appears while you edit. Switching back keeps the plain words. */
+  function attachRichMode(el, card, ta, opts) {
+    if (typeof KanvazRichText === 'undefined') return;
+    var rich = document.createElement('div');
+    rich.className = opts.cls + ' rich-body';
+    rich.spellcheck = false;
+    rich.style.cssText = 'width:100%;height:100%;' + (opts.pad || '') + (opts.size ? 'font-size:' + opts.size() + 'px;' : '') + (card.textColor ? 'color:' + card.textColor + ';' : '');
+    rich.setAttribute('role', 'textbox'); rich.setAttribute('aria-multiline', 'true'); rich.setAttribute('aria-label', opts.label);
+    var handle = null;
+    function mount() {
+      rich.innerHTML = KanvazRichText.sanitize(card.rich || '') || '<div><br></div>';
+      rich.contentEditable = opts.dblclick ? 'false' : 'true';
+      ta.style.display = 'none';
+      rich.style.display = '';
+      el.classList.add('is-rich');
+      if (!handle) {
+        var atFocus = card.rich;
+        rich.addEventListener('focus', function() { atFocus = card.rich; });
+        handle = KanvazRichText.attach(el, rich, card, {
+          onChange: function() { KanvazApp.markDirty(); if (opts.onText) opts.onText(card); },
+          onBlur: function() { if (opts.dblclick) rich.contentEditable = 'false'; if (card.rich !== atFocus) { atFocus = card.rich; KanvazHistory.push(); emitCardEvent('cardUpdate', card); } }
+        });
+        if (opts.dblclick) rich.addEventListener('dblclick', function(e) { e.stopPropagation(); rich.contentEditable = 'true'; rich.focus(); });
+      }
+    }
+    function unmount() {
+      if (handle) handle.commit();
+      card.text = KanvazRichText.toPlain(card.rich || '');
+      card.rich = null;
+      ta.value = card.text;
+      rich.style.display = 'none';
+      ta.style.display = '';
+      el.classList.remove('is-rich');
+    }
+    var tog = document.createElement('button');
+    tog.type = 'button'; tog.className = 'rich-toggle'; tog.textContent = 'Aa';
+    function syncTitle() { tog.title = card.rich !== null && card.rich !== undefined ? 'Rich text is on. Click for plain text' : 'Turn on rich text'; tog.classList.toggle('active', typeof card.rich === 'string'); tog.setAttribute('aria-pressed', String(typeof card.rich === 'string')); }
+    tog.addEventListener('mousedown', function(e) { e.stopPropagation(); e.preventDefault(); });
+    tog.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (typeof card.rich === 'string') unmount(); else { card.rich = KanvazRichText.fromPlain(card.text || ''); mount(); }
+      syncTitle(); KanvazApp.markDirty(); KanvazHistory.push(); emitCardEvent('cardUpdate', card);
+    });
+    el.appendChild(rich);
+    el.appendChild(tog);
+    if (typeof card.rich === 'string') mount(); else rich.style.display = 'none';
+    syncTitle();
+  }
+
   function buildNoteCard(el, card) {
     var accent = document.createElement('div');
     accent.className = 'note-accent-bar';
@@ -2950,6 +3002,9 @@ var KanvazCards = (function() {
     el.appendChild(previewToggle);
     el.appendChild(ta);
     el.appendChild(preview);
+    attachRichMode(el, card, ta, { cls: 'note-body', label: 'Note', pad: 'padding-bottom:28px;', onText: function(c) {
+      var countEl = el.querySelector('.card-bar-meta'); if (countEl) countEl.textContent = (c.text || '').length + ((c.text || '').length === 1 ? ' char' : ' chars');
+    } });
   }
 
   /* ── Bare text label ── */
@@ -3059,6 +3114,7 @@ var KanvazCards = (function() {
     });
 
     el.appendChild(ta);
+    if (!card.frame) attachRichMode(el, card, ta, { cls: 'text-body', label: 'Text', dblclick: true, size: function() { return (typeof card.fontSize === 'number' && isFinite(card.fontSize)) ? Math.max(TEXT_FONT_SIZE_MIN, Math.min(TEXT_FONT_SIZE_MAX, card.fontSize)) : TEXT_FONT_SIZE_DEFAULT; } });
   }
 
   /* ── Color swatch card ── */
@@ -6531,6 +6587,8 @@ var KanvazCards = (function() {
          whitelist of what persists (dataUrl and everything else above
          only survives because it's listed; nothing here is automatic). */
       previewQuality: c.previewQuality || null,
+      /* 9.9.2: rich text as cleaned HTML. null means plain. */
+      rich: (typeof c.rich === 'string' && c.rich) ? c.rich : null,
       /* 9.9.2: rotation in degrees. Missing means 0. */
       rot: (typeof c.rot === 'number' && isFinite(c.rot) && c.rot) ? normAngle(c.rot) : 0,
       /* 9.2.0 — an .obj's companion .mtl, embedded as plain text at import
@@ -6713,6 +6771,8 @@ var KanvazCards = (function() {
         if (!c.cameraTarget)   c.cameraTarget   = null;
         if (c.sharedId === undefined) c.sharedId = null;
         if (typeof c.rot !== 'number' || !isFinite(c.rot)) c.rot = 0;
+        if (typeof c.rich !== 'string') c.rich = null;
+        else if (typeof KanvazRichText !== 'undefined') c.rich = KanvazRichText.sanitize(c.rich);
         if (!c.fontSize)  c.fontSize  = null;
         if (!c.textColor) c.textColor = null;
         if (!c.frame) c.frame = false;
