@@ -114,7 +114,7 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 21 starter tem
 
 ## What's new in 9.9.2
 
-A new Settings window with search, a Pen and touch group, text size up to 200 percent, your own fonts and a picture, GIF or video behind the panels, install tools (repair, open folder, uninstall), and a Plugins screen with smart search, filters and sort. Notes and text cards have rich text. Arrows bend, shapes resize after rotating, and any card can be rotated. A radial right-click menu you can change slot by slot, profiles with a colour, an optional PIN and a faster switch, and the title bar can be removed. Text in the interface can no longer be selected by accident.
+A new Settings window with search, a Pen and touch group, text size up to 200 percent, your own fonts and a picture, GIF or video behind the panels, install tools (repair, open folder, uninstall), and a Plugins screen with smart search, filters and sort. Notes and text cards have rich text. Arrows bend, shapes resize after rotating, and any card can be rotated. A radial right-click menu you can change slot by slot, profiles with a colour, an optional PIN and a faster switch, and the title bar can be removed. Text in the interface can no longer be selected by accident. Home is now a small window in the middle of the board, with a slideshow, templates and recent boards. Notes are always rich text (double-click a word for the bar), cards rotate from their corners, and the side panel has a tab strip. PureRef files import through a stronger reader with a failure report, and more file types become reference cards. Every dialog shares the same island look, and there is a high contrast mode.
 
 ## What was new in 9.9.1
 

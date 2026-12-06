@@ -16,8 +16,8 @@ out.
 | Method | What it does |
 |---|---|
 | Drag and drop | Drop any supported file straight onto the canvas, lands as a card at the drop point |
-| Ctrl+V (paste) | Pastes an image from your clipboard as an image card. Text paste is deliberately *not* wired to card creation, use right-click → Add Note for that. |
-| Import → PureRef file (.pur) | Migrates an existing PureRef board, every image becomes its own Kanvaz card, laid out to match the original positions. Runs off the main thread (a worker), so it stays responsive even on a board with hundreds of images. |
+| Ctrl+V (paste) | Pastes an image from your clipboard as an image card. Pasted text becomes a note, and a pasted web address becomes a link card. A PureRef file copied in a file manager imports as a PureRef board. |
+| Import → PureRef file (.pur) | Migrates an existing PureRef board, every image becomes its own Kanvaz card, laid out to match the original positions. Runs off the main thread (a worker), so it stays responsive even on a board with hundreds of images. GIF, JPEG and PNG pictures keep their real ends, and GIFs stay GIFs. If a file cannot be read in full, Kanvaz tries a salvage reader and, when that fails too, shows a failure window with a report you can send. |
 | "Open with Kanvaz" | Any file type Kanvaz registers itself for (see [Media Previews](media-previews.html)) can be opened directly from your OS file manager or command line |
 | Right-click → Add | Text note, color swatch, or URL reference, cards that don't come from a file |
 

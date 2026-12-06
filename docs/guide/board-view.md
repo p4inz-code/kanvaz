@@ -50,6 +50,12 @@ or BMP contains only the cropped part.
 You can also run **Crop Selected Picture** from the Command Palette
 (`Ctrl+K`). Video cards cannot be cropped yet.
 
+## Rotating a card
+
+Move the pointer just outside a corner of a selected card and the cursor
+turns into a rotate cursor. Drag to turn the card around its centre. The
+angle is also a number box in Properties, where you can drag it too.
+
 ## Getting cards onto the board
 
 See [Import & Export](import-export.html) for every path in detail
