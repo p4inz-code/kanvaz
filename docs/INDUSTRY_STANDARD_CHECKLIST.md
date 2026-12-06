@@ -42,13 +42,13 @@ Use these words everywhere and no others: Board, Card, Frame, Profile, Plugin, T
 
 ## The three drawings of the seven screens
 
-| Version | What it is | Controls on screen (About, Profiles, Plugins, Permissions, Shortcuts) |
+| Version | What it is | Controls on screen, counted in the browser (About, Profiles, Plugins, Permissions, Shortcuts) |
 |---|---|---|
-| 1 `demo/screens-high` | First pass, plain | 7, 14, 14, 3, 23 |
+| 1 `demo/screens-high` | First pass, plain | 8, 20, 15, 3, 30 |
 | 2 `demo/screens-dcc` | SaaS and DCC mix, dense and powerful | 9, 13, 18, 4, 57 |
 | 3 `demo/screens-clean` | Clean and standard, one main action each | 6, 7, 10, 2, 17 |
 
-Version 3 is the proposed default. Version 2 stays as the "power" reference: its inspectors, trust scale and search by key can return as optional panels when a person asks for more.
+Version 3 has the fewest controls on Profiles, Plugins and Shortcuts. About and Permissions are small in all three, so the gain there is in what is shown, not in the count. Version 3 is the proposed default. Version 2 stays as the "power" reference: its inspectors, trust scale and search by key can return as optional panels when a person asks for more.
 
 ## How it is checked
 
