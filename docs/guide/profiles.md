@@ -52,3 +52,7 @@ Rename it any time via Edit.
 
 - [Settings](settings.html): what actually lives inside a profile
 - [About Kanvaz](about.html): the offline/no-account model this fits into
+
+## Colour, PIN and switching (9.9.2)
+
+Each profile has a colour for its initial, which you can change in Edit. A profile can have a PIN of 4 to 8 digits, off by default. It keeps a shared screen private and does not protect the files on this computer. It is stored as a salted hash and never leaves this computer. Switching profiles reloads the window with that profile's settings, boards list, plugins and look. Kanvaz does not close and open again.

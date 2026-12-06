@@ -17,6 +17,16 @@ Click the gear in the side rail, or press `S`. Settings opens as a window over t
 - A row that differs from the default shows `changed` and a small reset arrow. Reset all at the foot puts every changed row back.
 - **Window, Title bar** can be Show, Auto-hide or Remove. Remove hides the title bar and puts its buttons at the foot of the side rail, with a thin strip along the top for dragging the window. It is not offered on macOS, where the window buttons live in that bar.
 
+More groups in the window:
+
+- **Appearance** has your accent colour, density (Compact, Comfortable, Large for touch and pen), text size from 80 to 200 percent, interface, card text and number fonts, your own font files, and a picture, GIF or video behind the panels with dim, blur, tint and a readability check.
+- **Pen and touch** has Pen tablet mode, which turns on Large density, two-finger move and pinch, a two-finger tap to undo (three to redo), press and hold for the right-click menu, pen pressure for thickness, the pen side button and the eraser end.
+- **Right-click menu** chooses the wheel or the plain list, one of four wheel designs, its size, which button opens which wheel, and every slot, by drag and drop, for each kind of card.
+- **Plugins** has search that understands what a plugin does, filters (On, Off, Needs review, Official, Yours, Problems) and sort.
+- **Window and install** shows this install and has Repair, open the install folder, open settings and logs, reinstall and uninstall.
+
+Text in the interface cannot be selected or dragged by accident. Fields where you type, logs and error messages can.
+
 The sections below describe the options themselves, and are still right.
 
 *Written for Kanvaz 9.9.0.*
