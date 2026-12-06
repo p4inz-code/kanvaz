@@ -8,7 +8,7 @@ File window, our own controls and menus, colour picker, update card and Updating
 
 ## B. Drawn, waiting for the owner's pick (2)
 
-Radial right-click menu (eight options, vote open in beta lab #5), frames that earn their place (plan written, no drawing yet).
+Radial right-click menu (four chosen from the beta lab vote: pie, two rings, tick dial, card centre, see `demo/radial-menu/final.html`), frames that earn their place (plan written, no drawing yet).
 
 ## B2. Drawn 2026-12-06, waiting for the owner's approval (7)
 

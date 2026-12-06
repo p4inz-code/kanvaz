@@ -39,3 +39,15 @@
 | 8 Card centre | medium | high | high | most to build |
 
 A suggested pick: 4 (square dial) as the default look with 7's list menu one Shift away. The owner decides.
+
+## The final four (2026-12-06)
+
+The owner read the beta lab replies on issue 5 and chose four: 1 (Blender pie), 3 (two rings), 6 (tick dial) and 8 (card centre). Rad voted 1, 3 and 5. Gabriel voted 1, 8 and 6, and asked for icons on the wheel with the names in the middle, and a wheel look instead of squares. All four now follow that. Page: `demo/radial-menu/final.html`. The square dial and the half fan are dropped.
+
+**How they are customised**
+- Slots: drag a command from the list onto a slot, drag a slot onto another to swap, drag a slot back to the list to empty it. Click a slot then a command works too, for people who do not drag.
+- Three wheels (Actions, Arrange, Style), each with its own slots per card type (picture, note, frame, shape).
+- Each wheel has its own opener: right button, middle button, or a held key (Q). Giving one away swaps it with the wheel that had it. Shift plus right button always opens the plain list.
+- Size slider, flick to pick on or off, reset all slots. In the card centre design, tabs under the hub switch wheels without closing it.
+
+**Checked in the browser:** all four open from the right button and the middle button, the name shows in the hub, a flick picks, a drag from the list changes a slot, and there are no console errors. Still open for the build: a 150 ms hold before opening, touch and pen long press, lock and read-only rules.

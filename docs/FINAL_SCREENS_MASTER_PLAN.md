@@ -14,6 +14,8 @@ Preview: `demo/design-system/index.html` (tokens, elements with every state, the
 
 **What are the rules for the elements?** Text 12 px minimum, three sizes (12, 14, 20). Text 4.5:1 or better, field borders 3:1. State is a word or an icon as well as a colour. One main button per screen. Every icon-only button has a name. Motion is 120 to 200 ms, no bounce, no loops, off with reduce motion.
 
+**How do errors stay friendly?** No red, no capitals, no code in the title. An amber bar for things that need the person, a blue bar for a restart, a green line saying the work is safe. The words start with what is true ("Your boards are safe"), then the fix, in plain speech ("didn't", "can't", "this time"). One message at a time, queued. The preview shows before and after.
+
 **How do errors work?** One error object: code, level, title, one-line fix, actions, details. Five levels: info, success, warning, error, fatal. One renderer draws it as an inline note, toast, banner, card overlay, dialog, recovery dialog or full screen. The title says what happened. The line says whether the work is safe and what to do. The code lives in Details with Copy details. Nothing is sent anywhere unless the person presses Report.
 
 **What does each error say?** See the table on the Error messages page of the preview. Two new codes are proposed: E200 plugin stopped, E301 update did not finish.
@@ -42,9 +44,13 @@ Preview: `demo/design-system/index.html` (tokens, elements with every state, the
 - Tab through every element: visible ring and a name on each.
 - No text under 12 px, text 4.5:1, field borders 3:1, both themes.
 
+## Radial menu
+
+The four are chosen: Blender pie, two rings, tick dial, card centre. Icons on the wheel, names in the middle. Slots by drag and drop, per card type, three wheels, each opened by the right button, middle button or a held key. See `RADIAL_MENU_AUDIT.md` and `demo/radial-menu/final.html`.
+
 ## Open owner decisions
 
 - Pick one of the three screen versions as the default (version 3, clean, is proposed).
-- Pick the radial menu design (vote is open in the beta lab).
+- Which of the four radial designs is the default (the other three stay as options).
 - Keep any version 2 power panels, or drop them.
 - Update channel Beta in the public app, text size scope, per-card-type defaults.
