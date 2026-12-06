@@ -139,7 +139,7 @@ try {
   $b = $dirs[1]
   $code = RunSetup $bad @('/S', '/currentuser', "/D=$b")
   Check 'a damaged file installs nothing' (($code -ne 0) -and -not (Test-Path (Join-Path $b 'Kanvaz.exe'))) "exit $code"
-  Remove-Item $bad -Force -ErrorAction SilentlyContinue
+  for ($i = 0; $i -lt 10 -and (Test-Path $bad); $i++) { Remove-Item $bad -Force -ErrorAction SilentlyContinue; if (Test-Path $bad) { Start-Sleep -Milliseconds 500 } }
 
   # F. nothing is left in the temp folder by the setup program
   $stale = @(Get-ChildItem $env:TEMP -Directory -Filter 'kanvaz-setup-*' -ErrorAction SilentlyContinue)

@@ -326,6 +326,8 @@ jobs:
           out="SHA256SUMS-${{ matrix.os }}.txt"
           : > "$out"
           for f in "${renamed[@]}"; do
+            # The installer audit makes a deliberately damaged copy; it is never a release file.
+            case "$f" in damaged-setup.exe) continue ;; esac
             if command -v sha256sum >/dev/null 2>&1; then
               sha256sum "$f" >> "$out"
             else
