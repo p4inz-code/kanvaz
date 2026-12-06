@@ -5,6 +5,17 @@ All notable changes to Kanvaz are documented here.
 ## [Unreleased]
 
 ### Added
+- **Fixed: typing no longer fires shortcuts.** Pressing S (or any key) while writing in a rich text note opened Settings or switched tools, because the shortcut check only knew about plain text boxes. Any editable surface, and any key sent while an input method is composing, now counts as typing.
+- **Fixed: the rotate handle did not turn picture cards** when you grabbed its icon. The whole handle works now (issue 38).
+- **Fixed: the title bar auto-hide is quick.** It hides after the 250 ms grace and a 180 ms slide, with no extra wait (issue 44).
+- **Smoother zoom on big boards.** Card shadows pause while the board moves. A board of 250 cards zoomed at 17 frames a second before.
+- **Icon buttons have names for screen readers** (undo, redo, new, open, import, save, window buttons).
+- **A new Home window.** A small card in the middle of the board, not a full screen. It has a slideshow of the app, New board (Blank, your most useful templates, All templates) next to Recent boards with their thumbnails, then Open, Recover last session (greyed out when there is nothing to recover), What's new and Settings. Three small islands sit under it: Support P4inz, a tip, and Don't show on start. Arrow keys move through the rows.
+- **21 templates, rebuilt.** Every one now has frames, a Start here note, a starter checklist that is added to your Tasks, and links showing how the board flows. The gallery says who each is for, the level and the setup time. Seven are new: 3D Asset (Blender), Storyboard, Illustration and Comics, Motion Graphics, Client Review, Study and Research, and Video and Content Creator. Headings are no longer all capitals and the old dashes and broken characters are gone.
+- **Properties, Layers and Tasks as islands.** Properties sections are collapsible panels (open or closed is remembered while you work). Layers and Tasks sit in island panels, and Tasks has a progress bar.
+- **Six animations.** Buttons sink a few percent when pressed, a finished task settles and flashes, a dropped card settles, the side panel unfolds from the rail, toasts show a tick scale that sweeps along their lower edge. The switch and slideshow ticks use the same easing. Reduce motion and the Animations switch stop all of them.
+- **High contrast no longer goes black on hover.** Cards and their bars turn grey, with a bold outline.
+- **First run** shows the real logo and follows the theme.
 - **High contrast, app wide.** Settings, Appearance, High contrast. Pure text colours, 2 px borders, 3 px focus rings, and shadows become outlines. It works with Dark and Light and wins over plugin themes and your accent.
 - **Depth.** Surfaces now sit on clearly different levels, every button and field has a small drop shadow, and the dividers use the strong border colour. Dialogs share the island shape.
 - **Slimmer cards.** The bar under a card is one slim line. A note shows only its Note mark. Counts, paths, formats and sizes moved to Properties, Info.

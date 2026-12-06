@@ -15,18 +15,21 @@ built-in templates, your own saved templates, and community templates, the last 
 
 <figure class="shot"><img src="assets/home.png" alt="The Home Screen showing the Start from a template row" loading="lazy"><figcaption>Templates appear on the Home Screen, under Start from a template.</figcaption></figure>
 
-14 curated starter boards, reachable from the Home Screen's **Start
-from a template** row or **Browse all**:
+21 starter boards, reachable from the Home window (the first few are listed under New board, and **All templates** opens the rest):
 
-Filmmaking · Game Art · Mood Board · VFX, Beginner ·
-VFX, Intermediate · VFX, Professional Pipeline ·
-Game Dev, Concept to Production · Music Production ·
-Animation Pipeline (2D/3D) · Photography / Concept Art Reference ·
-Architecture & Product Design · UI/UX Design Reference ·
-Branding & Identity · Character Design
+Filmmaking, Game Art, Mood Board, VFX (Beginner, Intermediate, Professional Pipeline), Game Dev, Music Production,
+Animation Pipeline, Photography and Concept Art, Architecture and Product Design, UI/UX Design, Branding and Identity,
+Character Design, and new in 9.9.2: 3D Asset (Blender), Storyboard, Illustration and Comics, Motion Graphics, Client
+Review, Study and Research, and Video and Content Creator.
 
-Each ships with real starter cards laid out for that discipline. Not
-just an empty grid with a label.
+Every template has the same four things, so you can start working in a minute:
+
+- A **Start here** note that says what the board is for and what to do first.
+- **Frames** for each part of the job, with a short guide note inside that tells you what belongs there.
+- A **starter checklist** that lands in your Tasks panel, added to the tasks you already have.
+- Links between the notes that show how the board flows. Colour cards come with the ones that need a palette.
+
+The gallery also says who each template is for, how experienced you need to be, and how long it takes to set up.
 
 ## Your own templates (Template Maker plugin)
 

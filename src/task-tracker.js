@@ -266,6 +266,7 @@ var KanvazTaskTracker = (function() {
     container.innerHTML = '';
 
     var header = document.createElement('div');
+    header.className = 'tk-hd';
     header.style.cssText = 'padding:16px 16px 12px;border-bottom:1px solid var(--color-border);flex-shrink:0;';
     var titleRow = document.createElement('div');
     titleRow.style.cssText = 'font-weight:600;font-size:14px;';
@@ -277,9 +278,13 @@ var KanvazTaskTracker = (function() {
     subtitle.style.cssText = 'font-size:11px;color:var(--color-text-3);margin-top:2px;';
     subtitle.textContent = tasks.length ? (doneCount + '/' + tasks.length + ' done') : 'No tasks yet';
     header.appendChild(subtitle);
+    var pbar = document.createElement('div'); pbar.className = 'tk-prog';
+    var pfill = document.createElement('i'); pfill.style.width = (tasks.length ? Math.round(doneCount / tasks.length * 100) : 0) + '%';
+    pbar.appendChild(pfill); header.appendChild(pbar);
     container.appendChild(header);
 
     var body = document.createElement('div');
+    body.className = 'tk-body';
     body.style.cssText = 'flex:1;overflow-y:auto;padding:12px 16px;';
 
     /* ── Add task ── */
@@ -339,8 +344,10 @@ var KanvazTaskTracker = (function() {
     container.appendChild(body);
   }
 
+  var justDone = null;
   function renderTaskRow(task, panelContainer) {
     var row = document.createElement('div');
+    if (justDone === task.id) { row.className = 'kz-done-anim'; justDone = null; }
     row.style.cssText = 'background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:8px;padding:10px;margin-bottom:8px;transition:border-color 0.15s, box-shadow 0.15s;';
     row.onmouseenter = function() { row.style.borderColor = 'var(--color-border-2)'; row.style.boxShadow = '0 2px 10px var(--color-shadow)'; };
     row.onmouseleave = function() { row.style.borderColor = 'var(--color-border)'; row.style.boxShadow = ''; };
@@ -358,7 +365,7 @@ var KanvazTaskTracker = (function() {
     checkbox.onchange = function() {
       var wasDone = task.done;
       toggleTask(task.id);
-      if (!wasDone && task.done && typeof KanvazUI !== 'undefined') KanvazUI.toast('Task done — nice work');
+      if (!wasDone && task.done) justDone = task.id;
       renderInto(panelContainer);
     };
     mainLine.appendChild(checkbox);

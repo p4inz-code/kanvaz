@@ -227,6 +227,9 @@ var KanvazShortcuts = (function() {
     /* A focused <select> counts as a text field too, so ArrowUp/Down cycle its options instead
        of nudging a card hidden behind the panel. */
     var inText = (tag === 'TEXTAREA' || isTextInput || tag === 'SELECT' || !!(activeEl && activeEl.classList && activeEl.classList.contains('kz-dd')));
+    /* Rich text notes and any other editable surface are text boxes too (the Settings window opened while typing an s). Also
+       true while an input method is composing, and when the key was aimed at an editable element that is not the focused one. */
+    if (!inText && ((activeEl && activeEl.isContentEditable) || (e.target && e.target.isContentEditable) || e.isComposing || e.keyCode === 229)) inText = true;
 
     var app = typeof KanvazApp !== 'undefined' ? KanvazApp : null;
     var presenting = !!(app && app.isPresentationModeActive && app.isPresentationModeActive());

@@ -2100,6 +2100,7 @@ var KanvazApp = (function() {
   }
 
   return {
+    showRecoveryDialog: showRecoveryDialog,
     toggleAlwaysOnTop: toggleAlwaysOnTop,
     syncAlwaysOnTop:   syncAlwaysOnTop,
     toggleTopMode:     toggleTopMode,

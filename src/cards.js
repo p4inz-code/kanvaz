@@ -164,7 +164,7 @@ var KanvazCards = (function() {
       if (e.altKey) return;
 
       /* Rotate handle */
-      if (target.classList.contains('rotate-handle')) {
+      if (target.closest && target.closest('.rotate-handle')) {
         e.stopPropagation();
         e.preventDefault();
         var roEl = target.closest('.card');
@@ -424,6 +424,9 @@ var KanvazCards = (function() {
       window.removeEventListener('mouseup', onUp);
       hideAlignGuides();
       if (moved) {
+        /* Card drop (locked animation): the card settles instead of stopping dead. */
+        var dropEl = document.getElementById(card.id);
+        if (dropEl) { dropEl.classList.remove('kz-dropped'); void dropEl.offsetWidth; dropEl.classList.add('kz-dropped'); setTimeout(function() { dropEl.classList.remove('kz-dropped'); }, 380); }
         KanvazApp.markDirty();
         KanvazHistory.push();
         if (groupOrigins) {
@@ -1971,6 +1974,7 @@ var KanvazCards = (function() {
     var title = document.createElement('div');
     title.style.cssText = 'font-size:11px;color:var(--color-text-3);text-transform:uppercase;letter-spacing:0.06em;padding:14px 14px 8px;';
     title.textContent = 'Layers';
+    title.className = 'ly-hd';
     container.appendChild(title);
 
     var allIds = getAllIds();
@@ -1987,6 +1991,7 @@ var KanvazCards = (function() {
     allIds.sort(function(a, b) { return (cards[b].z || 0) - (cards[a].z || 0); });
 
     var list = document.createElement('div');
+    list.className = 'ly-list';
     list.style.cssText = 'padding:0 8px 14px;';
 
     var selectedIdsNow = getSelectedIds();

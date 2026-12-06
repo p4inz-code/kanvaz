@@ -179,10 +179,13 @@ module.exports = async function(cdp) {
   check('all ' + Object.keys(changes).length + ' settings keep the value they were given in memory', lost.length === 0, lost.join(','));
   var disk = null;
   try {
-    var root = process.env.KZ_PROFILES || 'C:/Users/Admin/AppData/Local/Temp/kzprof4/profiles';
-    var dirs = fs.readdirSync(root).filter(function(d) { return fs.existsSync(path.join(root, d, 'settings.json')); });
-    var newest = dirs.map(function(d) { return { d: d, t: fs.statSync(path.join(root, d, 'settings.json')).mtimeMs }; }).sort(function(a, b) { return b.t - a.t; })[0];
-    disk = JSON.parse(fs.readFileSync(path.join(root, newest.d, 'settings.json'), 'utf8'));
+    var tmp = 'C:/Users/Admin/AppData/Local/Temp', best = null;
+    fs.readdirSync(tmp).filter(function(d) { return /^kzprof/.test(d) || d === 'kzprof'; }).forEach(function(d) {
+      var root = process.env.KZ_PROFILES || path.join(tmp, d, 'profiles');
+      if (!fs.existsSync(root)) return;
+      fs.readdirSync(root).forEach(function(p) { var f = path.join(root, p, 'settings.json'); if (fs.existsSync(f)) { var t = fs.statSync(f).mtimeMs; if (!best || t > best.t) best = { f: f, t: t }; } });
+    });
+    disk = JSON.parse(fs.readFileSync(best.f, 'utf8'));
   } catch (e) { console.log('(disk check skipped: ' + e.message + ')'); }
   if (disk) {
     var notSaved = Object.keys(changes).filter(function(k) { return JSON.stringify(disk[k]) !== JSON.stringify(changes[k]); });

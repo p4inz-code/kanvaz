@@ -4701,8 +4701,8 @@ body.presentation-mode-active #side-panel { padding: 0; }
 .sw-win { animation: sw-settle var(--t-mid) var(--ease-settle) both; }
 @keyframes sw-settle { from { opacity: 0; transform: translate(-50%, calc(-50% + 6px)); } to { opacity: 1; transform: translate(-50%, -50%); } }
 
-/* Auto-hide toolbar: the revealed bar is an island that settles down from the top edge. It waits a moment before leaving so a slip of the mouse does not hide it. */
-.moodlock-active #top-chrome { left: 62px; right: 8px; top: 8px; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 8px 20px var(--color-shadow); transform: translateY(calc(-100% - 12px)); transition: transform 300ms var(--ease-settle) 450ms, opacity 220ms ease 450ms; }
+/* Auto-hide toolbar: the revealed bar is an island that settles down from the top edge. The JavaScript already waits 250 ms before hiding it, so the style adds no wait of its own (issue 44: it must hide fast). */
+.moodlock-active #top-chrome { left: 62px; right: 8px; top: 8px; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 8px 20px var(--color-shadow); transform: translateY(calc(-100% - 12px)); transition: transform 180ms var(--ease-settle), opacity 140ms ease; }
 .moodlock-active.moodlock-reveal #top-chrome { transform: translateY(0); opacity: 1; transition: transform 220ms var(--ease-settle), opacity 140ms ease; }
 #moodlock-hover-zone { left: 62px; right: 8px; }
 body.titlebar-removed.moodlock-active #top-chrome { left: 62px; }
@@ -4915,3 +4915,114 @@ html[data-contrast="high"] .task-widget { border-width: 2px; box-shadow: none; }
 .pen-suggest .ps-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .pen-suggest .btn { padding: 5px 12px; }
 @keyframes kz-rise { from { opacity: 0; translate: -50% 8px; } to { opacity: 1; translate: -50% 0; } }
+
+/* Properties, Layers and Tasks as island panels (locked design, demo/minor-screens). */
+#side-panel-content #properties-body { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+#side-panel-content .pn { background: var(--color-surface); border: 1px solid var(--color-border-2); border-radius: 0 6px 6px 6px; box-shadow: var(--elev-btn); overflow: hidden; flex: none; }
+#side-panel-content .pn > .ph { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; font-size: 12px; font-weight: 600; background: var(--color-surface-2); cursor: pointer; user-select: none; }
+#side-panel-content .pn > .ph svg { color: var(--color-text-3); transition: transform var(--t-fast, 140ms) var(--ease-settle, ease); }
+#side-panel-content .pn.shut > .ph svg { transform: rotate(-90deg); }
+#side-panel-content .pn.shut > .pb { display: none; }
+#side-panel-content .pn > .pb { padding: 8px 8px 6px; border-top: 1px solid var(--color-border-2); }
+#side-panel-content .pn > .ph:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+#side-panel-content .pn input[type="number"], #side-panel-content .pn input[type="text"] { border-radius: 0 4px 4px 4px; box-shadow: var(--elev-field); }
+html[data-contrast="high"] #side-panel-content .pn { border-width: 2px; box-shadow: none; }
+
+/* Layers and Tasks panels as islands. */
+#side-panel-content .ly-hd { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 600 !important; color: var(--color-text) !important; margin: 8px 8px 0; padding: 7px 10px !important; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 6px 0 0; }
+#side-panel-content .ly-list { margin: 0 8px 8px; padding: 6px !important; background: var(--color-surface); border: 1px solid var(--color-border-2); border-top: 0; border-radius: 0 0 6px 6px; box-shadow: var(--elev-btn); }
+#side-panel-content .tk-hd { margin: 8px 8px 0; padding: 8px 10px !important; background: var(--color-surface-2); border: 1px solid var(--color-border-2) !important; border-radius: 0 6px 0 0; }
+#side-panel-content .tk-body { margin: 0 8px 8px; padding: 10px !important; background: var(--color-surface); border: 1px solid var(--color-border-2); border-top: 0; border-radius: 0 0 6px 6px; box-shadow: var(--elev-btn); flex: none !important; }
+
+.tk-prog { height: 4px; margin-top: 8px; background: var(--color-border); box-shadow: var(--elev-field); overflow: hidden; }
+.tk-prog i { display: block; height: 100%; background: var(--color-accent); transition: width var(--t-mid, 240ms) var(--ease-settle, ease); }
+.kz-done-anim { animation: kz-row-settle 340ms var(--ease-settle, ease), kz-done-flash 600ms var(--ease-settle, ease); }
+@keyframes kz-row-settle { 0% { transform: translateY(0); } 35% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+@keyframes kz-done-flash { 0% { outline: 2px solid var(--color-accent); outline-offset: 3px; } 100% { outline: 2px solid transparent; outline-offset: 6px; } }
+/* Press: the SaaS click. Buttons sink 3.5 percent in 70 ms and settle back in 220 ms (locked, demo/animations 1). */
+:where(button, .btn, .toolbar-btn, .titlebar-btn, .rail-btn, .scratch-tool-btn, .view-toggle-btn):not(:disabled) { transition: transform 220ms var(--ease-settle, ease), background-color 140ms var(--ease-settle, ease), box-shadow 140ms var(--ease-settle, ease); }
+:where(button, .btn, .toolbar-btn, .titlebar-btn, .rail-btn, .scratch-tool-btn, .view-toggle-btn):not(:disabled):active { transform: scale(0.965); transition-duration: 70ms; }
+.kz-check { transition: background-color 160ms var(--ease-settle, ease), border-color 160ms var(--ease-settle, ease); }
+/* Toast: drops in and a tick scale sweeps its lower edge (locked, demo/animations 6). */
+#toast-container .toast { position: relative; overflow: hidden; animation: kz-toast-in 300ms var(--ease-settle, ease) both; padding-bottom: 12px; }
+#toast-container .toast::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, var(--color-accent) 0 1px, transparent 1px 8px) bottom / 100% 6px no-repeat; clip-path: inset(0 100% 0 0); animation: kz-tick-sweep 3.2s linear 150ms forwards; }
+@keyframes kz-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes kz-tick-sweep { to { clip-path: inset(0 0 0 0); } }
+/* Panel unfold: the side panel opens from the rail edge. */
+#side-panel-content:not(.collapsed) > * { animation: kz-unfold 300ms var(--ease-settle, ease) both; }
+@keyframes kz-unfold { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+/* High contrast: hovering goes grey, never black. */
+html[data-contrast="high"]:root { --color-surface-3: #2E2E3C; --tint-hover: #2E2E3C; --hc-hover: #2E2E3C; }
+html[data-contrast="high"][data-theme="light"]:root { --color-surface-3: #D4D4E2; --tint-hover: #D4D4E2; --hc-hover: #D4D4E2; }
+html[data-contrast="high"] .card:hover:not(.selected):not(.card-image):not(.card-gif):not(.card-video):not(.card-model3d):not(.card-frame):not(.card-color) { background-color: var(--hc-hover) !important; }
+html[data-contrast="high"] .card:hover:not(.selected) .card-bar { background: var(--hc-hover) !important; }
+html[data-contrast="high"] .card:hover:not(.selected) { outline: 2px solid var(--color-border-2); outline-offset: 0; }
+
+
+/* Card drop: a 4 px settle, no bounce (locked, demo/animations 4). */
+.card.kz-dropped { animation: kz-drop 340ms var(--ease-settle, ease); }
+@keyframes kz-drop { 0% { translate: 0 -4px; } 60% { translate: 0 1px; } 100% { translate: 0 0; } }
+
+/* ============================================================
+   Home window (locked design, demo/home-splash). A small island in the middle of the board.
+   ============================================================ */
+.hm-overlay { position: fixed; inset: 0; z-index: 99998; background: rgba(0, 0, 0, 0.48); display: grid; place-items: center; animation: kz-fade 220ms var(--ease-settle, ease) both; }
+html[data-theme="light"] .hm-overlay { background: rgba(30, 30, 60, 0.28); }
+html[data-contrast="high"] .hm-overlay { background: rgba(0, 0, 0, 0.78); }
+@keyframes kz-fade { from { opacity: 0; } to { opacity: 1; } }
+body.home-open #titlebar, body.home-open #side-panel-rail, body.home-open #statusbar { position: relative; z-index: 99999; }
+.hm-splash { width: 600px; max-width: calc(100vw - 32px); display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 24px); }
+.hm-card { background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: var(--elev-panel), inset 0 1px 0 var(--edge-light); overflow: hidden; animation: kz-rise-in 420ms var(--ease-settle, ease) both; }
+@keyframes kz-rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.hm-show { position: relative; height: 240px; background: var(--color-canvas); border-bottom: 1px solid var(--color-border-2); overflow: hidden; }
+.hm-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.025); transition: opacity 500ms var(--ease-settle, ease), transform 900ms var(--ease-settle, ease); user-select: none; }
+.hm-slide.on { opacity: 1; transform: none; }
+.hm-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.55), transparent 38%, transparent 62%, rgba(0,0,0,.6)); }
+.hm-brand { position: absolute; left: 16px; top: 12px; display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 21px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.hm-ver { position: absolute; right: 12px; top: 10px; font: 11.5px var(--font-mono); color: #fff; background: rgba(18,18,24,.72); border: 1px solid rgba(255,255,255,.25); padding: 2px 8px; border-radius: 0 5px 5px 5px; }
+.hm-cap { position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: #fff; background: rgba(18,18,24,.78); border: 1px solid rgba(255,255,255,.22); border-radius: 0 5px 5px 5px; padding: 3px 9px; }
+.hm-ticks { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
+.hm-tick { width: 28px; height: 5px; padding: 0; border: 0; background: rgba(255,255,255,.28); position: relative; cursor: pointer; overflow: hidden; box-shadow: none; border-radius: 0; }
+.hm-tick i { position: absolute; inset: 0; background: var(--color-accent); transform: scaleX(0); transform-origin: left; }
+.hm-tick.done i { transform: scaleX(1); }
+.hm-tick.on i { animation: kz-tick-fill 4.2s linear forwards; }
+.hm-show:hover .hm-tick.on i { animation-play-state: paused; }
+@keyframes kz-tick-fill { to { transform: scaleX(1); } }
+.hm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 14px 12px 6px; }
+.hm-cols h4 { margin: 0 0 6px; padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--color-text-3); }
+.hm-it { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 8px; border-radius: 0 5px 5px 5px; font-size: 13px; color: var(--color-text); cursor: pointer; min-width: 0; }
+.hm-it:hover { background: var(--btn-fill-hi, var(--color-surface-3)); }
+.hm-it:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; background: var(--color-accent-bg); }
+.hm-it.off { opacity: 0.55; cursor: default; }
+.hm-it.off:hover { background: none; }
+.hm-ic { display: inline-flex; flex: none; color: var(--color-text-2); }
+.hm-th { flex: none; width: 26px; height: 17px; background-size: cover; background-position: center; border: 1px solid var(--color-border-2); }
+.hm-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+.hm-meta { margin-left: auto; font-size: 11.5px; color: var(--color-text-3); white-space: nowrap; }
+.hm-it kbd { margin-left: auto; font: 11px var(--font-mono); color: var(--color-text-3); border: 1px solid var(--color-border); border-radius: 0 3px 3px 3px; padding: 0 5px; background: var(--color-canvas); }
+.hm-empty { padding: 4px 8px; font-size: 12.5px; color: var(--color-text-3); line-height: 1.45; }
+.hm-sep { height: 1px; background: var(--color-border-2); margin: 6px 16px 0; }
+.hm-foot { padding-bottom: 12px; }
+.hm-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.hm-chip { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 12.5px; color: var(--color-text-2); background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: var(--elev-panel); cursor: default; animation: kz-rise-in 420ms 80ms var(--ease-settle, ease) both; font-family: var(--font-ui); }
+button.hm-chip { cursor: pointer; }
+button.hm-chip:hover { color: var(--color-text); background: var(--color-surface-3); }
+.hm-chip b { color: var(--color-text); font-weight: 600; }
+.hm-chip.sup { border-color: var(--color-accent); }
+.hm-chip.sup svg { color: var(--color-red); }
+.hm-chip:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+html[data-contrast="high"] .hm-card, html[data-contrast="high"] .hm-chip { border-width: 2px; box-shadow: none; }
+
+/* First run, Recovery and the other small windows share the island shape and depth. */
+#first-run > div { border-radius: 0 8px 8px 8px !important; background: var(--color-surface-2) !important; box-shadow: var(--elev-panel), inset 0 1px 0 var(--edge-light) !important; }
+#first-run button { border-radius: 0 6px 6px 6px !important; box-shadow: var(--elev-btn); color: var(--color-text-inv) !important; }
+#first-run [style*="border-radius:6px"] { border-radius: 0 5px 5px 5px !important; }
+html[data-contrast="high"] #first-run > div { border: 2px solid var(--color-border-2) !important; box-shadow: none !important; }
+
+/* Performance: no card shadows while the board pans or zooms. */
+#canvas-container.kz-moving .card { box-shadow: none !important; }
+#canvas-container.kz-moving .card:hover { box-shadow: none !important; }
+/* Press, a little better: the button also dims a touch while it is down, so the click is felt even on a flat button. */
+:where(button, .btn, .toolbar-btn, .titlebar-btn, .rail-btn, .scratch-tool-btn, .view-toggle-btn):not(:disabled):active { filter: brightness(0.93); }
+html[data-contrast="high"] :where(button, .btn):active { filter: none; }

@@ -148,6 +148,7 @@ var KanvazCanvas = (function() {
   /* ── Transform ── */
 
   var sharpenTimer = null;
+  var movingTimer = null;
   function applyTransform() {
     clampTranslate();
     world.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
@@ -156,6 +157,10 @@ var KanvazCanvas = (function() {
        so the browser re-rasterizes at the real zoom. A layer promoted with will-change keeps the pixels it was
        first drawn with, which is why images and note text stayed soft after zooming in until the pointer touched them. */
     world.style.willChange = 'transform';
+    /* Performance: while the view is moving, card shadows are dropped (a board of 250 cards zoomed at 17 fps with them). */
+    if (container && !container.classList.contains('kz-moving')) container.classList.add('kz-moving');
+    if (movingTimer) clearTimeout(movingTimer);
+    movingTimer = setTimeout(function() { if (container) container.classList.remove('kz-moving'); movingTimer = null; }, 160);
     if (sharpenTimer) clearTimeout(sharpenTimer);
     sharpenTimer = setTimeout(function() { sharpenTimer = null; world.style.willChange = 'auto'; }, 160);
 
@@ -942,7 +947,7 @@ var KanvazCanvas = (function() {
        ui.js's closeAll(), which calls setMarqueeMode(false)) also exits
        it, same convention as every other modal-ish state in this app. */
     window.addEventListener('keydown', function(e) {
-      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
       var vAct = (typeof KanvazShortcuts !== 'undefined') ? KanvazShortcuts.getKeymap().resolve(e, { scratch: true }) : null;
       var vScratch = typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed();
       /* In Scratch the select toggle is its own action, in Board View it is the box-select mode. */
@@ -971,7 +976,7 @@ var KanvazCanvas = (function() {
        left-to-right layout so the number matches what the user sees.
        Same text-input guard as every other bare-key shortcut. */
     window.addEventListener('keydown', function(e) {
-      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.isContentEditable) return;
       if (typeof KanvazScratchBoard === 'undefined' || !KanvazScratchBoard.isToolArmed || !KanvazScratchBoard.isToolArmed()) return;
       var tAct = (typeof KanvazShortcuts !== 'undefined') ? KanvazShortcuts.getKeymap().resolve(e, { scratch: true }) : null;
       var tm = tAct && /^scratch\.tool([1-8])$/.exec(tAct);

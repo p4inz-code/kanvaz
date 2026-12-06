@@ -108,7 +108,7 @@ Not sure which Mac you have? Open the Apple menu and choose About This Mac. An "
 
 > Kanvaz is not code-signed, because certificates cost money and this app is free. Windows will probably show "Windows protected your PC": click More info, then Run anyway. On macOS, Gatekeeper says the app "cannot be opened" the first time: right-click (or Control-click) it, choose Open and confirm once. Both warnings are normal for unsigned indie software. To check a download, compare it with the `SHA256SUMS-*.txt` file on the same release.
 
-Your first five minutes: open Kanvaz, choose New Board (or one of 14 starter templates), drag any image, video, 3D model or PDF onto the canvas, and press `?` for every shortcut. The [Quick Start](https://p4inz-code.github.io/kanvaz/guide/quick-start.html) covers the rest, and [Installation and updates](https://p4inz-code.github.io/kanvaz/guide/installation.html) has the details.
+Your first five minutes: open Kanvaz, choose New Board (or one of 21 starter templates), drag any image, video, 3D model or PDF onto the canvas, and press `?` for every shortcut. The [Quick Start](https://p4inz-code.github.io/kanvaz/guide/quick-start.html) covers the rest, and [Installation and updates](https://p4inz-code.github.io/kanvaz/guide/installation.html) has the details.
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 

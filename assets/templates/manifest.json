@@ -3,84 +3,210 @@
     "id": "filmmaking",
     "name": "Filmmaking",
     "description": "Shot references, mood, and a starter color palette for a film/VFX board.",
-    "file": "filmmaking.json"
+    "file": "filmmaking.json",
+    "audience": "Directors, DOPs and VFX supervisors",
+    "level": "Any level",
+    "time": "10 minutes",
+    "gets": "A look board: shots, mood and a palette that the rest of the film leans on."
   },
   {
     "id": "game-art",
     "name": "Game Art",
     "description": "Concept art, style references, and a palette section for a game-art board.",
-    "file": "game-art.json"
+    "file": "game-art.json",
+    "audience": "Concept artists and art directors",
+    "level": "Any level",
+    "time": "10 minutes",
+    "gets": "A style board with references, a palette and the rules every asset follows."
   },
   {
     "id": "mood-board",
     "name": "Mood Board",
     "description": "A loose, freeform layout for general inspiration gathering.",
-    "file": "mood-board.json"
+    "file": "mood-board.json",
+    "audience": "Anyone collecting inspiration",
+    "level": "Any level",
+    "time": "5 minutes",
+    "gets": "A loose board to dump, group and pick the images that say it best."
   },
   {
     "id": "vfx-beginner",
     "name": "VFX: Beginner",
     "description": "A first real pipeline: plate prep, a proper roto/key/track/comp order of operations, and the exact mistakes that give away a beginner comp.",
-    "file": "vfx-beginner.json"
+    "file": "vfx-beginner.json",
+    "audience": "Students and first-time compositors",
+    "level": "Beginner",
+    "time": "30 minutes",
+    "gets": "The order of work for a first shot: plate prep, roto, track, comp."
   },
   {
     "id": "vfx-intermediate",
     "name": "VFX: Intermediate",
     "description": "Real shot-based tracking for a small crew or freelance pipeline: bidding logic, a proper shot-status board, and the comp-script discipline that keeps ten shots from turning into chaos.",
-    "file": "vfx-intermediate.json"
+    "file": "vfx-intermediate.json",
+    "audience": "Freelancers and small crews",
+    "level": "Intermediate",
+    "time": "30 minutes",
+    "gets": "A shot tracker with bidding logic, statuses and delivery notes."
   },
   {
     "id": "vfx-professional",
     "name": "VFX: Professional Pipeline",
     "description": "A studio-scale sequence board across every department (bid through dailies to final delivery) laid out the way a real production tracks a show, not a simplified version of it.",
-    "file": "vfx-professional.json"
+    "file": "vfx-professional.json",
+    "audience": "Studio leads and production managers",
+    "level": "Professional",
+    "time": "45 minutes",
+    "gets": "A sequence board across departments, from bid to final delivery."
   },
   {
     "id": "game-dev",
     "name": "Game Dev: Concept to Production",
     "description": "The real pre-production sequence: pillars before pixels, greybox before final art, plus the technical budget conversation that saves a re-do three months in.",
-    "file": "game-dev.json"
+    "file": "game-dev.json",
+    "audience": "Indie teams and solo developers",
+    "level": "Any level",
+    "time": "20 minutes",
+    "gets": "Pre-production in the right order: pillars, greybox, art and a technical budget."
   },
   {
     "id": "music-production",
     "name": "Music Production",
     "description": "Mood references, arrangement structure, and a mix/master checklist for composing and producing a track.",
-    "file": "music-production.json"
+    "file": "music-production.json",
+    "audience": "Producers and composers",
+    "level": "Any level",
+    "time": "15 minutes",
+    "gets": "References, arrangement map and a mix and master checklist."
   },
   {
     "id": "animation-pipeline",
     "name": "Animation Pipeline (2D/3D)",
     "description": "Story to final render for a short, with the actual \"lock before you proceed\" gates that keep late redesigns from blowing up the schedule.",
-    "file": "animation-pipeline.json"
+    "file": "animation-pipeline.json",
+    "audience": "Animators and short film teams",
+    "level": "Intermediate",
+    "time": "30 minutes",
+    "gets": "Story to render with the lock gates that stop late redesigns."
   },
   {
     "id": "photography-concept",
     "name": "Photography / Concept Art Reference",
     "description": "Mood, lighting, and composition references for planning a photo shoot or concept art piece.",
-    "file": "photography-concept.json"
+    "file": "photography-concept.json",
+    "audience": "Photographers and concept artists",
+    "level": "Any level",
+    "time": "10 minutes",
+    "gets": "Lighting, composition and location references for a shoot or a painting."
   },
   {
     "id": "architecture-product",
     "name": "Architecture & Product Design",
     "description": "Material references, form studies, and technical constraints for an architecture or industrial/product design project.",
-    "file": "architecture-product.json"
+    "file": "architecture-product.json",
+    "audience": "Architects and product designers",
+    "level": "Any level",
+    "time": "20 minutes",
+    "gets": "Materials, form studies and the constraints a design must respect."
   },
   {
     "id": "ui-ux-design",
     "name": "UI/UX Design Reference",
     "description": "Research through a locked design-system, in the order real product teams actually work: understand the user, map the flow, THEN design the screen.",
-    "file": "ui-ux-design.json"
+    "file": "ui-ux-design.json",
+    "audience": "Product designers and UX researchers",
+    "level": "Intermediate",
+    "time": "20 minutes",
+    "gets": "Research through a locked design system, in the order product teams work."
   },
   {
     "id": "branding-identity",
     "name": "Branding & Identity",
     "description": "Mood, competitor landscape, and logo/typography exploration for a brand identity project.",
-    "file": "branding-identity.json"
+    "file": "branding-identity.json",
+    "audience": "Brand designers and studios",
+    "level": "Any level",
+    "time": "15 minutes",
+    "gets": "Mood, competitors, logo directions and type in one place."
   },
   {
     "id": "character-design",
     "name": "Character Design",
     "description": "A real character-design pass: silhouette-first thinking, a locked color/prop palette, and the turnaround sheet a rigger or 3D artist actually needs to build from.",
-    "file": "character-design.json"
+    "file": "character-design.json",
+    "audience": "Character artists and illustrators",
+    "level": "Any level",
+    "time": "15 minutes",
+    "gets": "Silhouette first, then a locked palette, props and a turnaround."
+  },
+  {
+    "id": "3d-asset",
+    "name": "3D Asset (Blender)",
+    "description": "From reference to a finished model: shapes, topology, textures and the export checks.",
+    "file": "3d-asset.json",
+    "audience": "3D artists and Blender users",
+    "level": "Any level",
+    "time": "15 minutes",
+    "gets": "A production board for one asset: references, blockout, topology, texture and a game or render export check."
+  },
+  {
+    "id": "storyboard",
+    "name": "Storyboard",
+    "description": "Beats, shots and timing for a film, an ad or an animation, on one wall.",
+    "file": "storyboard.json",
+    "audience": "Directors, animators and ad makers",
+    "level": "Any level",
+    "time": "15 minutes",
+    "gets": "A shot by shot wall: the story beats on top, a frame for every shot, and room for timing and sound notes."
+  },
+  {
+    "id": "illustration-comic",
+    "name": "Illustration and Comics",
+    "description": "Page plans, pose references and colour keys for a series of illustrations or a comic.",
+    "file": "illustration-comic.json",
+    "audience": "Illustrators and comic artists",
+    "level": "Any level",
+    "time": "15 minutes",
+    "gets": "A series board: style, page thumbnails, pose and costume references, and a colour key per scene."
+  },
+  {
+    "id": "motion-graphics",
+    "name": "Motion Graphics",
+    "description": "Style frames, timing and the asset list for a title sequence, an explainer or a social video.",
+    "file": "motion-graphics.json",
+    "audience": "Motion designers and video editors",
+    "level": "Any level",
+    "time": "15 minutes",
+    "gets": "A motion brief: concept, style frames, animation notes, an asset list and the delivery specs."
+  },
+  {
+    "id": "client-review",
+    "name": "Client Review",
+    "description": "Show work to a client, collect clear feedback and keep track of what changed.",
+    "file": "client-review.json",
+    "audience": "Freelancers, studios and agencies",
+    "level": "Any level",
+    "time": "10 minutes",
+    "gets": "A review board: the brief, the work to look at, feedback grouped by round, and a change log."
+  },
+  {
+    "id": "study-research",
+    "name": "Study and Research",
+    "description": "Sources, notes and an argument map for an essay, a thesis or a deep dive.",
+    "file": "study-research.json",
+    "audience": "Students, researchers and writers",
+    "level": "Any level",
+    "time": "10 minutes",
+    "gets": "A research wall: the question, sources, key quotes, an argument map and a reading list."
+  },
+  {
+    "id": "content-creator",
+    "name": "Video and Content Creator",
+    "description": "Ideas, hooks, a shoot plan and a posting calendar for a channel or a series.",
+    "file": "content-creator.json",
+    "audience": "YouTubers, streamers and social creators",
+    "level": "Any level",
+    "time": "10 minutes",
+    "gets": "A channel board: idea bank, hook and title tests, the shoot plan, thumbnails and what you learned."
   }
 ]

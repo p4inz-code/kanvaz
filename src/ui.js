@@ -2332,14 +2332,9 @@ var KanvazUI_Extended = (function() {
       : '<div><div style="font-size:13px;color:var(--color-text);margin-bottom:2px;">Right-click</div><div style="font-size:12px;color:var(--color-text-3);">Open the canvas menu to add a note or reference</div></div>';
 
     box.innerHTML = [
-      '<svg width="52" height="52" viewBox="0 0 18 18" fill="none" style="margin-bottom:16px;">',
-        '<rect x="2" y="6" width="12" height="9" rx="2" fill="#2A2A35"/>',
-        '<rect x="3" y="4" width="12" height="9" rx="2" fill="#1A1A22" stroke="#2E2E3A" stroke-width="0.5"/>',
-        '<rect x="4" y="2" width="12" height="9" rx="2" fill="#DCDCE8"/>',
-        '<circle cx="14" cy="3" r="2" fill="#4A9EFF"/>',
-      '</svg>',
+      '<img src="../assets/icons/icon-128.png" width="52" height="52" alt="" style="margin-bottom:16px;">',
       '<div style="font-size:24px;font-weight:700;color:var(--color-text);margin-bottom:6px;">Welcome to Kanvaz</div>',
-      '<div style="font-size:14px;color:var(--color-text-3);margin-bottom:28px;line-height:1.6;">Collect, connect, and understand your references — all offline.</div>',
+      '<div style="font-size:14px;color:var(--color-text-3);margin-bottom:28px;line-height:1.6;">Collect, connect and understand your references. All offline.</div>',
       '<div style="text-align:left;margin-bottom:24px;">',
         /* Polish fix: the drop/double-click tip icons were raw Unicode
            glyphs (⬇, ✱) standing in front of what's otherwise an

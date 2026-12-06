@@ -574,6 +574,12 @@ var KanvazBoards = (function() {
             desc.textContent = entry.description;
             row.appendChild(desc);
           }
+          if (entry.audience) {
+            var who = document.createElement('div');
+            who.style.cssText = 'font-size:11px;color:var(--color-text-2);margin-top:4px;line-height:1.4;';
+            who.textContent = 'For ' + entry.audience.charAt(0).toLowerCase() + entry.audience.slice(1) + '. ' + (entry.level || '') + (entry.time ? ', about ' + entry.time : '') + '.';
+            row.appendChild(who);
+          }
 
           listEl.appendChild(row);
         })(templates[i]);
@@ -610,6 +616,8 @@ var KanvazBoards = (function() {
         return;
       }
       newBoard(true, entry.name, res.cards, res.connections);
+      /* A template can ship a starter checklist. It is added to the tasks you already have, never replacing them. */
+      if (res.tasks && res.tasks.length && typeof KanvazTaskTracker !== 'undefined') { for (var ti = 0; ti < res.tasks.length; ti++) KanvazTaskTracker.addTask(res.tasks[ti]); }
       KanvazApp.markDirty();
       KanvazHistory.push();
       KanvazUI.toast('Started board from "' + entry.name + '"');
@@ -1709,640 +1717,39 @@ var KanvazBoards = (function() {
          to how Photoshop's/other pro tools' own start screens read.
          Same skip conditions as before (a specific file on launch, or
          openOnStartup === false) — only the screen itself changed. */
-      var overlay = document.createElement('div');
-      overlay.id = 'startup-screen';
-      overlay.style.cssText = [
-        'position:fixed',
-        'inset:0',
-        'background:var(--color-bg)',
-        'z-index:99998',
-        'display:flex',
-        'flex-direction:row',
-        'overflow:hidden'
-      ].join(';');
-
-      /* v3 — real sidebar-nav layout instead of a single centered
-         column. Direct feedback with a reference image: "no side bar
-         in home screen and then no profile stuff nor no border all is
-         center focused which is not at all like the ref." Left rail
-         (logo + Home/Templates/Boards/Settings nav, same four
-         destinations the reference shows) plus a profile avatar in the
-         main column's own top-right corner — full-height, full-width,
-         nothing artificially capped to a centered column on a wide
-         monitor. */
-      var sidebar = document.createElement('div');
-      sidebar.style.cssText = 'flex-shrink:0;width:220px;height:100%;display:flex;flex-direction:column;padding:20px 14px;border-right:1px solid var(--color-border);box-sizing:border-box;';
-
-      /* Same logo-as-toggle affordance as the titlebar's own logo
-         (which this screen currently covers) — clicking it here goes
-         the other direction, back to whatever board is open behind
-         this overlay. Direct feedback: "make kanvaz icon in this
-         corner the button to go home to canvaz and canvaz to home." */
-      /* Direct feedback: "why not using same logo as in inside" — this
-         used to hand-draw its own standalone SVG approximation of the
-         app icon instead of reusing the actual artwork, so it visibly
-         didn't match the titlebar's real logo (index.html's
-         #titlebar-logo, the same assets/icons/icon-128.png used for the
-         taskbar icon). Now a plain <img> of that same file, same
-         circular crop (.logo-icon's border-radius:50% fix) — one source
-         of truth for what the Kanvaz logo looks like, not two. */
-      var logoRow = document.createElement('div');
-      logoRow.id = 'startup-logo-row';
-      /* macOS-only gap, found auditing for mac-friendliness: unlike the
-         real titlebar (a fixed 36px strip the native traffic lights sit
-         inset INSIDE, with #titlebar-logo's own platform-mac padding-
-         left:84px clearing them horizontally), this overlay has no
-         top bar at all reserving space for them — mainWindow's
-         trafficLightPosition is {x:14, y:11} (main.js), which lands
-         almost exactly on top of this sidebar's own logo/"Kanvaz" text
-         with nothing here to push it clear. Same 84px clearance value
-         as the real titlebar's own fix, so both read consistently.
-         See the matching .platform-mac #startup-logo-row rule in
-         main.css. */
-      logoRow.style.cssText = 'display:flex;align-items:center;gap:10px;cursor:pointer;font-family:var(--font-ui);padding:6px 10px 20px;';
-      logoRow.title = 'Back to Board';
-      logoRow.innerHTML = '<img src="../assets/icons/icon-128.png" alt="" width="26" height="26" style="border-radius:50%;object-fit:contain;flex-shrink:0;"><span style="font-size:19px;font-weight:600;color:var(--color-text);font-family:var(--font-ui);">Kanvaz</span>';
-      logoRow.onclick = closeStartup;
-      sidebar.appendChild(logoRow);
-
-      /* Direct feedback: "something can be opened directly inside home
-         [screen] instead of going to canvaz" — a one-click path to
-         Templates/Boards/Settings instead of closing the Home Screen
-         blind and hunting for the side panel's rail icons afterward.
-         Home itself is the current screen (marked active, no-op) —
-         matches the reference's own nav shape, where the highlighted
-         item is wherever you already are. */
-      var NAV_ICON_HOME = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>';
-      var NAV_ICON_TEMPLATES = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
-      var NAV_ICON_BOARDS = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
-      var NAV_ICON_SETTINGS = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
-
-      var navItems = [
-        { icon: NAV_ICON_HOME, label: 'Home', active: true, onClick: null },
-        { icon: NAV_ICON_TEMPLATES, label: 'Templates', active: false, onClick: function() {
-          closeStartup();
-          if (typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.showSection) KanvazSidePanel.showSection('boards');
-          if (lastBoardsContainer) renderTemplateGalleryInto(lastBoardsContainer);
-        } },
-        { icon: NAV_ICON_BOARDS, label: 'Boards', active: false, onClick: function() {
-          closeStartup();
-          if (typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.showSection) KanvazSidePanel.showSection('boards');
-        } },
-        { icon: NAV_ICON_SETTINGS, label: 'Settings', active: false, onClick: function() {
-          closeStartup();
-          if (typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.showSection) KanvazSidePanel.showSection('settings');
-        } }
-      ];
-      for (var ni = 0; ni < navItems.length; ni++) {
-        (function(item) {
-          var navBtn = document.createElement('div');
-          navBtn.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:2px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:' + (item.active ? '600' : '500') + ';color:' + (item.active ? 'var(--color-accent)' : 'var(--color-text-2)') + ';background:' + (item.active ? 'var(--color-accent-bg)' : 'transparent') + ';transition:background 0.1s,color 0.1s;';
-          var iconEl = document.createElement('span');
-          iconEl.style.cssText = 'display:flex;flex-shrink:0;';
-          iconEl.innerHTML = item.icon;
-          navBtn.appendChild(iconEl);
-          var labelEl = document.createElement('span');
-          labelEl.textContent = item.label;
-          navBtn.appendChild(labelEl);
-          if (!item.active) {
-            navBtn.onmouseenter = function() { navBtn.style.background = 'var(--color-surface-2)'; navBtn.style.color = 'var(--color-text)'; };
-            navBtn.onmouseleave = function() { navBtn.style.background = 'transparent'; navBtn.style.color = 'var(--color-text-2)'; };
-            navBtn.onclick = item.onClick;
-          }
-          sidebar.appendChild(navBtn);
-        })(navItems[ni]);
-      }
-
-      var sidebarSpacer = document.createElement('div');
-      sidebarSpacer.style.cssText = 'flex:1;';
-      sidebar.appendChild(sidebarSpacer);
-
-      /* Bottom of sidebar: version + (when there's an actual choice to
-         make) a profile switch link — "no forced picker" per
-         docs/PROFILES_SYSTEM_PLAN.md, so a single-profile household
-         sees just the version line. */
-      var sidebarFooter = document.createElement('div');
-      sidebarFooter.style.cssText = 'padding:10px 10px 4px;border-top:1px solid var(--color-border);font-size:10px;color:var(--color-text-3);';
-      var verEl = document.createElement('div');
-      if (profiles.length > 1 && activeProfile) {
-        var switchLink = document.createElement('button');
-        switchLink.textContent = 'Switch profile (' + activeProfile.name + ')';
-        switchLink.style.cssText = 'display:block;background:none;border:none;color:var(--color-accent);font-family:var(--font-ui);font-size:10px;cursor:pointer;padding:4px 0 0;text-align:left;';
-        switchLink.onclick = function() {
-          closeStartup();
-          if (typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.showManageProfilesDialog) {
-            KanvazSidePanel.showManageProfilesDialog();
-          }
-        };
-        sidebarFooter.appendChild(switchLink);
-      }
-      sidebar.appendChild(sidebarFooter);
-      overlay.appendChild(sidebar);
-
-      /* Right column — everything that isn't the sidebar, scrollable on
-         its own so the sidebar always stays put. */
-      var rightCol = document.createElement('div');
-      rightCol.style.cssText = 'flex:1;min-width:0;height:100%;display:flex;flex-direction:column;overflow-y:auto;';
-
-      /* Profile avatar, top-right of the main column — direct feedback:
-         "no profile stuff." A single circular initial rather than a
-         fake notification bell/search bar the reference shows but
-         Kanvaz has no real backing feature for yet — this one IS real:
-         click opens the same profile management the sidebar's own
-         "Switch profile" link does.
-         Bug fix: "where is option to put profile photo? add it" — the
-         option already existed (Manage Profiles → Change Photo…,
-         stored as activeProfile.avatarDataUrl), it just never showed up
-         anywhere — this avatar always rendered the plain initial letter
-         regardless of whether a photo was actually set. Now shows the
-         real photo when one exists, falling back to the initial only
-         when it doesn't. */
-      var topBar = document.createElement('div');
-      topBar.style.cssText = 'flex-shrink:0;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:18px 32px 0;';
-
-      /* Window controls — direct feedback: the Home Screen overlay is
-         position:fixed/inset:0 (see this function's own overlay comment
-         above), a full opaque takeover that sits ABOVE #titlebar in the
-         stacking order, so #titlebar-controls' minimize/maximize/close
-         buttons exist in the DOM but are entirely covered and
-         unreachable while this screen is up — there was previously no
-         way to minimize/maximize/close the window from here at all.
-         Reuses the exact same .titlebar-btn styling and the exact same
-         KanvazBridge.minimize/maximize/close calls the real titlebar
-         buttons use (wired in app.js's bindGlobalUI, which also extends
-         its maximize/restore icon toggle to these — one shared source
-         of truth, not a second parallel implementation). New, unique
-         ids since #btn-minimize etc. are already taken by the (covered
-         but still-present) real titlebar buttons in the same document. */
-      var winControls = document.createElement('div');
-      winControls.style.cssText = 'display:flex;align-items:center;-webkit-app-region:no-drag;';
-      var homeMinBtn = document.createElement('button');
-      homeMinBtn.className = 'titlebar-btn';
-      homeMinBtn.id = 'home-btn-minimize';
-      homeMinBtn.dataset.tooltip = 'Minimize';
-      homeMinBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-      var homeMaxBtn = document.createElement('button');
-      homeMaxBtn.className = 'titlebar-btn';
-      homeMaxBtn.id = 'home-btn-maximize';
-      homeMaxBtn.dataset.tooltip = 'Maximize';
-      homeMaxBtn.innerHTML = '<svg id="home-icon-maximize" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>' +
-        '<svg id="home-icon-restore" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-      var homeCloseBtn = document.createElement('button');
-      homeCloseBtn.className = 'titlebar-btn close';
-      homeCloseBtn.id = 'home-btn-close';
-      homeCloseBtn.dataset.tooltip = 'Close';
-      homeCloseBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-      winControls.appendChild(homeMinBtn);
-      winControls.appendChild(homeMaxBtn);
-      winControls.appendChild(homeCloseBtn);
-      homeMinBtn.onclick = function() { KanvazBridge.minimize(); };
-      homeMaxBtn.onclick = function() { KanvazBridge.maximize(); };
-      homeCloseBtn.onclick = function() { KanvazBridge.close(); };
-      /* This overlay is torn down and rebuilt from scratch every time
-         it opens, so these icons always start from their HTML-authored
-         default (maximize icon shown) regardless of the window's real
-         current state — correct only by coincidence if the window
-         happens not to be maximized yet. app.js's setMaximizedIcon()
-         only re-fires on the NEXT actual maximize/restore event, which
-         may never come before this screen is shown, so query the real
-         state directly here too rather than inherit possibly-stale
-         icon state from whenever that last ran. */
-      if (typeof KanvazBridge !== 'undefined' && KanvazBridge.isMaximized) {
-        KanvazBridge.isMaximized().then(function(isMax) {
-          var iconMax = document.getElementById('home-icon-maximize');
-          var iconRes = document.getElementById('home-icon-restore');
-          if (iconMax && iconRes) {
-            iconMax.style.display = isMax ? 'none' : '';
-            iconRes.style.display = isMax ? '' : 'none';
-          }
-          homeMaxBtn.dataset.tooltip = isMax ? 'Restore' : 'Maximize';
-        }).catch(function() {});
-      }
-      /* Appended to the DOM after the avatar (below), so window
-         controls land as the rightmost cluster — matching the real
-         titlebar's own left-to-right convention (logo, title, then
-         controls last) rather than sitting between other content. */
-
-      var avatarBtn = document.createElement('button');
-      var avatarInitial = (activeProfile && activeProfile.name) ? activeProfile.name.trim().charAt(0).toUpperCase() : 'K';
-      if (activeProfile && activeProfile.avatarDataUrl) {
-        var avatarImg = document.createElement('img');
-        avatarImg.src = activeProfile.avatarDataUrl;
-        avatarImg.alt = '';
-        avatarImg.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;';
-        avatarBtn.appendChild(avatarImg);
-      } else {
-        avatarBtn.textContent = avatarInitial;
-      }
-      avatarBtn.title = (activeProfile && activeProfile.name) ? activeProfile.name : 'Profile';
-      avatarBtn.style.cssText = 'width:32px;height:32px;border-radius:50%;background:var(--color-accent);border:none;color:#fff;font-family:var(--font-ui);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;overflow:hidden;';
-      avatarBtn.onclick = function() {
+      /* The Home window (locked design, demo/home-splash): home.js draws it, this file supplies the data and what each
+         row does. The older full-screen layout is gone. */
+      var homeSettings = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
+      if (homeSettings && !homeSettings.homeGreeted && KanvazUI_Extended.updateSettings) KanvazUI_Extended.updateSettings({ homeGreeted: true });
+      function openGallery() {
         closeStartup();
-        if (typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.showManageProfilesDialog) {
-          KanvazSidePanel.showManageProfilesDialog();
-        }
-      };
-      topBar.appendChild(avatarBtn);
-      topBar.appendChild(winControls);
-      rightCol.appendChild(topBar);
-
-      /* Main content — full width of the right column now (minus its
-         own side padding), not artificially capped to a centered
-         column like a document. */
-      var main = document.createElement('div');
-      main.style.cssText = 'flex:1;width:100%;padding:8px 40px 40px;box-sizing:border-box;';
-
-      /* v7.x — Home Screen v2. Direct feedback with a reference image:
-         "fill the empty space the current kanvaz home screen has...
-         make it look real professional rather than 4-5 opts in doom
-         [blank] space." A personalized greeting, richer Quick Start
-         tiles (icon badge + title + subtitle, not a flat button row),
-         and a Recent grid with a real relative-time readout instead of
-         a bare path. Adapted to what Kanvaz genuinely has, not a
-         literal copy of the reference — no fake storage meter or
-         invented "shared with you" section standing in for features
-         that don't exist. */
-      var hour = new Date().getHours();
-      var timeOfDay = hour < 12 ? 'morning' : (hour < 18 ? 'afternoon' : 'evening');
-      var greetName = (activeProfile && activeProfile.name) ? activeProfile.name : null;
-
-      /* 9.9.2: a greeting only the first time Home is ever shown. After that Home is just Home, and the last board
-         comes first (see the order rules below). */
-      var firstHomeVisit = !(typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings && KanvazUI_Extended.getSettings().homeGreeted);
-      if (firstHomeVisit && typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.updateSettings) KanvazUI_Extended.updateSettings({ homeGreeted: true });
-      main.style.display = 'flex'; main.style.flexDirection = 'column';
-
-      var greeting = document.createElement('div');
-      greeting.style.cssText = 'font-size:' + (firstHomeVisit ? '32px' : '24px') + ';font-weight:700;letter-spacing:-0.4px;line-height:1.15;color:var(--color-text);margin-bottom:4px;';
-      greeting.textContent = firstHomeVisit ? (greetName ? ('Good ' + timeOfDay + ', ' + greetName) : ('Good ' + timeOfDay)) : 'Home';
-      main.appendChild(greeting);
-
-      var subGreeting = document.createElement('div');
-      subGreeting.style.cssText = 'font-size:14px;line-height:1.5;color:var(--color-text-3);margin-bottom:24px;';
-      subGreeting.textContent = firstHomeVisit ? 'Start a new board, or open one you already have.' : 'Pick up where you left off, or start something new.';
-      main.appendChild(subGreeting);
-
-      /* Quick start — three rich tiles instead of a flat button row.
-         New Board stays visually primary (accent tint + border, see
-         buildQuickTile below), matching its role as the one action
-         that always applies even with zero history. */
-      var quickLabel = document.createElement('div');
-      quickLabel.textContent = 'Quick start';
-      quickLabel.style.cssText = 'font-size:11px;font-weight:600;color:var(--color-text-3);margin-bottom:10px;';
-      main.appendChild(quickLabel);
-
-      var quickGrid = document.createElement('div');
-      quickGrid.style.cssText = 'display:grid;grid-template-columns:repeat(3, 1fr);gap:14px;margin-bottom:36px;';
-
-      function buildQuickTile(opts) {
-        var tile = document.createElement('div');
-        tile.style.cssText = [
-          'display:flex', 'align-items:center', 'gap:16px', 'padding:18px 20px',
-          'border-radius:12px', 'cursor:pointer',
-          'transition:transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s',
-          /* Color audit fix: a full-opacity solid var(--color-accent)
-             tile (#9D7FFF, at 100%) next to the rest of this screen's
-             near-black surfaces and every other accent usage in the app
-             (a 14%-opacity tint, --color-accent-bg, with the solid color
-             reserved for small badges/borders/text) read as a jarring,
-             disproportionately bright block — direct feedback: "new
-             board card look too bright." Same tint-plus-border treatment
-             the selected-card outline already uses elsewhere, so "this
-             is the primary action" still reads clearly without a wall
-             of raw saturated color. */
-          opts.primary
-            ? 'background:var(--color-accent-bg);border:1.5px solid var(--color-accent);'
-            : 'background:var(--color-surface);border:1px solid var(--color-border-2);'
-        ].join(';');
-
-        var iconBadge = document.createElement('div');
-        iconBadge.style.cssText = 'flex-shrink:0;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:' + (opts.primary ? 'var(--color-accent)' : 'var(--color-accent-bg)') + ';color:' + (opts.primary ? '#fff' : 'var(--color-accent)') + ';';
-        iconBadge.innerHTML = opts.icon;
-        tile.appendChild(iconBadge);
-
-        var textCol = document.createElement('div');
-        textCol.style.cssText = 'flex:1;min-width:0;';
-        var titleEl = document.createElement('div');
-        titleEl.style.cssText = 'font-size:14px;font-weight:600;color:var(--color-text);margin-bottom:3px;';
-        titleEl.textContent = opts.title;
-        textCol.appendChild(titleEl);
-        var subEl = document.createElement('div');
-        subEl.style.cssText = 'font-size:11px;color:var(--color-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-        subEl.textContent = opts.subtitle;
-        textCol.appendChild(subEl);
-        tile.appendChild(textCol);
-
-        tile.onmouseenter = function() {
-          tile.style.transform = 'translateY(-2px)';
-          tile.style.boxShadow = 'var(--shadow-card)';
-        };
-        tile.onmouseleave = function() { tile.style.transform = 'none'; tile.style.boxShadow = 'none'; };
-        tile.onclick = opts.onClick;
-        return tile;
+        if (typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.showSection) KanvazSidePanel.showSection('boards');
+        if (lastBoardsContainer) renderTemplateGalleryInto(lastBoardsContainer);
       }
-
-      var ICON_PLUS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-      var ICON_FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
-      var ICON_GRID = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
-
-      quickGrid.appendChild(buildQuickTile({
-        primary: true, icon: ICON_PLUS, title: 'New Board', subtitle: 'Begin with an open canvas',
-        onClick: closeStartup
-      }));
-      quickGrid.appendChild(buildQuickTile({
-        primary: false, icon: ICON_FOLDER, title: 'Open from computer', subtitle: 'Open a .kanvaz file',
-        onClick: function() {
-          closeStartup();
-          if (typeof KanvazBoards !== 'undefined' && KanvazBoards.openBoard) KanvazBoards.openBoard();
+      var built = KanvazHome.build({
+        recent: recent, templates: templates, version: VERSION, relTime: formatRelativeTime, closeStartup: closeStartup,
+        skipOnStart: !!(homeSettings && homeSettings.openOnStartup === false),
+        setSkip: function(on) { if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.updateSettings) KanvazUI_Extended.updateSettings({ openOnStartup: !on }); },
+        actions: {
+          newBoard: closeStartup,
+          openBoard: function() { closeStartup(); if (typeof KanvazBoards !== 'undefined' && KanvazBoards.openBoard) KanvazBoards.openBoard(); },
+          openRecent: function(p) { closeStartup(); openFilePath(p); },
+          useTemplate: function(t) { useTemplate(t, closeStartup, function() {}); },
+          browseTemplates: openGallery,
+          canRecover: function() { return (typeof KanvazBridge !== 'undefined' && KanvazBridge.readRecovery) ? KanvazBridge.readRecovery().then(function(r) { return !!(r && r.ok && r.data); }) : Promise.resolve(false); },
+          recover: function() { closeStartup(); if (typeof KanvazApp !== 'undefined' && KanvazApp.showRecoveryDialog) KanvazApp.showRecoveryDialog(); },
+          whatsNew: function() { if (typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) KanvazUI.confirmExternalLink('https://github.com/p4inz-code/kanvaz/releases/tag/v' + VERSION); },
+          settings: function() { closeStartup(); if (typeof KanvazSettingsWindow !== 'undefined') KanvazSettingsWindow.open(); },
+          support: function() { if (typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) KanvazUI.confirmExternalLink('https://p4inz-code.github.io/donate/'); }
         }
-      }));
-      quickGrid.appendChild(buildQuickTile({
-        primary: false, icon: ICON_GRID, title: 'Browse templates', subtitle: 'Start with a curated layout',
-        onClick: function() {
-          closeStartup();
-          if (typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.showSection) KanvazSidePanel.showSection('boards');
-          if (lastBoardsContainer) renderTemplateGalleryInto(lastBoardsContainer);
-        }
-      }));
-      main.appendChild(quickGrid);
-
-      /* Templates preview — real content instead of empty space.
-         Direct feedback: "polish the home screen with more details
-         its still looks a lot empty tbh." Kanvaz ships 14 real
-         production-researched templates (VFX/game-dev/animation/UI-UX/
-         etc, see docs/REDESIGN_V1_SPRINT.md) that a Home Screen
-         showing nothing about them undersells badly. Shows the first
-         few with their real name + description; "Browse all" opens
-         the full gallery the same way the Quick Start tile does. */
-      if (templates.length) {
-        var tmplHeaderRow = document.createElement('div');
-        tmplHeaderRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;';
-        var tmplLabel = document.createElement('div');
-        tmplLabel.textContent = 'Start from a template';
-        tmplLabel.style.cssText = 'font-size:11px;font-weight:600;color:var(--color-text-3);';
-        tmplHeaderRow.appendChild(tmplLabel);
-        var browseAllLink = document.createElement('button');
-        browseAllLink.textContent = 'Browse all (' + templates.length + ') →';
-        browseAllLink.style.cssText = 'background:none;border:none;color:var(--color-accent);font-family:var(--font-ui);font-size:12px;cursor:pointer;padding:0;';
-        browseAllLink.onclick = function() {
-          closeStartup();
-          if (typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.showSection) KanvazSidePanel.showSection('boards');
-          if (lastBoardsContainer) renderTemplateGalleryInto(lastBoardsContainer);
-        };
-        tmplHeaderRow.appendChild(browseAllLink);
-        main.appendChild(tmplHeaderRow);
-
-        var tmplGrid = document.createElement('div');
-        tmplGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:14px;margin-bottom:36px;';
-
-        var previewTemplates = templates.slice(0, 4);
-        for (var ti = 0; ti < previewTemplates.length; ti++) {
-          (function(entry) {
-            var tCard = document.createElement('div');
-            tCard.style.cssText = 'display:flex;flex-direction:column;padding:16px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:12px;cursor:pointer;transition:border-color 0.12s, transform 0.12s;';
-
-            var tTitle = document.createElement('div');
-            tTitle.style.cssText = 'font-size:14px;font-weight:600;color:var(--color-text);margin-bottom:6px;';
-            tTitle.textContent = entry.name;
-            tCard.appendChild(tTitle);
-
-            var tDesc = document.createElement('div');
-            tDesc.style.cssText = 'font-size:11px;color:var(--color-text-3);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;';
-            tDesc.textContent = entry.description || '';
-            tCard.appendChild(tDesc);
-
-            tCard.onmouseenter = function() { tCard.style.borderColor = 'var(--color-accent)'; tCard.style.transform = 'translateY(-2px)'; };
-            tCard.onmouseleave = function() { tCard.style.borderColor = 'var(--color-border-2)'; tCard.style.transform = 'none'; };
-            /* Bug-bounty fix: no double-click guard, unlike the
-               equivalent Boards-panel "Use" button (which disables
-               itself first) — a fast double-click here fired
-               loadTemplate()+newBoard()+KanvazHistory.push() twice
-               concurrently. */
-            tCard.onclick = function() {
-              if (tCard.style.pointerEvents === 'none') return;
-              tCard.style.pointerEvents = 'none';
-              tCard.style.opacity = '0.6';
-              useTemplate(entry, closeStartup, function() {
-                tCard.style.opacity = '1';
-                tCard.style.pointerEvents = '';
-              });
-            };
-
-            tmplGrid.appendChild(tCard);
-          })(previewTemplates[ti]);
-        }
-        main.appendChild(tmplGrid);
-      }
-
-      /* Recent boards — a real grid of tiles, not a plain list, the
-         part of the "photoshop-like" reference that actually changed
-         the layout shape rather than just the chrome around it. No
-         real thumbnails (a board isn't rendered to an image anywhere
-         today — a genuine future feature, not squeezed in here), so
-         each tile gets a deterministic color banner (hashed from its
-         own filename, same idea Map View already uses to color-code
-         nodes by tag) for visual variety instead of a flat icon-on-
-         white-card that reads more like a file manager than an app.
-         Skipped entirely when there's nothing to show yet — a first
-         launch still gets the full Quick Start section above. */
-      if (recent.length) {
-        var label = document.createElement('div');
-        label.textContent = 'Recent';
-        label.id = 'home-recent-label';
-        label.style.cssText = 'font-size:11px;font-weight:600;color:var(--color-text-3);margin-bottom:12px;';
-        main.appendChild(label);
-
-        var grid = document.createElement('div');
-        grid.id = 'home-recent-grid';
-        grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill, minmax(190px, 1fr));gap:16px;';
-
-        for (var i = 0; i < recent.length; i++) {
-          (function(entry) {
-            var p = entry.path;
-            var tile = document.createElement('div');
-            tile.style.cssText = [
-              'display:flex', 'flex-direction:column', 'overflow:hidden',
-              'background:var(--color-surface)',
-              'border:1px solid var(--color-border-2)',
-              'border-radius:12px',
-              'cursor:pointer',
-              'transition:border-color 0.12s, transform 0.12s'
-            ].join(';');
-
-            var parts = p.split(/[\\/]/);
-            var fname = parts[parts.length - 1];
-            var dir   = parts.slice(0, -1).join('/');
-
-            /* Deterministic hue from the filename — same tiny hash-
-               to-hue trick map-view.js's own hashColor() uses for
-               tag colors, kept as its own copy here since it's a few
-               lines and not worth a cross-module dependency for. */
-            var hash = 0;
-            for (var h = 0; h < fname.length; h++) hash = (hash * 31 + fname.charCodeAt(h)) | 0;
-            var hue = Math.abs(hash) % 360;
-
-            /* Real board thumbnail when one exists (boards.js's own
-               writeSerialisedBoardTo saves one via KanvazCards.
-               generateThumbnail() on every save) — falls back to the
-               same gradient-plus-icon placeholder for older boards
-               saved before thumbnails existed, or a board with zero
-               cards (generateThumbnail() returns null for those). */
-            var banner = document.createElement('div');
-            if (entry.thumbnailDataUrl) {
-              banner.style.cssText = 'height:88px;background-image:url(' + entry.thumbnailDataUrl + ');background-size:cover;background-position:center;flex-shrink:0;';
-            } else {
-              banner.style.cssText = 'height:88px;background:linear-gradient(135deg, hsl(' + hue + ',55%,42%), hsl(' + ((hue + 40) % 360) + ',55%,30%));display:flex;align-items:center;justify-content:center;flex-shrink:0;';
-              banner.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l4.5-4.5a2 2 0 0 1 2.8 0L15 15"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>';
-            }
-            tile.appendChild(banner);
-
-            var textCol = document.createElement('div');
-            textCol.style.cssText = 'padding:12px 14px;';
-
-            /* Security fix (carried forward from the old popup): fname/
-               dir come from a filesystem path that can originate from a
-               .kanvaz file someone else shared (added to recent.json
-               via the argv/open-file handoff, not just the user's own
-               Save dialog) — set via textContent, never innerHTML, so
-               a crafted filename can never be interpreted as markup. */
-            var fnameEl = document.createElement('div');
-            fnameEl.style.cssText = 'font-size:13px;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px;';
-            fnameEl.textContent = fname;
-            textCol.appendChild(fnameEl);
-
-            var metaEl = document.createElement('div');
-            metaEl.style.cssText = 'font-size:10px;color:var(--color-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-            metaEl.textContent = 'Board · ' + formatRelativeTime(entry.mtimeMs);
-            metaEl.title = dir;
-            textCol.appendChild(metaEl);
-
-            tile.appendChild(textCol);
-
-            tile.onmouseenter = function() { tile.style.borderColor = 'var(--color-accent)'; tile.style.transform = 'translateY(-2px)'; };
-            tile.onmouseleave = function() { tile.style.borderColor = 'var(--color-border-2)'; tile.style.transform = 'none'; };
-
-            /* Reuses openFilePath() (was previously a duplicate inline
-               copy of its readFile/parse/load logic) — picks up the
-               same unsaved-changes guard and newer-version warning for
-               free, and removes the drift risk of two copies. */
-            tile.onclick = function() {
-              closeStartup();
-              openFilePath(p);
-            };
-
-            grid.appendChild(tile);
-          })(recent[i]);
-        }
-        main.appendChild(grid);
-      }
-
-      if (changelogEntries.length) {
-        var whatsNewHeaderRow = document.createElement('div');
-        whatsNewHeaderRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px;';
-        var whatsNewLabel = document.createElement('div');
-        whatsNewLabel.textContent = "What's new";
-        whatsNewLabel.style.cssText = 'font-size:13px;font-weight:600;color:var(--color-text);';
-        whatsNewHeaderRow.appendChild(whatsNewLabel);
-        main.appendChild(whatsNewHeaderRow);
-
-        var whatsNewList = document.createElement('div');
-        whatsNewList.style.cssText = 'display:flex;flex-direction:column;gap:1px;background:var(--color-border-2);border:1px solid var(--color-border-2);border-radius:10px;overflow:hidden;';
-
-        for (var wi = 0; wi < changelogEntries.length; wi++) {
-          (function(entry) {
-            var row = document.createElement('div');
-            row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--color-surface);cursor:pointer;transition:background 0.12s;';
-            row.onmouseenter = function() { row.style.background = 'var(--color-surface-2)'; };
-            row.onmouseleave = function() { row.style.background = 'var(--color-surface)'; };
-
-            var badge = document.createElement('span');
-            badge.textContent = 'v' + entry.version;
-            badge.style.cssText = 'flex-shrink:0;font-family:var(--font-mono);font-size:11px;color:var(--color-accent);background:var(--color-accent-bg);padding:3px 8px;border-radius:5px;';
-            row.appendChild(badge);
-
-            var headline = document.createElement('span');
-            headline.textContent = String(entry.headline || '').replace(/ — /g, ', ');
-            headline.style.cssText = 'flex:1;font-size:12px;color:var(--color-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-            row.appendChild(headline);
-
-            /* Opens the matching GitHub release — same user-click-only,
-               disclosed external-link pattern as the About screen's own
-               "View on GitHub" button, never automatic. */
-            row.onclick = function() {
-              if (typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) {
-                KanvazUI.confirmExternalLink('https://github.com/p4inz-code/kanvaz/releases/tag/v' + entry.version);
-              }
-            };
-
-            whatsNewList.appendChild(row);
-          })(changelogEntries[wi]);
-        }
-        main.appendChild(whatsNewList);
-      }
-
-      rightCol.appendChild(main);
-
-      /* A real, honest tip banner instead of the reference's fictional
-         "watch tutorial" video — Kanvaz's actual equivalent is the
-         built-in keyboard shortcuts overlay. */
-      var tipBanner = document.createElement('div');
-      tipBanner.style.cssText = 'flex-shrink:0;width:calc(100% - 80px);margin:0 40px 20px;padding:16px 20px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-sizing:border-box;';
-      var tipText = document.createElement('div');
-      tipText.innerHTML = '<div style="font-size:10px;font-weight:600;color:var(--color-accent);margin-bottom:4px;">New here</div><div style="font-size:13px;color:var(--color-text);">Press <strong>?</strong> anytime for the full keyboard shortcuts list.</div>';
-      tipBanner.appendChild(tipText);
-      var tipBtn = document.createElement('button');
-      tipBtn.textContent = 'Show Shortcuts';
-      tipBtn.style.cssText = 'flex-shrink:0;padding:9px 16px;background:var(--color-accent-bg);border:1px solid var(--color-accent);border-radius:6px;color:var(--color-accent);font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;';
-      tipBtn.onclick = function() {
-        closeStartup();
-        if (typeof KanvazUI !== 'undefined' && KanvazUI.showShortcuts) KanvazUI.showShortcuts();
-      };
-      tipBanner.appendChild(tipBtn);
-      /* The Home Screen is the launcher, so the Doctor is one click from here too. */
-      var doctorBtn = document.createElement('button');
-      doctorBtn.textContent = 'Kanvaz Doctor';
-      doctorBtn.style.cssText = tipBtn.style.cssText + 'margin-left:8px;';
-      doctorBtn.onclick = function() {
-        if (typeof KanvazDoctor !== 'undefined') KanvazDoctor.open();
-      };
-      tipBanner.appendChild(doctorBtn);
-      var updBtn = document.createElement('button');
-      updBtn.textContent = 'Check for updates';
-      updBtn.style.cssText = doctorBtn.style.cssText;
-      updBtn.onclick = function() {
-        if (typeof KanvazBridge !== 'undefined' && KanvazBridge.checkForUpdates) KanvazBridge.checkForUpdates();
-        if (typeof KanvazUI !== 'undefined' && KanvazUI.toast) KanvazUI.toast('Checking for updates…');
-      };
-      tipBanner.appendChild(updBtn);
-      var newBtn = document.createElement('button');
-      newBtn.textContent = "What's new";
-      newBtn.style.cssText = doctorBtn.style.cssText;
-      newBtn.onclick = function() {
-        if (typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) KanvazUI.confirmExternalLink('https://github.com/p4inz-code/kanvaz/releases/tag/v' + VERSION);
-      };
-      tipBanner.appendChild(newBtn);
-      rightCol.appendChild(tipBanner);
-
-      /* Footer branding — three-part credit, same order used everywhere
-         else in the app now (About screen, README, LICENSE): person,
-         then the actual brand name, then the studio/business name last. */
-      var footer = document.createElement('div');
-      footer.style.cssText = 'flex-shrink:0;padding:0 40px 16px;text-align:center;font-size:11px;color:var(--color-text-3);';
-
-      overlay.appendChild(rightCol);
+      });
+      var overlay = built.overlay;
       document.body.appendChild(overlay);
-      /* After the first visit the last boards come first: greeting, recent boards, then quick start and templates. */
-      if (!firstHomeVisit) {
-        var rl = main.querySelector('#home-recent-label'), rg = main.querySelector('#home-recent-grid');
-        greeting.style.order = '-4'; subGreeting.style.order = '-3';
-        if (rl) rl.style.order = '-2'; if (rg) rg.style.order = '-1';
-      }
+      document.body.classList.add('home-open');
       startupScreenOpening = false;
+      built.focusFirst();
 
-      /* Escape dismisses into an empty board, same as picking
-         "New Board" — there's no backdrop to click away from anymore
-         (this is a real full-screen surface, not a popup over the
-         canvas), so Escape is the one non-button way out. */
+      /* Escape dismisses into an empty board, same as picking Blank board. */
       function onEscape(e) {
         if (e.key === 'Escape') { closeStartup(); }
       }
@@ -2378,6 +1785,8 @@ var KanvazBoards = (function() {
        (harmless once, since the element it looks for is already gone,
        but a real leaked listener all the same). */
     if (el._onEscape) document.removeEventListener('keydown', el._onEscape);
+    if (el._stop) el._stop();
+    document.body.classList.remove('home-open');
     if (el.parentNode) el.parentNode.removeChild(el);
   }
 
@@ -2411,6 +1820,7 @@ var KanvazBoards = (function() {
     newBoard:     newBoard,
     openBoard:    openBoard,
     openFilePath: openFilePath,
+    useTemplate: useTemplate,
     updateTitle:  updateTitle,
     showHomeScreen: function() { showStartupScreen(true); },
     toggleHomeScreen: toggleHomeScreen,

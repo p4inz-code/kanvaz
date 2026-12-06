@@ -42,7 +42,7 @@ From the Home Screen, **Quick start** gives you three ways in:
 |---|---|
 | New Board | An empty canvas, the default starting point |
 | Open from computer | Opens an existing `.kanvaz` file |
-| Browse templates | 14 built-in starter boards (Filmmaking, Game Art, Mood Board, VFX, and more), see [Templates](templates.html) |
+| Browse templates | 21 built-in starter boards (Filmmaking, Game Art, Mood Board, VFX, 3D Asset, Storyboard, and more), see [Templates](templates.html) |
 
 ![Board View with a few reference cards on a clean grid](assets/board-view.png)
 

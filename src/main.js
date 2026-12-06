@@ -2910,7 +2910,7 @@ function registerIPC() {
         if (Array.isArray(parsed)) {
           return { ok: true, cards: parsed, connections: [] };
         }
-        return { ok: true, cards: parsed.cards || [], connections: parsed.connections || [] };
+        return { ok: true, cards: parsed.cards || [], connections: parsed.connections || [], tasks: Array.isArray(parsed.tasks) ? parsed.tasks.filter(function(t) { return typeof t === 'string'; }).slice(0, 12) : [] };
       } catch (e) {
         throw new Error('template file is not valid JSON');
       }

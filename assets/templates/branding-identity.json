@@ -1,254 +1,288 @@
 {
-  "cards": [
-    {
-      "id": "tpl-1",
-      "type": "text",
-      "name": "Section",
-      "text": "BRAND STRATEGY NOTES",
-      "x": 40,
-      "y": 40,
-      "w": 300,
-      "h": 50,
-      "z": 1,
-      "pinned": false
-    },
-    {
-      "id": "tpl-2",
-      "type": "note",
-      "name": "Note",
-      "text": "Mission, target audience, and the 2-3 words this brand needs to feel like. Every visual decision below should trace back to these.",
-      "x": 40,
-      "y": 100,
-      "w": 300,
-      "h": 170,
-      "z": 2,
-      "pinned": false
-    },
-    {
-      "id": "tpl-3",
-      "type": "text",
-      "name": "Section",
-      "text": "MOOD / TONE REFERENCES",
-      "x": 380,
-      "y": 40,
-      "w": 300,
-      "h": 50,
-      "z": 3,
-      "pinned": false
-    },
-    {
-      "id": "tpl-4",
-      "type": "note",
-      "name": "Note",
-      "text": "Images (not necessarily other logos) that capture the intended emotional tone — texture, color, energy.",
-      "x": 380,
-      "y": 100,
-      "w": 300,
-      "h": 170,
-      "z": 4,
-      "pinned": false
-    },
-    {
-      "id": "tpl-5",
-      "type": "text",
-      "name": "Section",
-      "text": "COMPETITOR LANDSCAPE",
-      "x": 720,
-      "y": 40,
-      "w": 300,
-      "h": 50,
-      "z": 5,
-      "pinned": false
-    },
-    {
-      "id": "tpl-6",
-      "type": "note",
-      "name": "Note",
-      "text": "Direct competitors' branding, mapped so this identity can deliberately sit in its own space rather than blending in.",
-      "x": 720,
-      "y": 100,
-      "w": 300,
-      "h": 170,
-      "z": 6,
-      "pinned": false
-    },
-    {
-      "id": "tpl-7",
-      "type": "text",
-      "name": "Section",
-      "text": "LOGO EXPLORATION",
-      "x": 40,
-      "y": 290,
-      "w": 300,
-      "h": 50,
-      "z": 7,
-      "pinned": false
-    },
-    {
-      "id": "tpl-8",
-      "type": "note",
-      "name": "Note",
-      "text": "Early logo sketches/concepts — wordmark, symbol, or combination directions being explored in parallel.",
-      "x": 40,
-      "y": 350,
-      "w": 300,
-      "h": 170,
-      "z": 8,
-      "pinned": false
-    },
-    {
-      "id": "tpl-9",
-      "type": "text",
-      "name": "Section",
-      "text": "TYPOGRAPHY REFERENCES",
-      "x": 380,
-      "y": 290,
-      "w": 300,
-      "h": 50,
-      "z": 9,
-      "pinned": false
-    },
-    {
-      "id": "tpl-10",
-      "type": "note",
-      "name": "Note",
-      "text": "Typeface candidates for headline and body use, with notes on licensing and web-font availability.",
-      "x": 380,
-      "y": 350,
-      "w": 300,
-      "h": 170,
-      "z": 10,
-      "pinned": false
-    },
-    {
-      "id": "tpl-11",
-      "type": "text",
-      "name": "Section",
-      "text": "COLOR PALETTE",
-      "x": 720,
-      "y": 290,
-      "w": 300,
-      "h": 50,
-      "z": 11,
-      "pinned": false
-    },
-    {
-      "id": "tpl-12",
-      "type": "note",
-      "name": "Note",
-      "text": "Primary and secondary brand colors with exact hex/Pantone values, plus notes on accessible pairings.",
-      "x": 720,
-      "y": 350,
-      "w": 300,
-      "h": 170,
-      "z": 12,
-      "pinned": false
-    },
-    {
-      "id": "tpl-13",
-      "type": "text",
-      "name": "Section",
-      "text": "APPLICATIONS / MOCKUPS",
-      "x": 40,
-      "y": 540,
-      "w": 300,
-      "h": 50,
-      "z": 13,
-      "pinned": false
-    },
-    {
-      "id": "tpl-14",
-      "type": "note",
-      "name": "Note",
-      "text": "The identity applied to real touchpoints — business card, website header, packaging, social avatar — to stress-test it beyond just the logo itself.",
-      "x": 40,
-      "y": 600,
-      "w": 300,
-      "h": 170,
-      "z": 14,
-      "pinned": false
-    },
-    {
-      "id": "tpl-15",
-      "type": "text",
-      "name": "Section",
-      "text": "COMPETITOR & MOOD REFERENCE",
-      "x": 1060,
-      "y": 40,
-      "w": 300,
-      "h": 50,
-      "z": 15,
-      "pinned": false
-    },
-    {
-      "id": "tpl-16",
-      "type": "note",
-      "name": "Note",
-      "text": "Drop competitor logos/branding screenshots and mood images here as the identity direction takes shape — this is the landscape the logo/typography exploration is reacting to.",
-      "x": 1060,
-      "y": 100,
-      "w": 300,
-      "h": 220,
-      "z": 16,
-      "pinned": false
-    }
-  ],
-  "connections": [
-    {
-      "id": "tpl-conn-1",
-      "fromRefId": "tpl-2",
-      "toRefId": "tpl-4",
-      "type": "UsedIn",
-      "note": "Brand strategy sets the mood/tone direction"
-    },
-    {
-      "id": "tpl-conn-2",
-      "fromRefId": "tpl-6",
-      "toRefId": "tpl-8",
-      "type": "UsedIn",
-      "note": "Competitor landscape informs logo exploration (to differentiate)"
-    },
-    {
-      "id": "tpl-conn-3",
-      "fromRefId": "tpl-4",
-      "toRefId": "tpl-8",
-      "type": "UsedIn",
-      "note": "Mood/tone informs logo exploration"
-    },
-    {
-      "id": "tpl-conn-4",
-      "fromRefId": "tpl-8",
-      "toRefId": "tpl-10",
-      "type": "UsedIn",
-      "note": "The chosen logo direction informs typography pairing"
-    },
-    {
-      "id": "tpl-conn-5",
-      "fromRefId": "tpl-8",
-      "toRefId": "tpl-12",
-      "type": "UsedIn",
-      "note": "The chosen logo direction informs the color palette"
-    },
-    {
-      "id": "tpl-conn-6",
-      "fromRefId": "tpl-10",
-      "toRefId": "tpl-14",
-      "type": "UsedIn",
-      "note": "Typography feeds real applications/mockups"
-    },
-    {
-      "id": "tpl-conn-7",
-      "fromRefId": "tpl-12",
-      "toRefId": "tpl-14",
-      "type": "UsedIn",
-      "note": "Palette feeds real applications/mockups"
-    },
-    {
-      "id": "tpl-conn-8",
-      "fromRefId": "tpl-16",
-      "toRefId": "tpl-6",
-      "type": "References",
-      "note": "External competitor references feed the competitor landscape"
-    }
-  ]
+ "cards": [
+  {
+   "id": "tpl-branding-identity-frame-1",
+   "type": "text",
+   "frame": true,
+   "name": "Frame",
+   "text": "Brand strategy notes",
+   "x": 24,
+   "y": 24,
+   "w": 332,
+   "h": 262,
+   "z": 0,
+   "pinned": false,
+   "annotations": []
+  },
+  {
+   "id": "tpl-branding-identity-frame-3",
+   "type": "text",
+   "frame": true,
+   "name": "Frame",
+   "text": "Mood / tone references",
+   "x": 364,
+   "y": 24,
+   "w": 332,
+   "h": 262,
+   "z": 0,
+   "pinned": false,
+   "annotations": []
+  },
+  {
+   "id": "tpl-branding-identity-frame-5",
+   "type": "text",
+   "frame": true,
+   "name": "Frame",
+   "text": "Competitor landscape",
+   "x": 704,
+   "y": 24,
+   "w": 332,
+   "h": 262,
+   "z": 0,
+   "pinned": false,
+   "annotations": []
+  },
+  {
+   "id": "tpl-branding-identity-frame-7",
+   "type": "text",
+   "frame": true,
+   "name": "Frame",
+   "text": "Logo exploration",
+   "x": 24,
+   "y": 274,
+   "w": 332,
+   "h": 262,
+   "z": 0,
+   "pinned": false,
+   "annotations": []
+  },
+  {
+   "id": "tpl-branding-identity-frame-9",
+   "type": "text",
+   "frame": true,
+   "name": "Frame",
+   "text": "Typography references",
+   "x": 364,
+   "y": 274,
+   "w": 332,
+   "h": 262,
+   "z": 0,
+   "pinned": false,
+   "annotations": []
+  },
+  {
+   "id": "tpl-branding-identity-frame-11",
+   "type": "text",
+   "frame": true,
+   "name": "Frame",
+   "text": "Color palette",
+   "x": 704,
+   "y": 274,
+   "w": 332,
+   "h": 262,
+   "z": 0,
+   "pinned": false,
+   "annotations": []
+  },
+  {
+   "id": "tpl-branding-identity-frame-13",
+   "type": "text",
+   "frame": true,
+   "name": "Frame",
+   "text": "Applications / mockups",
+   "x": 24,
+   "y": 524,
+   "w": 332,
+   "h": 262,
+   "z": 0,
+   "pinned": false,
+   "annotations": []
+  },
+  {
+   "id": "tpl-branding-identity-frame-15",
+   "type": "text",
+   "frame": true,
+   "name": "Frame",
+   "text": "Competitor & mood reference",
+   "x": 1044,
+   "y": 24,
+   "w": 332,
+   "h": 312,
+   "z": 0,
+   "pinned": false,
+   "annotations": []
+  },
+  {
+   "id": "tpl-2",
+   "type": "note",
+   "name": "Note",
+   "text": "Mission, target audience, and the 2-3 words this brand needs to feel like. Every visual decision below should trace back to these.",
+   "x": 40,
+   "y": 100,
+   "w": 300,
+   "h": 170,
+   "z": 2,
+   "pinned": false
+  },
+  {
+   "id": "tpl-4",
+   "type": "note",
+   "name": "Note",
+   "text": "Images (not necessarily other logos) that capture the intended emotional tone: texture, color, energy.",
+   "x": 380,
+   "y": 100,
+   "w": 300,
+   "h": 170,
+   "z": 4,
+   "pinned": false
+  },
+  {
+   "id": "tpl-6",
+   "type": "note",
+   "name": "Note",
+   "text": "Direct competitors' branding, mapped so this identity can deliberately sit in its own space rather than blending in.",
+   "x": 720,
+   "y": 100,
+   "w": 300,
+   "h": 170,
+   "z": 6,
+   "pinned": false
+  },
+  {
+   "id": "tpl-8",
+   "type": "note",
+   "name": "Note",
+   "text": "Early logo sketches/concepts: wordmark, symbol, or combination directions being explored in parallel.",
+   "x": 40,
+   "y": 350,
+   "w": 300,
+   "h": 170,
+   "z": 8,
+   "pinned": false
+  },
+  {
+   "id": "tpl-10",
+   "type": "note",
+   "name": "Note",
+   "text": "Typeface candidates for headline and body use, with notes on licensing and web-font availability.",
+   "x": 380,
+   "y": 350,
+   "w": 300,
+   "h": 170,
+   "z": 10,
+   "pinned": false
+  },
+  {
+   "id": "tpl-12",
+   "type": "note",
+   "name": "Note",
+   "text": "Primary and secondary brand colors with exact hex/Pantone values, plus notes on accessible pairings.",
+   "x": 720,
+   "y": 350,
+   "w": 300,
+   "h": 170,
+   "z": 12,
+   "pinned": false
+  },
+  {
+   "id": "tpl-14",
+   "type": "note",
+   "name": "Note",
+   "text": "The identity applied to real touchpoints: business card, website header, packaging, social avatar: to stress-test it beyond just the logo itself.",
+   "x": 40,
+   "y": 600,
+   "w": 300,
+   "h": 170,
+   "z": 14,
+   "pinned": false
+  },
+  {
+   "id": "tpl-16",
+   "type": "note",
+   "name": "Note",
+   "text": "Drop competitor logos/branding screenshots and mood images here as the identity direction takes shape: this is the landscape the logo/typography exploration is reacting to.",
+   "x": 1060,
+   "y": 100,
+   "w": 300,
+   "h": 220,
+   "z": 16,
+   "pinned": false
+  },
+  {
+   "id": "tpl-branding-identity-start",
+   "type": "note",
+   "name": "Start here",
+   "text": "Start here\nMood, competitors, logo directions and type in one place.\n\n1. Drop your own pictures and files into the frames.\n2. Replace the guide notes with your own words.\n3. Tick the tasks as you finish them (the checklist icon on the left).\n\nDelete this note when you are set.",
+   "x": 24,
+   "y": -246,
+   "w": 420,
+   "h": 230,
+   "z": 900,
+   "pinned": false
+  }
+ ],
+ "connections": [
+  {
+   "id": "tpl-conn-1",
+   "fromRefId": "tpl-2",
+   "toRefId": "tpl-4",
+   "type": "UsedIn",
+   "note": "Brand strategy sets the mood/tone direction"
+  },
+  {
+   "id": "tpl-conn-2",
+   "fromRefId": "tpl-6",
+   "toRefId": "tpl-8",
+   "type": "UsedIn",
+   "note": "Competitor landscape informs logo exploration (to differentiate)"
+  },
+  {
+   "id": "tpl-conn-3",
+   "fromRefId": "tpl-4",
+   "toRefId": "tpl-8",
+   "type": "UsedIn",
+   "note": "Mood/tone informs logo exploration"
+  },
+  {
+   "id": "tpl-conn-4",
+   "fromRefId": "tpl-8",
+   "toRefId": "tpl-10",
+   "type": "UsedIn",
+   "note": "The chosen logo direction informs typography pairing"
+  },
+  {
+   "id": "tpl-conn-5",
+   "fromRefId": "tpl-8",
+   "toRefId": "tpl-12",
+   "type": "UsedIn",
+   "note": "The chosen logo direction informs the color palette"
+  },
+  {
+   "id": "tpl-conn-6",
+   "fromRefId": "tpl-10",
+   "toRefId": "tpl-14",
+   "type": "UsedIn",
+   "note": "Typography feeds real applications/mockups"
+  },
+  {
+   "id": "tpl-conn-7",
+   "fromRefId": "tpl-12",
+   "toRefId": "tpl-14",
+   "type": "UsedIn",
+   "note": "Palette feeds real applications/mockups"
+  },
+  {
+   "id": "tpl-conn-8",
+   "fromRefId": "tpl-16",
+   "toRefId": "tpl-6",
+   "type": "References",
+   "note": "External competitor references feed the competitor landscape"
+  }
+ ],
+ "tasks": [
+  "List five competitors",
+  "Describe the brand in three words",
+  "Explore three logo directions",
+  "Lock the typography"
+ ]
 }

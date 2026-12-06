@@ -319,6 +319,7 @@ var KanvazProperties = (function() {
     body.appendChild(propsListEl);
 
     renderProperties(propsListEl, card);
+    islandify(body);
     container.appendChild(body);
 
     /* ── Footer: Add property button ── */
@@ -1662,6 +1663,33 @@ var KanvazProperties = (function() {
   }
 
   /* ── Render all properties ── */
+
+  /* Blender-style panels (locked design, demo/minor-screens 2b): every section title and the rows under it
+     become one collapsible panel island. Open or closed is remembered for the session. */
+  var shutPanels = {};
+  function isSectionTitle(n) { return !!(n && n.style && n.style.textTransform === 'uppercase' && n.style.fontWeight === '700'); }
+  function islandify(body) {
+    var kids = [].slice.call(body.children), i = 0, cur = null, pb = null;
+    while (i < kids.length) {
+      var n = kids[i];
+      if (isSectionTitle(n)) {
+        var name = n.textContent || '';
+        cur = document.createElement('div'); cur.className = 'pn' + (shutPanels[name] ? ' shut' : '');
+        var ph = document.createElement('div'); ph.className = 'ph'; ph.setAttribute('role', 'button'); ph.setAttribute('tabindex', '0'); ph.setAttribute('aria-expanded', shutPanels[name] ? 'false' : 'true');
+        ph.innerHTML = '<svg viewBox="0 0 10 10" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M1 3l4 4 4-4z"/></svg>';
+        var tt = document.createElement('span'); tt.textContent = name; ph.appendChild(tt);
+        pb = document.createElement('div'); pb.className = 'pb';
+        (function(panel, head, nm) {
+          function flip() { var s = panel.classList.toggle('shut'); shutPanels[nm] = s; head.setAttribute('aria-expanded', s ? 'false' : 'true'); }
+          head.addEventListener('click', flip);
+          head.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); flip(); } });
+        })(cur, ph, name);
+        cur.appendChild(ph); cur.appendChild(pb);
+        body.insertBefore(cur, n); body.removeChild(n);
+      } else if (cur) { pb.appendChild(n); }
+      i++;
+    }
+  }
 
   function renderProperties(body, card) {
     body.innerHTML = '';

@@ -422,6 +422,23 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2l. Templates are worth using */
+section('5n2l. Templates');
+(function() {
+  var dir = path.join(__dirname, '..', 'assets', 'templates');
+  var man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')), problems = [];
+  man.forEach(function(e) {
+    var d = JSON.parse(fs.readFileSync(path.join(dir, e.file), 'utf8')), cards = d.cards || [], ids = {};
+    cards.forEach(function(c) { if (ids[c.id]) problems.push(e.id + ': duplicate id ' + c.id); ids[c.id] = 1; if (/[—–�]/.test((c.text || '') + (c.name || ''))) problems.push(e.id + ': a dash or broken character in ' + c.id); });
+    (d.connections || []).forEach(function(k) { if (!ids[k.fromRefId] || !ids[k.toRefId]) problems.push(e.id + ': a connection points at a missing card'); });
+    if (!cards.some(function(c) { return c.frame; })) problems.push(e.id + ': no frames');
+    if (!cards.some(function(c) { return c.name === 'Start here'; })) problems.push(e.id + ': no Start here note');
+    if (!d.tasks || d.tasks.length < 3) problems.push(e.id + ': fewer than three starter tasks');
+    ['audience', 'level', 'time', 'gets', 'description'].forEach(function(k) { if (!e[k]) problems.push(e.id + ': manifest has no ' + k); });
+  });
+  if (!problems.length) ok(man.length + ' templates: frames, a Start here note, starter tasks, who it is for, no dashes, valid links'); else bad(problems.join('; '));
+})();
+
 /* 5n2k. Every number box can be dragged (p4inz rule 14) */
 section('5n2k. Number boxes');
 (function() {

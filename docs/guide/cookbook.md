@@ -38,7 +38,7 @@ If it ever slips behind your other app, see [Troubleshooting](troubleshooting.ht
 ## 3. Start a character board from a template
 
 1. From the Home Screen choose Browse templates.
-2. Pick Character Design (there are 14 starters, including VFX, Game Art, Filmmaking, Photography and Concept Art, UI/UX and Branding).
+2. Pick Character Design (there are 21 starters, including VFX, Game Art, Filmmaking, Photography and Concept Art, UI/UX and Branding).
 3. Replace the placeholder cards by dropping your own images on them or next to them.
 4. Edit the notes. The template's connections are already set up, so open Map View with `M` to see how the pieces relate.
 5. Save as a new board. To keep your own layout as a template for next time, use the Template Maker plugin. See [Templates](templates.html).

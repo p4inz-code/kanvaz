@@ -18,6 +18,30 @@
         "5599"
       ],
       "port": 5599
+    },
+    {
+      "name": "redesign-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5610",
+        "--directory",
+        "demo/kanvaz-redesign"
+      ],
+      "port": 5610
+    },
+    {
+      "name": "repo-root",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5611",
+        "--directory",
+        "."
+      ],
+      "port": 5611
     }
   ]
 }
