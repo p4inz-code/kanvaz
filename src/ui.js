@@ -1712,7 +1712,7 @@ var KanvazUI_Extended = (function() {
     panel.style.cssText = [
       'width:420px', 'max-width:90vw', 'max-height:70vh', 'overflow-y:auto',
       'background:var(--color-surface)', 'border:1px solid var(--color-border-2)',
-      'border-radius:var(--radius-lg)', 'box-shadow:0 16px 48px var(--color-shadow)',
+      'border-radius:0 8px 8px 8px', 'box-shadow:0 16px 48px var(--color-shadow)',
       'padding:20px', 'animation:about-card-in 0.15s cubic-bezier(0.16,1,0.3,1)'
     ].join(';');
     panel.onclick = function(e) { e.stopPropagation(); };
@@ -2052,7 +2052,7 @@ var KanvazUI_Extended = (function() {
       'border:1px solid var(--color-border-2)',
       /* Polish fix: was a one-off 12px — every other floating panel/
          modal in the app now standardizes on --radius-lg (10px). */
-      'border-radius:var(--radius-lg)',
+      'border-radius:0 8px 8px 8px',
       'padding:24px 28px',
       /* Live-audit catch: 480px total, split into 3 grid columns with
          24px gaps, left barely ~125px per column — nowhere near enough

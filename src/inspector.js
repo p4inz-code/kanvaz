@@ -20,7 +20,7 @@ var KanvazInspector = (function() {
     'width:300px',
     'background:var(--color-surface)',
     'border:1px solid var(--color-border-2)',
-    'border-radius:var(--radius-lg)',
+    'border-radius:0 8px 8px 8px',
     /* Polish fix: was a hardcoded rgba(0,0,0,0.5) shadow — looked wrong
        (too heavy) in Light theme, where every other panel already uses
        var(--color-shadow) to adapt. Also adds an entrance animation to
@@ -387,7 +387,7 @@ var KanvazInspector = (function() {
     dialog.style.cssText = [
       'background:var(--color-surface)',
       'border:1px solid var(--color-border-2)',
-      'border-radius:var(--radius-lg)',
+      'border-radius:0 8px 8px 8px',
       'padding:20px',
       'width:320px',
       'max-height:80vh',
@@ -555,7 +555,7 @@ var KanvazInspector = (function() {
     dialog.style.cssText = [
       'background:var(--color-surface)',
       'border:1px solid var(--color-border-2)',
-      'border-radius:var(--radius-lg)',
+      'border-radius:0 8px 8px 8px',
       'padding:20px',
       'width:300px',
       'box-shadow:0 12px 40px var(--color-shadow)'

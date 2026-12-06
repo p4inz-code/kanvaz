@@ -2255,7 +2255,7 @@ var KanvazMapView = (function() {
         'position:absolute', 'bottom:20px', 'left:50%', 'transform:translateX(-50%)',
         'display:flex', 'align-items:center', 'gap:10px', 'padding:8px 14px',
         'background:var(--color-surface)', 'border:1px solid var(--color-border-2)',
-        'border-radius:var(--radius-lg)', 'box-shadow:0 8px 32px var(--color-shadow)',
+        'border-radius:0 8px 8px 8px', 'box-shadow:0 8px 32px var(--color-shadow)',
         'z-index:100', 'font-family:var(--font-ui)', 'font-size:12px', 'color:var(--color-text)'
       ].join(';');
       container.appendChild(bulkBar);
@@ -2650,7 +2650,7 @@ var KanvazMapView = (function() {
       'position:absolute', 'top:16px', 'left:50%', 'transform:translateX(-50%)',
       'width:320px', 'display:flex', 'align-items:center', 'gap:8px',
       'padding:8px 14px', 'background:var(--color-surface)',
-      'border:1px solid var(--color-border-2)', 'border-radius:var(--radius-lg)',
+      'border:1px solid var(--color-border-2)', 'border-radius:0 8px 8px 8px',
       'box-shadow:0 8px 32px var(--color-shadow)', 'z-index:100'
     ].join(';');
 

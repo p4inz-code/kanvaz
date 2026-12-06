@@ -28,3 +28,11 @@ asked for all of it before this release is pushed. The designs are locked. Chang
 
 First run, Recovery, Search results, Templates and Boards are not redrawn in 9.9.2. They keep the readability
 floor and the ruler, and move to 9.9.3.
+
+## Notes, 2026-12-07
+
+- The tab strip beside the panel repeated the three panel icons on the left rail, so it is hidden. The rail stays the one place to switch panels (owner chose option A, preview in `demo/rail-options`).
+- Em dashes were removed from the text the app shows (toasts, dialogs, messages).
+- Floating boxes that were still fully rounded (search bar, doctor, inspector, map search, dialogs) now use the island shape: sharp top-left corner.
+- Live suite on a scratch profile: every suite passes. Always-on-top and drag-zoom speed can fail once when the window is busy or hidden, and pass on a re-run.
+- Still open: Issue 48 needs a real PureRef 2.1.4 file report. Video, PSD and EXR import have not been live checked. Release steps (version bump, tag, publish, replies to 38, 41 and 44) wait for the owner.

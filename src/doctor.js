@@ -58,7 +58,7 @@ var KanvazDoctor = (function() {
 
     overlay = el('div', 'position:fixed;inset:0;background:var(--color-overlay);z-index:99999;display:flex;align-items:center;justify-content:center;');
     overlay.id = 'doctor-overlay';
-    var box = el('div', 'background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:var(--radius-lg);padding:24px 28px;width:min(620px,92vw);max-height:84vh;overflow-y:auto;box-shadow:0 16px 48px var(--color-shadow);');
+    var box = el('div', 'background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:0 8px 8px 8px;padding:24px 28px;width:min(620px,92vw);max-height:84vh;overflow-y:auto;box-shadow:0 16px 48px var(--color-shadow);');
 
     box.appendChild(el('div', 'font-size:16px;font-weight:600;color:var(--color-text);', 'Kanvaz Doctor'));
     box.appendChild(el('div', 'font-size:12px;color:var(--color-text-3);margin:4px 0 16px;line-height:1.5;',
@@ -176,7 +176,7 @@ var KanvazDoctor = (function() {
       ['Discord', function() { KanvazUI.confirmExternalLink('https://discord.gg/8UKt8s5FbW'); }]
     ];
     var r = anchor.getBoundingClientRect();
-    menu = el('div', 'position:fixed;top:' + Math.round(r.bottom + 6) + 'px;right:' + Math.max(8, Math.round(window.innerWidth - r.right)) + 'px;z-index:99998;min-width:200px;padding:6px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:var(--radius-lg);box-shadow:0 12px 32px var(--color-shadow);');
+    menu = el('div', 'position:fixed;top:' + Math.round(r.bottom + 6) + 'px;right:' + Math.max(8, Math.round(window.innerWidth - r.right)) + 'px;z-index:99998;min-width:200px;padding:6px;background:var(--color-surface);border:1px solid var(--color-border-2);border-radius:0 8px 8px 8px;box-shadow:0 12px 32px var(--color-shadow);');
     for (var i = 0; i < items.length; i++) {
       (function(item) {
         var b = el('button', 'display:block;width:100%;text-align:left;padding:8px 10px;background:none;border:none;border-radius:6px;color:var(--color-text-2);font-family:var(--font-ui);font-size:12px;cursor:pointer;', item[0]);

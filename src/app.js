@@ -669,9 +669,9 @@ var KanvazApp = (function() {
       'width:320px', 'display:flex', 'align-items:center', 'gap:8px',
       'padding:8px 14px',
       'background:var(--color-surface)', 'border:1px solid var(--color-border-2)',
-      'border-radius:var(--radius-lg)', 'box-shadow:0 8px 32px var(--color-shadow)',
+      'border-radius:0 8px 8px 8px', 'box-shadow:0 8px 32px var(--color-shadow)',
       'z-index:10000',
-      'animation:search-bar-in 0.2s ease-out'
+      'animation:search-bar-in 0.2s var(--ease-settle, ease-out)'
     ].join(';');
 
     /* Drag handle — a dedicated grip rather than "drag the bar's own
