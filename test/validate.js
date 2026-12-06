@@ -422,6 +422,16 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2d. Text protection */
+section('5n2d. Text protection');
+(function() {
+  var partsSrc = fs.readFileSync(path.join(SRC, 'parts.js'), 'utf8'), cssSrc = fs.readFileSync(path.join(SRC, 'main.css'), 'utf8');
+  if (/addEventListener\('selectstart'/.test(partsSrc) && /body \* \{ -webkit-user-select: none; user-select: none;/.test(cssSrc)) ok('the interface cannot be selected or dragged by accident');
+  else bad('text protection is missing from parts.js or main.css');
+  if (/\.toast\.error[^{]*\{[^}]*user-select: text|\.toast\.error \*[\s\S]{0,200}user-select: text/.test(cssSrc)) ok('error messages and logs stay selectable');
+  else bad('error messages are not marked selectable');
+})();
+
 /* 5n3b. Paste guard (issue 40) */
 section('5n3b. Paste guard (issue 40)');
 try {

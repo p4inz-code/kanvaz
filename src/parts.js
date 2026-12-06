@@ -251,7 +251,22 @@ var KanvazParts = (function() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
+  /* ── Text protection: stop a selection from starting anywhere that is not a field, a log or an error message.
+     The CSS in main.css does the same for the eye; this stops a drag that starts in one place and sweeps across. ── */
+  var SELECTABLE = 'input, textarea, [contenteditable="true"], [contenteditable=""], .selectable, .toast.error, .toast.warning, .kz-error, .update-error, .sw-msg, .sw-read';
+  document.addEventListener('selectstart', function(e) {
+    var n = e.target && e.target.nodeType === 3 ? e.target.parentNode : e.target;
+    if (n && n.closest && n.closest(SELECTABLE)) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('dragstart', function(e) {
+    var n = e.target && e.target.nodeType === 3 ? e.target.parentNode : e.target;
+    if (n && n.closest && n.closest('input, textarea, .selectable, [draggable="true"]')) return;
+    if (n && (n.tagName === 'IMG' || n.tagName === 'A' || n.tagName === 'SVG')) e.preventDefault();
+  }, true);
+
   return { scan: scan, closeList: closeList };
+
 
 })();
 

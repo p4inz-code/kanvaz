@@ -4516,3 +4516,11 @@ body[data-density="large"] .sw-track { height: 48px; }
 body[data-density="large"] .sw-knob { width: 5px; height: 28px; }
 body[data-density="large"] .sw-rs, body[data-density="large"] .sw-x, body[data-density="large"] .ab-x { width: 40px; height: 40px; }
 
+/* ── Text protection (9.9.2): nothing in the interface can be selected or dragged by accident. Fields where you type,
+   logs, error messages and anything marked .selectable keep normal selection. ── */
+html, body, body * { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+input, textarea, [contenteditable="true"], [contenteditable=""], .selectable, .selectable *,
+.toast.error, .toast.error *, .toast.warning, .toast.warning *, .kz-error, .kz-error *, #doctor-overlay .selectable, #doctor-overlay .selectable *,
+.sw-msg, .sw-read, .update-error, .update-error *, .card-note .note-body, .card-text .text-body { -webkit-user-select: text; user-select: text; }
+html::selection, body *::selection { background: var(--color-accent-bg); }
+input::selection, textarea::selection, .selectable *::selection, .toast.error *::selection { background: rgba(var(--color-accent-rgb), 0.4); }

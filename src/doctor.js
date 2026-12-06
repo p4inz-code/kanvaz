@@ -95,7 +95,7 @@ var KanvazDoctor = (function() {
           row.appendChild(el('span', 'flex-shrink:0;width:64px;font-size:11px;font-weight:600;color:' + st.color + ';padding-top:2px;', st.label));
           var text = el('div', 'flex:1;min-width:0;');
           text.appendChild(el('div', 'font-size:13px;color:var(--color-text);', r.title));
-          if (r.detail) text.appendChild(el('div', 'font-size:12px;color:var(--color-text-3);margin-top:2px;line-height:1.4;', r.detail));
+          if (r.detail) { var dEl = el('div', 'font-size:12px;color:var(--color-text-3);margin-top:2px;line-height:1.4;', r.detail); dEl.className = 'selectable'; text.appendChild(dEl); }
           row.appendChild(text);
           if (r.fix && FIX_LABELS[r.fix]) {
             var fixBtn = button(FIX_LABELS[r.fix]);
