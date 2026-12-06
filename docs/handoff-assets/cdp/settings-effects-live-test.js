@@ -35,9 +35,9 @@ module.exports = async function(cdp) {
   await set({ animationsOn: false }); check('animationsOn off reaches the style sheet', /animation|transition/.test(await ev("document.getElementById('kanvaz-settings-style').textContent")));
   await set({ animationsOn: true });
   /* always on top: asked of the real window */
-  await set({ alwaysOnTop: false }); await cdp.sleep(500);
+  await set({ alwaysOnTop: false }); await cdp.sleep(1200);
   check('alwaysOnTop off turns it off in the window', (await ev("KanvazBridge.isAlwaysOnTop()")) === false);
-  await set({ alwaysOnTop: true }); await cdp.sleep(500);
+  await set({ alwaysOnTop: true }); await cdp.sleep(1200);
   check('alwaysOnTop on turns it on in the window', (await ev("KanvazBridge.isAlwaysOnTop()")) === true);
   /* title bar */
   await set({ autoHideChrome: true }); await cdp.sleep(300);
