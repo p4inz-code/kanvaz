@@ -14,6 +14,8 @@ Radial right-click menu (eight options, vote open in beta lab #5), frames that e
 
 About, Profiles, Plugin discovery, Plugin permissions, Templates, Boards, Shortcuts. See `demo/screens-high/index.html`. All use the parts, the one sharp corner, Lucide icons and the three-layer shadow. Every value on the page is sample content.
 
+Version 2 of the same seven, mixing SaaS clarity with digital content creation habits (Blender preferences, add-ons and keymap editor, Houdini desktops, Bridge and Eagle asset browsers): `demo/screens-dcc/index.html`. Version 1 stays at `demo/screens-high` for comparison.
+
 ## C. Not drawn yet: needs a design before it is built (12 left of 19)
 
 | # | Screen | Where it lives today | What is wrong or missing | Priority |
