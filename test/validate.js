@@ -422,6 +422,14 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2e. Plugin search */
+section('5n2e. Plugin search, filters and sort');
+try {
+  var psOut = cp.execSync('node "' + path.join(__dirname, 'plugin-search-test.js') + '"', { encoding: 'utf8', timeout: 30000 });
+  if (/plugin-search-test: all passed/.test(psOut)) ok('plugin search understands synonyms, forgives a typo, filters and sorts');
+  else { bad('plugin search test failed'); console.log(psOut); }
+} catch (e) { bad('plugin search test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
+
 /* 5n2d. Text protection */
 section('5n2d. Text protection');
 (function() {

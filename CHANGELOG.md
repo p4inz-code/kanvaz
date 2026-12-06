@@ -7,7 +7,18 @@ All notable changes to Kanvaz are documented here.
 ### Added
 - **A new Settings window.** A rail of groups, a search over every setting, a name and one sentence on each row, a "changed" mark and a reset arrow on anything that differs from the default, and Reset all. It is not modal, so you see the board change as you set things. Keys, Plugins and Blender, and Advanced keep their existing screens inside it. Command Palette entries for single settings open it with the name already searched.
 - **Remove the title bar (#44).** Settings, Window, Title bar: Show, Auto-hide or Remove. Remove puts Undo, Redo, New, Open, Import, Save, Help, your profile, MoodLock and the window buttons in a column at the foot of the side rail, and keeps a thin strip along the top for dragging the window. Not offered on macOS.
+- **Fixed:** the Home Screen item in the profile menu was squashed off the screen when the title bar was removed. Opening Settings with S no longer puts the cursor in the search box (press / or Ctrl+F to search). The About window no longer shows names or a version badge.
 - **Rotate any card (#38).** A handle just inside the top edge turns the card, Shift snaps to 15 degrees, and Properties has an Angle box. The angle is saved in the board. Resizing a turned card keeps the opposite corner where it is, and cropping a turned picture keeps the kept part in place. An older Kanvaz shows the card unrotated.
+
+- **Rich text for notes and text cards (#41).** Switch a note to Rich with the Aa button. Select words and a bar appears over them: style, font, size (drag its name), bold, italic, underline, strike, text colour, highlight, alignment, bullets, numbers, a checklist, a link and Clear. The words are saved as cleaned HTML and the plain text is kept for search and older versions. Pasted or hand-edited HTML can never bring in a script.
+- **Curved arrows (#45).** Select an arrow and drag the diamond on its middle, or use the Curve box. Arrows are selected as soon as you draw them. Arrow heads (open, filled, dot, none) and head size too.
+- **Shapes (beta lab issue 4).** Resize a shape after rotating it. Fill colour and fill opacity are separate from the outline.
+- **Settings has a Pen and touch group.** Pen tablet mode turns on Large density, two-finger move and pinch, a two-finger tap to undo (three to redo), press and hold for the right-click menu, pen pressure for thickness with a curve, the pen side button (right-click, pan or eraser) and the eraser end.
+- **A Plugins screen with search, filters and sort.** Filters for On, Off, Needs review, Official, Yours and Problems. The search understands what a plugin does (frosted finds a glass plugin), forgives one typo and runs on this computer with no model.
+- **Settings, Appearance:** accent colour, density (Compact, Comfortable, Large), text size from 80 to 200 percent, interface, card text and number fonts, your own font files, and a picture, GIF or video behind the panels with dim, blur, tint and an automatic readability check.
+- **Settings, Window and install:** this install, Repair, open the install folder, open settings and logs, reinstall and uninstall.
+- **Text in the interface can no longer be selected or dragged by accident.** Fields, logs and error messages still can.
+- **Window buttons follow the system:** macOS keeps its three native circles, Linux gets round buttons.
 
 ### Changed
 - **Settings opens as a window** from the gear in the side rail and the S key, instead of a tab in the side panel.

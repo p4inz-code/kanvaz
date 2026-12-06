@@ -29,7 +29,7 @@ function testHierarchy() {
     assert.ok(g.sections.length >= 1, g.id + ' has sections');
     g.sections.forEach(function(s) { assert.ok(s.name && s.rows.length >= 1, g.id + ' / ' + s.name + ' has rows'); });
   });
-  ['appearance', 'canvas', 'cards', 'window', 'files', 'keys', 'plugins', 'advanced'].forEach(function(id) { assert.ok(ids[id], 'group ' + id + ' exists'); });
+  ['appearance', 'canvas', 'pen', 'cards', 'window', 'files', 'keys', 'plugins', 'advanced'].forEach(function(id) { assert.ok(ids[id], 'group ' + id + ' exists'); });
   var ap = G.filter(function(g) { return g.id === 'appearance'; })[0];
   var names = ap.sections.map(function(s) { return s.name; });
   ['Preview', 'Theme and colour', 'Size and density', 'Fonts', 'Panel background', 'Cards', 'Motion and detail'].forEach(function(n) { assert.ok(names.indexOf(n) !== -1, 'Appearance has the section ' + n); });

@@ -1474,7 +1474,60 @@ var KanvazUI_Extended = (function() {
      copy, since the file-explorer interaction is always finished by the
      time focus returns here. */
 
+  /* ── The Plugins screen (9.9.2): search, filter chips and sort over the installed plugins. The rows are the
+     existing ones (switch, review, remove), so every plugin action keeps working exactly as before. ── */
+  function renderPluginsScreen(host) {
+    var state = { query: '', filter: 'all', sort: 'name' }, all = [];
+    host.innerHTML = '';
+    var tools = document.createElement('div'); tools.className = 'pl-tools';
+    var search = document.createElement('input'); search.type = 'text'; search.className = 'pl-search'; search.placeholder = 'Search plugins by name or by what they do'; search.setAttribute('aria-label', 'Search plugins');
+    search.addEventListener('input', function() { state.query = search.value; draw(); });
+    var sort = document.createElement('select'); sort.setAttribute('aria-label', 'Sort plugins');
+    var sorts = [['name', 'Sort: Name'], ['state', 'Sort: Needs attention first'], ['version', 'Sort: Version']];
+    for (var si = 0; si < sorts.length; si++) { var so = document.createElement('option'); so.value = sorts[si][0]; so.textContent = sorts[si][1]; sort.appendChild(so); }
+    sort.addEventListener('change', function() { state.sort = sort.value; draw(); });
+    tools.appendChild(search); tools.appendChild(sort);
+    var chips = document.createElement('div'); chips.className = 'pl-chips';
+    var list = document.createElement('div'); list.className = 'pl-list';
+    var note = document.createElement('div'); note.className = 'pl-note';
+    var browse = document.createElement('button'); browse.type = 'button'; browse.className = 'sw-btn'; browse.textContent = 'Browse official plugins';
+    browse.onclick = function() { showOfficialPluginsBrowser(); };
+    var add = document.createElement('button'); add.type = 'button'; add.className = 'sw-btn'; add.textContent = 'Add from a folder';
+    add.onclick = function() {
+      if (typeof KanvazPluginLoader === 'undefined' || !KanvazPluginLoader.loadUnpacked) { KanvazUI.toast('Not available in this build', 'error'); return; }
+      KanvazPluginLoader.loadUnpacked().then(function(r) { if (!r || r.cancelled) return; if (r.ok) { KanvazUI.toast('Loaded "' + r.manifest.name + '"'); reload(); } else KanvazUI.toast(r.error || 'Could not load that folder', 'error'); });
+    };
+    var acts = document.createElement('div'); acts.className = 'pl-acts'; acts.appendChild(browse); acts.appendChild(add);
+    host.appendChild(tools); host.appendChild(chips); host.appendChild(note); host.appendChild(list); host.appendChild(acts);
+    currentPluginsListEl = list;
+    var FILTERS = [['all', 'All'], ['enabled', 'On'], ['disabled', 'Off'], ['review', 'Needs review'], ['official', 'Official'], ['yours', 'Yours'], ['problems', 'Problems']];
+    function draw() {
+      var c = KanvazPluginSearch.counts(all);
+      chips.innerHTML = '';
+      for (var i = 0; i < FILTERS.length; i++) (function(f) {
+        if (f[0] !== 'all' && f[0] !== state.filter && !c[f[0] === 'review' ? 'review' : f[0]]) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'pl-chip' + (state.filter === f[0] ? ' on' : '');
+        b.textContent = f[1] + ' ' + (c[f[0]] === undefined ? '' : c[f[0]]); b.setAttribute('aria-pressed', String(state.filter === f[0]));
+        b.onclick = function() { state.filter = f[0]; draw(); };
+        chips.appendChild(b);
+      })(FILTERS[i]);
+      var shown = KanvazPluginSearch.run(all, state);
+      list.innerHTML = '';
+      note.textContent = all.length ? (state.query || state.filter !== 'all' ? shown.length + (shown.length === 1 ? ' plugin' : ' plugins') + ' match.' : 'Plugins ask before they get any access.') : '';
+      if (!shown.length) { var e = document.createElement('div'); e.className = 'sw-empty'; e.textContent = all.length ? 'No plugin matches. Try one word, like theme, export or palette.' : 'No plugins installed yet. Browse the official ones, or add one from a folder.'; list.appendChild(e); return; }
+      for (var k = 0; k < shown.length; k++) list.appendChild(buildPluginRow(shown[k], list));
+    }
+    function reload() {
+      if (typeof KanvazBridge === 'undefined' || !KanvazBridge.scanPlugins) return;
+      KanvazBridge.scanPlugins().then(function(r) { all = (r && r.ok) ? r.plugins : []; draw(); }).catch(function() {});
+    }
+    /* A row's own actions call refreshPluginsList(list): point that at this screen. */
+    list._kzReload = reload;
+    reload();
+  }
+
   function refreshPluginsList(container) {
+    if (container && container._kzReload) { container._kzReload(); return; }
     if (typeof KanvazBridge === 'undefined' || !KanvazBridge.scanPlugins) return;
     KanvazBridge.scanPlugins().then(function(result) {
       /* Audit fix (pre-v7.x redesign, still holds): a naive
@@ -2356,6 +2409,7 @@ var KanvazUI_Extended = (function() {
   return {
     init:           init,
     renderSettingsInto:   renderSettingsInto,
+    renderPluginsScreen:  renderPluginsScreen,
     getDefaults:          function() { return JSON.parse(JSON.stringify(SETTINGS_DEFAULTS)); },
     closeSettingsSection: closeSettingsSection,
     showAbout:      showAbout,

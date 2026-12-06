@@ -387,8 +387,20 @@ var KanvazSettingsWindow = (function() {
     bodyEl.appendChild(el('div', 'sw-title', g.name));
     if (g.blurb) bodyEl.appendChild(el('div', 'sw-blurb', g.blurb));
     if (g.legacy) {
+      if (g.id === 'plugins') { var ph = el('div', 'sw-plugins'); bodyEl.appendChild(ph); KanvazUI_Extended.renderPluginsScreen(ph); }
       var host = el('div', 'sw-legacy'); bodyEl.appendChild(host);
       KanvazUI_Extended.renderSettingsInto(host, { only: g.legacy });
+      if (g.id === 'plugins') {
+        /* The new Plugins screen above replaces the old list and its two buttons. Blender and each plugin's own
+           settings panel stay. */
+        var panel = host.firstChild, kids = panel ? [].slice.call(panel.children) : [];
+        for (var ki = 0; ki < kids.length; ki++) {
+          if (kids[ki].textContent === 'Plugins' && /uppercase|font-weight/.test(kids[ki].getAttribute('style') || '')) {
+            for (var rm = ki; rm < ki + 4 && rm < kids.length; rm++) panel.removeChild(kids[rm]);
+            break;
+          }
+        }
+      }
       return;
     }
     each(g.sections, function(sec) {
