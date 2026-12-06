@@ -2253,8 +2253,36 @@ function registerIPC() {
     return kanvazProfiles.createProfile(app.getPath('userData'), name, opts);
   });
 
-  ipcMain.handle('profiles-switch', function(event, id) {
-    return kanvazProfiles.switchProfile(app.getPath('userData'), id);
+  /* 9.9.2: an optional PIN per profile (off by default). It is a courtesy lock for a shared screen: the hash stays
+     here in the main process and the renderer only ever learns whether a PIN exists. A profile you unlocked in this
+     run stays unlocked until Kanvaz closes. */
+  var unlockedProfileId = null;
+  ipcMain.handle('profiles-switch', function(event, id, pin) {
+    var res = kanvazProfiles.switchProfile(app.getPath('userData'), id, pin);
+    if (res && res.ok) unlockedProfileId = id;
+    return res;
+  });
+  ipcMain.handle('profiles-set-pin', function(event, id, pin, current) {
+    var res = kanvazProfiles.setPin(app.getPath('userData'), id, pin, current);
+    if (res && res.ok && res.hasPin) unlockedProfileId = id;
+    return res;
+  });
+  ipcMain.handle('profiles-lock-status', function() {
+    var a = kanvazProfiles.getActiveProfile(app.getPath('userData'));
+    return { locked: !!(a && a.hasPin && unlockedProfileId !== a.id), name: a ? a.name : '', colour: a ? a.colour : '', avatarDataUrl: a ? a.avatarDataUrl : null };
+  });
+  ipcMain.handle('profiles-unlock', function(event, pin) {
+    var a = kanvazProfiles.getActiveProfile(app.getPath('userData'));
+    if (!a) return { ok: true };
+    var v = kanvazProfiles.verifyPin(app.getPath('userData'), a.id, pin);
+    if (v.ok) unlockedProfileId = a.id;
+    return { ok: v.ok, error: v.ok ? '' : 'That PIN is not right.' };
+  });
+  /* Switching profiles reloads the window with the new profile's settings, boards list and plugins. The app does
+     not close and start again. */
+  ipcMain.handle('profiles-reload', function() {
+    if (mainWindow && mainWindow.webContents) mainWindow.webContents.reloadIgnoringCache();
+    return { ok: true };
   });
 
   ipcMain.handle('profiles-rename', function(event, id, name) {

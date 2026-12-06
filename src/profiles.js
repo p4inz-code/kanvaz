@@ -21,6 +21,10 @@
 var fs = require('fs');
 var path = require('path');
 var os = require('os');
+var crypto = require('crypto');
+
+var PALETTE = ['#9d7fff', '#4aa3ff', '#5ed3a0', '#e0a82e', '#f0505a', '#ff7ab6', '#3ad0d0', '#ff8a5b'];
+function pickColour(list) { return PALETTE[(list ? list.length : 0) % PALETTE.length]; }
 
 function profilesRoot(userData) { return path.join(userData, 'profiles'); }
 function manifestPath(userData) { return path.join(profilesRoot(userData), 'manifest.json'); }
@@ -99,6 +103,7 @@ function createProfileEntry(userData, name, opts) {
     name: (name && name.trim()) || safeUsername(),
     description: (opts.description && opts.description.trim()) || '',
     avatarDataUrl: null,
+    colour: pickColour(readManifest(userData)),
     guest: !!opts.guest,
     createdAt: Date.now()
   };
@@ -191,14 +196,23 @@ function getActiveProfile(userData) {
   var list = readManifest(userData);
   var activeId = readActiveId(userData);
   for (var i = 0; i < list.length; i++) {
-    if (list[i].id === activeId) return list[i];
+    if (list[i].id === activeId) return publicEntry(list[i]);
   }
-  return list[0] || null;
+  return publicEntry(list[0] || null);
+}
+
+/* What the renderer may see: never the PIN hash or salt, only whether there is a PIN. */
+function publicEntry(e) {
+  if (!e) return e;
+  var o = {}; for (var k in e) if (Object.prototype.hasOwnProperty.call(e, k) && k !== 'pinHash' && k !== 'pinSalt') o[k] = e[k];
+  o.hasPin = !!e.pinHash;
+  if (!o.colour) o.colour = PALETTE[0];
+  return o;
 }
 
 function listProfiles(userData) {
   ensureMigrated(userData);
-  return readManifest(userData);
+  return readManifest(userData).map(publicEntry);
 }
 
 function createProfile(userData, name, opts) {
@@ -206,14 +220,45 @@ function createProfile(userData, name, opts) {
   return createProfileEntry(userData, name, opts);
 }
 
-function switchProfile(userData, id) {
+function findEntry(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+
+function hashPin(pin, salt) { return crypto.scryptSync(String(pin), salt, 32).toString('hex'); }
+function validPinFormat(pin) { return typeof pin === 'string' && /^[0-9]{4,8}$/.test(pin); }
+
+/* The PIN is a courtesy lock for a shared screen. It does not protect the files on disk. It is stored as a salted
+   scrypt hash, on this computer only, and is off by default. */
+function setPin(userData, id, pin, currentPin) {
   ensureMigrated(userData);
-  var list = readManifest(userData);
-  var found = false;
-  for (var i = 0; i < list.length; i++) {
-    if (list[i].id === id) { found = true; break; }
-  }
-  if (!found) return { ok: false, error: 'no profile with that id' };
+  var list = readManifest(userData), e = findEntry(list, id);
+  if (!e) return { ok: false, error: 'no profile with that id' };
+  if (e.pinHash && !verifyPinEntry(e, currentPin)) return { ok: false, error: 'The current PIN is not right.' };
+  if (pin === null || pin === '' || pin === undefined) { delete e.pinHash; delete e.pinSalt; writeManifest(userData, list); return { ok: true, hasPin: false }; }
+  if (!validPinFormat(pin)) return { ok: false, error: 'A PIN is 4 to 8 digits.' };
+  var salt = crypto.randomBytes(16).toString('hex');
+  e.pinSalt = salt; e.pinHash = hashPin(pin, salt);
+  writeManifest(userData, list);
+  return { ok: true, hasPin: true };
+}
+
+function verifyPinEntry(e, pin) {
+  if (!e || !e.pinHash) return true;
+  if (typeof pin !== 'string') return false;
+  try {
+    var a = Buffer.from(hashPin(pin, e.pinSalt), 'hex'), b = Buffer.from(e.pinHash, 'hex');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  } catch (err) { return false; }
+}
+
+function verifyPin(userData, id, pin) {
+  var e = findEntry(readManifest(userData), id);
+  return { ok: !!e && verifyPinEntry(e, pin) };
+}
+
+function switchProfile(userData, id, pin) {
+  ensureMigrated(userData);
+  var e = findEntry(readManifest(userData), id);
+  if (!e) return { ok: false, error: 'no profile with that id' };
+  if (e.pinHash && !verifyPinEntry(e, pin)) return { ok: false, needsPin: true, error: typeof pin === 'string' && pin ? 'That PIN is not right.' : 'This profile has a PIN.' };
   writeActiveId(userData, id);
   return { ok: true };
 }
@@ -252,6 +297,7 @@ function updateProfileMeta(userData, id, fields) {
   if (typeof fields.description === 'string') {
     found.description = fields.description.trim();
   }
+  if (typeof fields.colour === 'string' && /^#[0-9a-fA-F]{6}$/.test(fields.colour)) found.colour = fields.colour;
   writeManifest(userData, list);
   return { ok: true };
 }
@@ -347,5 +393,8 @@ module.exports = {
   renameProfile: renameProfile,
   updateProfileMeta: updateProfileMeta,
   setProfileAvatar: setProfileAvatar,
-  deleteProfile: deleteProfile
+  deleteProfile: deleteProfile,
+  setPin: setPin,
+  verifyPin: verifyPin,
+  PALETTE: PALETTE
 };

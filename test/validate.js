@@ -422,6 +422,14 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2f. Profiles: colour and PIN */
+section('5n2f. Profiles');
+try {
+  var prOut = cp.execSync('node "' + path.join(__dirname, 'profiles-test.js') + '"', { encoding: 'utf8', timeout: 30000 });
+  if (/profiles-test: all passed/.test(prOut)) ok('profiles have a colour, an optional PIN stored as a salted hash, and the hash never reaches the renderer');
+  else { bad('profiles test failed'); console.log(prOut); }
+} catch (e) { bad('profiles test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
+
 /* 5n2e. Plugin search */
 section('5n2e. Plugin search, filters and sort');
 try {

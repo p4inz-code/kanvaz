@@ -342,6 +342,48 @@ var KanvazSidePanel = (function() {
      instead of trying to patch individual rows — this dialog is only
      ever open for a few seconds at a time, so simplicity wins over
      incremental DOM diffing here. */
+  /* A small PIN box in our own style. cb(pin, fail, done) runs with the digits. */
+  function askPin(title, hint, cb, opts) {
+    var old = document.getElementById('pin-box'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var ov = document.createElement('div'); ov.id = 'pin-box'; ov.className = 'pin-overlay';
+    var box = document.createElement('div'); box.className = 'pin-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', title);
+    var h = document.createElement('h3'); h.textContent = title; box.appendChild(h);
+    if (hint) { var p = document.createElement('p'); p.textContent = hint; box.appendChild(p); }
+    var inp = document.createElement('input'); inp.type = 'password'; inp.inputMode = 'numeric'; inp.maxLength = 8; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'PIN'); inp.className = 'pin-input';
+    box.appendChild(inp);
+    var err = document.createElement('div'); err.className = 'pin-err'; err.setAttribute('role', 'alert'); box.appendChild(err);
+    var row = document.createElement('div'); row.className = 'pin-row';
+    var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'profiles-dialog-btn primary'; ok.textContent = (opts && opts.ok) || 'Unlock';
+    row.appendChild(ok);
+    if (!opts || !opts.noCancel) {
+      var cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'profiles-dialog-btn'; cancel.textContent = 'Cancel';
+      cancel.onclick = function() { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+      row.appendChild(cancel);
+    }
+    box.appendChild(row); ov.appendChild(box); document.body.appendChild(ov);
+    function go() {
+      var v = inp.value.replace(/\D/g, '');
+      if (v.length < 4) { err.textContent = 'A PIN is 4 to 8 digits.'; return; }
+      err.textContent = '';
+      cb(v, function(msg) { err.textContent = msg || ''; inp.value = ''; inp.focus(); }, function() { if (ov.parentNode) ov.parentNode.removeChild(ov); });
+    }
+    ok.onclick = go;
+    inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') go(); else if (e.key === 'Escape' && (!opts || !opts.noCancel)) { if (ov.parentNode) ov.parentNode.removeChild(ov); } });
+    setTimeout(function() { inp.focus(); }, 0);
+  }
+
+  /* When the active profile has a PIN and was not unlocked in this run, the boards stay behind a lock screen. */
+  function checkProfileLock() {
+    if (typeof KanvazBridge === 'undefined' || !KanvazBridge.profileLockStatus) return;
+    KanvazBridge.profileLockStatus().then(function(st) {
+      if (!st || !st.locked) return;
+      askPin('Unlock ' + (st.name || 'this profile'), 'This profile has a PIN. It keeps a shared screen private. It does not protect the files on this computer.', function(pin, fail, done) {
+        KanvazBridge.unlockProfile(pin).then(function(r) { if (r && r.ok) done(); else fail((r && r.error) || 'That PIN is not right.'); });
+      }, { noCancel: true });
+      var ov = document.getElementById('pin-box'); if (ov) ov.classList.add('lock');
+    }).catch(function() {});
+  }
+
   function showManageProfilesDialog() {
     if (typeof KanvazBridge === 'undefined' || !KanvazBridge.listProfiles) return;
 
@@ -375,18 +417,27 @@ var KanvazSidePanel = (function() {
       });
     }
 
-    function switchTo(id) {
+    function switchTo(id, name) {
       if (typeof KanvazBoards !== 'undefined' && KanvazBoards.confirmDiscardIfDirty) {
-        KanvazBoards.confirmDiscardIfDirty(function() { doSwitch(id); });
+        KanvazBoards.confirmDiscardIfDirty(function() { doSwitch(id, undefined, name); });
       } else {
-        doSwitch(id);
+        doSwitch(id, undefined, name);
       }
     }
 
-    function doSwitch(id) {
-      KanvazBridge.switchProfile(id).then(function(res) {
+    function doSwitch(id, pin, name) {
+      KanvazBridge.switchProfile(id, pin).then(function(res) {
         if (res && res.ok) {
-          KanvazBridge.relaunchApp();
+          /* No restart: the window reloads with the new profile's settings, boards list, plugins and look. */
+          if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Switching profile. Plugins reload.');
+          setTimeout(function() { KanvazBridge.reloadForProfile(); }, 250);
+        } else if (res && res.needsPin) {
+          askPin('PIN for ' + (name || 'this profile'), '', function(p, fail, done) {
+            KanvazBridge.switchProfile(id, p).then(function(r2) {
+              if (r2 && r2.ok) { done(); if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Switching profile. Plugins reload.'); setTimeout(function() { KanvazBridge.reloadForProfile(); }, 250); }
+              else fail((r2 && r2.error) || 'That PIN is not right.');
+            });
+          }, { ok: 'Switch' });
         } else if (typeof KanvazUI !== 'undefined') {
           KanvazUI.toast((res && res.error) || 'Could not switch profile', 'error');
         }
@@ -464,6 +515,7 @@ var KanvazSidePanel = (function() {
         av.appendChild(img);
       } else {
         av.textContent = (p.name || '?').trim().charAt(0).toUpperCase();
+        if (p.colour) { av.style.background = p.colour; av.style.color = '#0e0e10'; }
       }
       return av;
     }
@@ -491,6 +543,12 @@ var KanvazSidePanel = (function() {
             badge.textContent = 'Guest';
             nameEl.appendChild(badge);
           }
+          if (p.hasPin) {
+            var lockBadge = document.createElement('span');
+            lockBadge.className = 'profiles-dialog-badge';
+            lockBadge.textContent = 'PIN';
+            nameEl.appendChild(lockBadge);
+          }
           textCol.appendChild(nameEl);
           if (p.description) {
             var descEl = document.createElement('div');
@@ -508,7 +566,7 @@ var KanvazSidePanel = (function() {
             var switchBtn = document.createElement('button');
             switchBtn.className = 'profiles-dialog-btn';
             switchBtn.textContent = 'Switch';
-            switchBtn.onclick = function() { switchTo(p.id); };
+            switchBtn.onclick = function() { switchTo(p.id, p.name); };
             actions.appendChild(switchBtn);
           }
 
@@ -625,6 +683,28 @@ var KanvazSidePanel = (function() {
 
             formRow.appendChild(nameInput);
             formRow.appendChild(descInput);
+            /* Colour of the initial when there is no photo. */
+            var colRow = document.createElement('div'); colRow.className = 'profiles-colours'; colRow.setAttribute('role', 'group'); colRow.setAttribute('aria-label', 'Profile colour');
+            var palette = ['#9d7fff', '#4aa3ff', '#5ed3a0', '#e0a82e', '#f0505a', '#ff7ab6', '#3ad0d0', '#ff8a5b'];
+            for (var pc = 0; pc < palette.length; pc++) (function(hex) {
+              var sw = document.createElement('button'); sw.type = 'button'; sw.className = 'profiles-colour' + (p.colour === hex ? ' on' : ''); sw.style.background = hex; sw.setAttribute('aria-label', 'Colour ' + hex); sw.setAttribute('aria-pressed', String(p.colour === hex));
+              sw.onclick = function() { KanvazBridge.updateProfile(p.id, { colour: hex }).then(function() { rebuild(); }); };
+              colRow.appendChild(sw);
+            })(palette[pc]);
+            formRow.appendChild(colRow);
+            /* Optional PIN. Off by default. */
+            var pinRow = document.createElement('div'); pinRow.className = 'profiles-pin';
+            var pinTxt = document.createElement('span'); pinTxt.textContent = p.hasPin ? 'PIN lock is on.' : 'PIN lock is off. A PIN keeps a shared screen private. It does not protect the files on this computer.';
+            var pinBtn = document.createElement('button'); pinBtn.type = 'button'; pinBtn.className = 'profiles-dialog-btn'; pinBtn.textContent = p.hasPin ? 'Remove PIN' : 'Set a PIN';
+            pinBtn.onclick = function() {
+              if (p.hasPin) {
+                askPin('Remove the PIN', 'Enter the current PIN.', function(pin, fail, done) { KanvazBridge.setProfilePin(p.id, null, pin).then(function(r) { if (r && r.ok) { done(); rebuild(); } else fail((r && r.error) || 'That PIN is not right.'); }); }, { ok: 'Remove' });
+              } else {
+                askPin('Set a PIN', 'Choose 4 to 8 digits.', function(pin, fail, done) { KanvazBridge.setProfilePin(p.id, pin).then(function(r) { if (r && r.ok) { done(); rebuild(); } else fail((r && r.error) || 'Could not set the PIN.'); }); }, { ok: 'Set PIN' });
+              }
+            };
+            pinRow.appendChild(pinTxt); pinRow.appendChild(pinBtn);
+            formRow.appendChild(pinRow);
             var formActions = document.createElement('div');
             formActions.className = 'profiles-dialog-actions';
             formActions.appendChild(photoBtn);
@@ -737,6 +817,7 @@ var KanvazSidePanel = (function() {
     if (!railEl || !contentEl) return;
 
     loadPersistedState();
+    setTimeout(checkProfileLock, 0);
 
     var btns = railEl.querySelectorAll('.rail-btn');
     for (var i = 0; i < btns.length; i++) {

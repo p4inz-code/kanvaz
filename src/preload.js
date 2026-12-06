@@ -78,7 +78,7 @@ contextBridge.exposeInMainWorld('KanvazBridge', {
   listProfiles:    function() { return ipcRenderer.invoke('profiles-list'); },
   getActiveProfile: function() { return ipcRenderer.invoke('profiles-get-active'); },
   createProfile:   function(name, opts) { return ipcRenderer.invoke('profiles-create', name, opts); },
-  switchProfile:   function(id) { return ipcRenderer.invoke('profiles-switch', id); },
+  switchProfile:   function(id, pin) { return ipcRenderer.invoke('profiles-switch', id, pin); },
   renameProfile:   function(id, name) { return ipcRenderer.invoke('profiles-rename', id, name); },
   updateProfile:   function(id, fields) { return ipcRenderer.invoke('profiles-update', id, fields); },
   setProfileAvatar: function(id, dataUrl) { return ipcRenderer.invoke('profiles-set-avatar', id, dataUrl); },
@@ -162,6 +162,10 @@ contextBridge.exposeInMainWorld('KanvazBridge', {
   writeSettings:   function(d) { return ipcRenderer.invoke('settings-write', d); },
   resetAppData:    function(clearCaches) { return ipcRenderer.invoke('reset-app-data', !!clearCaches); },
   relaunchApp:     function() { ipcRenderer.send('app-relaunch'); },
+  reloadForProfile: function() { return ipcRenderer.invoke('profiles-reload'); },
+  setProfilePin:   function(id, pin, current) { return ipcRenderer.invoke('profiles-set-pin', id, pin, current); },
+  profileLockStatus: function() { return ipcRenderer.invoke('profiles-lock-status'); },
+  unlockProfile:   function(pin) { return ipcRenderer.invoke('profiles-unlock', pin); },
   firstRunCheck:   function() { return ipcRenderer.invoke('first-run-check'); },
 
   /* Auto-updater */

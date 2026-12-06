@@ -4594,3 +4594,19 @@ input::selection, textarea::selection, .selectable *::selection, .toast.error *:
 .pl-list > div { padding: 12px 0 !important; }
 .pl-acts { display: flex; gap: 8px; margin: 12px 0 20px; }
 body[data-density="large"] .pl-chip, body[data-density="large"] .pl-search { min-height: 40px; }
+
+/* ── Profiles: colour, PIN box, lock screen (9.9.2) ── */
+.pin-overlay { position: fixed; inset: 0; z-index: 100050; display: grid; place-items: center; background: rgba(8, 8, 12, 0.6); }
+.pin-overlay.lock { background: var(--color-bg); }
+.pin-box { width: 360px; max-width: calc(100vw - 32px); padding: 24px; background: var(--color-surface); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 12px 28px var(--color-shadow), 0 28px 56px var(--color-shadow); }
+.pin-box h3 { font-size: 16px; font-weight: 600; margin: 0 0 6px; color: var(--color-text); }
+.pin-box p { font-size: 13px; color: var(--color-text-2); margin: 0 0 14px; line-height: 1.45; }
+.pin-input { width: 100%; height: 44px; background: var(--color-bg); border: 1px solid var(--color-border-2); border-radius: 6px; color: var(--color-text); font: 22px var(--font-mono); letter-spacing: 0.4em; text-align: center; outline: 0; }
+.pin-input:focus { border-color: var(--color-accent); }
+.pin-err { min-height: 18px; margin-top: 8px; font-size: 13px; color: var(--color-text-2); }
+.pin-row { display: flex; gap: 8px; margin-top: 8px; }
+.profiles-colours { display: flex; gap: 8px; padding: 4px 0; flex-basis: 100%; }
+.profiles-colour { width: 26px; height: 26px; border: 1px solid var(--color-border-2); border-radius: 0 6px 6px 6px; cursor: pointer; padding: 0; position: relative; }
+.profiles-colour.on::after { content: ""; position: absolute; inset: -4px; border: 1.5px solid var(--color-text); border-radius: 0 8px 8px 8px; }
+.profiles-pin { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-basis: 100%; font-size: 13px; color: var(--color-text-2); }
+body[data-density="large"] .profiles-colour { width: 36px; height: 36px; }
