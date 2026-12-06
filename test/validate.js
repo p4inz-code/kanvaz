@@ -422,6 +422,14 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2g. Radial menu */
+section('5n2g. Radial menu');
+try {
+  var rmOut = cp.execSync('node "' + path.join(__dirname, 'radial-test.js') + '"', { encoding: 'utf8', timeout: 30000 });
+  if (/radial-test: all passed/.test(rmOut)) ok('the wheel picks the right slot at every angle, stays on screen, and cleans saved wheels');
+  else { bad('radial test failed'); console.log(rmOut); }
+} catch (e) { bad('radial test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
+
 /* 5n2f. Profiles: colour and PIN */
 section('5n2f. Profiles');
 try {

@@ -4610,3 +4610,42 @@ body[data-density="large"] .pl-chip, body[data-density="large"] .pl-search { min
 .profiles-colour.on::after { content: ""; position: absolute; inset: -4px; border: 1.5px solid var(--color-text); border-radius: 0 8px 8px 8px; }
 .profiles-pin { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-basis: 100%; font-size: 13px; color: var(--color-text-2); }
 body[data-density="large"] .profiles-colour { width: 36px; height: 36px; }
+
+/* ── Radial right-click menu (9.9.2): hairline dial, tick ring, crop marks on the chosen slot, mono readout ── */
+#radial-menu { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 100040; pointer-events: none; display: none; }
+#radial-menu .rm-grp { animation: rm-pop 120ms steps(4); }
+@keyframes rm-pop { from { opacity: .5; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #radial-menu .rm-grp { animation: none; } }
+#radial-menu .rm-plate { fill: var(--color-surface); stroke: var(--color-border-2); stroke-width: 1; }
+#radial-menu .rm-tk { stroke: var(--color-border-2); stroke-width: 1; }
+#radial-menu .rm-tk.mj { stroke: var(--color-text-3); }
+#radial-menu .rm-tk.lit { stroke: var(--color-text-2); }
+#radial-menu .rm-tk.hot { stroke: var(--color-accent); stroke-width: 2; }
+#radial-menu .rm-sp { stroke: var(--color-border); stroke-width: 1; }
+#radial-menu .rm-tint { fill: transparent; }
+#radial-menu g.on .rm-tint { fill: var(--color-accent-bg); }
+#radial-menu .rm-ic { color: var(--color-text-2); }
+#radial-menu g.on .rm-ic { color: var(--color-accent); }
+#radial-menu .rm-cm { fill: none; stroke: transparent; stroke-width: 1.5; }
+#radial-menu g.on .rm-cm { stroke: var(--color-accent); }
+#radial-menu .rm-emp { stroke: var(--color-border-2); stroke-width: 1; fill: none; }
+#radial-menu .rm-ring { fill: none; stroke: var(--color-border-2); }
+#radial-menu .rm-hub { fill: var(--color-bg); stroke: var(--color-border-2); }
+#radial-menu .rm-cross { stroke: var(--color-border-2); stroke-width: 1; }
+#radial-menu .rm-hm { fill: var(--color-text-3); font: 12px var(--font-mono); }
+#radial-menu .rm-hn { fill: var(--color-text); font: 600 13px var(--font-ui); }
+/* the wheel editor in Settings */
+.rme-top { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.rme-wheel { width: 236px; height: 236px; display: block; margin: 8px auto; overflow: visible; }
+.rme-w { fill: transparent; stroke: var(--color-border); cursor: grab; }
+.rme-w:hover { fill: rgba(255,255,255,.04); }
+.rme-w.sel { stroke: var(--color-accent); stroke-width: 1.5; fill: var(--color-accent-bg); }
+.rme-w.drop { fill: var(--color-accent-bg); stroke: var(--color-accent); }
+.rme-w.e { stroke-dasharray: 2 4; }
+.rme-n { fill: var(--color-text-3); font: 12px var(--font-mono); pointer-events: none; }
+.rme-c { fill: var(--color-text-2); font: 13px var(--font-ui); pointer-events: none; }
+.rme-wheel .rm-ic { color: var(--color-text); pointer-events: none; }
+.rme-lib { display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 12px; margin: 8px 0 12px; }
+.rme-cmd { display: flex; gap: 10px; align-items: center; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--color-border); background: none; color: var(--color-text-2); cursor: grab; text-align: left; font: 13px var(--font-ui); min-height: 34px; }
+.rme-cmd:hover { color: var(--color-text); background: rgba(255,255,255,.04); }
+.rme-ghost { position: fixed; z-index: 100060; pointer-events: none; background: var(--color-surface-3); border: 1px solid var(--color-accent); padding: 6px 10px; border-radius: 0 6px 6px 6px; font-size: 12px; box-shadow: 0 12px 28px var(--color-shadow); }

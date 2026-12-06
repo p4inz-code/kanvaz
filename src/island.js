@@ -351,6 +351,6 @@ var KanvazIsland = (function() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  return { openCustomise: openCustomise, applyCustomisation: applyCustomisation, setHand: setHand, toggleTray: toggleTray, onViewChange: onViewChange, refreshTitles: refreshTitles, setOpen: setOpen };
+  return { iconMarkup: function(name) { return CUSTOM_ICONS[name] || CUSTOM_ICONS['command']; }, openCustomise: openCustomise, applyCustomisation: applyCustomisation, setHand: setHand, toggleTray: toggleTray, onViewChange: onViewChange, refreshTitles: refreshTitles, setOpen: setOpen };
 
 })();

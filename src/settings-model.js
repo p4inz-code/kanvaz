@@ -88,6 +88,17 @@ var KanvazSettingsModel = (function() {
           { key: 'eraserEnd', label: 'Eraser end', help: 'Flip the pen to erase strokes', type: 'switch', keys: 'flip erase' }
         ] }
       ] },
+      { id: 'menu', name: 'Right-click menu', blurb: 'A wheel of eight actions around the pointer, kept for each kind of card. Shift plus right-click always opens the plain list.', sections: [
+        { name: 'Menu', rows: [
+          { key: 'contextStyle', label: 'Right-click menu', help: 'The wheel, or the plain list', type: 'seg', options: [['radial', 'Wheel'], ['list', 'List']], keys: 'context radial pie wheel marking menu' },
+          { key: 'radialDesign', label: 'Wheel design', type: 'seg', options: [['pie', 'Pie'], ['rings', 'Two rings'], ['dial', 'Tick dial'], ['card', 'Card centre']], keys: 'radial style look', showIf: 'contextStyle' },
+          { key: 'radialSize', label: 'Wheel size', type: 'slider', min: 80, max: 130, step: 5, unit: '%', marks: [80, 100, 130], keys: 'bigger smaller' },
+          { key: 'radialFlick', label: 'Flick to pick', help: 'Let go of the button on a slot to pick it. Off keeps the wheel open until you click', type: 'switch', keys: 'release hold tap' }
+        ] },
+        { name: 'Slots', rows: [
+          { type: 'wheeleditor', label: 'Wheel slots', keys: 'drag drop customise actions arrange style card picture note frame board' }
+        ] }
+      ] },
       { id: 'cards', name: 'Cards and tools', blurb: 'What happens to cards, and the toolbar.', sections: [
         { name: 'Pictures', rows: [
           { key: 'cropMode', label: 'When you crop a picture', type: 'seg', options: [['shrink', 'Card shrinks'], ['keep', 'Card keeps size']], keys: 'crop size' }

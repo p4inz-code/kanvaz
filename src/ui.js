@@ -222,6 +222,13 @@ var KanvazUI_Extended = (function() {
     titleBarRemoved:  false,
     /* 9.9.2 personalisation: all applied live by appearance.js. '' means follow the theme or the system. */
     accentColor:      '',
+    /* 9.9.2 right-click menu: 'radial' or 'list', one of four designs, size, flick to pick, saved wheels (null = defaults), openers */
+    contextStyle:     'radial',
+    radialDesign:     'pie',
+    radialSize:       100,
+    radialFlick:      true,
+    radialWheels:     null,
+    radialOpeners:    { Actions: 'Right', Arrange: 'Off', Style: 'Off' },
     /* 9.9.2 pen and touch */
     penTabletMode:    false,
     touchGestures:    true,

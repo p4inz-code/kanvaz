@@ -344,6 +344,7 @@ var KanvazSettingsWindow = (function() {
 
   function buildRow(r, tk, crumb) {
     if (r.type === 'preview') return ctlPreview();
+    if (r.type === 'wheeleditor') { var we = el('div', 'rme sw-row wide'); if (typeof KanvazRadial !== 'undefined') KanvazRadial.renderEditor(we); return we; }
     if (r.type === 'readability') { var rr = el('div', 'sw-row wide'); rr.appendChild(ctlReadability()); return rr; }
     if (r.type === 'installinfo') { var ir = el('div', 'sw-row wide'); ir.appendChild(ctlInstallInfo()); return ir; }
     var row = el('div', 'sw-row' + (r.type === 'fonts' ? ' stack' : '')), t = el('div', 'sw-t'), nm = el('div', 'sw-n');
