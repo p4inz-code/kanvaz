@@ -112,7 +112,12 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 14 starter tem
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
-## What's new in 9.9.1
+## What's new in 9.9.2
+
+A new Settings window with search, a Pen and touch group, text size up to 200 percent, your own fonts and a picture, GIF or video behind the panels, install tools (repair, open folder, uninstall), and a Plugins screen with smart search, filters and sort. Notes and text cards have rich text. Arrows bend, shapes resize after rotating, and any card can be rotated. A radial right-click menu you can change slot by slot, profiles with a colour, an optional PIN and a faster switch, and the title bar can be removed. Text in the interface can no longer be selected by accident.
+
+## What was new in 9.9.1
+
 
 Cropping a picture no longer shifts it, renaming a frame no longer draws over the old name, and key 7 now picks the Eraser as it says. Arrows have open, filled, dot and no head, shapes have their own fill colour and opacity, key 8 cycles Triangle, Diamond and Star, and the island's own tools show icons. Error messages are calmer and the About window is new. Rotating pictures, the right-click wheel, rich text and the Settings redesign come next in 9.9.2.
 
