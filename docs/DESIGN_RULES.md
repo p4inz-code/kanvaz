@@ -82,3 +82,14 @@ and sizes from a single scale (12, 13, 15, 20, 28), no one-off sizes. Sentence c
 3. Run the contrast test. Look at it in greyscale.
 4. Turn Animations off and use it. It must still make sense.
 5. Show it to the owner as a preview first. Nothing is ported unseen.
+
+## Readability floor (2026-12-06, measured on the redrawn screens)
+
+1. No text under 12 px. The browser `small` tag is set to 12 px.
+2. Body and helper text 5:1 or better in dark and light, measured on the real background it sits on (the redrawn screens measure 5.19:1 at the worst).
+3. Boundaries of fields, switches, segmented controls and search boxes 3:1 against their surroundings (token `--field`, `#6C6C88` in dark). Plain text buttons may keep the softer border because their label identifies them.
+4. Red and amber text use their light text tones (`#FF7B83`, `#F0B94A`), not the fill colours, so they pass on every surface.
+5. A button never inherits a dim colour from the bar it sits in. It sets its own text colour.
+6. Selected and hovered rows keep their counts and hints at the secondary text colour or lighter.
+7. Decorative thumbnails keep a visible outline, so empty boards do not vanish in low light.
+7. Disabled controls may be dim, but they still show their label.
