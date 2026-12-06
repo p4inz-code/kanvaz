@@ -109,9 +109,20 @@ body.hand-tool #canvas-world .card { pointer-events: none; }
 .card.card-frame .text-body {
   font-size: 13px !important;
   font-weight: 600;
-  padding: 8px 12px;
-  color: var(--color-text-3);
+  padding: 0 12px;
+  color: var(--color-text-2);
   resize: none;
+  /* Beta report: renaming a frame drew over the old label. The label is now one line at the top left,
+     away from the top middle resize handle, and only that strip takes clicks, so the rest of the frame
+     can be grabbed and the cards inside it stay clickable. */
+  text-align: left;
+  height: 32px !important;
+  line-height: 32px;
+  width: calc(100% - 96px) !important;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .card.card-frame.selected { border-color: var(--color-accent); }
 

@@ -133,6 +133,23 @@ function testRoundTrip() {
   assert.deepStrictEqual(Object.keys(clean).sort(), ['h', 'w', 'x', 'y']);
 }
 
+function testShift() {
+  /* Issue 46: crop the left quarter and the top fifth off a 400 x 300 card. The card must move by
+     100 and 60, and the kept part then sits at the same place on the board. */
+  var m = C.shiftForCrop(null, { x: 0.25, y: 0.2, w: 0.75, h: 0.8 }, 400, 300);
+  assert.strictEqual(m.dx, 100); assert.ok(Math.abs(m.dy - 60) < 1e-9);
+  /* Cropping from the right or bottom moves nothing. */
+  var r = C.shiftForCrop(null, { x: 0, y: 0, w: 0.5, h: 0.5 }, 400, 300);
+  assert.strictEqual(r.dx, 0); assert.strictEqual(r.dy, 0);
+  /* A second crop inside the first is measured from the first. */
+  var s = C.shiftForCrop({ x: 0.25, y: 0, w: 0.5, h: 1 }, { x: 0.5, y: 0, w: 0.25, h: 1 }, 200, 300);
+  assert.strictEqual(s.dx, 100); assert.strictEqual(s.dy, 0);
+  /* Clearing the crop moves the card back by what was cut. */
+  var c = C.shiftForCrop({ x: 0.25, y: 0.2, w: 0.75, h: 0.8 }, null, 300, 240);
+  assert.strictEqual(c.dx, -100); assert.ok(Math.abs(c.dy + 60) < 1e-9);
+}
+
+testShift();
 testSanitize();
 testIsWholePicture();
 testViewBoxCss();

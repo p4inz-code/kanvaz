@@ -208,9 +208,9 @@ var KanvazKeymap = (function() {
   add('map.cluster',         'Group by tag',              'Map View', 'map', 'G');
   add('map.deleteConnections', 'Remove the selected node connections', 'Map View', 'map', 'Delete');
 
-  /* Scratch Board: V flips between Select and the last drawing tool, 1 to 7 pick a tool. */
+  /* Scratch Board: V flips between Select and the last drawing tool, 1 to 8 pick a tool (8 cycles Triangle, Diamond, Star). */
   add('scratch.select', 'Back to the Select tool', 'Drawing', 'scratch', 'V');
-  var SCRATCH_TOOLS = ['Pen', 'Highlighter', 'Line', 'Arrow', 'Rectangle', 'Ellipse', 'Eraser'];
+  var SCRATCH_TOOLS = ['Pen', 'Highlighter', 'Line', 'Arrow', 'Rectangle', 'Ellipse', 'Eraser', 'Shapes: Triangle, Diamond, Star (press again to cycle)'];
   for (var s = 0; s < SCRATCH_TOOLS.length; s++) add('scratch.tool' + (s + 1), SCRATCH_TOOLS[s], 'Drawing', 'scratch', String(s + 1));
 
   /* Presentation Mode: read-only, so only the way out and stepping between cards. */

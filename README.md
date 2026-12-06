@@ -112,7 +112,13 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 14 starter tem
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
-## What's new in 9.9.0
+## What's new in 9.9.1
+
+Cropping a picture no longer shifts it, renaming a frame no longer draws over the old name, and key 7 now picks the Eraser as it says. Arrows have open, filled, dot and no head, shapes have their own fill colour and opacity, key 8 cycles Triangle, Diamond and Star, and the island's own tools show icons. Error messages are calmer and the About window is new. Rotating pictures, the right-click wheel, rich text and the Settings redesign come next in 9.9.2.
+
+Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rad) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel) for testing and voting.
+
+## What was new in 9.9.0
 
 A floating toolbar over the canvas now holds Board and Map, zoom, fit and crop, and a `>` that slides out every tool: Select, Hand, New note, Frame, Add a picture, and the pen, highlighter, line, arrow, rectangle, ellipse and eraser. Drawing is a tool on the board now, so Scratch Board is no longer a separate view. The second toolbar row is gone: New, Open, Import and Save are small icons on the right of one slim title bar, the canvas is bigger, and Tab hides every panel. Every keyboard key can be changed in Settings, a trackpad scroll pans and a pinch zooms, boards export as PDF, and the new Kanvaz Doctor checks your install and repairs settings and old temp files. Everything moves with one set of animations that the Animations switch and Windows Reduce motion turn off.
 
@@ -221,19 +227,19 @@ Windows (installer and portable):
 ```bash
 npm run build:win
 ```
-Output: `dist/Kanvaz-Setup-9.9.0.exe`, `dist/Kanvaz-9.9.0.exe` (portable) and `dist/Kanvaz-9.9.0-win.zip` (the unpacked app, no installer)
+Output: `dist/Kanvaz-Setup-9.9.1.exe`, `dist/Kanvaz-9.9.1.exe` (portable) and `dist/Kanvaz-9.9.1-win.zip` (the unpacked app, no installer)
 
 macOS:
 ```bash
 npm run build:mac
 ```
-Output: `dist/Kanvaz-9.9.0-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.0.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
+Output: `dist/Kanvaz-9.9.1-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.1.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
 
 Linux:
 ```bash
 npm run build:linux
 ```
-Output: `dist/Kanvaz-9.9.0.AppImage`
+Output: `dist/Kanvaz-9.9.1.AppImage`
 
 </details>
 

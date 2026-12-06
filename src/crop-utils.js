@@ -124,6 +124,13 @@ var KanvazCropUtils = (function() {
     return { x: round6(l), y: round6(t), w: round6(r - l), h: round6(b - t) };
   }
 
+  /* Issue 46. When the card shrinks to the crop at the same scale, it must also move by what was cut
+     from the left and top, so the kept part does not shift on the board. Returns the pixel move. */
+  function shiftForCrop(prev, next, cardW, barlessH) {
+    var p = sanitize(prev) || { x: 0, y: 0, w: 1, h: 1 }, n = sanitize(next) || { x: 0, y: 0, w: 1, h: 1 };
+    return { dx: (n.x - p.x) * (cardW / p.w), dy: (n.y - p.y) * (barlessH / p.h) };
+  }
+
   /* "1024 x 768" style label for the dialog readout. */
   function sizeLabel(natW, natH, c) {
     var s = croppedSize(natW, natH, c);
@@ -140,6 +147,7 @@ var KanvazCropUtils = (function() {
     fullDrawRect: fullDrawRect,
     dragRect: dragRect,
     rectFromPoints: rectFromPoints,
+    shiftForCrop: shiftForCrop,
     sizeLabel: sizeLabel
   };
 

@@ -6,9 +6,11 @@ description: "What Kanvaz is, who makes it, and why it is free, open source and 
 
 # About Kanvaz
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.1.*
 
-![The About dialog, version, offline statement, and credits](assets/about.png)
+![The About window: version, build facts, credits and the release tape](assets/about.png)
+
+The About window is a small title block. On the left are the logo, the version and a Check for updates button. On the right are the engine and platform you are running, the licence, who made Kanvaz and who tested it. Under them a release tape has one tick for each minor version from 9.3 up, and hovering a tick shows what that release brought. Copy version info puts the version, engine and platform on your clipboard for a bug report.
 
 Open this same screen any time via the Command Palette (`Ctrl+K` →
 "About Kanvaz"), the `I` shortcut, or your account avatar's menu.

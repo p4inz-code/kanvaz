@@ -967,10 +967,21 @@ var KanvazCanvas = (function() {
       if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
       if (typeof KanvazScratchBoard === 'undefined' || !KanvazScratchBoard.isToolArmed || !KanvazScratchBoard.isToolArmed()) return;
       var tAct = (typeof KanvazShortcuts !== 'undefined') ? KanvazShortcuts.getKeymap().resolve(e, { scratch: true }) : null;
-      var tm = tAct && /^scratch\.tool([1-7])$/.exec(tAct);
-      if (tm && KanvazScratchBoard.TOOLS[Number(tm[1]) - 1]) {
-        e.preventDefault();
-        KanvazScratchBoard.setTool(KanvazScratchBoard.TOOLS[Number(tm[1]) - 1]);
+      var tm = tAct && /^scratch\.tool([1-8])$/.exec(tAct);
+      if (tm) {
+        /* Keys 1 to 7 are the tools in the order the island shows them. Key 8 is the shape key:
+           Triangle, then Diamond, then Star on each press. (Key 7 used to land on Triangle because it
+           indexed the whole tool list, while the island and the Shortcuts list say Eraser.) */
+        var KEY_TOOLS = ['pen', 'highlighter', 'line', 'arrow', 'rect', 'ellipse', 'eraser'];
+        var n = Number(tm[1]), pick = null;
+        if (n <= 7) pick = KEY_TOOLS[n - 1];
+        else {
+          var cycle = ['triangle', 'diamond', 'star'];
+          var curTool = KanvazScratchBoard.getTool ? KanvazScratchBoard.getTool() : null;
+          var at = cycle.indexOf(curTool);
+          pick = cycle[(at + 1) % cycle.length];
+        }
+        if (pick) { e.preventDefault(); KanvazScratchBoard.setTool(pick); }
       }
     });
 

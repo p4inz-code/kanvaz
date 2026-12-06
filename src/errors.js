@@ -21,24 +21,26 @@ var KanvazErrors = (function() {
     UNKNOWN:           'E999'
   };
 
-  /* Each entry: message (what happened) + action (what to do) */
+  /* Each entry: message (what happened) + action (what to do). Written to be calm: say what is true first, then
+     the fix, in plain words. No blame, no capitals, no arrows, no dashes, and no menu name that does not exist.
+     The code is for helpers and goes at the end of a toast, never in the title. test/errors-copy-test.js checks this. */
   var ERROR_INFO = {
-    'E001': { msg: 'File is too large to load.',            action: 'Try a smaller file or split it into multiple boards.' },
-    'E002': { msg: 'File type is not supported.',           action: 'Kanvaz supports images, GIFs, MP4/WebM video, MP3/WAV/OGG audio, and .kanvaz files.' },
-    'E003': { msg: 'File could not be found.',              action: 'The file may have been moved or deleted. Check the file path.' },
-    'E004': { msg: 'Canvas failed to initialise.',          action: 'Try restarting Kanvaz. If it persists, reset via Settings → Reset.' },
-    'E005': { msg: 'Board could not be saved.',             action: 'Check disk space and file permissions, then try Save As to a different location.' },
-    'E006': { msg: 'Board could not be loaded.',            action: 'The file may be corrupted. Check if a .kanvaz.tmp backup exists in the same folder.' },
-    'E007': { msg: 'Media file failed to load.',            action: 'The file may be corrupted or in an unsupported format. MP4 (H.264) and WebM are recommended for video.' },
-    'E008': { msg: 'Communication error with app core.',    action: 'Restart Kanvaz. If it persists, reinstall.' },
-    'E009': { msg: 'Board system failed to start.',         action: 'Restart Kanvaz. If it persists, reset via Settings → Reset.' },
-    'E010': { msg: 'Annotation overlay failed.',            action: 'Press Esc to close, then try annotating again.' },
-    'E011': { msg: 'Recovered from unexpected crash.',      action: 'Your work was restored from the autosave. Save (Ctrl+S) to keep it.' },
-    'E012': { msg: 'Disk is full — cannot save.',      action: 'Free up disk space, then try saving again.' },
-    'E013': { msg: 'File is locked by another program.',    action: 'Close the file in the other program, then try again.' },
-    'E014': { msg: 'File appears to be corrupted.',         action: 'Check if a .kanvaz.tmp backup exists in the same folder.' },
-    'E015': { msg: 'Permission denied.',                    action: 'Try saving to a different folder, or run Kanvaz as administrator.' },
-    'E999': { msg: 'An unexpected error occurred.',         action: 'Try restarting Kanvaz. If it persists, export debug info (Settings → Developer) and report the issue.' }
+    'E001': { msg: 'This file is a bit too big to open.',          action: 'Try a smaller copy, or split the work into two boards.' },
+    'E002': { msg: 'Kanvaz cannot open this kind of file yet.',    action: 'It opens pictures, GIFs, video, audio, 3D models, PDFs and .kanvaz boards.' },
+    'E003': { msg: 'We cannot find this file.',                    action: 'It may have been moved or renamed. You can point Kanvaz to it again.' },
+    'E004': { msg: 'The board did not start this time.',           action: 'Your boards are safe. Restarting Kanvaz usually fixes it.' },
+    'E005': { msg: 'Your board is not saved yet.',                 action: 'Your work is still open. Try again, or use Save As to keep a copy somewhere else.' },
+    'E006': { msg: 'This board did not open.',                     action: 'It may be damaged. Look for a .kanvaz.tmp backup in the same folder.' },
+    'E007': { msg: 'This picture or video will not load.',         action: 'Try another copy. MP4 (H.264) and WebM play best.' },
+    'E008': { msg: 'Kanvaz needs a quick restart.',                action: 'Your boards are safe. If it keeps happening, reinstall Kanvaz.' },
+    'E009': { msg: 'The boards did not start this time.',          action: 'Your boards are safe. Restarting Kanvaz usually fixes it.' },
+    'E010': { msg: 'Drawing mode paused.',                         action: 'Press Esc, then try drawing again.' },
+    'E011': { msg: 'Welcome back. Your work was restored.',        action: 'Kanvaz closed unexpectedly. Press Ctrl+S to keep it.' },
+    'E012': { msg: 'There is no room left on the disk.',           action: 'Free some space, then save again. Your work is still open.' },
+    'E013': { msg: 'Another program is using this file.',          action: 'Close it there, then try again.' },
+    'E014': { msg: 'This board file looks damaged.',               action: 'A .kanvaz.tmp backup may be in the same folder. Your other boards are fine.' },
+    'E015': { msg: 'Kanvaz cannot save in this folder.',           action: 'Choose another folder, or run Kanvaz as administrator.' },
+    'E999': { msg: 'Something unexpected happened.',               action: 'Your boards are safe. Restart Kanvaz, and if it repeats, copy the debug info from Help and send it to us.' }
   };
 
   /* Exceptional-level debugging: every handled error (not just the ones
@@ -114,15 +116,15 @@ var KanvazErrors = (function() {
          the real detail (JS error message, or the string itself) right
          in the toast — still capped short so it doesn't turn into a
          wall of stack trace text over the board. */
-      var toastMsg = code + ': ' + msg + ' ' + action;
+      var toastMsg = msg + ' ' + action + ' (' + code + ')';
       var detailStr = (detail && detail.message) ? detail.message : (detail ? String(detail) : '');
       if (detailStr && detailStr !== 'unknown') {
-        toastMsg += ' — ' + (detailStr.length > 160 ? detailStr.slice(0, 160) + '…' : detailStr);
+        toastMsg += ' Details: ' + (detailStr.length > 160 ? detailStr.slice(0, 160) + '...' : detailStr);
       }
       if (typeof KanvazUI !== 'undefined' && KanvazUI.toast) {
         KanvazUI.toast(toastMsg, 'error');
       }
-      console.error('[Kanvaz ' + code + '] ' + msg + ' → ' + action, detail || '');
+      console.error('[Kanvaz ' + code + '] ' + msg + ' | ' + action, detail || '');
     }
     return { code: code, message: msg, action: action, detail: detail };
   }
@@ -161,6 +163,7 @@ var KanvazErrors = (function() {
 
   return {
     init: init,
+    info: ERROR_INFO,
     handle: handle,
     classify: classifyError,
     codes: ERROR_CODES,

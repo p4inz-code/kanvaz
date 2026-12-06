@@ -100,7 +100,7 @@ Every key on this page can be rebound in Settings, Keyboard shortcuts. See [Sett
   real Ctrl/Shift key state, never the letter's case.
 - Map View has its own key handling while active; most Board-only
   shortcuts (zoom, per-card operations) are inactive there.
-- While a draw tool is armed, the number keys 1-7 pick the drawing tools instead
+- While a draw tool is armed, the number keys 1-7 pick the drawing tools instead, and 8 cycles Triangle, Diamond and Star
   of recalling view bookmarks.
 
 ## Related

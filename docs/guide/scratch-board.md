@@ -28,7 +28,7 @@ Click the **>** at the right end of the toolbar, or press `T`. The tray slides o
 | Pen | Freehand drawing |
 | Highlighter | A wider, see-through stroke |
 | Line | A straight line. Hold Shift to snap to 0, 45 or 90 degrees |
-| Arrow | A line with an arrowhead |
+| Arrow | A line with an arrowhead. The style bar lets you choose the head (open, filled, dot or none) and its size |
 | Rectangle | A rectangle outline. Hold Shift for a square |
 | Ellipse | An ellipse outline. Hold Shift for a circle |
 | Eraser | Removes a whole stroke when you drag over it |
@@ -37,7 +37,7 @@ Next to the tools are the stroke colour and Clean board, which removes every str
 
 ## Keys
 
-`D` arms the pen, and pressing it again goes back to Select. While a draw tool is armed, `1` to `7` pick Pen, Highlighter, Line, Arrow, Rectangle, Ellipse and Eraser. When no draw tool is armed, `1` to `9` recall your saved views as usual. Every one of these keys can be changed in Settings, Keyboard shortcuts.
+`D` arms the pen, and pressing it again goes back to Select. While a draw tool is armed, `1` to `7` pick Pen, Highlighter, Line, Arrow, Rectangle, Ellipse and Eraser, and `8` picks a shape: press it again to go from Triangle to Diamond to Star. When no draw tool is armed, `1` to `9` recall your saved views as usual. Every one of these keys can be changed in Settings, Keyboard shortcuts.
 
 ## Undo, Map View and old boards
 

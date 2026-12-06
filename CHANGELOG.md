@@ -4,8 +4,29 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.1] — 2026-12-06 — Crop stays put, calmer messages, a new About window and arrow and shape options
+
+### Thanks
+- Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rad) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel) for testing, voting on the right-click menu and reporting bugs. 9.9.1 is the last big release this month. If you want a feature, or a custom build made only for you, write to atharva.patil.cg@gmail.com or find me on GitHub or Discord.
+
 ### Fixed
-- **The toolbar auto-hide is a plain timer.** It used to restart its countdown on every mouse move, so the bar only hid after the mouse stopped. It now hides 250 ms after the mouse leaves, moving or not (issue 44).
+- **Cropping a picture no longer moves it.** Cutting from the left or top used to shift what you saw. The card now moves by exactly what was cut, so the kept part stays where it was. Closes #46.
+- **Renaming a frame no longer draws over the old name.** The label is one line at the top left, Enter saves it and Escape puts the old name back. Only that strip takes clicks, so the rest of the frame can be grabbed.
+- **Key 7 picks the Eraser,** as the island and the Shortcuts list say. It used to pick Triangle.
+
+### Added
+- **Key 8 picks a shape.** Press it again to go from Triangle to Diamond to Star. It can be rebound like every other key.
+- **Arrow heads.** Choose Open, Filled, Dot or None, and set the head size, for new arrows or the selected one. Part of #45.
+- **Fill colour and fill opacity for shapes,** so a fill no longer has to match the outline. Part of beta lab issue 4.
+- **Island tools you add show an icon,** not a cut-off word. The full name is the hint.
+- **A new About window.** Version, engine, platform and credits in a title block, a release tape you can hover, and Copy version info.
+
+### Changed
+- **Error messages are calmer.** Each one says what happened, whether your work is safe and what to do next, in plain words. No red, no arrows, no menus that do not exist. The code sits at the end for helpers.
+- **The crash recovery question is friendlier.** It says your work was kept and nothing is lost.
+
+### Moved to 9.9.2
+- Rotating picture cards, the title bar option (#44), curved arrows, the radial right-click menu, rich text (#41) and the Settings redesign need more time than this release had. They are written up and designed, not dropped.
 
 ## [9.9.0] — 2026-12-05 — The island toolbar, drawing on the board, the Doctor and a slimmer layout
 

@@ -6,7 +6,7 @@ description: "Fixes for the most common problems: windows, saving, media, 3D, pl
 
 # Troubleshooting
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.1.*
 
 Find your symptom below. Every answer here comes from how Kanvaz actually behaves, not guesses. If yours is not listed, [tell us](#still-stuck) and it will be added.
 
@@ -164,6 +164,24 @@ On macOS (unsigned) and the Windows portable build there is no installed copy Ka
 ## Collecting details for a bug report
 
 The Command Palette (`Ctrl+K`) has Export debug info, which copies version and environment details to the clipboard, and Run diagnostics for Map View. Paste the first into your report.
+
+## What the messages mean
+
+Kanvaz tells you what happened, whether your work is safe, and what to do. The code in brackets at the end (for example E005) is only there to help when you ask for support.
+
+| Message | What to do |
+|---|---|
+| This file is a bit too big to open (E001) | Try a smaller copy, or split the work into two boards. |
+| Kanvaz cannot open this kind of file yet (E002) | It opens pictures, GIFs, video, audio, 3D models, PDFs and `.kanvaz` boards. |
+| We cannot find this file (E003) | It may have been moved or renamed. Point Kanvaz to it again. |
+| The board did not start this time (E004, E009) | Your boards are safe. Restart Kanvaz. |
+| Your board is not saved yet (E005) | Your work is still open. Try again, or use Save As to keep a copy somewhere else. |
+| This board did not open (E006), This board file looks damaged (E014) | Look for a `.kanvaz.tmp` backup in the same folder. Your other boards are fine. |
+| This picture or video will not load (E007) | Try another copy. MP4 (H.264) and WebM play best. |
+| There is no room left on the disk (E012) | Free some space, then save again. |
+| Another program is using this file (E013) | Close it there, then try again. |
+| Kanvaz cannot save in this folder (E015) | Choose another folder. |
+| Something unexpected happened (E999) | Your boards are safe. Restart Kanvaz, and if it repeats, copy the debug info from Help and send it to us. |
 
 ## Still stuck?
 

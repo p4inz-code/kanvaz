@@ -2258,9 +2258,15 @@ var KanvazCards = (function() {
         /* Default: the card shrinks to the cropped part at the same scale, so the picture is not enlarged. */
         var bar = (card.type === 'gif') ? 24 : 0;
         var pw = prev ? prev.w : 1, ph = prev ? prev.h : 1, nw = next ? next.w : 1, nh = next ? next.h : 1;
+        /* Issue 46: the card also moves by what was cut from the left and top, so the kept part
+           stays exactly where it was on the board. Pixels per picture fraction before the change: */
+        var cutMove = KanvazCropUtils.shiftForCrop(prev, next, card.w, card.h - bar);
+        var cutX = cutMove.dx, cutY = cutMove.dy;
         card.w = Math.max(40, Math.round(card.w * nw / pw));
         card.h = Math.max(40, Math.round((card.h - bar) * nh / ph) + bar);
-        if (el) { el.style.width = card.w + 'px'; el.style.height = card.h + 'px'; }
+        card.x = Math.round(card.x + cutX);
+        card.y = Math.round(card.y + cutY);
+        if (el) { el.style.width = card.w + 'px'; el.style.height = card.h + 'px'; el.style.left = card.x + 'px'; el.style.top = card.y + 'px'; }
       }
       if (typeof KanvazAnnotate !== 'undefined') KanvazAnnotate.resize(id, Math.round(card.w), Math.round(card.h));
       var meta = el ? el.querySelector('.card-bar-meta') : null;
@@ -2958,6 +2964,15 @@ var KanvazCards = (function() {
       card.text = ta.value;
       KanvazApp.markDirty();
     });
+    /* A frame label is one line: Enter saves it, Escape puts the old name back. */
+    if (card.frame) {
+      var frameNameAtFocus = ta.value;
+      ta.addEventListener('focus', function() { frameNameAtFocus = ta.value; });
+      ta.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); ta.blur(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ta.value = frameNameAtFocus; card.text = frameNameAtFocus; ta.blur(); }
+      });
+    }
 
     var labelTextAtFocus = ta.value;
     ta.addEventListener('focus', function() { labelTextAtFocus = ta.value; });

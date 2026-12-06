@@ -1914,11 +1914,11 @@ var KanvazApp = (function() {
         ? KanvazBoards.formatRelativeTime(result.mtimeMs) : 'an earlier session';
       var boardWord = boardCount === 1 ? 'board' : 'boards';
       var cardWord  = cardCount === 1 ? 'card' : 'cards';
-      var message = 'Kanvaz found an unsaved board from ' + whenText + ' — ' +
-        boardCount + ' ' + boardWord + ', ' + cardCount + ' ' + cardWord + ' total. Restore it?';
+      var message = 'Kanvaz closed unexpectedly, but your work was kept. It has ' +
+        boardCount + ' ' + boardWord + ' and ' + cardCount + ' ' + cardWord + ', saved ' + whenText + '. Nothing is lost. Restore it?';
 
       KanvazUI.showDialog(
-        'Recover unsaved board?',
+        'Welcome back',
         message,
         [
           {

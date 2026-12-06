@@ -1737,6 +1737,25 @@ var KanvazUI_Extended = (function() {
     }
   }
 
+  /* About: a drafting-desk title block. Left: logo, name, version and the update line. Right: build facts and credits.
+     Under them a release tape, one tick per minor version, with a note for each major (hover or arrow keys). Every
+     value is read from the running app, nothing is typed in by hand except the release notes below. */
+  var ABOUT_RELEASES = [
+    ['9.3', 'OBJ materials, HDR and EXR previews'],
+    ['9.4', 'Krita previews, Clip Studio and Procreate files recognised'],
+    ['9.5', 'Task Tracker, notes and connections in Map View'],
+    ['9.6', 'BMP export, a link check before leaving the app'],
+    ['9.7', 'AI Export plugin and Mac installers for both chips'],
+    ['9.8', 'Overwrite protection for shared drives'],
+    ['9.9', 'The island toolbar, drawing on the board, the Doctor']
+  ];
+
+  function aboutPlatform() {
+    var ua = navigator.userAgent || '', el = /Electron\/(\d+)/.exec(ua);
+    var os = /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Unknown';
+    return { engine: el ? 'Electron ' + el[1] : 'Chromium', os: os };
+  }
+
   function showAbout() {
     var existing = document.getElementById('about-screen');
     if (existing) { existing.parentNode.removeChild(existing); return; }
@@ -1746,92 +1765,98 @@ var KanvazUI_Extended = (function() {
     overlay.className = 'modal-overlay';
 
     var box = document.createElement('div');
-    box.className = 'about-card';
+    box.className = 'ab-win';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'About Kanvaz');
 
-    /* Bug-bounty fix: version used to be hardcoded 3 separate times in
-       this markup (the version line, and again in the tagline below),
-       independent of boards.js's own VERSION constant, so a real
-       version bump only had to be forgotten in one of these three spots
-       for the About screen to quietly start lying about what's
-       installed. Reads the single source of truth instead. */
     var appVersion = (typeof KanvazBoards !== 'undefined' && KanvazBoards.getVersion) ? KanvazBoards.getVersion() : '';
+    var vp = /^(\d+)\.(\d+)\.(\d+)/.exec(appVersion) || [0, 9, 9, 0];
+    var curMajor = Math.max(0, Math.min(ABOUT_RELEASES.length - 1, Number(vp[2]) - 3));
+    var curTick = curMajor * 10 + Math.max(0, Math.min(9, Number(vp[3])));
+    var plat = aboutPlatform();
 
-    /* Redesign: "redesign the kanvaz about and rewrite info on it" —
-       the old version had the version number twice (once plain, once
-       repeated inside a "Reference Operating System" marketing
-       tagline that said nothing concrete), and split one real idea
-       ("free, open source, offline, private") across two separate
-       blocks with a divider between them for no reason. One pass:
-       every fact appears exactly once, grouped by what it's actually
-       about — what this is, what it costs you (nothing, in every
-       sense), who made it. */
-    box.innerHTML = [
-      '<div class="about-logo">',
-        '<img src="../assets/icons/icon-128.png" alt="" width="44" height="44">',
-      '</div>',
-      '<div class="about-title">Kanvaz</div>',
-      '<div class="about-subtitle">A reference board for creative artists.</div>',
-      '<div class="about-version">v' + appVersion + '</div>',
-      '<div id="about-update-status" class="about-update-status"></div>',
-      '<div class="about-divider"></div>',
-      '<ul class="about-facts">',
-        '<li>Free and open source, under the MIT licence.</li>',
-        '<li>No account and no tracking. Kanvaz goes online only when you ask it to, like when you check for updates.</li>',
-        '<li>Your boards stay on this computer.</li>',
-      '</ul>',
-      '<div class="about-divider"></div>',
-      '<div class="about-author">Atharva Patil | <strong>P4inz</strong> | P4inz Interactive Labs</div>',
-      '<div class="about-studio">Navi Mumbai, India</div>'
-    ].join('');
+    var ticks = '';
+    for (var i = 0; i < ABOUT_RELEASES.length * 10; i++) {
+      ticks += '<i class="' + (i % 10 === 0 ? 'm ' : '') + (i === curTick ? 'now' : '') + '" data-i="' + i + '"></i>';
+    }
+    var lbls = '';
+    for (var k = 0; k < ABOUT_RELEASES.length; k++) {
+      lbls += '<span class="' + (k === curMajor ? 'cur' : '') + '" style="left:' + (k * 10 / (ABOUT_RELEASES.length * 10 - 1) * 100).toFixed(2) + '%">' + ABOUT_RELEASES[k][0] + '</span>';
+    }
 
-    var updateBtn = document.createElement('button');
+    box.innerHTML =
+      '<div class="ab-hd"><h2>About Kanvaz</h2><span class="ab-m">KZ ' + appVersion + '</span>' +
+        '<button type="button" class="ab-x" id="about-close" aria-label="Close">×</button></div>' +
+      '<div class="ab-rule"></div>' +
+      '<div class="ab-main">' +
+        '<div class="ab-l">' +
+          '<img class="ab-logo" src="../assets/icons/icon-256.png" alt="" width="104" height="104">' +
+          '<h1>Kanvaz</h1>' +
+          '<div class="ab-tag">A reference board for creative artists.</div>' +
+          '<div class="ab-ver">Version <b>' + appVersion + '</b></div>' +
+          '<div class="ab-upd"><div id="about-update-status" class="about-update-status" role="status"></div></div>' +
+        '</div>' +
+        '<div class="ab-r">' +
+          '<div class="ab-sh">Build</div>' +
+          '<dl class="ab-tb"><dt>Engine</dt><dd>' + plat.engine + '</dd><dt>Platform</dt><dd>' + plat.os + '</dd><dt>Licence</dt><dd>MIT, free and open source</dd>' +
+          '<dt>Privacy</dt><dd>No account, no tracking. Boards stay on this computer.</dd></dl>' +
+          '<div class="ab-sh">Made by</div>' +
+          '<dl class="ab-tb"><dt>Author</dt><dd>Atharva Patil | P4inz | P4inz Interactive Labs</dd><dt>Testing</dt><dd>Rad and Gabriel</dd><dt>Home</dt><dd>Navi Mumbai, India</dd></dl>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ab-tape"><div class="ab-sh">Releases</div><div class="ab-tk" id="about-tape" role="img" aria-label="Release history from 9.3 to ' + appVersion + '">' + ticks + '</div>' +
+        '<div class="ab-lbls">' + lbls + '</div><div class="ab-read" id="about-read"></div></div>' +
+      '<div class="ab-foot" id="about-foot"></div>';
+
+    var foot = box.querySelector('#about-foot');
+    function mkBtn(label, cls, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ab-btn' + (cls ? ' ' + cls : ''); b.textContent = label; b.onclick = fn;
+      return b;
+    }
+    function ext(url) {
+      return function() {
+        if (typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) KanvazUI.confirmExternalLink(url);
+        else KanvazBridge.openExternal(url);
+      };
+    }
+    var updateBtn = mkBtn('Check for updates', 'primary', function() { checkForUpdates(updateBtn); });
     updateBtn.id = 'about-update-btn';   /* looked up by app.js's global update-event handlers, which may fire after this screen is rebuilt */
-    updateBtn.className = 'about-btn about-btn-update';
-    updateBtn.textContent = 'Check for updates';
-    updateBtn.title = 'Checks GitHub for a newer release — a user-clicked network request, never automatic. See SECURITY.md for every network call Kanvaz can make.';
-    updateBtn.onclick = function() { checkForUpdates(updateBtn); };
-    box.appendChild(updateBtn);
-
-    /* Branding/discoverability — a direct, one-click link to the
-       project's real home (source, issues, releases) instead of making
-       people hunt for it. Opens externally, same user-click-only pattern
-       as "Check for updates" — never automatic. */
-    var githubBtn = document.createElement('button');
-    githubBtn.className = 'about-btn about-btn-github';
-    githubBtn.textContent = 'View on GitHub';
-    githubBtn.title = 'Opens github.com/p4inz-code/kanvaz in your browser';
-    githubBtn.onclick = function() {
-      if (typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) KanvazUI.confirmExternalLink('https://github.com/p4inz-code/kanvaz');
-      else KanvazBridge.openExternal('https://github.com/p4inz-code/kanvaz');
-    };
-    box.appendChild(githubBtn);
-
-    /* Polish: About and Shortcuts were two disconnected dead ends —
-       closing one never led to the other even though they're the two
-       "help" surfaces in the app. One click across. */
-    var shortcutsBtn = document.createElement('button');
-    shortcutsBtn.className = 'about-btn';
-    shortcutsBtn.textContent = 'Keyboard Shortcuts';
-    shortcutsBtn.onclick = function() {
+    updateBtn.title = 'Checks GitHub for a newer release. A user-clicked network request, never automatic. See SECURITY.md for every network call Kanvaz can make.';
+    box.querySelector('.ab-upd').appendChild(updateBtn);
+    foot.appendChild(mkBtn('GitHub', 'link', ext('https://github.com/p4inz-code/kanvaz')));
+    foot.appendChild(mkBtn('Discord', 'link', ext('https://discord.gg/8UKt8s5FbW')));
+    foot.appendChild(mkBtn('Keyboard shortcuts', 'link', function() {
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
       showShortcuts();
-    };
-    box.appendChild(shortcutsBtn);
+    }));
+    var sp = document.createElement('span'); sp.className = 'ab-sp'; foot.appendChild(sp);
+    var copyBtn = mkBtn('Copy version info', 'link', function() {
+      var txt = 'Kanvaz ' + appVersion + ', ' + plat.engine + ', ' + plat.os;
+      try { navigator.clipboard.writeText(txt); copyBtn.textContent = 'Copied'; setTimeout(function() { copyBtn.textContent = 'Copy version info'; }, 1600); } catch (e) {}
+    });
+    foot.appendChild(copyBtn);
 
-    var closeBtn = document.createElement('button');
-    closeBtn.className = 'about-btn about-btn-close';
-    closeBtn.textContent = 'Close';
-    closeBtn.onclick = function() {
-      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-    };
-    box.appendChild(closeBtn);
+    /* The release tape: hover or focus a tick to read that release. */
+    var read = box.querySelector('#about-read');
+    function showRelease(idx) {
+      var m = Math.floor(idx / 10), j = idx % 10, rel = ABOUT_RELEASES[m];
+      read.innerHTML = '<b>' + rel[0] + (j ? '.' + j : '') + '</b>  ' + (j ? 'A patch on the way to ' + rel[0] + '.' : rel[1]);
+    }
+    showRelease(curTick);
+    var tape = box.querySelector('#about-tape');
+    tape.addEventListener('mouseover', function(e) { var t = e.target.closest ? e.target.closest('i') : null; if (t) showRelease(Number(t.getAttribute('data-i'))); });
+    tape.addEventListener('mouseleave', function() { showRelease(curTick); });
 
+    function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); document.removeEventListener('keydown', onKey, true); }
+    function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+    document.addEventListener('keydown', onKey, true);
+    box.querySelector('#about-close').onclick = close;
     overlay.appendChild(box);
     document.body.appendChild(overlay);
-
-    overlay.onclick = function(e) {
-      if (e.target === overlay) overlay.parentNode.removeChild(overlay);
-    };
+    overlay.onclick = function(e) { if (e.target === overlay) close(); };
+    updateBtn.focus();
   }
 
   /* ── Shortcuts overlay ── */

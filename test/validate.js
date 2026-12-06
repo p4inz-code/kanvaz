@@ -406,6 +406,14 @@ if (fs.existsSync(path.join(__dirname, 'crop-test.js'))) {
   console.log('  (skipped — test/crop-test.js missing)');
 }
 
+/* 5n2b. Error messages are plain and calm */
+section('5n2b. Error messages');
+try {
+  var errOut = cp.execSync('node "' + path.join(__dirname, 'errors-copy-test.js') + '"', { encoding: 'utf8', timeout: 30000 });
+  if (/errors-copy-test: all passed/.test(errOut)) ok('every error code has a calm message and a fix, with no dashes, arrows or missing menus');
+  else { bad('error copy test failed'); console.log(errOut); }
+} catch (e) { bad('error copy test crashed'); console.log(e.stdout || e.message); }
+
 /* 5n3b. Paste guard (issue 40) */
 section('5n3b. Paste guard (issue 40)');
 try {
@@ -991,7 +999,7 @@ var checks = [
      literal string, so there's no "Version X.Y.Z" substring to search
      for any more. Check that the dynamic read is still wired up
      instead. */
-  ['ui.js About',       /appVersion\s*=\s*.*KanvazBoards\.getVersion/.test(ui) && ui.indexOf('v\' + appVersion') !== -1],
+  ['ui.js About',       /appVersion\s*=\s*.*KanvazBoards\.getVersion/.test(ui) && ui.indexOf('<b>\' + appVersion') !== -1],
   ['README build cmd',  readme.indexOf(v) !== -1]
 ];
 checks.forEach(function(c) { c[1] ? ok(c[0] + ' = ' + v) : bad(c[0] + ' != ' + v); });
