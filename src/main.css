@@ -5089,7 +5089,7 @@ html[data-contrast="high"] .bp-cell input[type="number"] { border: 0 !important;
 html[data-contrast="high"] .bp-vec { border: 2px solid var(--color-border-2); }
 
 /* Panel tab strip: a column beside the panel (Card, Layers, Tasks), like Blender's property tabs. */
-#bp-tabs { display: flex; flex-direction: column; gap: 4px; padding: 10px 0 0 6px; flex: none; align-self: stretch; }
+#bp-tabs { display: none; flex-direction: column; gap: 4px; padding: 10px 0 0 6px; flex: none; align-self: stretch; }
 .bp-tab { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; color: var(--color-text-3); background: var(--btn-fill); border: 1px solid transparent; border-radius: 0 5px 5px 5px; box-shadow: var(--elev-btn); cursor: pointer; }
 .bp-tab:hover { color: var(--color-text); background: var(--btn-fill-hi); }
 .bp-tab.on { color: var(--color-accent); background: var(--color-accent-bg); border-color: var(--color-accent); }
