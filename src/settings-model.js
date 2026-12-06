@@ -95,6 +95,11 @@ var KanvazSettingsModel = (function() {
           { key: 'radialSize', label: 'Wheel size', type: 'slider', min: 80, max: 130, step: 5, unit: '%', marks: [80, 100, 130], keys: 'bigger smaller' },
           { key: 'radialFlick', label: 'Flick to pick', help: 'Let go of the button on a slot to pick it. Off keeps the wheel open until you click', type: 'switch', keys: 'release hold tap' }
         ] },
+        { name: 'Which button opens which wheel', rows: [
+          { key: 'radialOpeners.Actions', label: 'Actions wheel opens with', help: 'The first wheel, for the card under the pointer', type: 'seg', options: [['Right', 'Right button'], ['Middle', 'Middle button'], ['Off', 'Off']], keys: 'opener button trigger' },
+          { key: 'radialOpeners.Arrange', label: 'Arrange wheel opens with', help: 'Middle button takes over middle-drag panning while it is set', type: 'seg', options: [['Right', 'Right button'], ['Middle', 'Middle button'], ['Off', 'Off']], keys: 'opener button trigger order' },
+          { key: 'radialOpeners.Style', label: 'Style wheel opens with', type: 'seg', options: [['Right', 'Right button'], ['Middle', 'Middle button'], ['Off', 'Off']], keys: 'opener button trigger' }
+        ] },
         { name: 'Slots', rows: [
           { type: 'wheeleditor', label: 'Wheel slots', keys: 'drag drop customise actions arrange style card picture note frame board' }
         ] }
