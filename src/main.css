@@ -4649,3 +4649,14 @@ body[data-density="large"] .profiles-colour { width: 36px; height: 36px; }
 .rme-cmd { display: flex; gap: 10px; align-items: center; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--color-border); background: none; color: var(--color-text-2); cursor: grab; text-align: left; font: 13px var(--font-ui); min-height: 34px; }
 .rme-cmd:hover { color: var(--color-text); background: rgba(255,255,255,.04); }
 .rme-ghost { position: fixed; z-index: 100060; pointer-events: none; background: var(--color-surface-3); border: 1px solid var(--color-accent); padding: 6px 10px; border-radius: 0 6px 6px 6px; font-size: 12px; box-shadow: 0 12px 28px var(--color-shadow); }
+
+/* ── Readability floor and Home polish (9.9.2) ──
+   Older screens set small text inline. Nothing in the interface is allowed under 12 px, so the inline sizes are
+   lifted here. Home gets the same hairline ruler as the other windows along its top edge. */
+#startup-screen [style*="font-size:9px"], #startup-screen [style*="font-size:10px"], #startup-screen [style*="font-size:11px"], #startup-screen [style*="font-size: 9px"], #startup-screen [style*="font-size: 10px"], #startup-screen [style*="font-size: 11px"],
+#side-panel-content [style*="font-size:9px"], #side-panel-content [style*="font-size:10px"], #side-panel-content [style*="font-size:11px"], #side-panel-content [style*="font-size: 9px"], #side-panel-content [style*="font-size: 10px"], #side-panel-content [style*="font-size: 11px"],
+.modal-overlay [style*="font-size:9px"], .modal-overlay [style*="font-size:10px"], .modal-overlay [style*="font-size:11px"], .modal-overlay [style*="font-size: 9px"], .modal-overlay [style*="font-size: 10px"], .modal-overlay [style*="font-size: 11px"],
+#doctor-overlay [style*="font-size:9px"], #doctor-overlay [style*="font-size:10px"], #doctor-overlay [style*="font-size:11px"] { font-size: 12px !important; }
+#startup-screen::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; pointer-events: none; z-index: 2; background: repeating-linear-gradient(90deg, var(--color-text-3) 0 1px, transparent 1px 48px) top / 100% 7px no-repeat, repeating-linear-gradient(90deg, var(--color-border-2) 0 1px, transparent 1px 8px) top / 100% 4px no-repeat; opacity: .7; }
+#startup-screen button:focus-visible, #startup-screen [tabindex]:focus-visible, .modal-overlay button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.about-dl-text, .update-card, .update-card * { min-height: 0; }

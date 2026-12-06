@@ -422,6 +422,18 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2h. Readability floor */
+section('5n2h. Readability floor');
+(function() {
+  var css = fs.readFileSync(path.join(SRC, 'main.css'), 'utf8');
+  if (/font-size:11px\"\][\s\S]{0,1500}font-size: 12px !important/.test(css) && /#startup-screen \[style\*="font-size:10px"\]/.test(css)) ok('inline text under 12 px on Home, the side panel and dialogs is lifted to 12 px');
+  else bad('the 12 px floor rule is missing from main.css');
+  /* New files must not set text under 12 px at all. */
+  var newFiles = ['settings-window.js', 'settings-model.js', 'appearance.js', 'rich-text.js', 'pen-touch.js', 'plugin-search.js', 'radial-menu.js'], small = [];
+  newFiles.forEach(function(f) { var s = fs.readFileSync(path.join(SRC, f), 'utf8'); var m = s.match(/font(-size)?:\s*(\d{1,2}(?:\.\d)?)px/g) || []; m.forEach(function(x) { var n = parseFloat(x.replace(/[^0-9.]/g, '').replace(/^\./, '')); if (/font-size/.test(x) && n < 12) small.push(f + ' ' + x); }); });
+  if (!small.length) ok('the new modules set no text under 12 px'); else { bad('text under 12 px in new code: ' + small.join(', ')); }
+})();
+
 /* 5n2g. Radial menu */
 section('5n2g. Radial menu');
 try {

@@ -26,6 +26,10 @@ Settings window with a rail, sections, strong search, live changes, Reset all. A
 - Home: restyle only, same layout and behaviour.
 - No push until the owner passes the whole release.
 
+## Status, end of 2026-12-06 (local, not pushed, not run in the app since the owner asked for no live tests)
+
+Built: Settings window and every group, text size 200, fonts, panel background, install tools, pen and touch, Plugins screen with smart search, rich text, radial menu, profile colour and PIN with switch by reload, text protection, curved arrows, rotation, remove title bar, a 12 px readability floor on older screens and a ruler on Home. Tests that run without a screen are in `npm run validate`. Live tests (`docs/handoff-assets/cdp/*-live-test.js`) exist for settings, settings effects, rich text and pen and touch, and still need a run. Not done: a full redraw of Home and of First run, Export, Recovery, Crop, Command palette and Search in the new look (they got the readability floor and the ruler only), and the final audit with the five skills.
+
 ## Still to build, in this order
 
 1. Apple feel applied to the shell: panels, rail, menus, dialogs, island. Kanvaz keeps its purple accent, the logo and the square top-left corner on board cards. Translucency and frosted glass stay a Theme Maker plugin feature, with only the picture background in the app.
