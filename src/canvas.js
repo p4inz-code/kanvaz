@@ -931,7 +931,7 @@ var KanvazCanvas = (function() {
 
     /* Space key for pan mode */
     window.addEventListener('keydown', function(e) {
-      if (e.code === 'Space' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+      if (e.code === 'Space' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && !e.target.isContentEditable && !e.isComposing) {
         if (!spaceDown) {
           spaceDown = true;
           container.classList.add('grab');

@@ -221,4 +221,16 @@ runInWorker(buildSyntheticPur(5)).then(function(workerResult) {
   console.log('  ✗ worker test threw unexpectedly: ' + e.message);
   console.log('\nPUR-IMPORT TESTS FAILED');
   process.exit(1);
-});
+});/* Issue 48: a file whose layout cannot be read and that yields one picture is flagged, with a private report. */
+(function() {
+  var body = Buffer.alloc(4096, 7);
+  var png = Buffer.concat([PNG_HEAD, body, PNG_FOOT]);
+  var file = Buffer.concat([Buffer.alloc(300), png, Buffer.alloc(100)]);
+  var r = purImport.parsePurFile(file);
+  check('one picture and no readable layout is flagged as a single fallback', r.count === 1 && r.singleFallback === true);
+  check('the file report is there and holds no picture data', typeof r.diagnostics === 'string' && /^PureRef file report/.test(r.diagnostics) && r.diagnostics.length < 2000 && r.diagnostics.indexOf('data:') === -1);
+  var two = purImport.parsePurFile(Buffer.concat([Buffer.alloc(300), png, Buffer.alloc(40), png, Buffer.alloc(100)]));
+  check('two pictures are laid out in a grid and not flagged', two.count === 2 && two.laidOutAsGrid === true && !two.singleFallback);
+})();
+
+

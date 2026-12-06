@@ -4393,10 +4393,6 @@ body.titlebar-removed #titlebar { display: none; }
 .sw-win button:focus-visible, .sw-win input:focus-visible, .sw-tk:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 /* ── Rotate handle (9.9.2, issue 38): inside the top edge because the card clips anything outside it ── */
-.rotate-handle { position: absolute; top: 14px; left: 50%; width: 22px; height: 22px; margin-left: -11px; display: grid; place-items: center; background: var(--color-surface); color: var(--color-accent); border: 1px solid var(--color-accent); border-radius: 0 4px 4px 4px; cursor: grab; opacity: 0; z-index: 11; transition: opacity 0.12s; }
-.card.selected .rotate-handle, .card.rotating .rotate-handle { opacity: 1; }
-.card.rotating .rotate-handle { cursor: grabbing; background: var(--color-accent-bg); }
-.card.card-frame .rotate-handle { display: none; }
 
 /* Audit 2026-12-06: controls are at least 24 px, and the older blocks shown inside the window have no text under 12 px. */
 .sw-row input[type="number"], .sw-row .kz-num { min-height: 28px; }
@@ -5039,3 +5035,46 @@ html[data-contrast="high"] .dialog, html[data-contrast="high"] .modal-overlay > 
 /* Properties: labels in plain sentence case, quieter number boxes. */
 #side-panel-content .pn [style*="text-transform:uppercase"], #side-panel-content .pn [style*="text-transform: uppercase"] { text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; }
 #side-panel-content .pn input[type="number"], #side-panel-content .pn input[type="text"] { height: 26px; font-size: 12px; padding: 0 8px; }
+
+/* Rotate cursor: a curved arrow while the pointer is just outside a selected card's corner. */
+#canvas-container.rot-zone, #canvas-container.rot-zone .card { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'><path d='M20 12a8 8 0 1 1-2.5-5.8' stroke='white' stroke-width='4' stroke-linecap='round'/><path d='M20 12a8 8 0 1 1-2.5-5.8' stroke='black' stroke-width='2' stroke-linecap='round'/><path d='M20 3v5h-5' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><path d='M20 3v5h-5' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") 12 12, alias !important; }
+body.kz-rotating, body.kz-rotating * { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'><path d='M20 12a8 8 0 1 1-2.5-5.8' stroke='white' stroke-width='4' stroke-linecap='round'/><path d='M20 12a8 8 0 1 1-2.5-5.8' stroke='black' stroke-width='2' stroke-linecap='round'/></svg>") 12 12, alias !important; user-select: none !important; }
+
+/* Properties rows, Blender layout (locked design): label left, one joined box right. */
+.bp-rows { display: grid; gap: 6px; margin-bottom: 10px; }
+.bp-rw { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; }
+.bp-lb { font-size: 12px; color: var(--color-text-3); text-align: right; }
+.bp-vec { display: grid; border: 1px solid var(--color-border); border-radius: 0 4px 4px 4px; overflow: hidden; background: var(--color-canvas); box-shadow: var(--elev-field); }
+.bp-cell { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-top: 1px solid var(--color-border); }
+.bp-cell:first-child { border-top: 0; }
+.bp-cell:hover { background: var(--btn-fill-hi); }
+.bp-cell i { font-style: normal; font-size: 11.5px; color: var(--color-text-3); width: 12px; flex: none; user-select: none; }
+.bp-cell input[type="number"] { flex: 1; min-width: 0; height: 22px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--color-text); font: 12px var(--font-mono); text-align: right; padding: 0 !important; }
+.bp-cell input[type="number"]:focus { outline: none; }
+.bp-cell:focus-within { background: var(--color-accent-bg); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.bp-cell.off { opacity: .55; }
+
+/* Toasts: island shape, a small come and go (220 ms in, 160 ms out). */
+#toast-container { gap: 8px; }
+#toast-container .toast { border-radius: 0 8px 8px 8px; box-shadow: var(--elev-panel), inset 0 1px 0 var(--edge-light); animation: kz-toast-in 220ms var(--ease-settle, ease) both; }
+#toast-container .toast.out { animation: kz-toast-out 160ms ease-in forwards; }
+#toast-container .toast.out::after { display: none; }
+@keyframes kz-toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes kz-toast-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(6px); } }
+
+/* Cards: no wasted space inside the border. */
+.card-note .note-body { padding: 8px 10px; }
+.card-note .rich-body { padding: 10px 12px 22px; }
+.card-text .text-body { padding: 6px 8px; }
+
+/* Rich text: always on for notes and text cards. No toggle, no Markdown. */
+.rich-toggle, .note-preview-toggle, .note-preview { display: none !important; }
+.rich-body { position: relative; outline: none; caret-color: var(--color-accent); }
+.rich-body.is-empty::before { content: attr(data-ph); color: var(--color-text-3); pointer-events: none; position: absolute; left: 10px; top: 8px; }
+.card-note .rich-body.is-empty::before { left: 10px; top: 8px; }
+.card-text .rich-body.is-empty::before { left: 8px; top: 6px; }
+.rt-sw-wrap { position: relative; display: inline-flex; }
+.rt-pop { position: absolute; left: 0; top: calc(100% + 6px); display: none; grid-template-columns: repeat(4, 22px); gap: 6px; padding: 8px; background: var(--color-surface-2); border: 1px solid var(--color-border-2); border-radius: 0 8px 8px 8px; box-shadow: var(--elev-panel); z-index: 5; }
+.rt-pop.on { display: grid; }
+.rt-swatch { width: 22px; height: 22px; padding: 0; border: 1px solid var(--color-border-2); border-radius: 0 4px 4px 4px; cursor: pointer; box-shadow: var(--elev-btn); }
+.rt-swatch.rt-clear { grid-column: 1 / -1; width: auto; height: 24px; background: var(--btn-fill); color: var(--color-text-2); font-size: 12px; }

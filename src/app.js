@@ -534,7 +534,7 @@ var KanvazApp = (function() {
               KanvazUI.toast((isModelFile || isExternalConvertFile)
                 ? 'Model too large for Kanvaz (max 250MB). Try a decimated/compressed export.'
                 : 'File too large for Kanvaz (max 500MB). Use a smaller preview or proxy file.', 'error');
-            } else if (err === 'FILE_TYPE_INVALID' && KanvazCards.isTextPreviewPath && (KanvazCards.isTextPreviewPath(file.path) || KanvazCards.isPdfPath(file.path) || KanvazCards.isAdobePath(file.path))) {
+            } else if (err === 'FILE_TYPE_INVALID' && KanvazCards.isTextPreviewPath && (KanvazCards.isTextPreviewPath(file.path) || KanvazCards.isPdfPath(file.path) || KanvazCards.isAdobePath(file.path) || KanvazCards.isHdrPath(file.path) || KanvazCards.isKraPath(file.path) || KanvazCards.isReferencePath(file.path))) {
               /* Text-like files, PDFs and Adobe files (PSD, AI, XD...) become a file-reference card whose body renders the content. */
               KanvazCards.createFileRefCardAtPath(pos.x, pos.y, file.path);
             } else if (err === 'FILE_TYPE_INVALID') {
@@ -1272,7 +1272,25 @@ var KanvazApp = (function() {
         if (blob) imageItems.push(blob);
       }
     }
-    if (!imageItems.length) return;
+    if (!imageItems.length) {
+      /* Text from another app: a link becomes a link card, anything else becomes a note. Typing in a box is left alone. */
+      var aeP = document.activeElement;
+      var typingP = aeP && (aeP.tagName === 'TEXTAREA' || aeP.tagName === 'INPUT' || aeP.tagName === 'SELECT' || aeP.isContentEditable);
+      var plainP = (e.clipboardData.getData('text/plain') || '').trim();
+      if (!typingP && plainP && plainP.length <= 20000 && typeof KanvazCards !== 'undefined') {
+        e.preventDefault();
+        var sP = KanvazCanvas.getScale(), pxP = (-KanvazCanvas.getTx() / sP) + 120, pyP = (-KanvazCanvas.getTy() / sP) + 120;
+        var oneLine = plainP.indexOf('\n') === -1;
+        if (oneLine && /^https?:\/\/\S+$/i.test(plainP) && KanvazCards.createUrlCard) {
+          var uc = KanvazCards.createUrlCard(pxP, pyP);
+          if (uc && uc.id) KanvazCards.updateCardData(uc.id, { url: plainP });
+        } else if (KanvazCards.createNote) {
+          var nc = KanvazCards.createNote(pxP, pyP);
+          if (nc && nc.id) KanvazCards.updateCardData(nc.id, { text: plainP });
+        }
+      }
+      return;
+    }
 
     var scale = KanvazCanvas.getScale();
     var baseX = (-KanvazCanvas.getTx() / scale) + 80;
@@ -1841,8 +1859,8 @@ var KanvazApp = (function() {
     }
 
     KanvazUI.showDialog(
-      'Unsaved changes',
-      'You have unsaved changes. Save before closing?',
+      'Save your changes?',
+      'This board has changes that are not saved yet. Save them before you close?',
       [
         {
           label: 'Save',
@@ -1859,7 +1877,7 @@ var KanvazApp = (function() {
           }
         },
         {
-          label: "Don't Save",
+          label: "Don't save",
           cls: 'danger',
           action: function() {
             KanvazBridge.clearRecovery();
@@ -2048,6 +2066,19 @@ var KanvazApp = (function() {
   /* Say so when the file could not be read exactly: the images came in, but not where PureRef had them. */
   function notePurLayout(result) {
     if (!result) return;
+    if (result.singleFallback) {
+      KanvazUI.showDialog(
+        'Only one picture could be read',
+        'Kanvaz imported the one picture it could find. If your PureRef board has more pictures, this file stores them in a layout Kanvaz cannot read yet, and that one picture may be the board\'s own preview. The file report holds no pictures and no text from your board. Please add it to the bug report so this can be fixed.',
+        [
+          { label: 'Copy file report', cls: 'primary', action: function() {
+            if (navigator.clipboard && result.diagnostics) navigator.clipboard.writeText(String(result.diagnostics)).then(function() { KanvazUI.toast('File report copied', 'success'); });
+          } },
+          { label: 'Close', cls: '', action: function() {} }
+        ]
+      );
+      return;
+    }
     if (result.laidOutAsGrid) {
       KanvazUI.toast('Imported ' + result.count + ' image' + (result.count === 1 ? '' : 's') + '. This .pur file uses a layout Kanvaz cannot read yet, so they are arranged in a grid.', 'warning');
     } else if (result.skippedGaps) {

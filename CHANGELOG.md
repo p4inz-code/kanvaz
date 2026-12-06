@@ -5,6 +5,13 @@ All notable changes to Kanvaz are documented here.
 ## [Unreleased]
 
 ### Added
+- **Rich text is simple now.** Notes and text cards are always rich: no Aa switch and no Markdown button. Double-click a word and the formatting bar appears over it. The bar has size, font, style, bold, italic, underline, strike, a colour grid and a highlight grid (our own, not the system picker), alignment, bullets, numbers, checklists, indent, link and clear. Notes from older boards open with their words. Pasting a link makes a link card and pasting text makes a note.
+- **Fixed: the space key did nothing while typing in a rich note,** because the board's pan shortcut swallowed it.
+- **Rotate like Krita and Photoshop.** Take hold just outside a selected card's corner (the pointer turns into a curved arrow) and drag. Shift snaps to 15 degrees. The round handle on the card is gone, so nothing takes room on the card.
+- **A selected frame can be deleted with Delete.** Its label no longer swallows the key until you double-click it to rename.
+- **More file types are accepted.** HDR, Krita, Word, Excel, PowerPoint, OpenDocument, RTF, SVG, TIFF, ICO, zip and similar files become cards instead of being refused. Pictures, GIFs, audio, 3D models, PDFs and text files were checked with real files.
+- **3D cards open bigger** (560 by 440) with three lights instead of one. Cards have less empty space inside the border. Properties shows Location, Size and Rotation as joined boxes. Toasts come and go with a small slide.
+- **PureRef import (issue 48).** When a .pur file's layout cannot be read and only one picture comes out, Kanvaz now says so and offers a private file report to attach to the bug. The reading itself is not fixed yet, so the issue stays open.
 - **Search finds what is inside a card.** Every word you type must be found somewhere on the card: its name, type, tags, the text in a note or text card, a link, a file name, annotations or custom properties. A note called Note that says "rim light" now answers to "rim light".
 - **Every window and dialog shares the island look,** including Welcome back, Doctor and Shortcuts: a sharp top-left corner, a hairline and a real drop shadow. Properties labels are in plain sentence case.
 - **The old First run welcome screen is gone.** Home is the first thing you see. The three small islands under Home sit on one line.

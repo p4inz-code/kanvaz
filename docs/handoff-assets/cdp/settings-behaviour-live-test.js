@@ -8,7 +8,7 @@ module.exports = async function(cdp) {
   function check(n, ok, x) { if (ok) pass++; else { fail++; console.log('FAIL ' + n + (x !== undefined ? ' :: ' + x : '')); } }
   async function ev(c) { return cdp.eval(c); }
   async function set(o) { await ev("KanvazUI_Extended.updateSettings(" + JSON.stringify(o) + ")"); await cdp.sleep(160); }
-  function mouse(type, x, y, o) { return cdp.send('Input.dispatchMouseEvent', Object.assign({ type: type, x: x, y: y }, o || {})); }
+  async function mouse(type, x, y, o) { var r = await cdp.send('Input.dispatchMouseEvent', Object.assign({ type: type, x: x, y: y }, o || {})); await cdp.sleep(30); return r; }
 
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true }); await cdp.send('Page.reload', { ignoreCache: true }); await cdp.sleep(4500);
   await ev("(function(){var f=document.getElementById('first-run');if(f)f.remove();var s=document.getElementById('startup-screen');if(s)s.remove();var b=[].filter.call(document.querySelectorAll('button'),function(x){return x.textContent.trim()==='Discard'})[0];if(b)b.click();return 1})()");

@@ -4,7 +4,7 @@ module.exports = async function(cdp) {
   var pass = 0, fail = 0;
   function check(n, ok, x) { if (ok) pass++; else { fail++; console.log('FAIL ' + n + (x !== undefined ? ' :: ' + x : '')); } }
   async function ev(c) { return cdp.eval(c); }
-  function m(type, x, y, o) { return cdp.send('Input.dispatchMouseEvent', Object.assign({ type: type, x: x, y: y }, o || {})); }
+  async function m(type, x, y, o) { var r = await cdp.send('Input.dispatchMouseEvent', Object.assign({ type: type, x: x, y: y }, o || {})); await cdp.sleep(30); return r; }
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true }); await cdp.send('Page.reload', { ignoreCache: true }); await cdp.sleep(4500);
   await ev("(function(){var f=document.getElementById('first-run');if(f)f.remove();var s=document.getElementById('startup-screen');if(s)s.remove();document.body.classList.remove('home-open');var b=[].filter.call(document.querySelectorAll('button'),function(x){return x.textContent.trim()==='Discard'})[0];if(b)b.click();return 1})()");
   await ev("KanvazCards.clearAll(); KanvazCanvas.zoomReset()");
@@ -14,13 +14,21 @@ module.exports = async function(cdp) {
   var id = await ev("(function(){var k=KanvazCards.createFromMedia({type:'image',dataUrl:" + JSON.stringify(art) + ",name:'Rotate me',displayW:320,displayH:200,naturalW:320,naturalH:200,originalPath:null},{x:300,y:260});return k.id})()");
   await cdp.sleep(400);
   await ev("KanvazCards.selectCard(" + JSON.stringify(id) + ")"); await cdp.sleep(200);
-  var h = await ev("(function(){var r=document.querySelector('#" + id + " .rotate-handle').getBoundingClientRect();var c=document.getElementById('" + id + "').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,c.left+c.width/2,c.top+c.height/2]})()");
-  check('a rotate handle is on the picture card', !!h && h[0] > 0);
-  await m('mouseMoved', h[0], h[1]); await m('mousePressed', h[0], h[1], { button: 'left', clickCount: 1, buttons: 1 });
-  await m('mouseMoved', h[2] + 120, h[3] - 5, { button: 'left', buttons: 1 }); await m('mouseMoved', h[2] + 140, h[3], { button: 'left', buttons: 1 });
-  await m('mouseReleased', h[2] + 140, h[3], { button: 'left', clickCount: 1 }); await cdp.sleep(250);
+  var g = await ev("(function(){var e=document.getElementById(" + JSON.stringify(id) + ");var r=e.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,sc=KanvazCanvas.getScale(),c=KanvazCards.getAll()[" + JSON.stringify(id) + "];return [cx,cy,c.w*sc/2,c.h*sc/2,document.querySelectorAll('#" + id + " .rotate-handle').length]})()");
+  check('no rotate handle is drawn on the card', g[4] === 0, g[4]);
+  var sx = g[0] + g[2] + 10, sy = g[1] - g[3] - 10;               /* just outside the top right corner */
+  await m('mouseMoved', sx, sy); await cdp.sleep(200);
+  check('the pointer turns into the rotate cursor just outside a corner', await ev("document.getElementById('canvas-container').classList.contains('rot-zone')"));
+  await m('mouseMoved', g[0] - g[2] - 60, g[1] - g[3] - 60); await cdp.sleep(120);
+  check('and not far from the corner', !(await ev("document.getElementById('canvas-container').classList.contains('rot-zone')")));
+  await m('mouseMoved', sx, sy);
+  await m('mousePressed', sx, sy, { button: 'left', clickCount: 1, buttons: 1 });
+  var a0 = Math.atan2(sy - g[1], sx - g[0]), a1 = a0 + Math.PI / 2, rr = Math.hypot(sx - g[0], sy - g[1]);
+  await m('mouseMoved', g[0] + rr * Math.cos(a0 + 0.5), g[1] + rr * Math.sin(a0 + 0.5), { button: 'left', buttons: 1 });
+  await m('mouseMoved', g[0] + rr * Math.cos(a1), g[1] + rr * Math.sin(a1), { button: 'left', buttons: 1 });
+  await m('mouseReleased', g[0] + rr * Math.cos(a1), g[1] + rr * Math.sin(a1), { button: 'left', clickCount: 1 }); await cdp.sleep(250);
   var rot = await ev("KanvazCards.getAll()[" + JSON.stringify(id) + "].rot");
-  check('dragging the handle turns the card (about 90 degrees)', typeof rot === 'number' && Math.abs(Math.abs(rot) - 90) < 25, rot);
+  check('dragging from a corner turns the card (about 90 degrees)', typeof rot === 'number' && Math.abs(Math.abs(rot) - 90) < 25, rot);
   var cst = await ev("(function(){var e=document.getElementById(" + JSON.stringify(id) + ");return getComputedStyle(e).transform+'|'+getComputedStyle(e).rotate+'|'+e.style.cssText.slice(0,200)})()");
   check('the card element is really turned', /matrix\(|rotate\(|deg/.test(cst) && !/^none\|none/.test(cst), cst);
   var saved = await ev("JSON.stringify(KanvazCards.serialise ? KanvazCards.serialise() : {})");
@@ -58,10 +66,10 @@ module.exports = async function(cdp) {
   await ev("KanvazSettingsWindow.close(); KanvazCards.clearAll(); 1");
   var nid = await ev("KanvazCards.createNote(300,260).id"); await cdp.sleep(300);
   async function typeKeys(txt) { for (var i = 0; i < txt.length; i++) { await cdp.key(txt[i], 'Key' + txt[i].toUpperCase(), txt[i].toUpperCase().charCodeAt(0)); } }
-  var ta = await ev("(function(){var t=document.querySelector('#" + nid + " .note-body');t.focus();return !!t})()");
+  var ta = await ev("(function(){var t=document.querySelector('#" + nid + " .rich-body');t.focus();return !!t})()");
   await typeKeys('smpl'); await cdp.sleep(150);
   check('typing s in a plain note does not open Settings', !(await ev("KanvazSettingsWindow.isOpen()")));
-  check('and the letters land in the note', /smpl/.test(await ev("document.querySelector('#" + nid + " .note-body').value || ''")));
+  check('and the letters land in the note', /smpl/.test(await ev("document.querySelector('#" + nid + " .rich-body').textContent || ''")));
   await ev("document.activeElement.blur(); var b=document.querySelector('#" + nid + " .rich-toggle'); if(b) b.click(); 1"); await cdp.sleep(300);
   var rb = await ev("(function(){var r=document.querySelector('#" + nid + " .rich-body');if(!r)return null;r.focus();return r.isContentEditable})()");
   check('the note has a rich editing surface', rb === true, rb);

@@ -112,6 +112,49 @@ var KanvazCards = (function() {
   function init(worldEl) {
     world = worldEl;
     bindDelegatedEvents();
+    bindRotateZones();
+  }
+
+  /* Rotate like Krita, Photoshop and Illustrator: with a card selected, take hold just outside one of its corners (the
+     pointer turns into a curved arrow) and drag. Nothing is drawn on the card, so it takes no room. Shift snaps to 15
+     degrees. The Angle box in Properties does the same with numbers. */
+  var ROT_RING = 28, ROT_GAP = 5;
+  function rotateZoneHit(e) {
+    var id = selectedId;
+    if (!id || (multiSelectedIds && multiSelectedIds.length > 1)) return null;
+    var card = cards[id], el = document.getElementById(id);
+    if (!card || !el || card.pinned || card.frame) return null;
+    if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed()) return null;
+    if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.isHandTool && KanvazCanvas.isHandTool()) return null;
+    var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var sc = (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.getScale) ? KanvazCanvas.getScale() : 1;
+    var hw = card.w * sc / 2, hh = card.h * sc / 2, rad = -(card.rot || 0) * Math.PI / 180;
+    var dx = e.clientX - cx, dy = e.clientY - cy;
+    var lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    var ox = Math.abs(lx) - hw, oy = Math.abs(ly) - hh;
+    if (ox < -12 || oy < -12) return null;               /* not near a corner */
+    var d = Math.sqrt(Math.max(ox, 0) * Math.max(ox, 0) + Math.max(oy, 0) * Math.max(oy, 0));
+    if (ox <= 0 && oy <= 0) return null;                 /* inside the card */
+    if (d < ROT_GAP || d > ROT_RING) return null;       /* the gap keeps the resize handle's own spot */
+    return { card: card, el: el };
+  }
+  function bindRotateZones() {
+    var box = document.getElementById('canvas-container');
+    if (!box) return;
+    var raf = 0, lastEv = null;
+    box.addEventListener('mousemove', function(e) {
+      lastEv = e;
+      if (raf) return;
+      raf = requestAnimationFrame(function() { raf = 0; if (lastEv) box.classList.toggle('rot-zone', !!rotateZoneHit(lastEv) && !document.body.classList.contains('kz-rotating')); });
+    });
+    box.addEventListener('mouseleave', function() { box.classList.remove('rot-zone'); });
+    box.addEventListener('mousedown', function(e) {
+      if (e.button !== 0 || e.altKey) return;
+      var hit = rotateZoneHit(e);
+      if (!hit) return;
+      e.stopPropagation(); e.preventDefault();
+      startRotate(hit.card, hit.el, e);
+    }, true);
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -162,16 +205,6 @@ var KanvazCards = (function() {
          which is where the actual pan starts (see its matching
          `e.altKey` branch in shouldPan). */
       if (e.altKey) return;
-
-      /* Rotate handle */
-      if (target.closest && target.closest('.rotate-handle')) {
-        e.stopPropagation();
-        e.preventDefault();
-        var roEl = target.closest('.card');
-        var roCard = roEl ? cards[roEl.dataset.cardId] : null;
-        if (roCard && !roCard.pinned) startRotate(roCard, roEl, e);
-        return;
-      }
 
       /* Resize handle */
       if (target.classList.contains('resize-handle')) {
@@ -551,9 +584,11 @@ var KanvazCards = (function() {
   function startRotate(card, el, e) {
     var rect = el.getBoundingClientRect();
     var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    var a0 = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI, r0 = card.rot || 0;
     el.classList.add('rotating');
+    document.body.classList.add('kz-rotating');
     function onMove(ev) {
-      var a = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90;
+      var a = r0 + (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI - a0);
       if (ev.shiftKey) a = Math.round(a / 15) * 15;
       card.rot = normAngle(a);
       applyRot(el, card);
@@ -564,6 +599,7 @@ var KanvazCards = (function() {
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
       el.classList.remove('rotating');
+      document.body.classList.remove('kz-rotating');
       KanvazApp.markDirty();
       KanvazHistory.push();
       emitCardEvent('cardUpdate', card);
@@ -1133,7 +1169,7 @@ var KanvazCards = (function() {
   function createModelFromLink(p, pos) {
     var card = createFromMedia({
       type: 'model3d', dataUrl: p.dataUrl, name: p.name, originalPath: null,
-      modelFormat: p.format, naturalW: 420, naturalH: 340, displayW: 420, displayH: 340
+      modelFormat: p.format, naturalW: 560, naturalH: 440, displayW: 560, displayH: 440
     }, pos);
     if (typeof p.animationClip === 'number' && p.animationClip > 0) card.animationClip = p.animationClip;
     if (p.upAxis === 'y' || p.upAxis === 'z') card.upAxis = p.upAxis;
@@ -2870,44 +2906,35 @@ var KanvazCards = (function() {
     rich.style.cssText = 'width:100%;height:100%;' + (opts.pad || '') + (opts.size ? 'font-size:' + opts.size() + 'px;' : '') + (card.textColor ? 'color:' + card.textColor + ';' : '');
     rich.setAttribute('role', 'textbox'); rich.setAttribute('aria-multiline', 'true'); rich.setAttribute('aria-label', opts.label);
     var handle = null;
+    function syncEmpty() { rich.classList.toggle('is-empty', !(rich.textContent || '').replace(/​/g, '').trim()); }
+    rich.setAttribute('data-ph', opts.label === 'Note' ? 'Note' : 'Text');
     function mount() {
+      if (typeof card.rich !== 'string') card.rich = KanvazRichText.fromPlain(card.text || '');
       rich.innerHTML = KanvazRichText.sanitize(card.rich || '') || '<div><br></div>';
       rich.contentEditable = opts.dblclick ? 'false' : 'true';
       ta.style.display = 'none';
       rich.style.display = '';
       el.classList.add('is-rich');
+      syncEmpty();
       if (!handle) {
         var atFocus = card.rich;
         rich.addEventListener('focus', function() { atFocus = card.rich; });
+        rich.addEventListener('input', syncEmpty);
         handle = KanvazRichText.attach(el, rich, card, {
           onChange: function() { KanvazApp.markDirty(); if (opts.onText) opts.onText(card); },
           onBlur: function() { if (opts.dblclick) rich.contentEditable = 'false'; if (card.rich !== atFocus) { atFocus = card.rich; KanvazHistory.push(); emitCardEvent('cardUpdate', card); } }
         });
-        if (opts.dblclick) rich.addEventListener('dblclick', function(e) { e.stopPropagation(); rich.contentEditable = 'true'; rich.focus(); });
+        /* Double-click a word to edit and to see the formatting bar at once (Krita, Figma and Photoshop do the same). */
+        if (opts.dblclick) rich.addEventListener('dblclick', function(e) {
+          e.stopPropagation();
+          rich.contentEditable = 'true'; rich.focus();
+          KanvazRichText.selectWordAt(rich, e.clientX, e.clientY);
+          if (handle && handle.place) handle.place();
+        });
       }
     }
-    function unmount() {
-      if (handle) handle.commit();
-      card.text = KanvazRichText.toPlain(card.rich || '');
-      card.rich = null;
-      ta.value = card.text;
-      rich.style.display = 'none';
-      ta.style.display = '';
-      el.classList.remove('is-rich');
-    }
-    var tog = document.createElement('button');
-    tog.type = 'button'; tog.className = 'rich-toggle'; tog.textContent = 'Aa';
-    function syncTitle() { tog.title = card.rich !== null && card.rich !== undefined ? 'Rich text is on. Click for plain text' : 'Turn on rich text'; tog.classList.toggle('active', typeof card.rich === 'string'); tog.setAttribute('aria-pressed', String(typeof card.rich === 'string')); }
-    tog.addEventListener('mousedown', function(e) { e.stopPropagation(); e.preventDefault(); });
-    tog.addEventListener('click', function(e) {
-      e.stopPropagation();
-      if (typeof card.rich === 'string') unmount(); else { card.rich = KanvazRichText.fromPlain(card.text || ''); mount(); }
-      syncTitle(); KanvazApp.markDirty(); KanvazHistory.push(); emitCardEvent('cardUpdate', card);
-    });
     el.appendChild(rich);
-    el.appendChild(tog);
-    if (typeof card.rich === 'string') mount(); else rich.style.display = 'none';
-    syncTitle();
+    mount();
   }
 
   function buildNoteCard(el, card) {
@@ -2915,60 +2942,11 @@ var KanvazCards = (function() {
     accent.className = 'note-accent-bar';
     el.appendChild(accent);
 
-    var previewToggle = document.createElement('button');
-    previewToggle.className = 'note-preview-toggle';
-    previewToggle.title = 'Toggle Markdown preview';
-    previewToggle.textContent = 'M↓';
-
     var ta = document.createElement('textarea');
     ta.className = 'note-body';
     ta.placeholder = 'Note';
     ta.value = card.text || '';
     ta.style.cssText = 'width:100%;height:100%;padding-bottom:28px;';
-
-    var preview = document.createElement('div');
-    preview.className = 'note-preview';
-
-    /* DOM-only view state, deliberately not saved to the card/file —
-       this is "how am I looking at this text right now", not a property
-       of the note itself, same category as which card is selected. */
-    var previewing = false;
-
-    function renderPreview() {
-      preview.innerHTML = noteMarkdownToHtml(card.text || '');
-    }
-
-    function setPreviewing(on) {
-      previewing = on;
-      if (on) renderPreview();
-      ta.style.display = on ? 'none' : '';
-      preview.style.display = on ? '' : 'none';
-      previewToggle.classList.toggle('active', on);
-    }
-
-    previewToggle.addEventListener('click', function(e) {
-      e.stopPropagation();
-      setPreviewing(!previewing);
-    });
-    previewToggle.addEventListener('mousedown', function(e) { e.stopPropagation(); });
-
-    /* Bug fix: markdown links in a note's preview render as real <a
-       target="_blank"> tags, but main.js's setWindowOpenHandler denies
-       ALL window.open()/new-window requests app-wide (security — see
-       SECURITY.md) — so these links silently did nothing at all when
-       clicked, no matter what. Route them through the same confirmed-
-       external-link flow every other link in the app uses instead of
-       letting the browser try (and fail) its own navigation. */
-    preview.addEventListener('click', function(e) {
-      var a = e.target.closest ? e.target.closest('a') : null;
-      if (!a || !a.href) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) KanvazUI.confirmExternalLink(a.href);
-    });
-    preview.addEventListener('mousedown', function(e) {
-      if (e.target.closest && e.target.closest('a')) e.stopPropagation();
-    });
 
     ta.addEventListener('input', function() {
       card.text = ta.value;
@@ -3001,12 +2979,7 @@ var KanvazCards = (function() {
       emitCardEvent('cardUpdate', card);
     });
 
-    preview.style.display = 'none';
-    preview.addEventListener('mousedown', function(e) { e.stopPropagation(); });
-
-    el.appendChild(previewToggle);
     el.appendChild(ta);
-    el.appendChild(preview);
     attachRichMode(el, card, ta, { cls: 'note-body', label: 'Note', pad: 'padding-bottom:28px;', onText: function(c) {
       var countEl = el.querySelector('.card-bar-meta'); if (countEl) countEl.textContent = (c.text || '').length + ((c.text || '').length === 1 ? ' char' : ' chars');
     } });
@@ -3560,6 +3533,14 @@ var KanvazCards = (function() {
   }
 
   /* 9.3.0 — Krita: matches paint-preview.js's own EXTENSIONS list. */
+  /* Documents, archives and other harmless files Kanvaz cannot preview still belong on a board: they become a file reference card
+     (name, location, and Open with the default app). Programs and scripts are not on this list on purpose. */
+  var REFERENCE_EXTS = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'rtf', 'epub', 'zip', '7z', 'rar', 'svg', 'avif', 'ico', 'tif', 'tiff', 'heic', 'ttf', 'otf', 'woff', 'woff2', 'ai', 'eps', 'sketch', 'fig'];
+  function isReferencePath(p) {
+    var e = String(p || '').split('.').pop().toLowerCase();
+    return REFERENCE_EXTS.indexOf(e) !== -1;
+  }
+
   function isKraPath(p) {
     return /\.kra$/i.test((p || '').trim());
   }
@@ -4828,10 +4809,18 @@ var KanvazCards = (function() {
 
       var camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
 
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x444455, 1.1));
-      var keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+      /* Three lights read a model far better than one: sky and ground fill, a key from the front right, a softer fill from the
+         left, and a rim from behind that outlines the shape against the background. */
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x444455, 0.9));
+      var keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
       keyLight.position.set(3, 5, 4);
       scene.add(keyLight);
+      var fillLight = new THREE.DirectionalLight(0xbcd0ff, 0.55);
+      fillLight.position.set(-4, 2, 3);
+      scene.add(fillLight);
+      var rimLight = new THREE.DirectionalLight(0xffffff, 0.7);
+      rimLight.position.set(-2, 3, -5);
+      scene.add(rimLight);
 
       var controls = new three.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = false; /* render-on-demand, not a continuous loop — see 'change' handler below */
@@ -5622,12 +5611,6 @@ var KanvazCards = (function() {
       h.dataset.handle = positions[i].name;
       el.appendChild(h);
     }
-    /* The rotate handle sits just inside the top edge, because the card clips anything outside it. */
-    var rh = document.createElement('div');
-    rh.className = 'rotate-handle';
-    rh.title = 'Rotate (Shift snaps to 15 degrees)';
-    rh.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
-    el.appendChild(rh);
   }
 
   /* ── Select ── */
@@ -5981,6 +5964,8 @@ var KanvazCards = (function() {
       }
     }
     if (!changed) return card;
+    /* New plain words replace any formatting, so the rich copy is rebuilt from them when the card is drawn again. */
+    if (Object.prototype.hasOwnProperty.call(patch, 'text') && (card.type === 'note' || card.type === 'text')) card.rich = null;
 
     /* w/h go through the same floor every other resize path enforces —
        a caller-supplied patch is exactly the kind of unchecked input
@@ -7846,6 +7831,8 @@ var KanvazCards = (function() {
     rebuildFileCardPreview: rebuildFileCardPreview,
     isAdobePath: isAdobePath,
     isHdrPath: isHdrPath,
+    isKraPath: isKraPath,
+    isReferencePath: isReferencePath,
     isKraPath: isKraPath,
     createPluginCard: createPluginCard,
     generateTestCards: generateTestCards,

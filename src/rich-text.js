@@ -129,7 +129,8 @@ var KanvazRichText = (function() {
      style list, a font list, a size box (drag its name), B I U S, text colour, highlight, alignment, bullets, numbers,
      a checklist, a link and Clear. Buttons are 28 px, the lists 90 and 100 px, the size box 58 px. */
   var bar = null, current = null, linkRow = null, savedRange = null, colourIdx = 0, hiliteOn = false;
-  var COLOURS = ['#e8e8f0', '#9d7fff', '#5ed3a0', '#e0a82e', '#f0505a'];
+  var COLOURS = ['#e8e8f0', '#9d7fff', '#4a9eff', '#5ed3a0', '#e0a82e', '#ff8a4c', '#f0505a', '#ff7ac6'];
+  var HILITES = ['rgba(224,168,46,.45)', 'rgba(94,211,160,.40)', 'rgba(74,158,255,.40)', 'rgba(240,80,90,.40)', 'rgba(157,127,255,.45)'];
   var HILITE = 'rgba(224,168,46,.45)';
   var STYLE_LIST = [['p', 'Body'], ['h1', 'Heading'], ['small', 'Small'], ['note', 'Note']];
   var FONT_LIST = [['Segoe UI', 'Segoe UI'], ['Georgia', 'Georgia'], ['Cascadia Mono', 'Mono']];
@@ -208,6 +209,25 @@ var KanvazRichText = (function() {
     return s;
   }
 
+  /* A button that opens a small grid of colours (ours, not the system picker). The last cell clears the colour. */
+  function swatchButton(key, icon, title, list, apply, clearLabel) {
+    var wrap = el('span', 'rt-sw-wrap'), btn = ib(key, icon, title, '', function() { pop.classList.toggle('on'); });
+    var pop = el('div', 'rt-pop'); pop.setAttribute('role', 'group'); pop.setAttribute('aria-label', title);
+    function done() { pop.classList.remove('on'); if (current) { current.body.focus(); current.changed(); } }
+    for (var i = 0; i < list.length; i++) (function(c) {
+      var sw = el('button', 'rt-swatch'); sw.type = 'button'; sw.style.background = c; sw.setAttribute('aria-label', title + ' ' + c);
+      sw.addEventListener('mousedown', function(e) { e.preventDefault(); });
+      sw.addEventListener('click', function() { restoreRange(); apply(c); done(); });
+      pop.appendChild(sw);
+    })(list[i]);
+    var clr = el('button', 'rt-swatch rt-clear', clearLabel); clr.type = 'button';
+    clr.addEventListener('mousedown', function(e) { e.preventDefault(); });
+    clr.addEventListener('click', function() { restoreRange(); apply(key === 'color' ? '#e8e8f0' : 'transparent'); done(); });
+    pop.appendChild(clr);
+    wrap.appendChild(btn); wrap.appendChild(pop);
+    return wrap;
+  }
+
   function buildBar() {
     var b = el('div', 'rt-bar'); b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'Text formatting');
     b.addEventListener('mousedown', function(e) { if (!e.target.closest('input, select, .kz-dd, .kz-list')) e.preventDefault(); });
@@ -227,8 +247,8 @@ var KanvazRichText = (function() {
     b.appendChild(ib('underline', 'underline', 'Underline', 'Ctrl+U', function() { cmd('underline'); }));
     b.appendChild(ib('strikeThrough', 'strikethrough', 'Strike', '', function() { cmd('strikeThrough'); }));
     b.appendChild(el('span', 'rt-sep'));
-    b.appendChild(ib('color', 'baseline', 'Text colour', '', function(btn) { colourIdx = (colourIdx + 1) % COLOURS.length; cmd('foreColor', COLOURS[colourIdx]); btn.style.color = COLOURS[colourIdx]; }));
-    b.appendChild(ib('hilite', 'highlighter', 'Highlight', '', function() { hiliteOn = !hiliteOn; cmd('hiliteColor', hiliteOn ? HILITE : 'transparent'); }));
+    b.appendChild(swatchButton('color', 'baseline', 'Text colour', COLOURS, function(c) { cmd('foreColor', c); }, 'Default'));
+    b.appendChild(swatchButton('hilite', 'highlighter', 'Highlight', HILITES, function(c) { cmd('hiliteColor', c); }, 'None'));
     b.appendChild(el('span', 'rt-sep'));
     b.appendChild(ib('justifyLeft', 'align-left', 'Align left', '', function() { cmd('justifyLeft'); }));
     b.appendChild(ib('justifyCenter', 'align-center', 'Centre', '', function() { cmd('justifyCenter'); }));
@@ -237,6 +257,8 @@ var KanvazRichText = (function() {
     b.appendChild(ib('insertUnorderedList', 'list', 'Bullets', '', function() { cmd('insertUnorderedList'); }));
     b.appendChild(ib('insertOrderedList', 'list-ordered', 'Numbers', '', function() { cmd('insertOrderedList'); }));
     b.appendChild(ib('check', 'list-checks', 'Checklist', '', makeChecklist));
+    b.appendChild(ib('outdent', 'align-left', 'Outdent', '', function() { cmd('outdent'); }));
+    b.appendChild(ib('indent', 'list', 'Indent', '', function() { cmd('indent'); }));
     b.appendChild(ib('link', 'link', 'Link', 'Ctrl+K', function() { saveRange(); linkRow.hidden = !linkRow.hidden; if (!linkRow.hidden) linkRow.querySelector('input').focus(); }));
     b.appendChild(ib('removeFormat', 'x', 'Clear style', '', function() { cmd('removeFormat'); cmd('formatBlock', 'p'); }));
     linkRow = el('div', 'rt-link'); linkRow.hidden = true;
@@ -317,6 +339,7 @@ var KanvazRichText = (function() {
     body.addEventListener('input', function() { ctx.changed(); });
     body.addEventListener('keyup', function() { place(); });
     body.addEventListener('mouseup', function() { place(); });
+    body.addEventListener('dblclick', function() { setTimeout(place, 0); });
     body.addEventListener('keydown', function(e) { if (e.key === 'Escape') { e.stopPropagation(); body.blur(); } });
     /* Paste keeps the words and the allowed formatting, nothing else. */
     body.addEventListener('paste', function(e) {
@@ -341,10 +364,27 @@ var KanvazRichText = (function() {
       e.preventDefault();
       if ((e.ctrlKey || e.metaKey || body.getAttribute('contenteditable') !== 'true') && a.href && typeof KanvazUI !== 'undefined' && KanvazUI.confirmExternalLink) KanvazUI.confirmExternalLink(a.href);
     });
-    return { commit: commit, destroy: function() { closeBar(ctx); } };
+    return { commit: commit, place: function() { openFor(ctx); place(); }, destroy: function() { closeBar(ctx); } };
   }
 
-  var api = { sanitize: sanitize, toPlain: toPlain, fromPlain: fromPlain, attach: attach, safeHref: safeHref, cleanStyle: cleanStyle, MAX_HTML: MAX_HTML };
+  /* Select the word under the pointer (used after a double-click on a text card, where the browser's own word selection is lost
+     when the box turns editable). */
+  function selectWordAt(body, x, y) {
+    try {
+      var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : null;
+      if (!r || !body.contains(r.startContainer) || r.startContainer.nodeType !== 3) return;
+      var node = r.startContainer, txt = node.nodeValue, i = r.startOffset, isW = function(c) { return /[A-Za-z0-9_À-￿'-]/.test(c || ''); };
+      if (!isW(txt.charAt(i)) && isW(txt.charAt(i - 1))) i -= 1;      /* caret just after a word: take that word */
+      if (!isW(txt.charAt(i))) return;
+      var a = i, z = i;
+      while (a > 0 && isW(txt.charAt(a - 1))) a--;
+      while (z < txt.length && isW(txt.charAt(z))) z++;
+      var range = document.createRange(); range.setStart(node, a); range.setEnd(node, z);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(range);
+    } catch (e) { /* ignore */ }
+  }
+
+  var api = { selectWordAt: selectWordAt, sanitize: sanitize, toPlain: toPlain, fromPlain: fromPlain, attach: attach, safeHref: safeHref, cleanStyle: cleanStyle, MAX_HTML: MAX_HTML };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   return api;
 })();

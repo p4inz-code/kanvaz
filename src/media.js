@@ -24,8 +24,8 @@ var KanvazMedia = (function() {
      fixed default footprint the same way audio does. Wider than audio's
      since a 3D viewport needs real screen space to be useful; kept
      roughly video-shaped so it drops onto a board at a sane default. */
-  var MODEL_CARD_W  = 420;
-  var MODEL_CARD_H  = 340;
+  var MODEL_CARD_W  = 560;
+  var MODEL_CARD_H  = 440;
 
   /* ── Type detection ── */
 

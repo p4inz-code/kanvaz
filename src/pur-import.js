@@ -484,10 +484,36 @@ function parsePurFile(buffer) {
     }
   }
 
+  /* Where the layout could not be read and only ONE picture came out, the caller says so plainly: a board with several pictures
+     in a layout Kanvaz cannot read yet looks exactly like this, and the one picture can be the board's own preview image. */
+  var singleFallback = !hasLinked && results.length === 1;
+
   /* Sort by z-layer so cards stack correctly */
   results.sort(function(a, b) { return a.zLayer - b.zLayer; });
 
-  return { images: results, count: results.length, skippedGaps: skippedGaps, laidOutAsGrid: results.length > 0 && !hasLinked };
+  return {
+    images: results, count: results.length, skippedGaps: skippedGaps, laidOutAsGrid: results.length > 0 && !hasLinked,
+    singleFallback: singleFallback, diagnostics: describePur(buffer, images, imageItems)
+  };
+}
+
+/* A short, private description of a file's structure for a bug report: sizes, signature counts and the first bytes. It never
+   contains a picture, a name or any text from the board. */
+function describePur(buf, images, items) {
+  function count(sig) { var n = 0, i = indexOf(buf, sig, 0); while (i !== -1 && n < 100000) { n++; i = indexOf(buf, sig, i + 1); } return n; }
+  var pre = '';
+  for (var i = 0; i < Math.min(160, buf.length); i++) { var c = buf[i]; pre += (c >= 32 && c < 127) ? String.fromCharCode(c) : '.'; }
+  var real = 0, big = [];
+  for (var k = 0; k < images.length; k++) if (!images[k].isDup && images[k].mime) { real++; big.push(images[k].mime.replace('image/', '') + ':' + images[k].pngBuf.length); }
+  return [
+    'PureRef file report',
+    'size: ' + buf.length + ' bytes',
+    'first bytes: ' + buf.slice(0, 48).toString('hex'),
+    'readable start: ' + pre,
+    'png signatures: ' + count(Buffer.from([137, 80, 78, 71])) + ', jpeg: ' + count(Buffer.from([0xFF, 0xD8, 0xFF])) + ', gif: ' + count(Buffer.from('GIF8', 'ascii')) + ', webp: ' + count(Buffer.from('WEBP', 'ascii')) + ', zlib: ' + count(Buffer.from([0x78, 0x9c])),
+    'pictures found: ' + real + (big.length ? ' (' + big.slice(0, 20).join(' ') + ')' : ''),
+    'items read: ' + (items ? items.length : 0)
+  ].join('\n');
 }
 
 

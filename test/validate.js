@@ -422,6 +422,17 @@ try {
   else { bad('settings model test failed'); console.log(smOut); }
 } catch (e) { bad('settings model test crashed'); console.log(e.stdout || e.message); console.log(e.stderr || ''); }
 
+/* 5n2m. Every source file parses (a stray character once stopped the whole app from loading) */
+section('5n2m. Syntax');
+(function() {
+  var cp = require('child_process'), broken = [];
+  fs.readdirSync(SRC).filter(function(f) { return /\.js$/.test(f); }).forEach(function(f) {
+    var r = cp.spawnSync(process.execPath, ['--check', path.join(SRC, f)], { encoding: 'utf8' });
+    if (r.status !== 0) broken.push(f + ': ' + String(r.stderr).split('\n').slice(0, 2).join(' '));
+  });
+  if (!broken.length) ok('all source files parse'); else bad(broken.join('; '));
+})();
+
 /* 5n2l. Templates are worth using */
 section('5n2l. Templates');
 (function() {

@@ -42,10 +42,14 @@ module.exports = async function(cdp) {
   await ev("KanvazBoards.showHomeScreen()"); await cdp.sleep(700);
   await cdp.key('Escape', 'Escape', 27); await cdp.sleep(250);
   check('Escape closes Home', (await ev("!document.getElementById('startup-screen') && !document.body.classList.contains('home-open')")));
-  /* recover row is honest */
+  /* recover row is hidden when there is nothing to recover */
   await ev("KanvazBoards.showHomeScreen()"); await cdp.sleep(900);
-  var rec = await ev("(function(){var r=[].filter.call(document.querySelectorAll('.hm-it'),function(r){return /Recover|Nothing to recover/.test(r.textContent)})[0];return [r.textContent,r.classList.contains('off')]})()");
-  check('Recover is off when there is nothing to recover', rec[1] === true && /Nothing to recover/.test(rec[0]), JSON.stringify(rec));
+  check('no Recover row when there is nothing to recover', !(await ev("/Recover|Nothing to recover/.test(document.querySelector('.hm-card').textContent)")));
+  check('only two small islands, on one line', (await ev("document.querySelectorAll('.hm-chips .hm-chip').length")) === 2 && (await ev("(function(){var c=document.querySelectorAll('.hm-chips .hm-chip');return Math.abs(c[0].getBoundingClientRect().top-c[1].getBoundingClientRect().top)<4})()")));
+  /* a click on the board closes it, like Blender */
+  await cdp.click(await ev('innerWidth-120'), await ev('innerHeight-140')); await cdp.sleep(300);
+  check('a click on the board closes Home', !(await ev("!!document.getElementById('startup-screen')")));
+  await ev("KanvazBoards.showHomeScreen()"); await cdp.sleep(800);
   /* light + high contrast render */
   for (var th of [['light', false], ['dark', true]]) {
     await ev("KanvazUI_Extended.updateSettings({theme:'" + th[0] + "',highContrast:" + th[1] + "})"); await cdp.sleep(500);

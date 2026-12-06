@@ -226,7 +226,10 @@ var KanvazShortcuts = (function() {
     var isTextInput = tag === 'INPUT' && NON_TEXT_INPUT_TYPES.indexOf(activeEl.type) === -1;
     /* A focused <select> counts as a text field too, so ArrowUp/Down cycle its options instead
        of nudging a card hidden behind the panel. */
-    var inText = (tag === 'TEXTAREA' || isTextInput || tag === 'SELECT' || !!(activeEl && activeEl.classList && activeEl.classList.contains('kz-dd')));
+    /* A read-only box cannot be typed in (a frame label or text card before a double-click), so keys are shortcuts there:
+       Delete on a selected frame deletes the frame. */
+    var readOnlyBox = !!(activeEl && activeEl.readOnly);
+    var inText = (((tag === 'TEXTAREA' || isTextInput) && !readOnlyBox) || tag === 'SELECT' || !!(activeEl && activeEl.classList && activeEl.classList.contains('kz-dd')));
     /* Rich text notes and any other editable surface are text boxes too (the Settings window opened while typing an s). Also
        true while an input method is composing, and when the key was aimed at an editable element that is not the focused one. */
     if (!inText && ((activeEl && activeEl.isContentEditable) || (e.target && e.target.isContentEditable) || e.isComposing || e.keyCode === 229)) inText = true;

@@ -1,6 +1,6 @@
 /* home.js: the Home window. A small island in the middle of the board (locked design, demo/home-splash):
    a slideshow of the app, New board and Recent boards side by side, the usual actions underneath, and three small
-   islands for support, a tip and the "don't show on start" choice. boards.js gathers the data and the actions and
+   islands for support and the "don't show on start" choice. boards.js gathers the data and the actions and
    hands them to build(). Nothing here is made up: recent boards, templates and the version are the real ones. ES5. */
 
 var KanvazHome = (function() {
@@ -56,7 +56,7 @@ var KanvazHome = (function() {
   function build(o) {
     var A = o.actions, overlay = el('div', 'hm-overlay'); overlay.id = 'startup-screen';
     overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-label', 'Home');
-    overlay.addEventListener('mousedown', function(e) { if (e.target === overlay) o.closeStartup(); });
+    overlay.addEventListener('mousedown', function(e) { if (!e.target.closest || !e.target.closest('.hm-card, .hm-chip')) o.closeStartup(); });
 
     var wrap = el('div', 'hm-splash'), card = el('div', 'hm-card');
 
@@ -89,8 +89,8 @@ var KanvazHome = (function() {
     left.appendChild(row({ icon: 'blank', label: 'Blank board', kbd: 'Ctrl N', onClick: A.newBoard }));
     var byId = {}; each(o.templates || [], function(t) { byId[t.id] = t; });
     var feat = FEATURED.filter(function(id) { return byId[id]; }).map(function(id) { return byId[id]; });
-    each(o.templates || [], function(t) { if (feat.length < 5 && feat.indexOf(t) === -1) feat.push(t); });
-    each(feat.slice(0, 5), function(t) { left.appendChild(row({ icon: 'grid', label: t.name, onClick: function() { A.useTemplate(t); } })); });
+    each(o.templates || [], function(t) { if (feat.length < 4 && feat.indexOf(t) === -1) feat.push(t); });
+    each(feat.slice(0, 4), function(t) { left.appendChild(row({ icon: 'grid', label: t.name, onClick: function() { A.useTemplate(t); } })); });
     if ((o.templates || []).length) left.appendChild(row({ icon: 'all', label: 'All templates (' + o.templates.length + ')', onClick: A.browseTemplates }));
 
     right.appendChild(el('h4', '', 'Recent boards'));
@@ -114,10 +114,7 @@ var KanvazHome = (function() {
     if (A.canRecover) {
       A.canRecover().then(function(yes) {
         if (yes) return;
-        rec.classList.add('off'); rec.setAttribute('aria-disabled', 'true'); rec.setAttribute('tabindex', '-1');
-        var label = rec.querySelector('.hm-nm'); if (label) label.textContent = 'Nothing to recover';
-        rec.removeEventListener('click', A.recover);
-        rec.replaceWith(rec.cloneNode(true));
+        if (rec.parentNode) rec.parentNode.removeChild(rec);
       }).catch(function() {});
     }
     wrap.appendChild(card);
@@ -126,11 +123,10 @@ var KanvazHome = (function() {
     var chips = el('div', 'hm-chips');
     var sup = el('button', 'hm-chip sup'); sup.type = 'button'; sup.innerHTML = svg('heart', true);
     var st = el('span'); st.innerHTML = '<b>Support P4inz</b>'; sup.appendChild(st); sup.addEventListener('click', A.support);
-    var tip = el('div', 'hm-chip tip'); tip.appendChild(el('b', '', 'Tab')); tip.appendChild(el('span', '', ' hides every panel'));
     var skip = el('button', 'hm-chip'); skip.type = 'button'; skip.setAttribute('role', 'checkbox'); skip.setAttribute('aria-checked', o.skipOnStart ? 'true' : 'false');
     var mark = el('span', 'kz-check' + (o.skipOnStart ? ' on' : '')); skip.appendChild(mark); skip.appendChild(el('span', '', "Don't show on start"));
     skip.addEventListener('click', function() { var on = !mark.classList.contains('on'); mark.classList.toggle('on', on); skip.setAttribute('aria-checked', on ? 'true' : 'false'); o.setSkip(on); });
-    chips.appendChild(sup); chips.appendChild(tip); chips.appendChild(skip); wrap.appendChild(chips);
+    chips.appendChild(sup); chips.appendChild(skip); wrap.appendChild(chips);
     overlay.appendChild(wrap);
 
     /* Keyboard: arrows walk the rows, Escape is handled by boards.js */

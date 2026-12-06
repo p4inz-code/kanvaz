@@ -33,20 +33,61 @@ module.exports = async function(cdp) {
   check('huge input is capped', big < 200000, String(big));
   check('plain text from rich keeps lists', (await ev("KanvazRichText.toPlain('<p>Hi</p><ul class=\"check\"><li data-check=\"1\">a</li><li data-check=\"0\">b</li></ul><ol><li>x</li><li>y</li></ol>')")) === 'Hi\n[x] a\n[ ] b\n1. x\n2. y');
   check('fromPlain makes paragraphs and escapes', (await ev("KanvazRichText.fromPlain('a<b\\n\\nc')")) === '<div>a&lt;b</div><div><br></div><div>c</div>');
-  /* a card: switch to rich, type, save, reload */
-  var r = JSON.parse(await ev("(function(){var c=KanvazCards.createNote(300,200);var el=document.getElementById(c.id);var ta=el.querySelector('textarea.note-body');ta.value='first line\\nsecond line';ta.dispatchEvent(new Event('input'));el.querySelector('.rich-toggle').click();var rb=el.querySelector('.rich-body');rb.focus();rb.innerHTML='<p><b>Bold</b> and <i>italic</i></p><ul class=\"check\"><li data-check=\"1\">done</li></ul>';rb.dispatchEvent(new Event('input'));window.__n=c.id;return JSON.stringify({id:c.id})})()"));
-  await cdp.sleep(500);
-  var st = JSON.parse(await ev("(function(){var c=KanvazCards.getAll()[window.__n];return JSON.stringify({rich:c.rich,text:c.text})})()"));
-  check('rich html is saved on the card', /<b>Bold<\/b>/.test(st.rich) && /data-check="1"/.test(st.rich), st.rich);
-  check('plain words stay in sync for search', st.text === 'Bold and italic\n[x] done', JSON.stringify(st.text));
-  var found = await ev("KanvazCards.search('italic').length||JSON.stringify(KanvazCards.search('italic'))");
-  check('search finds words inside rich text', !!found && found !== 0, String(found));
-  var back = JSON.parse(await ev("(function(){var s=JSON.parse(JSON.stringify(KanvazCards.serialise()));var c=s.filter(function(x){return x.id===window.__n})[0];KanvazCards.deserialise(s);var el=document.getElementById(window.__n);return JSON.stringify({saved:!!c.rich,rendered:!!el.querySelector('.rich-body')&&el.querySelector('.rich-body').innerHTML.indexOf('<b>Bold</b>')!==-1,isRich:el.classList.contains('is-rich'),old:(function(){var o=JSON.parse(JSON.stringify(c));delete o.rich;return o.text})()})})()"));
-  check('rich survives save and load', back.saved && back.rendered && back.isRich, JSON.stringify(back));
-  check('an older Kanvaz still reads the plain words', back.old === 'Bold and italic\n[x] done', back.old);
-  await ev("document.getElementById(window.__n).querySelector('.rich-toggle').click()");await cdp.sleep(200);
-  var plain = JSON.parse(await ev("(function(){var c=KanvazCards.getAll()[window.__n];var el=document.getElementById(c.id);return JSON.stringify({rich:c.rich,text:c.text,ta:el.querySelector('textarea.note-body').value,shown:getComputedStyle(el.querySelector('textarea.note-body')).display})})()"));
-  check('switching back to plain keeps the words', plain.rich === null && plain.ta === 'Bold and italic\n[x] done' && plain.shown !== 'none', JSON.stringify(plain));
+  /* notes are rich from the start: no toggle, no Markdown button */
+  async function m(t, x, y, o) { return cdp.send('Input.dispatchMouseEvent', Object.assign({ type: t, x: x, y: y }, o || {})); }
+  async function typeKeys(txt) { for (var i = 0; i < txt.length; i++) { var ch = txt[i]; if (ch === ' ') await cdp.key(' ', 'Space', 32); else await cdp.key(ch, 'Key' + ch.toUpperCase(), ch.toUpperCase().charCodeAt(0)); } }
+  await ev("KanvazCards.clearAll(); KanvazCanvas.zoomReset(); 1"); await cdp.sleep(200);
+  var nid = await ev("KanvazCards.createNote(300,200).id"); await cdp.sleep(300);
+  var shape = JSON.parse(await ev("(function(){var el=document.getElementById('" + nid + "');var rb=el.querySelector('.rich-body');return JSON.stringify({rich:!!rb,edit:rb&&rb.isContentEditable,toggle:!!el.querySelector('.rich-toggle')&&getComputedStyle(el.querySelector('.rich-toggle')).display!=='none',md:!!el.querySelector('.note-preview-toggle')&&getComputedStyle(el.querySelector('.note-preview-toggle')).display!=='none',ph:rb&&getComputedStyle(rb,'::before').content})})()"));
+  check('a new note is a rich editor straight away', shape.rich && shape.edit, JSON.stringify(shape));
+  check('there is no Aa toggle and no Markdown button', !shape.toggle && !shape.md, JSON.stringify(shape));
+  check('an empty note shows its placeholder', /Note/.test(shape.ph), shape.ph);
+  var box = await ev("(function(){var r=document.querySelector('#" + nid + " .rich-body').getBoundingClientRect();return [r.left+30,r.top+20]})()");
+  await m('mouseMoved', box[0], box[1]); await m('mousePressed', box[0], box[1], { button: 'left', clickCount: 1, buttons: 1 }); await m('mouseReleased', box[0], box[1], { button: 'left', clickCount: 1 });
+  await typeKeys('hello brave world'); await cdp.sleep(300);
+  check('typing works and the bar stays hidden without a selection', (await ev("document.querySelector('#" + nid + " .rich-body').textContent")) === 'hello brave world' && !(await ev("!!document.querySelector('.rt-bar.on')")));
+  check('typing s inside the note never opens Settings', !(await ev("KanvazSettingsWindow.isOpen()")));
+  /* double-click a word: the bar appears over it */
+  var wp = await ev("(function(){var rb=document.querySelector('#" + nid + " .rich-body');var t=rb.firstChild;while(t&&t.nodeType!==3)t=t.firstChild;var r=document.createRange();r.setStart(t,6);r.setEnd(t,11);var q=r.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]})()");
+  await m('mouseMoved', wp[0], wp[1]);
+  await m('mousePressed', wp[0], wp[1], { button: 'left', clickCount: 1, buttons: 1 }); await m('mouseReleased', wp[0], wp[1], { button: 'left', clickCount: 1 });
+  await m('mousePressed', wp[0], wp[1], { button: 'left', clickCount: 2, buttons: 1 }); await m('mouseReleased', wp[0], wp[1], { button: 'left', clickCount: 2 }); await cdp.sleep(350);
+  check('double-click selects the word', (await ev("window.getSelection().toString()")).trim() === 'brave', await ev("window.getSelection().toString()"));
+  check('and the formatting bar appears', await ev("!!document.querySelector('.rt-bar.on')"));
+  await cdp.shot('C:/Users/Admin/AppData/Local/Temp/s-rich-bar.png');
+  /* tools on the selected word */
+  async function tool(key) { await ev("document.querySelector('.rt-bar [data-c=\"" + key + "\"]').click()"); await cdp.sleep(150); }
+  await tool('bold'); await tool('italic'); await tool('underline');
+  var html = await ev("document.querySelector('#" + nid + " .rich-body').innerHTML");
+  check('Bold, Italic and Underline apply to the word', /<b>|font-weight|<strong>/.test(html) && /<i>|<em>|italic/.test(html) && /<u>|underline/.test(html), html);
+  await ev("document.querySelector('.rt-sw-wrap .rt-ib[data-c=\"color\"]').click()"); await cdp.sleep(100);
+  check('the colour button opens our own swatch grid', await ev("getComputedStyle(document.querySelector('.rt-sw-wrap .rt-pop')).display!=='none' && document.querySelectorAll('.rt-sw-wrap .rt-pop .rt-swatch').length>=9"));
+  await ev("document.querySelectorAll('.rt-sw-wrap .rt-pop')[0].querySelectorAll('.rt-swatch')[6].click()"); await cdp.sleep(200);
+  html = await ev("document.querySelector('#" + nid + " .rich-body').innerHTML");
+  check('picking a swatch colours the word', /color/.test(html), html);
+  await ev("document.querySelectorAll('.rt-sw-wrap .rt-ib')[1].click()"); await cdp.sleep(100);
+  await ev("document.querySelectorAll('.rt-sw-wrap .rt-pop')[1].querySelectorAll('.rt-swatch')[0].click()"); await cdp.sleep(200);
+  check('the highlight swatch marks the word', /background/.test(await ev("document.querySelector('#" + nid + " .rich-body').innerHTML")));
+  await tool('insertUnorderedList');
+  check('Bullets make a list', /<ul|<li/.test(await ev("document.querySelector('#" + nid + " .rich-body').innerHTML")));
+  await cdp.key('Escape', 'Escape', 27); await cdp.sleep(500);
+  var st = JSON.parse(await ev("(function(){var c=KanvazCards.getAll()['" + nid + "'];return JSON.stringify({rich:c.rich,text:c.text})})()"));
+  check('the formatting is saved on the card', /color|<b>|<strong>/.test(st.rich), st.rich);
+  check('the plain words stay in sync for search and export', /hello brave world/.test(st.text.replace(/^- /,'')), JSON.stringify(st.text));
+  /* an older plain note still shows its words */
+  var old = await ev("(function(){var s=KanvazCards.serialise();var c=JSON.parse(JSON.stringify(s[0]));c.id='old-plain-1';c.rich=null;c.text='Written in an older Kanvaz';c.x=900;c.y=200;s.push(c);KanvazCards.deserialise(s);var rb=document.querySelector('#old-plain-1 .rich-body');return rb?rb.textContent:null})()");
+  check('a note saved by an older Kanvaz opens with its words', old === 'Written in an older Kanvaz', old);
+  /* text card: double-click edits and shows the bar */
+  var tid = await ev("KanvazCards.createTextCard(300,420).id"); await cdp.sleep(300);
+  await ev("KanvazCards.updateCardData('" + tid + "',{text:'Sketch the key frame'}); var rb=document.querySelector('#" + tid + " .rich-body'); if(rb){rb.innerHTML='<div>Sketch the key frame</div>';} 1");
+  var tp = await ev("(function(){var rb=document.querySelector('#" + tid + " .rich-body');var t=rb.firstChild;while(t&&t.nodeType!==3)t=t.firstChild;var r=document.createRange();r.setStart(t,7);r.setEnd(t,10);var q=r.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]})()");
+  await ev("document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); window.getSelection().removeAllRanges(); 1");
+  await m('mouseMoved', tp[0], tp[1]); await m('mousePressed', tp[0], tp[1], { button: 'left', clickCount: 1, buttons: 1 }); await m('mouseReleased', tp[0], tp[1], { button: 'left', clickCount: 1 }); await cdp.sleep(200);
+  check('one click on a text card selects it and does not edit it', !(await ev("document.querySelector('#" + tid + " .rich-body').isContentEditable")));
+  await m('mousePressed', tp[0], tp[1], { button: 'left', clickCount: 2, buttons: 1 }); await m('mouseReleased', tp[0], tp[1], { button: 'left', clickCount: 2 }); await cdp.sleep(400);
+  check('double-click on a text card edits it and selects the word', (await ev("document.querySelector('#" + tid + " .rich-body').isContentEditable")) && /^the/.test(await ev("window.getSelection().toString()")), await ev("window.getSelection().toString()"));
+  check('and the formatting bar appears', await ev("!!document.querySelector('.rt-bar.on')"));
+  await cdp.key('Escape', 'Escape', 27); await cdp.sleep(300);
   var tampered = await ev("(function(){var s=KanvazCards.serialise();var c=s[0];c.rich='<script>alert(1)</script><b>ok</b>';KanvazCards.deserialise(s);return KanvazCards.getAll()[c.id].rich})()");
   check('a hand-edited board cannot bring in a script', tampered === '<b>ok</b>', tampered);
   console.log((fail ? 'FAIL' : 'PASS') + ': ' + pass + ' passed, ' + fail + ' failed');

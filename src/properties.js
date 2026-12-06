@@ -488,41 +488,29 @@ var KanvazProperties = (function() {
     title.textContent = 'Transform';
     body.appendChild(title);
 
+    /* Blender-style rows (locked design, demo/minor-screens 2b): a label on the left and one joined box on the right
+       holding the numbers, each with its letter. Drag the letter, or the number, to scrub; click to type. Every
+       change moves the card live and takes one undo step when you let go. */
     var grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;';
-
-    /* Direct feedback: "when we hover and drag in Maya, Adobe, Figma
-       these values change — apply that to every box containing
-       numbers." Drag-to-scrub on the LABEL specifically (not the input
-       itself, which still needs to support normal click-to-place-
-       cursor/select-and-type editing) — the same split Figma/Maya use.
-       Live-updates the real card on every tick (via setTransform's new
-       persist:false — see its own comment in cards.js) so the card
-       visibly moves/resizes on the canvas as you drag, exactly like
-       scrubbing there does, then commits once for real (one undo step)
-       on mouseup — same "debounce the history, not the visual" pattern
-       nudge() already established for arrow-key movement. Shift held
-       while dragging = fine control (0.2 units/px) for precise nudges,
-       matching the same modifier's role in every one of those apps. */
+    grid.className = 'bp-rows';
+    var curVec = null;
+    function vecRow(label) {
+      var rw = document.createElement('div'); rw.className = 'bp-rw';
+      var lb = document.createElement('span'); lb.className = 'bp-lb'; lb.textContent = label;
+      curVec = document.createElement('div'); curVec.className = 'bp-vec';
+      rw.appendChild(lb); rw.appendChild(curVec); grid.appendChild(rw);
+    }
     function field(label, key, value, onCommit, disabled) {
-      var wrap = document.createElement('div');
-      var lbl = document.createElement('div');
-      lbl.style.cssText = LABEL_CSS + ';margin-bottom:3px;';
-      lbl.textContent = label;
+      var cell = document.createElement('div'); cell.className = 'bp-cell' + (disabled ? ' off' : '');
+      var lbl = document.createElement('i'); lbl.textContent = label;
       if (!disabled) lbl.style.cursor = 'ew-resize';
-      wrap.appendChild(lbl);
+      cell.appendChild(lbl);
 
       var input = document.createElement('input');
       input.type = 'number';
       if (key === 'rot') input.className = 'prop-rot-input';
       input.value = Math.round(value);
-      input.style.cssText = INPUT_CSS;
       input.disabled = !!disabled;
-      if (disabled) input.style.opacity = '0.5';
-      input.onfocus = function() { input.style.borderColor = INPUT_FOCUS_BORDER; };
-      input.onblur = function() { input.style.borderColor = 'var(--color-border)'; };
-      /* Live: the card follows every keystroke and every scrub step. The history step is taken once, when the
-         value is committed (Enter, leaving the box, or the end of a scrub). */
       input.addEventListener('input', function() {
         var n = parseFloat(input.value);
         if (!isFinite(n)) return;
@@ -537,8 +525,8 @@ var KanvazProperties = (function() {
       input.addEventListener('keydown', function(e) {
         if (e.key === 'Enter') input.blur();
       });
-      wrap.appendChild(input);
-      grid.appendChild(wrap);
+      cell.appendChild(input);
+      curVec.appendChild(cell);
 
       if (disabled) return;
 
@@ -553,11 +541,14 @@ var KanvazProperties = (function() {
     }
 
     var locked = !!card.pinned;
+    vecRow('Location');
     field('X', 'x', card.x, function(n) { KanvazCards.setTransform(cardId, { x: n }); }, locked);
     field('Y', 'y', card.y, function(n) { KanvazCards.setTransform(cardId, { y: n }); }, locked);
+    vecRow('Size');
     field('W', 'w', card.w, function(n) { KanvazCards.setTransform(cardId, { w: n }); });
     field('H', 'h', card.h, function(n) { KanvazCards.setTransform(cardId, { h: n }); });
-    field('Angle', 'rot', card.rot || 0, function(n) { KanvazCards.setTransform(cardId, { rot: n }); }, locked);
+    vecRow('Rotation');
+    field('A', 'rot', card.rot || 0, function(n) { KanvazCards.setTransform(cardId, { rot: n }); }, locked);
 
     body.appendChild(grid);
   }
