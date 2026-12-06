@@ -222,6 +222,16 @@ var KanvazUI_Extended = (function() {
     titleBarRemoved:  false,
     /* 9.9.2 personalisation: all applied live by appearance.js. '' means follow the theme or the system. */
     accentColor:      '',
+    /* 9.9.2 pen and touch */
+    penTabletMode:    false,
+    touchGestures:    true,
+    pinchZoom:        true,
+    twoFingerTapUndo: true,
+    longPressMenu:    'normal',
+    penPressure:      true,
+    pressureCurve:    'even',
+    penSideButton:    'rightclick',
+    eraserEnd:        true,
     density:          'comfortable',
     textSize:         100,
     uiFont:           '',

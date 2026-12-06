@@ -25,6 +25,7 @@ var KanvazApp = (function() {
       KanvazBoards.init();
       if (typeof KanvazMapView !== 'undefined') KanvazMapView.init();
       if (typeof KanvazScratchBoard !== 'undefined') KanvazScratchBoard.init();
+      if (typeof KanvazPenTouch !== 'undefined') KanvazPenTouch.init();
       KanvazUI_Extended.init();
       if (typeof KanvazSidePanel !== 'undefined') KanvazSidePanel.init();
 

@@ -71,6 +71,23 @@ var KanvazSettingsModel = (function() {
           { key: 'doubleClickCreatesNote', label: 'Double-click the canvas to make a note', type: 'switch', keys: 'new note create' }
         ] }
       ] },
+      { id: 'pen', name: 'Pen and touch', blurb: 'For drawing tablets and touch screens. One switch turns the set on.', sections: [
+        { name: 'Pen tablet mode', rows: [
+          { key: 'penTabletMode', label: 'Pen tablet mode', help: 'Large controls, touch gestures and pen pressure together', type: 'switch', keys: 'tablet wacom touch screen stylus drawing' }
+        ] },
+        { name: 'Gestures on the board', rows: [
+          { key: 'touchGestures', label: 'Touch gestures', help: 'Two fingers move the board. Master switch for the rows below', type: 'switch', keys: 'finger multitouch' },
+          { key: 'pinchZoom', label: 'Pinch to zoom', type: 'switch', keys: 'two fingers zoom' },
+          { key: 'twoFingerTapUndo', label: 'Two-finger tap undoes', help: 'A three-finger tap redoes', type: 'switch', keys: 'undo redo tap' },
+          { key: 'longPressMenu', label: 'Press and hold opens the right-click menu', help: 'How long to hold', type: 'seg', options: [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']], keys: 'context menu long press' }
+        ] },
+        { name: 'Pen', rows: [
+          { key: 'penPressure', label: 'Pressure changes thickness', help: 'Pen and highlighter strokes', type: 'switch', keys: 'stylus pressure sensitivity brush' },
+          { key: 'pressureCurve', label: 'Pressure curve', help: 'Soft needs less pressure for a thick line', type: 'seg', options: [['soft', 'Soft'], ['even', 'Even'], ['firm', 'Firm']], keys: 'sensitivity' },
+          { key: 'penSideButton', label: 'Side button', help: 'What the pen side button does', type: 'seg', options: [['rightclick', 'Right-click'], ['pan', 'Pan'], ['eraser', 'Eraser']], keys: 'barrel button stylus' },
+          { key: 'eraserEnd', label: 'Eraser end', help: 'Flip the pen to erase strokes', type: 'switch', keys: 'flip erase' }
+        ] }
+      ] },
       { id: 'cards', name: 'Cards and tools', blurb: 'What happens to cards, and the toolbar.', sections: [
         { name: 'Pictures', rows: [
           { key: 'cropMode', label: 'When you crop a picture', type: 'seg', options: [['shrink', 'Card shrinks'], ['keep', 'Card keeps size']], keys: 'crop size' }

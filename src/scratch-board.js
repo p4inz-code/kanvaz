@@ -1090,6 +1090,7 @@ var KanvazScratchBoard = (function() {
   /* ── The style bar: shapes, fill, thickness, angle, colour. It shows while a draw tool is armed or a stroke
      is selected, under the island. ── */
 
+  var penPSum = 0, penPN = 0, penErasing = false;
   var styleBar = null, currentFill = false, currentFillColor = '', currentFillAlpha = 28, currentHead = 'open', currentHeadSize = 12;
 
   function buildStyleBar() {
@@ -1213,11 +1214,15 @@ var KanvazScratchBoard = (function() {
          future context menu, not a stray line. Left button / primary
          touch or pen contact only (e.button 0), same convention
          canvas.js's own pan logic already uses throughout. */
-      if (!active || currentTool === 'select' || e.button !== 0 || strokeCanvas.style.pointerEvents !== 'auto') return;
+      var penRole = (typeof KanvazPenTouch !== 'undefined') ? KanvazPenTouch.penRole(e) : null;
+      if (!active || currentTool === 'select' || (e.button !== 0 && !(e.pointerType === 'pen' && penRole)) || strokeCanvas.style.pointerEvents !== 'auto') return;
+      if (penRole === 'pan' || penRole === 'rightclick') return;   /* the side button is not for drawing */
       e.preventDefault();
       var lp = localPoint(e);
       isDrawing = true;
-      if (currentTool === 'eraser') {
+      penPSum = 0; penPN = 0;
+      penErasing = (penRole === 'erase');
+      if (currentTool === 'eraser' || penErasing) {
         selected = [];
         if (eraseAt(lp.sx, lp.sy)) { drawCommittedOnly(); markDirty(); }
       } else {
@@ -1249,7 +1254,8 @@ var KanvazScratchBoard = (function() {
       }
       if (!isDrawing) return;
       var lp = localPoint(e);
-      if (currentTool === 'eraser') {
+      if (e.pointerType === 'pen' && e.pressure > 0) { penPSum += e.pressure; penPN++; }
+      if (currentTool === 'eraser' || penErasing) {
         if (eraseAt(lp.sx, lp.sy)) drawCommittedOnly();
         return;
       }
@@ -1275,13 +1281,15 @@ var KanvazScratchBoard = (function() {
     function finish(e) {
       if (!isDrawing) return;
       isDrawing = false;
-      if (currentTool === 'eraser') {
+      if (currentTool === 'eraser' || penErasing) {
+        penErasing = false;
         markDirty();
         return;
       }
       if (currentTool === 'pen' || currentTool === 'highlighter') {
         if (livePoints && livePoints.length > 1) {
           var ls = liveStrokeShape(); ls.points = livePoints;
+          if (penPN && typeof KanvazPenTouch !== 'undefined') ls.width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, ls.width * KanvazPenTouch.pressureFactor(penPSum / penPN)));
           strokes.push(ls);
         }
         livePoints = null;

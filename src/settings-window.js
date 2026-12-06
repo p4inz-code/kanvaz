@@ -85,7 +85,10 @@ var KanvazSettingsWindow = (function() {
     var on = !!valueOf(r);
     var b = el('button', 'sw-switch' + (on ? ' on' : '')); b.type = 'button';
     b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-label', r.label);
-    b.onclick = function() { write(r, !valueOf(r), false); refresh(); };
+    b.onclick = function() {
+      if (r.key === 'penTabletMode' && typeof KanvazPenTouch !== 'undefined') KanvazPenTouch.applyMode(!valueOf(r)); else write(r, !valueOf(r), false);
+      refresh();
+    };
     return b;
   }
   function ctlSeg(r) {
