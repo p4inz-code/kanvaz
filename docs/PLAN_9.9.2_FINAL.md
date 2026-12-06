@@ -17,6 +17,15 @@ Settings window with a rail, sections, strong search, live changes, Reset all. A
 | Profiles refined | Designed in `demo/apple-feel`, not built |
 | Apple, Figma and Notion feel for every screen | Designed for Settings, Pen and touch, Plugins, Profiles and About. The rest follow after the owner approves |
 
+## Owner decisions, 2026-12-06
+
+- Look: replace the current hairline look with the Apple, Figma and Notion feel, keeping Kanvaz's own marks. Frosted glass and translucency are Theme Maker plugin features, with only the picture background in the app.
+- Profiles: switch without restart (plugins reload and Kanvaz says so), picture or colour and name, own look per profile, optional PIN that is off by default.
+- Pen tablet mode in Settings, with Large density, touch gestures, pen pressure, pen button and eraser end.
+- Plugins screen: official, installed from a file and a community list online, with sort, filters and smart search that runs on this computer with no AI model.
+- Home: restyle only, same layout and behaviour.
+- No push until the owner passes the whole release.
+
 ## Still to build, in this order
 
 1. Apple feel applied to the shell: panels, rail, menus, dialogs, island. Kanvaz keeps its purple accent, the logo and the square top-left corner on board cards. Translucency and frosted glass stay a Theme Maker plugin feature, with only the picture background in the app.
