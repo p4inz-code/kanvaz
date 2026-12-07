@@ -68,34 +68,24 @@ The app already has a scripted test harness (`docs/handoff-assets/cdp/run.js`) t
 | `kanvaz-poster.jpg` | Video poster and share image |
 | `docs/promo/` | The scripts, the edit project and the shot list |
 
-## 8. Asset audit
+## 8. Asset audit (done 2026-12-07)
 
-What is in the repo, what is stale, and what to do. Dates are the last commit that touched the file.
+Every screenshot, GIF and social image was retaken or rebuilt from the running app, with the owner's own pictures. Nothing in the repo shows an older interface now, except the two items below.
 
-| Asset | Last changed | State | Action |
-|---|---|---|---|
-| `assets/readme/wall.jpg` | 2026-12-07 | New zoomed banner from real shots | Done |
-| `assets/banner.png` | 2026-12-07 | New, used as the share image | Done |
-| `assets/screenshot-*-v9.9.2.png` (showcase dark and light, home, map view, task tracker) | 2026-12-07 | New | Done |
-| `assets/home/s1` to `s4.jpg` | 2026-12-07 | New Home slideshow | Done |
-| `docs/guide/assets` board-view, command-palette, home, layers-panel, map-view, properties-panel, settings, settings-window, shortcuts, showcase, task-tracker | 2026-12-07 | New | Done |
-| `docs/guide/assets/about.png` | 2026-12-06 | About window from 9.9.1 | Recheck after the video pass |
-| `assets/screenshot-scratchboard-v9.6.0.png`, `screenshot-sidepanel-annotate-v9.6.0.png`, `screenshot-export-v9.6.0.png` | 2026-09-28 | Old interface, still linked from the README | Retake: Scratch Board, Annotate, Export |
-| `docs/guide/assets/annotate.png`, `export.png`, `scratch-board.png`, `profiles.png` | 2026-09-29 to 2026-11-05 | Old interface | Retake |
-| `docs/guide/assets/moodlock-*.png` (4 files) | 2026-11-05 | Old interface | Retake |
-| `assets/marketing/linkedin-*-v9.6.0.png` (7 files) | 2026-09-28 | Old interface and a 9.6.0 label | Rebuild from the new footage, or remove |
-| `assets/gif-card-creation-v9.6.0.gif` | 2026-09-28 | Old interface | Replace with a cut from the promo |
-| `assets/screenshot-*-v7.*.png` (6 files) | 2026-09-13 to 2026-09-15 | Ancient. Check that nothing links them, then delete | Delete |
-| `assets/mini/*` and `docs/guide/assets/mini-*.png` | 2026-10-29 | Kanvaz Mini 0.2.0, still true | Keep |
-| `assets/icons`, `assets/installer-sidebar.bmp` | older | App icon and installer art, still in use | Keep |
-| `demo/*` | mixed | Design previews and prototypes, not shipped | Keep, not part of the audit |
-| Site (`docs/index.html`) | 2026-12-06 | Uses `showcase-dark.png`, now new | Add the promo loop when it exists |
+| Asset | State |
+|---|---|
+| README banner `assets/readme/wall.jpg`, share image `assets/banner.png` | New, zoomed, from real shots (`tools/make-banner.py`) |
+| README and site screenshots `assets/screenshot-*-v9.9.2.png` and `-v9.9.3.png` | New: showcase dark and light, home, map view, task tracker, scratch board, annotate, export, cards, layers |
+| Home slideshow `assets/home/s1` to `s4.jpg` | New |
+| Guide images `docs/guide/assets` | All retaken except the two below (`tools/place-shots.py`) |
+| `assets/gif-card-creation-v9.9.3.gif` | New, cut from the promo |
+| `assets/marketing/linkedin-*-v9.9.3.png` (hero, 4K hero, five carousel slides) | New (`tools/make-marketing.py`) |
+| Promo video | 45 seconds, 1080p, no sound. On the v9.9.3 release as `kanvaz-promo-16x9.mp4`, with an 8 second loop in the guide |
+| Old v7.x and v9.6.0 screenshots, the old GIF and the old LinkedIn set | Deleted, and every link to them was repointed first |
+| `docs/guide/assets/moodlock-parked.png` | Still the old interface. The small parked window is an operating system window, so the capture script cannot take it. Retake by hand |
+| `assets/mini/*` and Mini guide images | Kanvaz Mini 0.2.0, still true |
 
-Checks to run when the video is done:
-
-- Search the repo for every `.png`, `.jpg`, `.gif` and `.webp`, and list the ones nothing links to.
-- Confirm no image in the README or guide shows a version label older than the release it ships with.
-- Confirm every screenshot shows only pictures the project may show in public.
+How to redo all of it: `docs/handoff-assets/cdp/capture-guide-shots.js`, `capture-old-screens.js`, `capture-banner-shots.js` and `capture-promo.js` against a scratch profile, then `tools/place-shots.py`, `tools/make-banner.py` and `tools/make-marketing.py`.
 
 ## 9. Order of work
 

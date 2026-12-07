@@ -17,10 +17,11 @@ function targets() {
 targets().then(function(ts) {
   var t = ts.filter(function(x) { return x.type === 'page'; })[0];
   var ws = new WebSocket(t.webSocketDebuggerUrl, { maxPayload: 200 * 1024 * 1024 });
-  var id = 0, pending = {};
+  var id = 0, pending = {}, listeners = {};
   ws.on('message', function(d) {
     var m = JSON.parse(d.toString());
     if (m.id && pending[m.id]) { pending[m.id](m); delete pending[m.id]; }
+    else if (m.method && listeners[m.method]) listeners[m.method].forEach(function(fn) { fn(m.params); });
   });
   function send(method, params) {
     return new Promise(function(res, rej) {
@@ -31,6 +32,7 @@ targets().then(function(ts) {
   }
   var cdp = {
     send: send,
+    on: function(method, fn) { (listeners[method] = listeners[method] || []).push(fn); },
     eval: function(expr) {
       return send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }).then(function(r) {
         if (r.exceptionDetails) throw new Error('JS exception: ' + (r.exceptionDetails.exception && r.exceptionDetails.exception.description));

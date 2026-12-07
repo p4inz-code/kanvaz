@@ -27,9 +27,9 @@ def jpeg(path, width=1400, q=82):
     buf = io.BytesIO(); im.save(buf, 'JPEG', quality=q, optimize=True)
     return 'data:image/jpeg;base64,' + b64(buf.getvalue())
 APP = '../../assets/'
-SHOTS = {'dark': 'screenshot-showcase-dark-v9.6.0.png', 'light': 'screenshot-showcase-light-v9.6.0.png', 'map': 'screenshot-mapview-v9.6.0.png', 'scratch': 'screenshot-scratchboard-v9.6.0.png'}
+SHOTS = {'dark': 'screenshot-showcase-dark-v9.9.2.png', 'light': 'screenshot-showcase-light-v9.9.2.png', 'map': 'screenshot-mapview-v9.9.2.png', 'scratch': 'screenshot-scratchboard-v9.9.3.png'}
 img = {n: jpeg(APP + f) for n, f in SHOTS.items()}
-img['gif'] = 'data:image/gif;base64,' + b64(open(APP + 'gif-card-creation-v9.6.0.gif', 'rb').read())
+img['gif'] = 'data:image/gif;base64,' + b64(open(APP + 'gif-card-creation-v9.9.3.gif', 'rb').read())
 img['logo'] = 'data:image/png;base64,' + b64(open(APP + 'icons/icon-128.png', 'rb').read())
 inject = '<script>window.KZ_IMG=' + repr(img).replace("'", '"') + ';</script>\n'
 src = src.replace('<script>\n(function(){', inject + '<script>\n(function(){', 1)

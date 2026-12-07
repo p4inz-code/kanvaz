@@ -12,6 +12,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/p4inz-code/kanvaz/releases/download/v9.9.3/kanvaz-promo-16x9.mp4"><img src="assets/readme/promo-poster.jpg" alt="Watch the 45 second tour of Kanvaz" width="100%"></a><br>
+  <sub>Watch the 45 second tour (MP4, no sound)</sub>
+</p>
+
+<p align="center">
   <a href="https://github.com/p4inz-code/kanvaz/releases/latest"><img src="https://img.shields.io/github/v/release/p4inz-code/kanvaz?style=flat-square&labelColor=1c1a30&color=f0b45e&label=release" alt="Latest release"></a>
   <a href="https://github.com/p4inz-code/kanvaz/releases/latest"><img src="https://img.shields.io/github/downloads/p4inz-code/kanvaz/total?style=flat-square&labelColor=1c1a30&color=9d7fff&label=downloads" alt="Downloads"></a>
   <a href="https://github.com/p4inz-code/kanvaz/stargazers"><img src="https://img.shields.io/github/stars/p4inz-code/kanvaz?style=flat-square&labelColor=1c1a30&color=3fc5b8&label=stars" alt="Stars"></a>
@@ -59,12 +64,12 @@ There is no account, no cloud and no subscription. The canvas and your files sta
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-scratchboard-v9.6.0.png" alt="Kanvaz Scratch Board: an Illustrator-style drawing layer over the board with a pen tool and custom toolbar" width="720">
+  <img src="assets/screenshot-scratchboard-v9.9.3.png" alt="Kanvaz Scratch Board: an Illustrator-style drawing layer over the board with a pen tool and custom toolbar" width="720">
   <br><sub>Scratch Board is a drawing layer over your board with a pen, highlighter, shapes and eraser. It shares the same undo history as everything else.</sub>
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-sidepanel-annotate-v9.6.0.png" alt="Kanvaz side panel Properties section with the Annotate toolbar open on an image card" width="720">
+  <img src="assets/screenshot-sidepanel-annotate-v9.9.3.png" alt="Kanvaz side panel Properties section with the Annotate toolbar open on an image card" width="720">
   <br><sub>Annotate any card directly. Brush width and color are in Properties.</sub>
 </p>
 
@@ -74,7 +79,7 @@ There is no account, no cloud and no subscription. The canvas and your files sta
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-export-v9.6.0.png" alt="Kanvaz Export as dialog with format (PNG, JPEG, WEBP, BMP), quality and size" width="720">
+  <img src="assets/screenshot-export-v9.9.3.png" alt="Kanvaz Export as dialog with format (PNG, JPEG, WEBP, BMP), quality and size" width="720">
   <br><sub>Export as turns any image, GIF or video card into PNG, JPEG, WEBP or BMP at any scale.</sub>
 </p>
 

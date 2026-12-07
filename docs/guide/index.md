@@ -17,6 +17,8 @@ A free, offline reference board for artists. This guide covers everything: insta
 
 </div>
 
+<figure class="shot"><video src="assets/promo-loop.webm" poster="assets/showcase-dark.png" autoplay muted loop playsinline width="100%"></video><figcaption>Collect, link and rotate, in eight seconds. The full tour is on the <a href="https://github.com/p4inz-code/kanvaz/releases/latest">release page</a>.</figcaption></figure>
+
 <figure class="shot"><img src="https://raw.githubusercontent.com/p4inz-code/kanvaz/main/docs/media/kanvaz-walkthrough.gif" alt="A walkthrough of Kanvaz: home screen, canvas, Map View and themes"><figcaption>Kanvaz in about 15 seconds: home screen, canvas, Map View, dark and light themes.</figcaption></figure>
 
 *Updated for Kanvaz v9.8.8. Each page names the version it was last checked against.*
@@ -52,7 +54,7 @@ A free, offline reference board for artists. This guide covers everything: insta
 - **Stays beside your work**: always on top over ZBrush, Blender and Photoshop, plus [MoodLock](working-with-other-apps.html) for a clean, distraction-free reference.
 - **Plugins**: four official ones, and you can write your own.
 
-<figure class="shot"><img src="https://raw.githubusercontent.com/p4inz-code/kanvaz/main/assets/screenshot-showcase-dark-v9.6.0.png" alt="Kanvaz in the dark theme with a board of reference cards"><figcaption>The dark theme. Light is one click away.</figcaption></figure>
+<figure class="shot"><img src="https://raw.githubusercontent.com/p4inz-code/kanvaz/main/assets/screenshot-showcase-dark-v9.9.2.png" alt="Kanvaz in the dark theme with a board of reference cards"><figcaption>The dark theme. Light is one click away.</figcaption></figure>
 
 ## Learn the canvas
 

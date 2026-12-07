@@ -4,6 +4,9 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- **Fixed: the drop-down arrows in the Export dialog were drawn as long diagonal lines.** A style meant for the quality number was also catching the arrow. The arrow is the right size again.
+
 ## [9.9.3] — 2026-12-07 — Previews for PSD, EXR and Krita work again, and old plugin copies stop showing twice
 
 ### Fixed

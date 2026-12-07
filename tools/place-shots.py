@@ -52,3 +52,13 @@ jobs = {
 for n, im in jobs.items():
     im.save(os.path.join(ROOT, 'assets/home/' + n + '.jpg'), quality=88, optimize=True)
 print('placed')
+
+
+# retaken screens (docs/handoff-assets/cdp/capture-old-screens.js)
+SRC2 = 'C:/Users/Admin/AppData/Local/Temp/shots2/'
+for n in ('annotate', 'export', 'scratch-board', 'profiles', 'about', 'moodlock-isolated', 'moodlock-on', 'moodlock-stepping'):
+    if os.path.exists(SRC2 + n + '.png'):
+        save_png(Image.open(SRC2 + n + '.png').convert('RGB'), 'docs/guide/assets/' + n + '.png', 1500)
+for src, dst in (('scratch-board', 'screenshot-scratchboard-v9.9.3'), ('annotate', 'screenshot-sidepanel-annotate-v9.9.3'), ('export', 'screenshot-export-v9.9.3')):
+    save_png(Image.open(SRC2 + src + '.png').convert('RGB'), 'assets/' + dst + '.png', 1600)
+print('retaken placed')
