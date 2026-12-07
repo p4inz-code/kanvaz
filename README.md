@@ -51,11 +51,11 @@ There is no account, no cloud and no subscription. The canvas and your files sta
 <p align="center"><sub>Same board in either theme. Press <code>L</code> to switch, no restart needed.</sub></p>
 
 <details>
-<summary>More screenshots: Home Screen, Map View, Scratch Board, side panel, export</summary>
+<summary>More screenshots: Home window, Map View, drawing, side panel, export</summary>
 <br>
 
 <p align="center">
-  <img src="assets/screenshot-home-v9.9.2.png" alt="Kanvaz Home Screen: first-launch welcome overlay with pointers for dropping files, right-clicking and shortcuts" width="720">
+  <img src="assets/screenshot-home-v9.9.2.png" alt="Kanvaz Home window: first-launch welcome overlay with pointers for dropping files, right-clicking and shortcuts" width="720">
 </p>
 
 <p align="center">
@@ -64,8 +64,8 @@ There is no account, no cloud and no subscription. The canvas and your files sta
 </p>
 
 <p align="center">
-  <img src="assets/screenshot-scratchboard-v9.9.3.png" alt="Kanvaz Scratch Board: an Illustrator-style drawing layer over the board with a pen tool and custom toolbar" width="720">
-  <br><sub>Scratch Board is a drawing layer over your board with a pen, highlighter, shapes and eraser. It shares the same undo history as everything else.</sub>
+  <img src="assets/screenshot-scratchboard-v9.9.3.png" alt="Drawing on a Kanvaz board with the pen tool, with the tool tray open in the island toolbar" width="720">
+  <br><sub>Draw straight onto the board with the pen, highlighter, shapes, arrows and eraser. Drawing shares the same undo history as everything else.</sub>
 </p>
 
 <p align="center">
@@ -206,7 +206,7 @@ Kanvaz Mini 0.2.0 is out: [download it from its repository](https://github.com/p
 
 ## Features
 
-3D model preview with 13 render modes, PSD, AI and XD previews, image, GIF, video and audio cards, note, text, color, URL and file cards, shared cards across boards, tags and Smart Folders, a Photoshop-style Properties panel, a Layers panel, 21 board templates, an offline multi-profile system, an annotation toolkit plus a Scratch Board layer, 7 typed connection kinds with a Map View node graph, four official plugins (MCP Bridge, AI Export, Template Maker & Manager, Theme Creator), a Command Palette, and more.
+3D model preview with 13 render modes, PSD, AI and XD previews, image, GIF, video and audio cards, note, text, color, URL and file cards, shared cards across boards, tags and Smart Folders, a Photoshop-style Properties panel, a Layers panel, 21 board templates, an offline multi-profile system, an annotation toolkit and drawing tools on the board, 7 typed connection kinds with a Map View node graph, four official plugins (MCP Bridge, AI Export, Template Maker & Manager, Theme Creator), a Command Palette, and more.
 
 [Full feature list](https://p4inz-code.github.io/kanvaz/guide/features.html)
 
@@ -241,19 +241,19 @@ Windows (installer and portable):
 ```bash
 npm run build:win
 ```
-Output: `dist/Kanvaz-Setup-9.9.7.exe`, `dist/Kanvaz-9.9.7.exe` (portable) and `dist/Kanvaz-9.9.7-win.zip` (the unpacked app, no installer)
+Output: `dist/Kanvaz-Setup-9.9.8.exe`, `dist/Kanvaz-9.9.8.exe` (portable) and `dist/Kanvaz-9.9.8-win.zip` (the unpacked app, no installer)
 
 macOS:
 ```bash
 npm run build:mac
 ```
-Output: `dist/Kanvaz-9.9.7-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.7.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
+Output: `dist/Kanvaz-9.9.8-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.8.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
 
 Linux:
 ```bash
 npm run build:linux
 ```
-Output: `dist/Kanvaz-9.9.7.AppImage`
+Output: `dist/Kanvaz-9.9.8.AppImage`
 
 </details>
 
@@ -324,7 +324,6 @@ Stated plainly. Custom properties are text-only for now. MKV and AVI may not pla
 
 Kanvaz is developed as an ongoing side project with no fixed deadline, driven mostly by real feedback. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md). As of 9.9.7:
 
-- Select, move and delete an individual annotation stroke (today "Clear annotations" is all or nothing)
 - A first-run "Set up your profile" screen and a profile picker on the Start Screen
 - Font preview support (HDR/EXR preview already shipped)
 - General UI polish, ongoing

@@ -33,9 +33,9 @@ Click the board behind the window, or press `Esc`, and Home goes away. Kanvaz do
 
 ## 3. Start a board
 
-<figure class="shot"><img src="assets/home.png" alt="The Kanvaz Home Screen with New Board, Open and Browse templates" loading="lazy"><figcaption>The Home Screen: start a new board, open a file, or pick a template.</figcaption></figure>
+<figure class="shot"><img src="assets/home.png" alt="The Kanvaz Home window with New Board, Open and Browse templates" loading="lazy"><figcaption>The Home window: start a new board, open a file, or pick a template.</figcaption></figure>
 
-From the Home Screen, **Quick start** gives you three ways in:
+From the Home window, **Quick start** gives you three ways in:
 
 | Option | What it does |
 |---|---|

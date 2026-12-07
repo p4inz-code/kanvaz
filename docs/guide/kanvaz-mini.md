@@ -19,7 +19,7 @@ They are two separate apps. Mini is not a mode inside Kanvaz.
 | | Kanvaz Mini | Kanvaz |
 |---|---|---|
 | For | A quick job, three or four pictures beside your canvas | Heavy work: whole projects, big boards |
-| Setup | None. It opens straight to a drop zone | A Home Screen with templates to start from |
+| Setup | None. It opens straight to a drop zone | A Home window with templates to start from |
 | Shows | Images and GIFs | Images, video, audio, 3D, PDF, PSD and more |
 | Connections, Map View | No | Yes |
 | Plugins, tasks, profiles | No | Yes |

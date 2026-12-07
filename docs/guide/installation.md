@@ -57,7 +57,7 @@ chmod +x Kanvaz-*.AppImage
 </section>
 </div>
 
-The first time you open Kanvaz a short welcome card appears, then the Home Screen. See the [Quick Start](quick-start.html).
+The first time you open Kanvaz a short welcome card appears, then the Home window. See the [Quick Start](quick-start.html).
 
 ## Verify your download (optional)
 

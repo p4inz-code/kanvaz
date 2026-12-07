@@ -6,7 +6,7 @@ description: "All Kanvaz keyboard shortcuts in one table, taken straight from th
 
 # Keyboard shortcuts
 
-*Written for Kanvaz 9.9.0. The keys below are the defaults.*
+*Checked against the 9.9.7 key list. The keys below are the defaults.*
 
 ![The in-app Keyboard Shortcuts reference](assets/shortcuts.png)
 
@@ -28,7 +28,7 @@ Every key on this page can be rebound in Settings, Keyboard shortcuts. See [Sett
 | `Ctrl+O` | Open board |
 | `Ctrl+F` | Search (routes to Map View's search if Map is active) |
 | `Ctrl+K` | Command Palette |
-| `Ctrl+H` | Toggle Home Screen |
+| `Ctrl+H` | Toggle Home window |
 | `Ctrl+Shift+T` | Toggle Top Mode |
 | `Left` / `Right` | While MoodLock is on: previous / next reference |
 | `Ctrl+Shift+L` | MoodLock: isolate the selection and hide every toolbar (see [Isolate View](board-view.html#isolate-view)) |
@@ -40,6 +40,7 @@ Every key on this page can be rebound in Settings, Keyboard shortcuts. See [Sett
 | Scroll | Zoom in/out |
 | Ctrl+Scroll | Fine zoom |
 | Middle-mouse drag / Space+drag | Pan |
+| `Shift+H` | Hand tool: drag the board to pan, press again to put it down |
 | Alt+drag | Pan (works over cards too, Maya-style) |
 | `0` | Reset zoom |
 | `X` | Text tool: click the board to place a floating text card, or drag to set its width |

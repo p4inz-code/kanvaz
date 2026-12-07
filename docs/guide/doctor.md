@@ -15,7 +15,7 @@ The Doctor looks at this install and tells you in plain words what is fine and w
 - Press `Ctrl+K` and type "doctor".
 - Settings, Advanced, Support, Open.
 - The `?` button next to your profile, then Kanvaz Doctor.
-- The Home Screen, the Kanvaz Doctor button.
+- The Home window, the Kanvaz Doctor button.
 - On Windows, the Start Menu entry "Kanvaz Doctor", which starts Kanvaz straight into the Doctor. Use it when a board will not load. It is the same as running `Kanvaz.exe --doctor`.
 
 ## What it checks

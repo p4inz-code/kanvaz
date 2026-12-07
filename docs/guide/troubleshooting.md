@@ -79,7 +79,7 @@ MoodLock and Presentation Mode make the board read-only on purpose. Leave the mo
 
 ### My shortcuts do nothing
 
-- While you are typing in a text field, most shortcuts are suspended. The always-available ones (save, open, Command Palette, Home Screen, Top Mode, MoodLock) still work.
+- While you are typing in a text field, most shortcuts are suspended. The always-available ones (save, open, Command Palette, Home window, Top Mode, MoodLock) still work.
 - In MoodLock and Presentation Mode only a short list of keys works. `Esc` always gets you out.
 - Press `?` for the live shortcut list.
 

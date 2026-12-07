@@ -76,7 +76,7 @@ Command Palette → "Open Settings". Settings are per-[profile](profiles.html), 
 
 | Option | What it does |
 |---|---|
-| Show Home Screen on startup | Land on the Home Screen instead of going straight into your last board |
+| Show Home window on startup | Land on the Home window instead of going straight into your last board |
 | Confirm before delete | An extra "are you sure" before deleting cards |
 | Autosave interval | Seconds between autosaves (10 to 300) |
 | Default card width | The width new cards are created at |

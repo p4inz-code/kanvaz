@@ -13,7 +13,7 @@ built-in templates, your own saved templates, and community templates, the last 
 
 ## Built-in templates
 
-<figure class="shot"><img src="assets/home.png" alt="The Home Screen showing the Start from a template row" loading="lazy"><figcaption>Templates appear on the Home Screen, under Start from a template.</figcaption></figure>
+<figure class="shot"><img src="assets/home.png" alt="The Home window showing the Start from a template row" loading="lazy"><figcaption>Templates appear on the Home window, under Start from a template.</figcaption></figure>
 
 21 starter boards, reachable from the Home window (the first few are listed under New board, and **All templates** opens the rest):
 

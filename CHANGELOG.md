@@ -4,6 +4,18 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.8] — 2026-12-07 — Docs and pictures brought up to date
+
+This patch changes no app behaviour. It brings the guide, the README and the pictures up to what 9.9.7 does.
+
+### Changed
+- **The walkthrough picture on the README, the guide home page and the site shows the current interface.** The old one was from October and showed the interface before the floating toolbar. The new one is cut from the current build: the right-click wheel, rotating a picture, rich text and Map View.
+- **The README now shows a short animated clip of Kanvaz at the top.** The video link before it only downloaded a file, because GitHub does not play videos from a release in a README. The clip links to the full tour.
+- **The README, guide and site name things as the app does.** "Home window" instead of "Home Screen", and drawing is described as tools on the board, since Scratch Board stopped being a separate view in 9.9.0. A "What's new" section for 9.9.3 to 9.9.7 is added, and the roadmap no longer lists drawing-stroke selection, which shipped in 9.9.0.
+- **Template facts match the app.** There are 21 board templates, and 20 of them include typed connections (every one except the freeform Mood Board).
+- **The Shortcuts page lists `Shift+H` for the Hand tool** and says it was checked against the 9.9.7 key list.
+- **New pictures for the MoodLock "parked" window and for all five Kanvaz Mini screens.** The Mini pictures now show Mini 0.2.0.
+
 ## [9.9.7] — 2026-12-07 — A Text tool in the island
 
 ### Added
