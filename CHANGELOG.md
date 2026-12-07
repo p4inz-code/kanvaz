@@ -4,6 +4,9 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+### Fixed
+- **Fixed: PSD, AI, EXR, HDR and Krita previews showed "Could not show the preview image".** The preview was made correctly but its picture data was turned into text the wrong way on its way to the card. Checked with a PSD and an EXR in the running app.
+
 ## [9.9.2] — 2026-12-07 — A small Home window, rich notes, corner rotation, high contrast and a PureRef reader that finds every picture
 
 ### Added

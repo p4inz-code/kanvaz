@@ -1308,7 +1308,7 @@ function registerIPC() {
       return {
         ok: true, kind: 'image', width: r.width || null, height: r.height || null,
         srcWidth: r.srcWidth || null, srcHeight: r.srcHeight || null, note: r.note || null,
-        dataUrl: 'data:' + r.mime + ';base64,' + r.bytes.toString('base64')
+        dataUrl: 'data:' + r.mime + ';base64,' + Buffer.from(r.bytes).toString('base64')
       };
     }).catch(function(e) { return { ok: false, reason: e.message }; });
   });
@@ -1343,7 +1343,7 @@ function registerIPC() {
       if (r.bytes.length > HDR_MAX_OUT_BYTES) return { ok: false, reason: 'the preview image is too large' };
       return {
         ok: true, kind: 'image', width: r.width || null, height: r.height || null, note: r.note || null,
-        dataUrl: 'data:' + r.mime + ';base64,' + r.bytes.toString('base64')
+        dataUrl: 'data:' + r.mime + ';base64,' + Buffer.from(r.bytes).toString('base64')
       };
     }).catch(function(e) { return { ok: false, reason: e.message }; });
   });
@@ -1378,7 +1378,7 @@ function registerIPC() {
       if (r.bytes.length > PAINT_MAX_OUT_BYTES) return { ok: false, reason: 'the preview image is too large' };
       return {
         ok: true, kind: 'image',
-        dataUrl: 'data:' + r.mime + ';base64,' + r.bytes.toString('base64')
+        dataUrl: 'data:' + r.mime + ';base64,' + Buffer.from(r.bytes).toString('base64')
       };
     }).catch(function(e) { return { ok: false, reason: e.message }; });
   });
