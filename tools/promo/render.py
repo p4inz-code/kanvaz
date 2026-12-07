@@ -396,14 +396,15 @@ def render_endcard(fmt, t, dur):
     d = ImageDraw.Draw(layer)
     logo = Image.open('F:/OBL/Kanvaz/assets/icons/icon-128.png').convert('RGBA')
     big = fmt.full
-    ls = 120 if big else 150
+    k = 1.0 if H >= 1900 or big else (H / 1920.0) * 1.28
+    ls = int((120 if big else 150) * k)
     cx = 130 if big else 90
-    top = H * 0.2 if big else 330
+    top = H * 0.2 if big else (330 * k if H >= 1900 else H * 0.07)
     # logo settles in on beat 1
     p0 = settle(t / 0.5)
     lg = logo.resize((ls, ls), Image.LANCZOS)
     layer.paste(lg, (int(cx), int(top + (1 - p0) * 30)), lg.split()[3].point(lambda v: int(v * p0)))
-    f1 = F(DISPLAY, 150 if big else 170)
+    f1 = F(DISPLAY, int((150 if big else 170) * k))
     p1 = settle((t - BEAT * 0.5) / 0.5)
     tx = cx + (ls + 40 if big else 0)
     ty = top + (0 if big else ls + 20)
@@ -412,7 +413,7 @@ def render_endcard(fmt, t, dur):
     mask = wipe_mask(wm.size[0], wm.size[1], p1)
     layer.paste(wm, (int(tx), int(ty - 10)), mask)
     # three words, one per beat
-    fw = F(DISPLAY, 70 if big else 92)
+    fw = F(DISPLAY, int((70 if big else 92) * k))
     words = ['Free.', 'Open source.', 'Offline.']
     y = ty + (f1.size * 1.35)
     for i, w in enumerate(words):
@@ -424,8 +425,8 @@ def render_endcard(fmt, t, dur):
         layer.paste(im, (int(tx + (1 - p) * -30), int(y)), wipe_mask(im.size[0], im.size[1], p))
         y += fw.size * 1.12
     # platforms and link
-    fs = F(SANS, 36 if big else 44)
-    fm = F(MONO, 28 if big else 34)
+    fs = F(SANS, int((36 if big else 44) * k))
+    fm = F(MONO, int((28 if big else 34) * k))
     p = settle((t - BEAT * 5.2) / 0.5)
     if p > 0:
         s1 = 'Windows   macOS   Linux'
@@ -443,7 +444,7 @@ def render_endcard(fmt, t, dur):
         layer.paste(im, (int(tx), int(y + 24 + fs.size * 1.9)), wipe_mask(bw, bh, p))
     p = settle((t - BEAT * 7.0) / 0.5)
     if p > 0:
-        fa = F(MONO, 24 if big else 30)
+        fa = F(MONO, int((24 if big else 30) * k))
         s3 = 'Star it on GitHub, it helps other artists find it.'
         im = Image.new('RGBA', (int(text_w(fa, s3) + 20), int(fa.size * 1.5)), (0, 0, 0, 0))
         ImageDraw.Draw(im).text((0, 0), s3, font=fa, fill=MUT)
@@ -455,6 +456,8 @@ def render_endcard(fmt, t, dur):
         k = P.k
         crop = still.crop((int((gl - 40) * k), int((gt - 40) * k), int((gr + 40) * k), int((gb + 40) * k)))
         pw = int(W * 0.46) if big else int(W - 2 * 90)
+        if not big and H < 1900:
+            raise ValueError('no room')
         crop = crop.resize((pw, int(pw * crop.height / crop.width)), Image.LANCZOS)
         p = settle((t - BEAT * 1.0) / 0.6)
         if p > 0:
@@ -469,11 +472,11 @@ def render_endcard(fmt, t, dur):
         pass
     p = settle((t - BEAT * 8.0) / 0.5)
     if p > 0:
-        fc = F(MONO, 22 if big else 28)
-        s4 = 'Made by Atharva Patil, P4inz Interactive Labs'
+        fc = F(MONO, int((22 if big else 28) * k))
+        s4 = 'Atharva Patil | P4inz'
         im = Image.new('RGBA', (int(text_w(fc, s4) + 20), int(fc.size * 1.5)), (0, 0, 0, 0))
         ImageDraw.Draw(im).text((0, 0), s4, font=fc, fill=MUT)
-        layer.paste(im, (int(cx), int(H - 120 if big else H - 330)), wipe_mask(im.size[0], im.size[1], p))
+        layer.paste(im, (int(cx), int(H - 120 if big else (H - 330 if H >= 1900 else H - 70))), wipe_mask(im.size[0], im.size[1], p))
     # crop marks in the corners, one sharp frame
     m = 48
     for (x, y2, sx, sy) in ((m, m, 1, 1), (W - m, m, -1, 1), (m, H - m, 1, -1), (W - m, H - m, -1, -1)):
@@ -638,6 +641,14 @@ def render_shot_frame(shot, t_abs, fmt):
                 a = to_screen(view, c['l'], c['t'], fmt.win)
                 b = to_screen(view, c['l'] + c['w'], c['t'] + c['h'], fmt.win)
                 brackets(dd, (a[0], a[1], b[0], b[1]), ACC + (255,), 4, grow=(1 - p) * 26 + 8)
+                if p > 0.6 and i < len(PUR_NAMES):
+                    fl = F(MONO, 22 if fmt.full else 24)
+                    lab = PUR_NAMES[i]
+                    lw = text_w(fl, lab)
+                    lx = clamp((a[0] + b[0]) / 2 - lw / 2, 12, frame.size[0] - lw - 12)
+                    ly = min(b[1] + 14, frame.size[1] - 40)
+                    dd.rectangle([lx - 8, ly - 4, lx + lw + 8, ly + fl.size + 6], fill=PANEL + (235,), outline=HAIR + (255,), width=2)
+                    dd.text((lx, ly), lab, font=fl, fill=TXT)
             frame.paste(layer, (0, 0), layer)
         elif kind == 'call_corner' and t_in <= t <= t_out:
             c = P.tr['rects']['corner']['r']
@@ -646,7 +657,7 @@ def render_shot_frame(shot, t_abs, fmt):
             b = P.tr['rects'].get('bar', {}).get('r')
             if b:
                 draw_callout(frame, view, fmt, (b['l'], b['t'], b['l'] + b['w'], b['t'] + b['h']), op[3], t, t_in, t_out, 'below', 0.62 * (fmt.win[2] / view[2]) / 1.2)
-    if not fmt.full and shot.kind != 'end':
+    if fmt.name in ('9x16', '4x5') and shot.kind != 'end':
         d = ImageDraw.Draw(frame)
         fm = F(MONO, 30)
         txt = 'KANVAZ   FREE  .  OPEN SOURCE  .  OFFLINE'
@@ -691,6 +702,8 @@ def render_cut(shots, fmt, total, out_dir, preview=False, wipes=True):
 
 
 import copy
+
+PUR_NAMES = ['download.jpg', 'ChatGPT image.jpg', 'P4INZ_4k.png', 'p4inz-LinkedIn.png']
 
 CUT_PLANS = {
     'tour45': [('hook', 2), ('wheel', 2), ('rotate', 2), ('notes', 2), ('map', 2), ('import', 4), ('focus', 1), ('contrast', 1), ('light', 1), ('yours', 1), ('home', 2), ('end', 4)],

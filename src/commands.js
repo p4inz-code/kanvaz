@@ -362,7 +362,7 @@ var KanvazCommands = (function() {
     overlay.id = 'command-palette-overlay';
     overlay.style.cssText = [
       'position:fixed', 'inset:0', 'background:var(--color-overlay)',
-      'z-index:60000', 'display:none', 'align-items:flex-start',
+      'z-index:100300', 'display:none', 'align-items:flex-start',
       'justify-content:center', 'padding-top:15vh'
     ].join(';');
     overlay.onclick = function(e) { if (e.target === overlay) closePalette(); };

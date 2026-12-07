@@ -2202,7 +2202,7 @@ var KanvazUI_Extended = (function() {
     var allRows = [];
 
     var cols = document.createElement('div');
-    cols.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 24px;';
+    cols.style.cssText = 'display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.55fr) minmax(0,.62fr);gap:16px 24px;';
 
     for (var g = 0; g < groups.length; g++) {
       var group = groups[g];

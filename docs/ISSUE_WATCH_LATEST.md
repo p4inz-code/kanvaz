@@ -1,7 +1,11 @@
-# Issue watch, latest run
+# Issue watch
 
-Run date: 2026-12-07.
+Checked: 2026-12-07, about 15:15 IST (window: last 4 hours).
 
-The check did not run. The command classifier returned no verdict for every `gh` call (Bash and PowerShell, three tries), so no issues or pull requests were read for p4inz-code/kanvaz, p4inz-code/kanvaz-beta or p4inz-code/p4inz-code.
+Nothing new from anyone other than p4inz-code.
 
-This is not a "nothing new" result. Please treat the last four hours as unchecked. The next scheduled run will try again.
+Activity in the window was owner replies only:
+- https://github.com/p4inz-code/kanvaz/issues/48 (comment at 07:35Z, 9.9.2 announcement)
+- https://github.com/p4inz-code/kanvaz-beta/issues/4 (comment at 07:52Z, rotated shape resize in 9.9.2)
+
+Both are waiting on the reporters (ggm3166-source, gabrielcamilo0321) to try 9.9.2. No open pull requests in any of the three repos. No open issues in p4inz-code/p4inz-code.

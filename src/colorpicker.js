@@ -223,7 +223,7 @@ var KanvazColorPicker = (function() {
     pickerEl = document.createElement('div');
     pickerEl.id = 'kanvaz-color-picker';
     pickerEl.style.cssText = [
-      'position:fixed', 'z-index:100020',
+      'position:fixed', 'z-index:1000003',
       'background:var(--color-surface)',
       'border:1px solid var(--color-border-2)',
       'border-radius:var(--radius-md)',

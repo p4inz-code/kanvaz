@@ -4,6 +4,13 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.5] — 2026-12-07 — Drop-down lists, toasts and menus are drawn above the dialog that opened them
+
+### Fixed
+- **Fixed: the drop-down list in "Link a card" (Tasks) opened behind its own dialog.** The list for any drop-down inside a dialog, such as the Export format and size, is now drawn above the dialog.
+- **Fixed: toasts, tooltips and the colour picker were hidden behind an open dialog.** They sit above dialogs now. The right-click menu and the command palette are also drawn above the island toolbar, so it can no longer cover them.
+- **Fixed: the Keyboard shortcuts list squeezed the Canvas column into narrow lines.** The three columns share the width better, and long rows wrap inside their own column.
+
 ## [9.9.4] — 2026-12-07 — The Export dialog drop-downs are drawn properly
 
 ### Fixed
