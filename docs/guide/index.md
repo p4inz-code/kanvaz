@@ -19,9 +19,9 @@ A free, offline reference board for artists. This guide covers everything: insta
 
 <figure class="shot"><video src="assets/promo-loop.webm" poster="assets/showcase-dark.png" autoplay muted loop playsinline width="100%"></video><figcaption>Collect, link and rotate, in eight seconds. The full tour is on the <a href="https://github.com/p4inz-code/kanvaz/releases/latest">release page</a>.</figcaption></figure>
 
-<figure class="shot"><img src="https://raw.githubusercontent.com/p4inz-code/kanvaz/main/docs/media/kanvaz-walkthrough.gif" alt="A walkthrough of Kanvaz: home screen, canvas, Map View and themes"><figcaption>Kanvaz in about 15 seconds: home screen, canvas, Map View, dark and light themes.</figcaption></figure>
+<figure class="shot"><img src="https://raw.githubusercontent.com/p4inz-code/kanvaz/main/docs/media/kanvaz-walkthrough.gif" alt="A walkthrough of Kanvaz: the right-click wheel, rotating a picture, rich text and Map View"><figcaption>Kanvaz in 14 seconds: the right-click wheel, rotating a picture, rich text and Map View.</figcaption></figure>
 
-*Updated for Kanvaz v9.8.8. Each page names the version it was last checked against.*
+*Updated for Kanvaz v9.9.7. Each page names the version it was last checked against.*
 
 ## Start here
 

@@ -32,7 +32,7 @@ Drop in 3D models, images, video, audio, PureRef boards and files. Link referenc
 There is no account, no cloud and no subscription. The canvas and your files stay on your machine. It is for people who used PureRef and wanted more than static images, and for people who tried a cloud moodboard and did not want an account standing between them and their own files.
 
 <p align="center">
-  <img src="docs/media/kanvaz-walkthrough.gif" alt="Kanvaz walkthrough: the Home Screen, a new board filling with images, a note, color swatches and a 3D model, live 3D orbit, the Properties panel, then a switch from dark to light theme for Map View as a node network, the Layers panel and the Command Palette" width="100%">
+  <img src="docs/media/kanvaz-walkthrough.gif" alt="Kanvaz in 14 seconds: the right-click wheel, rotating a picture from its corner, rich text in a note, then Map View linking the cards" width="100%">
   <br><sub>Half dark, half light: Home, a board filling up, live 3D orbit, Properties, then Map View, Layers and the Command Palette.</sub>
 </p>
 
@@ -117,7 +117,11 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 21 starter tem
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
-## What's new in 9.9.2
+## What's new in 9.9.7
+
+A Text tool sits in the island, right after New note: click it or press `X`, click the board, and a text card is ready to type in (drag to set its width). The text colour and highlight pickers have a Custom cell. Dragging over text you are typing in selects it again instead of moving the card, and a new text card takes the cursor straight away. Drop-down lists, toasts, tooltips and the colour picker are drawn above the dialog that opened them, and the Export arrows and the Keyboard shortcuts columns are fixed. PSD, AI, EXR, HDR and Krita previews work again, old plugin copies no longer show twice, and PureRef 2.x boards import each picture as its own card at its place on the board.
+
+## What was new in 9.9.2
 
 A new Settings window with search, a Pen and touch group, text size up to 200 percent, your own fonts and a picture, GIF or video behind the panels, install tools (repair, open folder, uninstall), and a Plugins screen with smart search, filters and sort. Notes and text cards have rich text. Arrows bend, shapes resize after rotating, and any card can be rotated. A radial right-click menu you can change slot by slot, profiles with a colour, an optional PIN and a faster switch, and the title bar can be removed. Text in the interface can no longer be selected by accident. Home is now a small window in the middle of the board, with a slideshow, templates and recent boards. Notes are always rich text (double-click a word for the bar), and cards rotate from their corners. PureRef files import through a stronger reader with a failure report, and more file types become reference cards. Every dialog shares the same island look, and there is a high contrast mode.
 
@@ -202,7 +206,7 @@ Kanvaz Mini 0.2.0 is out: [download it from its repository](https://github.com/p
 
 ## Features
 
-3D model preview with 13 render modes, PSD, AI and XD previews, image, GIF, video and audio cards, note, text, color, URL and file cards, shared cards across boards, tags and Smart Folders, a Photoshop-style Properties panel, a Layers panel, 14 board templates, an offline multi-profile system, an annotation toolkit plus a Scratch Board layer, 7 typed connection kinds with a Map View node graph, four official plugins (MCP Bridge, AI Export, Template Maker & Manager, Theme Creator), a Command Palette, and more.
+3D model preview with 13 render modes, PSD, AI and XD previews, image, GIF, video and audio cards, note, text, color, URL and file cards, shared cards across boards, tags and Smart Folders, a Photoshop-style Properties panel, a Layers panel, 21 board templates, an offline multi-profile system, an annotation toolkit plus a Scratch Board layer, 7 typed connection kinds with a Map View node graph, four official plugins (MCP Bridge, AI Export, Template Maker & Manager, Theme Creator), a Command Palette, and more.
 
 [Full feature list](https://p4inz-code.github.io/kanvaz/guide/features.html)
 
@@ -318,16 +322,14 @@ Stated plainly. Custom properties are text-only for now. MKV and AVI may not pla
 
 ## Roadmap
 
-Kanvaz is developed as an ongoing side project with no fixed deadline, driven mostly by real feedback. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md). As of 9.9.0:
+Kanvaz is developed as an ongoing side project with no fixed deadline, driven mostly by real feedback. The living plan is in [docs/ROADMAP.md](docs/ROADMAP.md). As of 9.9.7:
 
 - Select, move and delete an individual annotation stroke (today "Clear annotations" is all or nothing)
 - A first-run "Set up your profile" screen and a profile picker on the Start Screen
 - Font preview support (HDR/EXR preview already shipped)
 - General UI polish, ongoing
 
-The frame release, 9.9.0, follows and adds larger resize handles, corner shape
-and border choices, a picture that can move inside its frame, and rebindable
-keyboard shortcuts. Plans are in `docs/`. There is no fixed date yet.
+Still open: PureRef rotation, text notes and pen strokes on import. Plans are in `docs/`. There is no fixed date.
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
