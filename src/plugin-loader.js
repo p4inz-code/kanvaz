@@ -186,6 +186,37 @@ function migrateLegacyPluginIds(dir, statePath) {
     }
   }
 
+  /* Older installs put the plugin in a plain folder (mcp-bridge, theme-creator) whose plugin.json still says studio.northbyte.*.
+     The folder-name migration above never saw those, so the list showed the old copy next to the new one, signed by the old
+     studio name. Find them by the id inside plugin.json. If the new plugin is already installed, the old copy is moved to
+     plugins-retired (never deleted). If not, the old copy becomes the new plugin in place. */
+  var entries = [];
+  try { entries = fs.readdirSync(dir); } catch (e) { entries = []; }
+  for (var j = 0; j < entries.length; j++) {
+    var folder = path.join(dir, entries[j]);
+    var mf = path.join(folder, MANIFEST_FILE), man = null;
+    try { if (fs.statSync(folder).isDirectory() && fs.existsSync(mf)) man = JSON.parse(fs.readFileSync(mf, 'utf8')); } catch (e2) { man = null; }
+    if (!man || typeof man.id !== 'string' || !Object.prototype.hasOwnProperty.call(LEGACY_OFFICIAL_PLUGIN_IDS, man.id)) continue;
+    var target = LEGACY_OFFICIAL_PLUGIN_IDS[man.id];
+    var targetFolder = path.join(dir, target.replace(/[^a-zA-Z0-9._-]/g, '_'));
+    if (path.resolve(folder) === path.resolve(targetFolder)) continue;
+    try {
+      if (fs.existsSync(targetFolder)) {
+        var retired = path.join(path.dirname(dir), 'plugins-retired');
+        fs.mkdirSync(retired, { recursive: true });
+        var dest = path.join(retired, entries[j] + '-' + Date.now());
+        fs.renameSync(folder, dest);
+      } else {
+        fs.renameSync(folder, targetFolder);
+        man.id = target;
+        if (man.author === 'Northbyte Studios') man.author = 'P4inz Interactive Labs';
+        fs.writeFileSync(path.join(targetFolder, MANIFEST_FILE), JSON.stringify(man, null, 2) + '\n', 'utf8');
+      }
+      if (state[oldPid] && !state[target]) { state[target] = state[oldPid]; stateChanged = true; }
+      if (state[oldPid] !== undefined) { delete state[oldPid]; stateChanged = true; }
+    } catch (e3) { /* leave it; scanPlugins still lists it */ }
+  }
+
   if (stateChanged) {
     try { writeState(statePath || dir, state); } catch (e) { /* non-fatal */ }
   }

@@ -4,7 +4,10 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.3] — 2026-12-07 — Previews for PSD, EXR and Krita work again, and old plugin copies stop showing twice
+
 ### Fixed
+- **Fixed: old plugin copies showed up next to the new ones, signed with the old studio name.** Installs from the early builds kept the plugin in a plain folder (such as `mcp-bridge`) with the old name inside. Kanvaz now moves that copy aside into a `plugins-retired` folder when the current plugin is installed, and renames it when it is the only one. Nothing is deleted.
 - **Fixed: PSD, AI, EXR, HDR and Krita previews showed "Could not show the preview image".** The preview was made correctly but its picture data was turned into text the wrong way on its way to the card. Checked with a PSD and an EXR in the running app.
 
 ## [9.9.2] — 2026-12-07 — A small Home window, rich notes, corner rotation, high contrast and a PureRef reader that finds every picture

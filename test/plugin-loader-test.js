@@ -253,8 +253,32 @@ function run() {
   console.log('  ✓ old official plugin id migrates folder, manifest id and approval together');
 }
 
+/* An old install keeps the plugin in a plain folder whose plugin.json still has the old studio id and name. */
+function legacyDuplicates() {
+  var os2 = require('os');
+  var root = fs.mkdtempSync(path.join(os2.tmpdir(), 'kzlegacy-')), dir = path.join(root, 'plugins');
+  fs.mkdirSync(dir);
+  function mk(folder, id, version, author) {
+    var d = path.join(dir, folder); fs.mkdirSync(d);
+    fs.writeFileSync(path.join(d, 'plugin.json'), JSON.stringify({ id: id, name: 'X', version: version, entry: 'main.js', author: author }));
+    fs.writeFileSync(path.join(d, 'main.js'), '');
+  }
+  mk('mcp-bridge', 'studio.northbyte.mcp-bridge', '1.0.0', 'Northbyte Studios');
+  mk('studio.p4inz.mcp-bridge', 'studio.p4inz.mcp-bridge', '1.5.1', 'P4inz Interactive Labs');
+  mk('theme-creator', 'studio.northbyte.theme-creator', '1.0.0', 'Northbyte Studios');
+  var res = pluginLoader.scanPlugins(root, root);
+  var ids = res.map(function(p) { return p.manifest ? p.manifest.id : p.id; }).sort();
+  assert.deepStrictEqual(ids, ['studio.p4inz.mcp-bridge', 'studio.p4inz.theme-creator'], 'old copies must not be listed next to the new ones');
+  assert.ok(fs.existsSync(path.join(root, 'plugins-retired')), 'the duplicate is moved aside, not deleted');
+  var m = JSON.parse(fs.readFileSync(path.join(dir, 'studio.p4inz.theme-creator', 'plugin.json'), 'utf8'));
+  assert.strictEqual(m.author, 'P4inz Interactive Labs', 'a lone old plugin takes the current studio name');
+  fs.rmSync(root, { recursive: true, force: true });
+  console.log('  ✓ old studio-named plugin copies are retired or renamed, never listed twice');
+}
+
 try {
   run();
+  legacyDuplicates();
   console.log('\nALL PLUGIN LOADER TESTS PASSED');
   fs.rmSync(TMP, { recursive: true, force: true });
   process.exit(0);
