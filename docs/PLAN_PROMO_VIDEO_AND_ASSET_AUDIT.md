@@ -87,18 +87,50 @@ Every screenshot, GIF and social image was retaken or rebuilt from the running a
 
 How to redo all of it: `docs/handoff-assets/cdp/capture-guide-shots.js`, `capture-old-screens.js`, `capture-banner-shots.js` and `capture-promo.js` against a scratch profile, then `tools/place-shots.py`, `tools/make-banner.py` and `tools/make-marketing.py`.
 
-## 9. Order of work
+## 9. Revision 2 (2026-12-07, after the first cut)
 
-1. Owner answers the questions below.
-2. Retake the old screenshots (one capture run, same harness).
-3. Write the capture scripts for the promo scenes and check each one on screen.
-4. Cut the promo, review, then the demo.
-5. Replace the LinkedIn images and the GIF, delete the dead files, update the README and the site.
+The first cut exists: 45 seconds, 1080p, no sound, recorded from the running app. It is on the 9.9.3 release. A visual preview of it and of what version 2 adds is in `demo/promo-plan/index.html`.
 
-## 10. Questions for the owner
+What the first cut got right: real footage only, one clean look, captions that wipe on, a cursor that follows the real pointer.
+
+What version 2 changes:
+
+1. Three lengths from the same footage: a 15 second loop, a 30 second promo and the 45 second tour.
+2. Two new scenes: a PureRef board importing with every picture in place, and High contrast flipping on.
+3. The Tab scene is redone so the panels slide away instead of cutting.
+4. A 9:16 cut where the crop follows the pointer, so the card, the wheel and the text bar each fill the frame.
+5. Sound: one quiet bed and a soft click on each real click. Needs the owner's music choice.
+6. Bigger interface in frame. The first cut records at about 1.9 times scale, version 2 goes to 2.4 for the close shots.
+
+Open items that need the owner:
+
+- A PureRef board made from the owner's own pictures. The scene cannot use a stock file.
+- The music choice, or silence.
+- Whether the vertical cut is part of this round.
+
+## 10. Tools and skills
+
+Nothing needs installing. The pipeline uses what is already on this machine:
+
+| Need | Tool |
+|---|---|
+| Recording the real app | `docs/handoff-assets/cdp/capture-promo.js` (Chrome DevTools screencast, real mouse and keyboard events) |
+| Cutting, resizing, GIF, WebM, poster | ffmpeg, already installed |
+| Titles and finishing, if wanted | Adobe After Effects 2026, already installed |
+| Planning and reviewing the motion | The motion skills already enabled here: `motion-reel`, `better-motion`, `choreograph`, `animation-vocabulary`, `reduced-motion` |
+| Cutting and timing ideas | `ai-video-editor:video-editing` |
+
+The skill catalog search for motion graphics and video turned up nothing new to add.
+
+## 11. Order of work
+
+1. Owner picks the music and gives the PureRef board.
+2. Record the two new scenes and redo Tab.
+3. Cut the 15, 30 and 45 second versions, then the vertical one.
+4. Put the loop on the site, the 30 second cut on the README, and keep the 45 second tour on the release.
+
+## 12. Questions for the owner
 
 1. Music: your own track, or silence with clicks only?
-2. Which pictures may appear in public footage? The folder in `F:\converter AI\New` is the default.
-3. After Effects or Remotion for the edit?
-4. Should the 9:16 cut be part of the first round, or follow later?
-5. Is there a voice-over, or on-screen text only?
+2. Is the vertical cut part of this round?
+3. After Effects for finishing, or keep everything in the scripted pipeline?

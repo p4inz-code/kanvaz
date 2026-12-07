@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Kanvaz promo: how it will look</title>
+<style>
+:root{--bg:#0b0b10;--panel:#14131c;--line:#433d68;--txt:#f1eeff;--mut:#8f8aa8;--acc:#a495ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:40px 48px 80px;
+background-image:linear-gradient(#141420 1px,transparent 1px),linear-gradient(90deg,#141420 1px,transparent 1px);background-size:50px 50px}
+h1{font-size:34px;margin:0 0 6px}h2{font:12px Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin:46px 0 14px;font-weight:400}
+p{color:var(--mut);max-width:760px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:22px}
+.shot{background:var(--panel);border:1px solid var(--line);border-radius:0 8px 8px 8px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.shot img{display:block;width:100%}
+.shot .todo{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:18px;color:var(--mut);border-bottom:1px dashed var(--line);font:13px Consolas,monospace}
+.shot .cap{padding:10px 14px 13px}.shot small{display:block;font:11px Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.tag{display:inline-block;font:11px Consolas,monospace;border:1px solid var(--line);padding:1px 7px;margin-left:8px;color:var(--mut)}
+.tag.new{color:#ffd27a;border-color:#6b5a2a}
+.bar{display:flex;height:34px;border:1px solid var(--line);margin:8px 0 22px;font:11px Consolas,monospace}
+.bar div{display:grid;place-items:center;border-right:1px solid var(--line);color:var(--txt);overflow:hidden;white-space:nowrap}
+.bar div:last-child{border-right:0}
+table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:7px 12px;text-align:left;font-size:14px}th{color:var(--acc);font:11px Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;font-weight:400}
+</style>
+<h1>Kanvaz promo: how it will look</h1>
+<p>The first cut exists (45 seconds, silent). The frames below are real frames from it. The dashed boxes are shots still to record in version 2. Nothing here is a mock-up.</p>
+
+<h2>Timeline of the 45 second cut</h2>
+<div class="bar">
+<div style="flex:3">Title</div><div style="flex:5">Collect</div><div style="flex:6">Wheel</div><div style="flex:6">Rotate</div><div style="flex:7">Notes</div><div style="flex:6">Map</div><div style="flex:5">Focus</div><div style="flex:4">End</div>
+</div>
+
+<h2>Version 1, recorded</h2>
+<div class="row">
+<div class="shot"><img src="frames/f01.jpg"><div class="cap"><small>0 to 3 s</small>Title card. The name settles in, the line wipes on.</div></div>
+<div class="shot"><img src="frames/f02.jpg"><div class="cap"><small>3 to 9 s</small>Collect. Six pictures land one by one.</div></div>
+<div class="shot"><img src="frames/f03.jpg"><div class="cap"><small>9 to 15 s</small>The right-click wheel opens on a picture.</div></div>
+<div class="shot"><img src="frames/f04.jpg"><div class="cap"><small>15 to 21 s</small>Rotate from the corner, no handle on the card.</div></div>
+<div class="shot"><img src="frames/f05.jpg"><div class="cap"><small>21 to 27 s</small>Double-click a word, the text bar appears.</div></div>
+<div class="shot"><img src="frames/f06.jpg"><div class="cap"><small>27 to 33 s</small>Map View, the same cards as a graph.</div></div>
+<div class="shot"><img src="frames/f08.jpg"><div class="cap"><small>33 to 38 s</small>Tab hides everything but the board.</div></div>
+<div class="shot"><img src="frames/f10.jpg"><div class="cap"><small>38 to 45 s</small>End card: free, open source, offline.</div></div>
+</div>
+
+<h2>Version 2, to record</h2>
+<div class="row">
+<div class="shot"><div class="todo">PureRef import<br>A board is dropped on, the pictures land where they were, a GIF keeps moving</div><div class="cap"><small>New scene<span class="tag new">needs a PureRef board with my own pictures</span></small>Bring your PureRef boards.</div></div>
+<div class="shot"><div class="todo">High contrast<br>One key press flips the whole app, text and borders get bolder</div><div class="cap"><small>New scene</small>Readable in any light.</div></div>
+<div class="shot"><div class="todo">Templates<br>Home window, a template opens with its checklist in Tasks</div><div class="cap"><small>New scene</small>21 places to start.</div></div>
+<div class="shot"><div class="todo">Tab scene, redone<br>Panels slide away instead of cutting, then slide back</div><div class="cap"><small>Fix</small>Cleaner Focus shot.</div></div>
+<div class="shot"><div class="todo">9:16 version<br>Crops follow the pointer: the card, the wheel, the text bar, each filling the frame</div><div class="cap"><small>New cut</small>For Reels, Shorts and TikTok.</div></div>
+<div class="shot"><div class="todo">Sound<br>Quiet click on every real click, one low bed under the whole film</div><div class="cap"><small>New</small>Needs your music choice.</div></div>
+</div>
+
+<h2>Three lengths from the same footage</h2>
+<table>
+<tr><th>Cut</th><th>Length</th><th>Scenes</th><th>Where it goes</th></tr>
+<tr><td>Loop</td><td>15 s</td><td>Collect, rotate, notes, end line</td><td>Site top, Discord, X</td></tr>
+<tr><td>Promo</td><td>30 s</td><td>Collect, wheel, rotate, notes, PureRef, end card</td><td>README, LinkedIn, release page</td></tr>
+<tr><td>Tour</td><td>45 s</td><td>All of version 1 plus PureRef and High contrast</td><td>Release page, guide, YouTube</td></tr>
+</table>
+
+<h2>Look</h2>
+<p>Dark board grid behind everything. One sharp corner on every box. Captions are small mono kickers over one plain line, wiped on from the left. Nothing floats, glows or fades up. The pictures are the colour.</p>
+</html>
