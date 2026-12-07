@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Kanvaz: Text tool in the island (design preview)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Preview only. Nothing here is in the app yet. Answers GitHub issue 50: a one-click text tool in the island, and text colour.
+   Kanvaz language: one sharp corner, hairlines, crop marks on the selected thing, one accent, settle motion, no glow or gradients. */
+:root{--bg:#0e0e10;--plate:#121217;--s1:#17171d;--s2:#1f1f27;--line:#2c2c37;--line2:#4a4a5c;--ink:#e2e2ee;--ink2:#b4b4cc;--ink3:#9a9ab8;--acc:#9d7fff;--accbg:rgba(157,127,255,.16);
+--font:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace;--settle:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--font);padding:36px 44px 90px;background-image:linear-gradient(#15151b 1px,transparent 1px),linear-gradient(90deg,#15151b 1px,transparent 1px);background-size:48px 48px}
+h1{font-size:26px;margin-bottom:4px}h2{font:12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:400;margin:44px 0 12px}
+p{color:var(--ink3);max-width:760px;margin-bottom:8px}
+.tabs{display:flex;gap:0;margin:18px 0 14px;border:1px solid var(--line2);width:max-content}
+.tabs button{padding:8px 18px;font:13px var(--font);color:var(--ink2);border:0;border-right:1px solid var(--line2);background:var(--s1);cursor:pointer}
+.tabs button:last-child{border-right:0}.tabs button.on{background:var(--accbg);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.stage{position:relative;height:430px;background:#0b0b10;border:1px solid var(--line2);border-radius:0 8px 8px 8px;overflow:hidden;background-image:linear-gradient(#14141b 1px,transparent 1px),linear-gradient(90deg,#14141b 1px,transparent 1px);background-size:40px 40px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pic{position:absolute;width:210px;height:150px;background:#1b1a24 center/cover;border:1px solid var(--line2);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.pic i{position:absolute;left:0;right:0;bottom:0;height:24px;background:#17171d;border-top:1px solid var(--line);font:11px var(--mono);color:var(--ink3);display:flex;align-items:center;padding:0 8px;font-style:normal}
+.island{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px 8px;background:var(--s1);border:1px solid var(--line2);border-radius:0 8px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.island .sep{width:1px;height:22px;background:var(--line2);margin:0 6px}
+.t{width:38px;height:36px;display:grid;place-items:center;color:var(--ink2);background:var(--s2);border:1px solid var(--line);border-radius:0 5px 5px 5px;box-shadow:0 2px 4px rgba(0,0,0,.4);position:relative}
+.t.on{color:#fff;background:var(--accbg);border-color:var(--acc)}
+.t svg{display:block}
+.t .new{position:absolute;top:-9px;right:-4px;font:10px var(--mono);letter-spacing:.1em;color:var(--acc);background:var(--s1);border:1px solid var(--acc);padding:0 4px}
+.hint{position:absolute;left:50%;top:84px;transform:translateX(-50%);font:12px var(--mono);color:var(--ink2);background:var(--s1);border:1px solid var(--line2);padding:5px 12px;border-radius:0 6px 6px 6px}
+.cur{position:absolute;pointer-events:none}
+.textcard{position:absolute;color:var(--ink);font-size:26px;line-height:1.25;padding:4px 6px;min-width:60px}
+.sel{outline:0}
+.sel::before,.sel::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--acc)}
+.sel::before{left:-6px;top:-6px;border-right:0;border-bottom:0}.sel::after{right:-6px;bottom:-6px;border-left:0;border-top:0}
+.sel i{position:absolute;right:-6px;top:-6px;width:12px;height:12px;border:2px solid var(--acc);border-left:0;border-bottom:0}
+.sel b{position:absolute;left:-6px;bottom:-6px;width:12px;height:12px;border:2px solid var(--acc);border-right:0;border-top:0}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--acc);vertical-align:-3px;animation:bl 1.1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.bar{position:absolute;display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--s1);border:1px solid var(--line2);border-radius:0 8px 8px 8px;box-shadow:0 8px 22px rgba(0,0,0,.55);font-size:12px;color:var(--ink2)}
+.bar .b{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);background:var(--s2);font:600 13px var(--font);color:var(--ink)}
+.bar .sw{width:20px;height:20px;border:1px solid var(--line2)}
+.bar .sw.on{outline:2px solid var(--acc);outline-offset:2px}
+.bar .div{width:1px;height:20px;background:var(--line2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-top:10px}
+.q{background:var(--s1);border:1px solid var(--line2);border-radius:0 8px 8px 8px;padding:14px 16px;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.q h3{font-size:15px;margin-bottom:6px}.q ul{list-style:none}.q li{padding:6px 0;border-top:1px solid var(--line);color:var(--ink2);font-size:13.5px}.q li b{color:var(--ink)}
+.q li.rec b::after{content:"  recommended";font:10.5px var(--mono);letter-spacing:.1em;color:var(--acc);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<h1>A text tool in the island</h1>
+<p>Answers issue 50: one click to make a floating text card, and a colour for the selected words. Design preview only, nothing is built. Click the four steps to see the flow.</p>
+
+<h2>The flow</h2>
+<div class="tabs" id="tabs"><button class="on" data-s="0">1 Idle</button><button data-s="1">2 Armed</button><button data-s="2">3 Typing</button><button data-s="3">4 Done</button></div>
+
+<div class="stage" id="stage">
+  <div class="pic" style="left:60px;top:150px;background-image:url(img/a.jpg)"><i>City lights</i></div>
+  <div class="pic" style="left:500px;top:200px;background-image:url(img/b.jpg)"><i>Night drive</i></div>
+  <div class="island" id="island">
+    <button class="t" title="Select"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z"/></svg></button>
+    <button class="t" title="Hand"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M11 9V4.5a1.5 1.5 0 0 1 3 0V10"/><path d="M14 9.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-2-3 1.5-1.5L8 15"/></svg></button>
+    <div class="sep"></div>
+    <button class="t" title="New note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></button>
+    <button class="t" id="tbtn" title="Text (X)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V5h14v2"/><path d="M9 19h6"/><path d="M12 5v14"/></svg><span class="new">NEW</span></button>
+    <button class="t" title="Frame"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button>
+    <button class="t" title="Add a picture"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg></button>
+  </div>
+  <div class="hint" id="hint" style="display:none">Click to place text, or drag to set its width. Esc cancels.</div>
+  <svg class="cur" id="cur" width="26" height="32" viewBox="0 0 26 32" style="display:none;left:330px;top:150px"><path d="M7 3h12M7 29h12M13 3v26" stroke="#e2e2ee" stroke-width="2" fill="none"/><path d="M2 2h6M2 2v6M24 30h-6M24 30v-6" stroke="#9d7fff" stroke-width="2" fill="none"/></svg>
+  <div class="textcard sel" id="tc" style="left:300px;top:150px;display:none;position:absolute"><i></i><b></b><span id="tctext"></span><span class="caret" id="caret"></span></div>
+  <div class="bar" id="bar" style="left:262px;top:96px;display:none">
+    <span class="b">B</span><span class="b" style="font-style:italic;font-weight:400">I</span><span class="b" style="text-decoration:underline;font-weight:400">U</span><span class="div"></span>
+    <span style="font:11px var(--mono);letter-spacing:.1em">TEXT COLOUR</span>
+    <span class="sw on" style="background:#e2e2ee"></span><span class="sw" style="background:#9d7fff"></span><span class="sw" style="background:#ff7a7a"></span><span class="sw" style="background:#ffd27a"></span><span class="sw" style="background:#7ee8b1"></span><span class="sw" style="background:#6aa9ff"></span>
+    <span class="div"></span><span class="b" style="width:auto;padding:0 8px;font:12px var(--mono)">Custom</span>
+  </div>
+</div>
+<p id="cap" style="margin-top:10px"></p>
+
+<h2>What was decided, and what still needs your word</h2>
+<div class="grid">
+ <div class="q"><h3>1. Where the button sits</h3><ul>
+  <li class="rec"><b>Beside New note, in the tray.</b> It is the next thing you reach for, and the tray is where every creation tool lives.</li>
+  <li><b>First in the island</b>, before Select. Fastest to find, but it pushes Select away from where people expect it.</li></ul></div>
+ <div class="q"><h3>2. What a click does</h3><ul>
+  <li class="rec"><b>Arms the tool.</b> A click on the board places a text card and the caret is already in it. A drag sets the width. After one card the tool goes back to Select.</li>
+  <li><b>Stays armed</b> until you press Esc, so you can place many in a row. Better for labels, worse for accidents.</li></ul></div>
+ <div class="q"><h3>3. What the text card looks like</h3><ul>
+  <li class="rec"><b>Floating text, no box.</b> Crop marks show only while it is selected. The Text card type that exists today, with a faster way in.</li>
+  <li><b>A thin outline</b> always visible, so empty ones are easy to find.</li></ul></div>
+ <div class="q"><h3>4. Colour</h3><ul>
+  <li class="rec"><b>Swatches in the text bar</b> that opens when you select words, applying to the selection only. The whole-card colour stays in Properties.</li>
+  <li><b>Custom</b> opens the same Kanvaz colour picker used everywhere else. Never the system one.</li></ul></div>
+ <div class="q"><h3>5. The key</h3><ul>
+  <li class="rec"><b>X</b> arms the tool. T already toggles the tray, so it stays. Like every key, it is rebindable in Settings, Keys.</li>
+  <li><b>Shift+T</b>, if you would rather keep single letters free.</li></ul></div>
+ <div class="q"><h3>6. Rules it follows</h3><ul>
+  <li>No new hardcoded key: it goes in the key map.</li>
+  <li>Works with Reduce motion (the settle is skipped).</li>
+  <li>High contrast gets the bold border on the button and the crop marks.</li>
+  <li>The tool can be hidden from the island like any other, in Edit the island tools.</li></ul></div>
+</div>
+
+<script>
+var stage=['Idle. The island has a Text button next to New note. Nothing changes on the board.',
+ 'Armed. The button lights up, the pointer becomes a text cursor with crop marks, and a hint shows what a click does.',
+ 'Typing. A floating text card was placed where you clicked. The caret is in it. Selecting words opens the text bar with a colour for the selection.',
+ 'Done. Click away: the card keeps no box, only the words. Select it again to see the crop marks. The tool is back on Select.'];
+var s=0,txt='Frame 12, golden hour';
+function show(n){s=n;
+ [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',+b.dataset.s===n)});
+ document.getElementById('tbtn').classList.toggle('on',n===1);
+ document.getElementById('hint').style.display=n===1?'':'none';
+ document.getElementById('cur').style.display=n===1?'':'none';
+ var tc=document.getElementById('tc');tc.style.display=n>=2?'block':'none';
+ tc.classList.toggle('sel',n<3||false);
+ if(n===3){tc.classList.remove('sel')}
+ document.getElementById('tctext').textContent=n===2?'Frame 12, ':(n===3?txt:'');
+ document.getElementById('caret').style.display=n===2?'inline-block':'none';
+ document.getElementById('bar').style.display=n===2?'flex':'none';
+ document.getElementById('cap').textContent=stage[n];
+ if(n===3){tc.style.color='#9d7fff'}else{tc.style.color=''}
+}
+document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(+b.dataset.s)});
+show(0);
+</script>
+</body></html>
