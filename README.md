@@ -12,8 +12,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/p4inz-code/kanvaz/releases/download/v9.9.3/kanvaz-promo-16x9.mp4"><img src="assets/readme/promo-poster.jpg" alt="Watch the 45 second tour of Kanvaz" width="100%"></a><br>
-  <sub>Watch the 45 second tour (MP4, no sound)</sub>
+  <video src="assets/readme/promo.mp4" poster="assets/readme/promo-poster.jpg" width="100%" controls muted loop playsinline>
+    <a href="assets/readme/promo.mp4"><img src="assets/readme/promo-poster.jpg" alt="Watch the 45 second tour of Kanvaz" width="100%"></a>
+  </video><br>
+  <sub>The 45 second tour. No sound. <a href="https://github.com/p4inz-code/kanvaz/releases/download/v9.9.3/kanvaz-promo-16x9.mp4">Download the full quality MP4</a>.</sub>
 </p>
 
 <p align="center">
