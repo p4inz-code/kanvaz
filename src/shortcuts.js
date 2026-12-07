@@ -134,7 +134,11 @@ var KanvazShortcuts = (function() {
     'core.tools': function() {
       if (typeof KanvazIsland !== 'undefined') KanvazIsland.toggleTray();
     },
+    'core.textTool': function() {
+      if (typeof KanvazIsland !== 'undefined' && KanvazIsland.setTextTool) KanvazIsland.setTextTool(!KanvazIsland.isTextArmed());
+    },
     'core.escape': function() {
+      if (typeof KanvazIsland !== 'undefined' && KanvazIsland.isTextArmed && KanvazIsland.isTextArmed()) { KanvazIsland.setTextTool(false); return; }
       if (scratchActive()) KanvazScratchBoard.setTool('select');
       if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.clearSelection) KanvazScratchBoard.clearSelection();
       KanvazUI.closeAll();

@@ -200,6 +200,7 @@ var KanvazKeymap = (function() {
   add('core.focusCanvas', 'Hide or show every panel (focus the canvas)', 'View', 'global', 'Tab');
   add('core.handTool', 'Hand tool: drag to pan', 'View', 'board', 'Shift+H');
   add('core.tools', 'Show or hide the tool tray', 'View', 'global', 'T');
+  add('core.textTool', 'Text tool: click the board to place text', 'View', 'board', 'X');
   add('map.escape',          'Close search, clear selection, cancel a wire', 'Map View', 'map', 'Escape');
   add('map.resetView',       'Reset view',                'Map View', 'map', '0');
   add('map.inspector',       'Open connections',          'Map View', 'map', 'C');

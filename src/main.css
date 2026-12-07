@@ -5108,3 +5108,13 @@ body.map-view-on #minimap-wrap { display: none !important; }
 .kz-dd-list { z-index: 1000001 !important; }
 #toast-container { z-index: 1000000 !important; }
 #custom-tooltip { z-index: 1000002 !important; }
+
+/* Text tool in the island (9.9.7). Armed: a text cursor with crop marks, a hint under the island, a dashed hairline while dragging a width. */
+body.kz-text-armed #canvas-container, body.kz-text-armed #canvas-container * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='32' viewBox='0 0 26 32'%3E%3Cpath d='M7 3h12M7 29h12M13 3v26' stroke='%23e2e2ee' stroke-width='2' fill='none'/%3E%3Cpath d='M2 2h6M2 2v6M24 30h-6M24 30v-6' stroke='%239d7fff' stroke-width='2' fill='none'/%3E%3C/svg%3E") 13 16, text !important; }
+#island-text-hint { position: fixed; transform: translateX(-50%); z-index: 100003; display: none; padding: 5px 12px; font: 12px var(--font-mono, Consolas, monospace); color: var(--color-text-2); background: var(--color-surface); border: 1px solid var(--color-border-2); border-radius: 0 6px 6px 6px; box-shadow: var(--elev-btn); pointer-events: none; }
+#island-text-hint.on { display: block; animation: kz-hint-in 0.22s var(--ease-settle, ease-out); }
+#island-text-box { position: fixed; z-index: 100003; pointer-events: none; border-left: 2px solid var(--color-accent); box-sizing: border-box; }
+#island-text-box.drag { border: 1px dashed var(--color-accent); }
+html[data-contrast="high"] #island-text-hint, html[data-contrast="high"] #island-text-box.drag { border-width: 2px; }
+html[data-motion="off"] #island-text-hint.on { animation: none; }
+@keyframes kz-hint-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

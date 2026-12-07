@@ -42,6 +42,7 @@ Every key on this page can be rebound in Settings, Keyboard shortcuts. See [Sett
 | Middle-mouse drag / Space+drag | Pan |
 | Alt+drag | Pan (works over cards too, Maya-style) |
 | `0` | Reset zoom |
+| `X` | Text tool: click the board to place a floating text card, or drag to set its width |
 | `Tab` | Hide or show every panel and the title bar, so the board fills the window. Map view does the same |
 | `+` / `-` | Zoom step |
 | `F` | Fit all cards |

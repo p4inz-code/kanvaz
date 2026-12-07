@@ -35,6 +35,8 @@ recognizes:
 
 ## Notes and text
 
+To place floating text, click Text in the island tray (or press `X`) and click the board. Drag instead of clicking to set the width. Select words and the bar has a text colour, with a Custom cell for any colour.
+
 Notes are rich text all the time. Double-click a word, or select any text, and a small bar shows up with bold, italic, underline, colour, highlight, lists and indent. There is no Markdown to learn and no preview mode. Paste text onto the board and it becomes a note. Paste a web address and it becomes a link card. The search box finds words inside notes too.
 
 ## Cropping a picture

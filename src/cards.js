@@ -1283,7 +1283,7 @@ var KanvazCards = (function() {
     return card;
   }
 
-  function createTextCard(x, y) {
+  function createTextCard(x, y, width) {
     var id = nextId();
     var size = sizeFor('text', 220, 80);
     var card = {
@@ -1294,7 +1294,7 @@ var KanvazCards = (function() {
       path:     null,
       x:        x,
       y:        y,
-      w:        size.w,
+      w:        (typeof width === 'number' && width >= 60) ? Math.round(width) : size.w,
       h:        size.h,
       z:        ++zCounter,
       pinned:   false,

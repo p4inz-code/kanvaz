@@ -4,6 +4,12 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.7] — 2026-12-07 — A Text tool in the island
+
+### Added
+- **A Text tool in the island (#50).** Click Text in the tray, next to New note, or press `X`, then click the board. A floating text card is placed and the cursor is already in it. Drag instead of clicking to set its width. After one card the tool goes back to Select, and `Esc` cancels. It is in the command palette, it can be hidden in Edit the island tools, and `X` can be changed in Settings, Keys.
+- **A Custom colour in the text bar.** The Text colour and Highlight pickers now have a Custom cell that opens the Kanvaz colour picker.
+
 ## [9.9.6] — 2026-12-07 — Dragging over text selects it again
 
 ### Fixed

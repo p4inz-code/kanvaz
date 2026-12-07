@@ -220,6 +220,18 @@ var KanvazRichText = (function() {
       sw.addEventListener('click', function() { restoreRange(); apply(c); done(); });
       pop.appendChild(sw);
     })(list[i]);
+    if (typeof KanvazColorPicker !== 'undefined' && KanvazColorPicker.open) {
+      var cus = el('button', 'rt-swatch rt-clear', 'Custom'); cus.type = 'button';
+      cus.addEventListener('mousedown', function(e) { e.preventDefault(); });
+      cus.addEventListener('click', function() {
+        var r = cus.getBoundingClientRect();
+        var keep = savedRange;
+        KanvazColorPicker.open(r.right + 8, r.top, key === 'color' ? '#e8e8f0' : '#e0a82e', {
+          onCommit: function(hex) { savedRange = keep; restoreRange(); apply(key === 'color' ? hex : hex + '99'); done(); }
+        });
+      });
+      pop.appendChild(cus);
+    }
     var clr = el('button', 'rt-swatch rt-clear', clearLabel); clr.type = 'button';
     clr.addEventListener('mousedown', function(e) { e.preventDefault(); });
     clr.addEventListener('click', function() { restoreRange(); apply(key === 'color' ? '#e8e8f0' : 'transparent'); done(); });

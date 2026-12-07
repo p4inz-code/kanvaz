@@ -25,6 +25,7 @@ var KanvazIsland = (function() {
     var map = [
       ['scratch-tool-select', 'Select', 'scratch.select'],
       ['island-hand', 'Hand: drag to pan', 'core.handTool'],
+      ['island-text', 'Text: click the board to place text', 'core.textTool'],
       ['scratch-tool-pen', 'Pen', 'scratch.tool1'],
       ['scratch-tool-highlighter', 'Highlighter', 'scratch.tool2'],
       ['scratch-tool-line', 'Line', 'scratch.tool3'],
@@ -61,15 +62,106 @@ var KanvazIsland = (function() {
     if (!island) return;
     var inMap = typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive && KanvazMapView.isActive();
     island.classList.toggle('island-map', !!inMap);
+    if (inMap && textArmed) setTextTool(false);
     if (inMap) island.classList.remove('open');
     else island.classList.toggle('open', open);
   }
 
   function setHand(on) {
+    if (on && textArmed) setTextTool(false);
     KanvazCanvas.setHandTool(on);
     var b = el('island-hand');
     if (b) b.classList.toggle('scratch-tool-active', !!on);
     if (on && typeof KanvazScratchBoard !== 'undefined') KanvazScratchBoard.setTool('select');
+  }
+
+
+  /* ── Text tool (9.9.7, issue 50) ──
+     Click the Text button (or press X), then click the board: a floating text card is placed and the caret is in it. Drag instead of
+     clicking to set its width. One card, then the tool goes back to Select. Esc cancels. */
+  var textArmed = false, textHint = null, textBox = null, textStart = null;
+
+  function isTextArmed() { return textArmed; }
+
+  function setTextTool(on) {
+    on = !!on;
+    if (on === textArmed) return;
+    if (on && typeof KanvazMapView !== 'undefined' && KanvazMapView.isActive && KanvazMapView.isActive()) return;
+    textArmed = on;
+    var b = el('island-text');
+    if (b) b.classList.toggle('scratch-tool-active', on);
+    document.body.classList.toggle('kz-text-armed', on);
+    if (on) {
+      if (KanvazCanvas.isHandTool && KanvazCanvas.isHandTool()) setHand(false);
+      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.setTool) KanvazScratchBoard.setTool('select');
+      if (!textHint) {
+        textHint = document.createElement('div');
+        textHint.id = 'island-text-hint';
+        textHint.setAttribute('role', 'status');
+        textHint.textContent = 'Click to place text, or drag to set its width. Esc cancels.';
+        document.body.appendChild(textHint);
+      }
+      var ir = island ? island.getBoundingClientRect() : { left: window.innerWidth / 2, bottom: 80, width: 0 };
+      textHint.style.left = Math.round(ir.left + ir.width / 2) + 'px';
+      textHint.style.top = Math.round(ir.bottom + 12) + 'px';
+      textHint.classList.add('on');
+      document.addEventListener('mousedown', onTextDown, true);
+    } else {
+      if (textHint) textHint.classList.remove('on');
+      document.removeEventListener('mousedown', onTextDown, true);
+      endTextDrag();
+    }
+  }
+
+  function endTextDrag() {
+    document.removeEventListener('mousemove', onTextMove, true);
+    document.removeEventListener('mouseup', onTextUp, true);
+    if (textBox && textBox.parentNode) textBox.parentNode.removeChild(textBox);
+    textBox = null; textStart = null;
+  }
+
+  function overCanvas(e) {
+    var t = e.target;
+    if (!t || !t.closest) return false;
+    if (t.closest('#island, .rt-bar, #minimap-wrap, #side-panel, #titlebar, #statusbar, .island-ov, .kz-dd-list, #dialog-overlay, #context-menu')) return false;
+    return !!t.closest('#canvas-container');
+  }
+
+  function onTextDown(e) {
+    if (e.button !== 0 || !overCanvas(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    textStart = { x: e.clientX, y: e.clientY };
+    textBox = document.createElement('div');
+    textBox.id = 'island-text-box';
+    document.body.appendChild(textBox);
+    positionTextBox(e.clientX, e.clientY);
+    document.addEventListener('mousemove', onTextMove, true);
+    document.addEventListener('mouseup', onTextUp, true);
+  }
+
+  function positionTextBox(x, y) {
+    if (!textBox || !textStart) return;
+    var l = Math.min(textStart.x, x), w = Math.abs(x - textStart.x);
+    textBox.style.left = l + 'px'; textBox.style.top = (textStart.y - 2) + 'px';
+    textBox.style.width = Math.max(2, w) + 'px'; textBox.style.height = '34px';
+    textBox.classList.toggle('drag', w > 6);
+  }
+
+  function onTextMove(e) { positionTextBox(e.clientX, e.clientY); }
+
+  function onTextUp(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var s = textStart, dx = Math.abs(e.clientX - (s ? s.x : e.clientX));
+    var scale = KanvazCanvas.getScale ? KanvazCanvas.getScale() : 1;
+    var left = s ? Math.min(s.x, e.clientX) : e.clientX, top = s ? s.y : e.clientY;
+    endTextDrag();
+    setTextTool(false);
+    if (!s) return;
+    var p = KanvazCanvas.screenToWorld(left, top - 2);
+    var width = dx > 6 ? Math.max(80, dx / scale) : undefined;
+    KanvazCards.createTextCard(Math.round(p.x), Math.round(p.y), width);
   }
 
   function viewCenterWorld() {
@@ -85,7 +177,7 @@ var KanvazIsland = (function() {
      island, or use the Settings row or the command palette entry, to open the panel. */
 
   var DEFAULT_TOOLS = [
-    ['scratch-tool-select', 'Select'], ['island-hand', 'Hand'], ['island-note', 'New note'], ['island-frame', 'Frame'],
+    ['scratch-tool-select', 'Select'], ['island-hand', 'Hand'], ['island-note', 'New note'], ['island-text', 'Text'], ['island-frame', 'Frame'],
     ['island-picture', 'Add a picture'], ['scratch-tool-pen', 'Pen'], ['scratch-tool-highlighter', 'Highlighter'],
     ['scratch-tool-line', 'Line'], ['scratch-tool-arrow', 'Arrow'], ['scratch-tool-rect', 'Rectangle'],
     ['scratch-tool-ellipse', 'Ellipse'], ['scratch-tool-eraser', 'Eraser'], ['scratch-tool-clear', 'Clean board']
@@ -388,6 +480,9 @@ var KanvazIsland = (function() {
       KanvazCards.createNote(p.x - 120, p.y - 80);
     });
 
+    var textBtn = el('island-text');
+    if (textBtn) textBtn.addEventListener('click', function() { setTextTool(!textArmed); });
+
     var frame = el('island-frame');
     if (frame) frame.addEventListener('click', function() {
       var p = viewCenterWorld();
@@ -415,6 +510,7 @@ var KanvazIsland = (function() {
     island.addEventListener('contextmenu', function(e) { e.preventDefault(); openCustomise(); });
     var more = el('island-more');
     if (more) more.addEventListener('click', openCustomise);
+    if (typeof KanvazCommands !== 'undefined') KanvazCommands.registerCommand('island.textTool', { label: 'Text tool: click the board to place text', run: function() { setTextTool(!textArmed); } });
     if (typeof KanvazCommands !== 'undefined') KanvazCommands.registerCommand('island.customise', { label: 'Edit the island tools', run: openCustomise });
     if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded) KanvazUI_Extended.whenSettingsLoaded().then(function() { applyPosition(); applyCustomisation(); setTimeout(applyCustomisation, 3000); });
     refreshTitles();
@@ -426,6 +522,6 @@ var KanvazIsland = (function() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  return { applyPosition: applyPosition, iconMarkup: function(name) { return CUSTOM_ICONS[name] || CUSTOM_ICONS['command']; }, openCustomise: openCustomise, applyCustomisation: applyCustomisation, setHand: setHand, toggleTray: toggleTray, onViewChange: onViewChange, refreshTitles: refreshTitles, setOpen: setOpen };
+  return { setTextTool: setTextTool, isTextArmed: isTextArmed, applyPosition: applyPosition, iconMarkup: function(name) { return CUSTOM_ICONS[name] || CUSTOM_ICONS['command']; }, openCustomise: openCustomise, applyCustomisation: applyCustomisation, setHand: setHand, toggleTray: toggleTray, onViewChange: onViewChange, refreshTitles: refreshTitles, setOpen: setOpen };
 
 })();
