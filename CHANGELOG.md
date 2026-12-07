@@ -4,6 +4,8 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.4] — 2026-12-07 — The Export dialog drop-downs are drawn properly
+
 ### Fixed
 - **Fixed: the drop-down arrows in the Export dialog were drawn as long diagonal lines.** A style meant for the quality number was also catching the arrow. The arrow is the right size again.
 
