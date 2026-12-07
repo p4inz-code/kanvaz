@@ -455,14 +455,14 @@ def render_endcard(fmt, t, dur):
         still = P.img(P.marks['fill-end'] + 0.4)
         k = P.k
         crop = still.crop((int((gl - 40) * k), int((gt - 40) * k), int((gr + 40) * k), int((gb + 40) * k)))
-        pw = int(W * 0.46) if big else int(W - 2 * 90)
+        pw = int(W * 0.46) if big else 760
         if not big and H < 1900:
             raise ValueError('no room')
         crop = crop.resize((pw, int(pw * crop.height / crop.width)), Image.LANCZOS)
         p = settle((t - BEAT * 1.0) / 0.6)
         if p > 0:
             px = W - pw - 130 if big else 90
-            py = int(H * 0.30) if big else int(H - crop.height - 400)
+            py = int(H * 0.30) if big else int(1290)
             lay = Image.new('RGBA', (pw + 8, crop.height + 8), (0, 0, 0, 0))
             lay.paste(crop.convert('RGBA'), (0, 0))
             ImageDraw.Draw(lay).rectangle([0, 0, pw - 1, crop.height - 1], outline=HAIR + (255,), width=3)
@@ -647,6 +647,8 @@ def render_shot_frame(shot, t_abs, fmt):
                     lw = text_w(fl, lab)
                     lx = clamp((a[0] + b[0]) / 2 - lw / 2, 12, frame.size[0] - lw - 12)
                     ly = min(b[1] + 14, frame.size[1] - 40)
+                    if fmt.full and ly > frame.size[1] * 0.62 and lx < frame.size[0] * 0.5:
+                        ly = max(12, a[1] - fl.size - 22)
                     dd.rectangle([lx - 8, ly - 4, lx + lw + 8, ly + fl.size + 6], fill=PANEL + (235,), outline=HAIR + (255,), width=2)
                     dd.text((lx, ly), lab, font=fl, fill=TXT)
             frame.paste(layer, (0, 0), layer)

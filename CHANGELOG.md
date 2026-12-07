@@ -4,6 +4,12 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.6] — 2026-12-07 — Dragging over text selects it again
+
+### Fixed
+- **Fixed: dragging over text moved the card instead of selecting the words (#49).** While you are typing in a note or a text card, a drag over the text now selects it. A drag on text you are not editing still moves the card, and a double-click starts editing.
+- **Fixed: a new text card was not ready to type in.** It now takes the cursor as soon as you create it, as it did before rich text.
+
 ## [9.9.5] — 2026-12-07 — Drop-down lists, toasts and menus are drawn above the dialog that opened them
 
 ### Fixed

@@ -304,6 +304,12 @@ var KanvazCards = (function() {
           target.tagName === 'BUTTON') {
         return;
       }
+      /* Rich text: while the text is being edited (the editable body has focus) a drag over it selects words, it does not move the
+         card. Issue 49. Before the text is focused a drag still moves the card, and a double-click starts editing. */
+      var ae = document.activeElement;
+      if (target.isContentEditable && ae && ae.isContentEditable && ae.contains(target)) {
+        return;
+      }
 
       if (card.pinned) return;
 
@@ -1308,8 +1314,10 @@ var KanvazCards = (function() {
     setTimeout(function() {
       var el = document.getElementById(id);
       if (el) {
-        var ta = el.querySelector('.text-body');
-        if (ta) { ta.readOnly = false; ta.focus(); }
+        var rb = el.querySelector('.rich-body');
+        var ta = el.querySelector('textarea.text-body');
+        if (rb) { rb.contentEditable = 'true'; rb.focus(); }
+        else if (ta) { ta.readOnly = false; ta.focus(); }
       }
     }, 50);
 
