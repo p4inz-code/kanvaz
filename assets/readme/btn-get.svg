@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 60" width="260" height="60" role="img" aria-label="Download Kanvaz">
-<rect x="0.5" y="0.5" width="259" height="59" fill="#7c5cfc" stroke="#ffffff" stroke-opacity="0.35"/>
-<g stroke="#ffffff" stroke-width="2" fill="none"><path d="M0 0h9M0 0v9M260 60h-9M260 60v-9"/></g>
-<g transform="translate(20,17)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M13 2v16M6 11l7 7 7-7M3 25h20"/></g>
-<text x="58" y="27" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#ffffff">Download Kanvaz</text>
-<text x="58" y="45" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#ece6ff">Windows, macOS, Linux. Free.</text>
-<path d="M58 53h180" stroke="#ffffff" stroke-opacity="0.25" stroke-dasharray="1 5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 286 66" width="286" height="66" role="img" aria-label="Download Kanvaz">
+<polygon points="0,0 262,0 280,18 280,60 0,60" transform="translate(6 6)" fill="#0b0b10"/>
+<polygon points="0,0 262,0 280,18 280,60 0,60" fill="#7c5cfc"/>
+<rect width="60" height="60" fill="#f0b45e"/>
+<g transform="translate(17 17)" fill="none" stroke="#0b0b10" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M13 2v15M6 11l7 7 7-7M4 24h18"/></g>
+<text x="76" y="28" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#ffffff">Download Kanvaz</text>
+<text x="76" y="46" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#ece6ff">Windows, macOS, Linux</text>
+<text x="272" y="55" text-anchor="end" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="10" letter-spacing="1" fill="#ece6ff" fill-opacity=".7">FREE</text>
 </svg>

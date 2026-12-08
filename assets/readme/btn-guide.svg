@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 60" width="260" height="60" role="img" aria-label="Read the guide">
-<rect x="0.5" y="0.5" width="259" height="59" fill="#14131c" stroke="#433d68" stroke-opacity="1"/>
-<g stroke="#a495ff" stroke-width="2" fill="none"><path d="M0 0h9M0 0v9M260 60h-9M260 60v-9"/></g>
-<g transform="translate(20,17)" fill="none" stroke="#a495ff" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4h9v17H3zM14 4h9v17h-9z"/></g>
-<text x="58" y="27" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#e6e6f0">Read the guide</text>
-<text x="58" y="45" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#b5b3cc">34 pages, with pictures.</text>
-<path d="M58 53h180" stroke="#a495ff" stroke-opacity="0.25" stroke-dasharray="1 5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 286 66" width="286" height="66" role="img" aria-label="Read the guide">
+<polygon points="0,0 262,0 280,18 280,60 0,60" transform="translate(6 6)" fill="#7c5cfc"/>
+<polygon points="0,0 262,0 280,18 280,60 0,60" fill="#1b1930"/>
+<rect width="60" height="60" fill="#3fc5b8"/>
+<g transform="translate(17 17)" fill="none" stroke="#0b0b10" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 3h9v18H3zM14 3h9v18h-9z"/></g>
+<text x="76" y="28" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#f2f0ff">Read the guide</text>
+<text x="76" y="46" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#b5b3cc">34 pages, with pictures</text>
+<text x="272" y="55" text-anchor="end" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="10" letter-spacing="1" fill="#b5b3cc" fill-opacity=".7">GUIDE</text>
 </svg>
