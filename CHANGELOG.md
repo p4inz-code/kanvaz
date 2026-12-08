@@ -4,6 +4,14 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.11] — 2026-12-08 — New text in the wheel works, and the colour buttons show the colour
+
+### Fixed
+- **Fixed: clicking New text in the right-click wheel did nothing (#55).** The wheel closed and no card appeared, because the action was missing from the short list of actions allowed on an empty board. It now makes a text card with the cursor in it.
+
+### Changed
+- **The text colour and highlight buttons show the colour of the selected words.** A small bar under the icon takes the colour, and the button's label says it too, so a grey icon no longer hides what the words look like.
+
 ## [9.9.10] — 2026-12-08 — Guide checked against 9.9.9, and buttons on the site press into the board
 
 This patch changes no app behaviour.

@@ -226,7 +226,7 @@ var KanvazRadial = (function() {
     if (!open) return false;
     var id = open.selOuter >= 0 ? open.second[open.selOuter] : (open.sel >= 0 ? open.list[open.sel] : null);
     if (!id) return false;
-    var cmd = BY_ID[id], needsCard = open.type !== 'Board' || /^(newNote|newFrame|selectAll|zoomFit|undo|map|settings|search|tidy)$/.test(id);
+    var cmd = BY_ID[id], needsCard = open.type !== 'Board' || /^(newNote|newText|newFrame|selectAll|zoomFit|undo|map|settings|search|tidy)$/.test(id);
     close();
     if (needsCard && cmd) { try { cmd.run(); } catch (e) { if (typeof KanvazUI !== 'undefined' && KanvazUI.toast) KanvazUI.toast('That action could not run here.', 'warning'); } }
     return true;

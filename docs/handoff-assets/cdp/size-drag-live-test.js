@@ -3,6 +3,7 @@ module.exports = async function(cdp) {
   var pass = 0, fail = 0;
   function check(n, ok, x) { if (ok) pass++; else { fail++; console.log('FAIL ' + n + (x ? ' :: ' + x : '')); } }
   async function ev(c) { return cdp.eval(c); }
+  await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });   /* the app window may not have OS focus while a test runs */
   async function m(t, x, y, o) { return cdp.send('Input.dispatchMouseEvent', Object.assign({ type: t, x: x, y: y, button: 'none', buttons: 0 }, o || {})); }
   await cdp.send('Page.reload', { ignoreCache: true }); await cdp.sleep(4500);
   await ev("(function(){var s=document.getElementById('startup-screen');if(s)s.remove();var f=document.getElementById('first-run');if(f)f.remove();return 1})()");

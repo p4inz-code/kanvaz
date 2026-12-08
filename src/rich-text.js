@@ -330,6 +330,14 @@ var KanvazRichText = (function() {
     if (st.st.value !== block) st.st.value = block;
     if (document.activeElement !== st.sz) st.sz.value = size;
     var btns = bar.querySelectorAll('.rt-ib'), map = { bold: 1, italic: 1, underline: 1, strikeThrough: 1, insertUnorderedList: 1, insertOrderedList: 1, justifyLeft: 1, justifyCenter: 1, justifyRight: 1 };
+    /* The text colour and highlight buttons show the colour of the selected words as a bar under the icon (issue 55). */
+    var cur = window.getComputedStyle(s.anchorNode.nodeType === 3 ? s.anchorNode.parentNode : s.anchorNode), hl = 'transparent', hn = s.anchorNode.nodeType === 3 ? s.anchorNode.parentNode : s.anchorNode;
+    while (hn && hn !== current.body.parentNode) { var bgc = window.getComputedStyle(hn).backgroundColor; if (bgc && bgc !== 'transparent' && !/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\)/.test(bgc)) { hl = bgc; break; } if (hn === current.body) break; hn = hn.parentNode; }
+    for (var j = 0; j < btns.length; j++) {
+      var kk = btns[j].getAttribute('data-c');
+      if (kk === 'color') { btns[j].style.setProperty('--rt-cur', cur.color); btns[j].setAttribute('aria-label', 'Text colour, now ' + cur.color); }
+      if (kk === 'hilite') { btns[j].style.setProperty('--rt-cur', hl); btns[j].setAttribute('aria-label', 'Highlight, now ' + (hl === 'transparent' ? 'none' : hl)); }
+    }
     for (var i = 0; i < btns.length; i++) { var k = btns[i].getAttribute('data-c'); if (map[k]) { var on = false; try { on = document.queryCommandState(k); } catch (e) {} btns[i].classList.toggle('on', on); } }
   }
 

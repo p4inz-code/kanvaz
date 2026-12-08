@@ -3,6 +3,7 @@ module.exports = async function(cdp) {
   var pass = 0, fail = 0;
   function check(n, ok, x) { if (ok) pass++; else { fail++; console.log('FAIL ' + n + (x !== undefined ? ' :: ' + x : '')); } }
   async function ev(c) { return cdp.eval(c); }
+  await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   async function mouse(t, x, y, o) { var p = { type: t, x: x, y: y, button: 'none', buttons: 0, clickCount: 0 }; for (var k in (o || {})) p[k] = o[k]; await cdp.send('Input.dispatchMouseEvent', p); }
   async function click(x, y) { await mouse('mouseMoved', x, y); await mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }); await cdp.sleep(60); await mouse('mouseReleased', x, y, { button: 'left', buttons: 0, clickCount: 1 }); await cdp.sleep(500); }
   async function drag(x0, y0, x1) {

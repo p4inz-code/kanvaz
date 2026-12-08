@@ -4,14 +4,15 @@
    Output: Temp/plates/frames/*.jpg and Temp/plates/track.json (read by tools/promo/render.py) */
 module.exports = async function(cdp) {
   var fs = require('fs');
-  var ROOT = 'C:/Users/Admin/AppData/Local/Temp/plates/';
+  var VERT = !!process.env.VERT;
+  var ROOT = 'C:/Users/Admin/AppData/Local/Temp/' + (VERT ? 'plates-v/' : 'plates/');
   var OUT = ROOT + 'frames/';
   try { fs.rmSync(ROOT, { recursive: true, force: true }); } catch (e) { /* none */ }
   fs.mkdirSync(OUT, { recursive: true });
   async function ev(c) { return cdp.eval(c); }
   var sleep = cdp.sleep;
   var now = function() { return Date.now() / 1000; };
-  var track = { events: [], markers: [], rects: {}, frames: [], viewport: [1600, 900], scale: 1.53 };
+  var track = { events: [], markers: [], rects: {}, frames: [], viewport: VERT ? [900, 1600] : [1600, 900], scale: 1.53 };
 
   function mk(name) { track.markers.push({ t: now(), name: name }); }
   async function rectOf(name, js) { var r = await ev(js); track.rects[name] = { t: now(), r: r }; return r; }
@@ -19,14 +20,15 @@ module.exports = async function(cdp) {
   /* ---- setup ---- */
   await cdp.send('Page.reload', { ignoreCache: true }); await sleep(4500);
   await ev("(function(){var s=document.getElementById('startup-screen');if(s)s.remove();var b=[].filter.call(document.querySelectorAll('button'),function(x){return x.textContent.trim()==='Discard'})[0];if(b)b.click();return 1})()"); await sleep(400);
-  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1.53, mobile: false });
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: VERT ? 900 : 1600, height: VERT ? 1600 : 900, deviceScaleFactor: 1.53, mobile: false });
   await sleep(900);
   await ev("KanvazUI_Extended.updateSettings({theme:'dark',highContrast:false,taskWidget:{show:false},contextStyle:'radial',animationsOn:true,autoHideChrome:false})");
   await ev("KanvazCards.clearAll(); KanvazSidePanel.close&&KanvazSidePanel.close(); 1");
   await ev("(function(){var c=document.createElement('style');c.textContent='#toast-container{display:none!important}';document.head.appendChild(c);return 1})()");
 
   /* ---- pointer helpers that also log ---- */
-  var cx = 800, cy = 450;
+  var VW = VERT ? 900 : 1600, VH = VERT ? 1600 : 900;
+  var cx = VW / 2, cy = VH / 2;
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   async function raw(type, x, y, o) {
     var p = { type: type, x: x, y: y, button: 'none', buttons: 0, clickCount: 0 };
@@ -50,15 +52,16 @@ module.exports = async function(cdp) {
   async function btnRect(label) { return ev("(function(){var b=[].filter.call(document.querySelectorAll('button'),function(x){return x.textContent.trim()===" + JSON.stringify(label) + "})[0];if(!b)return null;var r=b.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height}})()"); }
 
   /* ---- pictures ---- */
+  var NOTE_X = VERT ? 40 : 1360, NOTE_Y = VERT ? 1040 : 60;
   var names = ['City lights', 'Neon street', 'Red tree', 'Night drive', 'Blue towers', 'Deep city', 'Neon towers', 'Violet world'];
   var pos = [];
-  for (var i = 0; i < 8; i++) pos.push([40 + (i % 4) * 330, 60 + Math.floor(i / 4) * 235]);
+  for (var i = 0; i < 8; i++) pos.push(VERT ? [40 + (i % 2) * 330, 60 + Math.floor(i / 2) * 235] : [40 + (i % 4) * 330, 60 + Math.floor(i / 4) * 235]);
   async function addPic(i) {
     var art = 'data:image/jpeg;base64,' + fs.readFileSync('C:/Users/Admin/AppData/Local/Temp/pics/' + i + '.jpg').toString('base64');
     await ev("KanvazCards.createFromMedia({type:'image',dataUrl:" + JSON.stringify(art) + ",name:'" + names[i] + "',displayW:300,displayH:187,naturalW:640,naturalH:400,originalPath:null},{x:" + pos[i][0] + ",y:" + pos[i][1] + "})");
   }
   for (var p0 = 0; p0 < 8; p0++) { await addPic(p0); await sleep(120); }
-  await ev("KanvazCards.createNote(1360,60)"); await sleep(250);
+  await ev("KanvazCards.createNote(" + NOTE_X + "," + NOTE_Y + ")"); await sleep(250);
   await ev("KanvazCanvas.zoomFit()"); await sleep(900);
   await ev("KanvazCards.clearAll();1"); await sleep(500);
   await ev("document.activeElement&&document.activeElement.blur&&document.activeElement.blur();1");
@@ -71,7 +74,7 @@ module.exports = async function(cdp) {
     frames.push({ f: f.split('/').pop(), t: m.metadata.timestamp });
     cdp.send('Page.screencastFrameAck', { sessionId: m.sessionId }).catch(function() {});
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: 2600, maxHeight: 1463, everyNthFrame: 1 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: VERT ? 1400 : 2600, maxHeight: VERT ? 2500 : 1463, everyNthFrame: 1 });
   await sleep(700);
   mk('empty');
   await rectOf('canvas', "(function(){var r=document.getElementById('canvas-container').getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height}})()");
@@ -120,7 +123,7 @@ module.exports = async function(cdp) {
 
   /* D: rich text */
   mk('notes-start');
-  await ev("KanvazCards.createNote(1360,60)"); await sleep(900);
+  await ev("KanvazCards.createNote(" + NOTE_X + "," + NOTE_Y + ")"); await sleep(900);
   await ev("(function(){var b=document.querySelector('.rich-body');b.focus();document.execCommand('insertText',false,'Moodboard for the harbour at dusk. Warm rim light, long shadows, a little haze.');return 1})()"); await sleep(900);
   var wr = await ev("(function(){var b=document.querySelector('.rich-body');if(!b)return null;var t=b.firstChild;while(t&&t.nodeType!==3)t=t.firstChild;if(!t)return null;var i=t.textContent.indexOf('harbour');var rg=document.createRange();rg.setStart(t,i);rg.setEnd(t,i+7);var r=rg.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
   if (wr) {
@@ -155,7 +158,7 @@ module.exports = async function(cdp) {
   await ev("KanvazCards.clearAll();1"); await sleep(600);
   await ev("KanvazCanvas.setZoom(" + fit.s + ", 0, 0); 1");
   await ev("(function(){var cur=[KanvazCanvas.getTx(),KanvazCanvas.getTy()];KanvazCanvas.panBy&&KanvazCanvas.panBy(" + fit.x + "-cur[0]," + fit.y + "-cur[1]);return 1})()"); await sleep(500);
-  await mv(900, 640, 700); await sleep(500);
+  await mv(VW * 0.56, VH * 0.71, 700); await sleep(500);
   mk('pur-start'); await sleep(1100);
   await ev("KanvazApp.handleDroppedFiles([{path:'F:/OBL/Kanvaz/for promo.pur',name:'for promo.pur'}],{x:300,y:200}); 1");
   mk('pur-drop');
@@ -179,7 +182,7 @@ module.exports = async function(cdp) {
   await ev("KanvazCards.clearAll();1");
   for (var w = 0; w < 6; w++) { await addPic(w); await sleep(60); }
   await ev("KanvazCanvas.zoomFit()"); await sleep(900);
-  await click(800, 450, 600); await sleep(300);
+  await click(VW / 2, VH / 2, 600); await sleep(300);
   mk('tab-start');
   await cdp.key('Tab', 'Tab', 9); await sleep(2000);
   await cdp.key('Tab', 'Tab', 9); await sleep(1200);
