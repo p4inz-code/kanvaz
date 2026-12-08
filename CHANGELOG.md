@@ -4,6 +4,14 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.9] — 2026-12-08 — Dragging the font size works, and New text is in the wheel
+
+### Fixed
+- **Fixed: dragging the font size number in the text bar made the bar disappear and did not keep the size (#51).** Each step of the drag replaced the selected words, and the selection was left pointing at the old ones. The words stay selected now, the bar stays open and the size you drag to is the size you get.
+
+### Changed
+- **New text is in the right-click wheel.** The empty-board wheel (Actions and Style) has a New text slot, and it is in the slot library for your own wheels. Wheels you already changed are left as they are, so add it from Settings, Radial menu.
+
 ## [9.9.8] — 2026-12-07 — Docs and pictures brought up to date
 
 This patch changes no app behaviour. It brings the guide, the README and the pictures up to what 9.9.7 does.

@@ -174,12 +174,21 @@ var KanvazRichText = (function() {
     px = Math.max(9, Math.min(72, Math.round(px)));
     cmd('fontSize', '7');
     if (!current) return;
-    var fonts = current.body.querySelectorAll('font[size="7"]');
+    var fonts = current.body.querySelectorAll('font[size="7"]'), made = [];
     for (var i = 0; i < fonts.length; i++) {
       var f = fonts[i], s = document.createElement('span');
       s.style.fontSize = px + 'px';
       while (f.firstChild) s.appendChild(f.firstChild);
       f.parentNode.replaceChild(s, f);
+      made.push(s);
+    }
+    /* The old selection pointed into the font tags that were just replaced. Select the new spans again, so a drag on the
+       size number (which applies a size on every step) keeps its words and the bar stays open (issue 51). */
+    if (made.length) {
+      var r = document.createRange();
+      r.setStart(made[0], 0); r.setEnd(made[made.length - 1], made[made.length - 1].childNodes.length);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      savedRange = r.cloneRange();
     }
   }
   function applyFont(family) {

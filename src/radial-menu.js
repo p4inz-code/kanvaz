@@ -82,6 +82,7 @@ var KanvazRadial = (function() {
     { id: 'tidy', label: 'Tidy up', icon: 'layers', run: function() { KanvazCards.tidyUp(ids()); } },
     { id: 'undo', label: 'Undo', icon: 'undo-2', run: function() { run('core.undo'); } },
     { id: 'newNote', label: 'New note', icon: 'plus', run: function() { var p = world(last.x, last.y); KanvazCards.createNote(p.x, p.y); } },
+    { id: 'newText', label: 'New text', icon: 'type', run: function() { var p = world(last.x, last.y); KanvazCards.createTextCard(p.x, p.y); } },
     { id: 'newFrame', label: 'New frame', icon: 'frame', run: function() { var p = world(last.x, last.y); KanvazCards.createFrame(p.x, p.y); } },
     { id: 'selectAll', label: 'Select all', icon: 'layout-grid', run: function() { run('core.selectAll'); } },
     { id: 'zoomFit', label: 'Fit all', icon: 'maximize', run: function() { KanvazCanvas.zoomFit(); } },
@@ -96,7 +97,7 @@ var KanvazRadial = (function() {
     Note:    { Actions: ['duplicate', 'delete', 'rename', 'properties', 'lock', 'frame', 'rotate', 'fit'], Arrange: ['front', 'back', 'group', 'tidy', 'lock', 'frame', 'duplicate', 'delete'], Style: ['rename', 'highlight', 'rotate', 'hide', 'isolate', 'connections', 'properties', 'fit'] },
     Frame:   { Actions: ['duplicate', 'delete', 'rename', 'properties', 'lock', 'front', 'back', 'fit'], Arrange: ['front', 'back', 'group', 'tidy', 'lock', 'rename', 'duplicate', 'delete'], Style: ['highlight', 'hide', 'isolate', 'connections', 'properties', 'fit', 'rotate', 'unrotate'] },
     Other:   { Actions: ['duplicate', 'delete', 'properties', 'lock', 'frame', 'rotate', 'fit', 'rename'], Arrange: ['front', 'back', 'group', 'tidy', 'lock', 'frame', 'duplicate', 'delete'], Style: ['highlight', 'hide', 'isolate', 'connections', 'properties', 'fit', 'rotate', 'unrotate'] },
-    Board:   { Actions: ['newNote', 'newFrame', 'selectAll', 'zoomFit', 'undo', 'map', 'search', 'settings'], Arrange: ['selectAll', 'tidy', 'zoomFit', 'undo', 'newNote', 'newFrame', 'map', 'settings'], Style: ['newNote', 'newFrame', 'zoomFit', 'map', 'search', 'undo', 'selectAll', 'settings'] }
+    Board:   { Actions: ['newNote', 'newText', 'newFrame', 'zoomFit', 'undo', 'map', 'search', 'settings'], Arrange: ['selectAll', 'tidy', 'zoomFit', 'undo', 'newNote', 'newFrame', 'map', 'settings'], Style: ['newNote', 'newText', 'newFrame', 'zoomFit', 'map', 'search', 'undo', 'selectAll'] }
   };
   var DEFAULT_OPENERS = { Actions: 'Right', Arrange: 'Off', Style: 'Off' };
 
