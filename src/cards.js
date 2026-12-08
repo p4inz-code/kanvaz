@@ -993,16 +993,49 @@ var KanvazCards = (function() {
       if (overlay) overlay.classList.remove('visible');
       if (toggleBtn) toggleBtn.innerHTML = PAUSE_ICON;
     } else {
-      var cvs = document.createElement('canvas');
-      cvs.width  = img.naturalWidth  || card.w;
-      cvs.height = img.naturalHeight || card.h;
-      var ctx = cvs.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      img.src = cvs.toDataURL('image/png');
+      var elapsed = img._t0 ? performance.now() - img._t0 : 0;
       img._paused = true;
       if (overlay) overlay.classList.add('visible');
       if (toggleBtn) toggleBtn.innerHTML = PLAY_ICON;
+      freezeGif(img, card, elapsed);
     }
+  }
+
+  /* Pause a GIF on the frame it is showing (issue 57). Drawing an animated image to a canvas always gives its first frame, so the old
+     pause jumped back to the start. Instead the frames are decoded, the frame that belongs to the time since the GIF began playing is
+     picked, and that one is drawn. Where the browser cannot decode frames the old behaviour is the fallback. */
+  function freezeGif(img, card, elapsed) {
+    function put(source) {
+      var cvs = document.createElement('canvas');
+      cvs.width  = img.naturalWidth  || card.w;
+      cvs.height = img.naturalHeight || card.h;
+      cvs.getContext('2d').drawImage(source, 0, 0);
+      if (img._paused) img.src = cvs.toDataURL('image/png');
+    }
+    if (typeof ImageDecoder === 'undefined' || typeof fetch === 'undefined' || !img._origSrc) { put(img); return; }
+    var dec = null, durs = null;
+    fetch(img._origSrc).then(function(r) { return r.arrayBuffer(); }).then(function(buf) {
+      dec = new ImageDecoder({ data: buf, type: 'image/gif' });
+      return dec.tracks.ready;
+    }).then(function() {
+      var n = Math.min(dec.tracks.selectedTrack.frameCount, 600);
+      durs = []; var chain = Promise.resolve();
+      for (var i = 0; i < n; i++) (function(k) {
+        chain = chain.then(function() { return dec.decode({ frameIndex: k }); }).then(function(res) {
+          var d = res.image.duration; res.image.close();
+          durs.push(d && d >= 20000 ? d : 100000);
+        });
+      })(i);
+      return chain;
+    }).then(function() {
+      var total = 0, i;
+      for (i = 0; i < durs.length; i++) total += durs[i];
+      var t = (elapsed * 1000) % total, idx = 0, acc = 0;
+      for (i = 0; i < durs.length; i++) { acc += durs[i]; if (t < acc) { idx = i; break; } }
+      return dec.decode({ frameIndex: idx });
+    }).then(function(res) {
+      put(res.image); res.image.close(); dec.close();
+    })['catch'](function() { put(img); });
   }
 
   /* ── ID generator ── */
@@ -2415,6 +2448,7 @@ var KanvazCards = (function() {
     img._paused = false;
 
     img.onload = function() {
+      if (!img._paused) img._t0 = performance.now();
       removeSkeleton(el);
       /* GIFs don't have any loop-duration data available anywhere in
          this codebase to show truthfully, a <img>'s naturalWidth/
@@ -2995,7 +3029,7 @@ var KanvazCards = (function() {
 
   /* ── Bare text label ── */
 
-  var TEXT_FONT_SIZE_MIN = 10, TEXT_FONT_SIZE_MAX = 72, TEXT_FONT_SIZE_DEFAULT = 22;
+  var TEXT_FONT_SIZE_MIN = 10, TEXT_FONT_SIZE_MAX = 400, TEXT_FONT_SIZE_DEFAULT = 22;
 
   function buildTextCard(el, card) {
     var ta = document.createElement('textarea');

@@ -4,6 +4,15 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.12] — 2026-12-08 — The help menu fits with the title bar removed, GIFs pause where they are, and text can be big
+
+### Fixed
+- **Fixed: the ? menu was cut off when the title bar was removed (#58).** With the title bar gone the button sits at the foot of the side rail, and the menu opened downward and off the left edge. It now stays fully on screen: it opens upward there and lines up with the button.
+- **Fixed: clicking a playing GIF paused it on its first frame, so it looked like it restarted (#57).** The picture is now frozen on the frame that was showing. A second click plays it again, from the start.
+
+### Changed
+- **Text can be much bigger (#56).** The size box in the text bar and the size buttons on text cards go up to 400 px, up from 72 px.
+
 ## [9.9.11] — 2026-12-08 — New text in the wheel works, and the colour buttons show the colour
 
 ### Fixed

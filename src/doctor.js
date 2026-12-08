@@ -187,6 +187,15 @@ var KanvazDoctor = (function() {
       })(items[i]);
     }
     document.body.appendChild(menu);
+    /* Keep the whole menu on screen. With the title bar removed the ? button sits at the foot of the side rail, so the menu
+       opens upward there and lines up with the button's left edge instead of its right edge (issue 58). */
+    var mw = menu.offsetWidth, mh = menu.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = r.right - mw, top = r.bottom + 6;
+    if (left < 8) left = Math.min(r.left, vw - mw - 8);
+    if (top + mh > vh - 8) top = r.top - mh - 6;
+    menu.style.right = 'auto';
+    menu.style.left = Math.max(8, Math.min(vw - mw - 8, Math.round(left))) + 'px';
+    menu.style.top = Math.max(8, Math.min(vh - mh - 8, Math.round(top))) + 'px';
     document.addEventListener('mousedown', onMenuAway, true);
   }
 

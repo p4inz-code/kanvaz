@@ -24,7 +24,7 @@ var KanvazRichText = (function() {
       if (kv.length < 2) continue;
       var k = kv[0].trim().toLowerCase(), v = kv.slice(1).join(':').trim();
       if ((k === 'color' || k === 'background-color') && /^(#[0-9a-f]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*[0-9.]+\s*\))$/i.test(v)) out.push(k + ':' + v);
-      else if (k === 'font-size' && /^\d{1,3}(\.\d)?px$/.test(v) && parseFloat(v) >= 8 && parseFloat(v) <= 120) out.push(k + ':' + v);
+      else if (k === 'font-size' && /^\d{1,3}(\.\d)?px$/.test(v) && parseFloat(v) >= 8 && parseFloat(v) <= 400) out.push(k + ':' + v);
       else if (k === 'font-family') { var f = v.replace(/["']/g, '').split(',')[0].trim(); if (FONT_WHITELIST_RE.test(f)) out.push('font-family:"' + f + '"'); }
       else if (k === 'text-align' && /^(left|center|right)$/.test(v)) out.push(k + ':' + v);
       else if (k === 'font-weight' && /^(bold|700|normal|400)$/.test(v)) out.push(k + ':' + v);
@@ -171,7 +171,7 @@ var KanvazRichText = (function() {
     if (n && n.style) n.style.fontSize = v === 'small' ? '12px' : v === 'note' ? '15px' : '';
   }
   function applySize(px) {
-    px = Math.max(9, Math.min(72, Math.round(px)));
+    px = Math.max(9, Math.min(400, Math.round(px)));
     cmd('fontSize', '7');
     if (!current) return;
     var fonts = current.body.querySelectorAll('font[size="7"]'), made = [];
@@ -257,7 +257,7 @@ var KanvazRichText = (function() {
     fn.addEventListener('change', function() { restoreRange(); applyFont(fn.value); if (current) { current.body.focus(); current.changed(); } });
     b.appendChild(st); b.appendChild(fn);
     var nf = el('div', 'rt-nf'), lab = el('label', '', 'Size'), nb = el('div', 'rt-nb');
-    var sz = document.createElement('input'); sz.type = 'number'; sz.min = 9; sz.max = 72; sz.step = 1; sz.value = 15; sz.setAttribute('aria-label', 'Size'); sz.id = 'rt-size-' + Math.random().toString(36).slice(2, 7); lab.setAttribute('for', sz.id);
+    var sz = document.createElement('input'); sz.type = 'number'; sz.min = 9; sz.max = 400; sz.step = 1; sz.value = 15; sz.setAttribute('aria-label', 'Size'); sz.id = 'rt-size-' + Math.random().toString(36).slice(2, 7); lab.setAttribute('for', sz.id);
     sz.addEventListener('mousedown', function(e) { e.stopPropagation(); });
     sz.addEventListener('change', function() { restoreRange(); applySize(parseFloat(sz.value) || 15); if (current) { current.body.focus(); current.changed(); } });
     sz.addEventListener('input', function() { restoreRange(); applySize(parseFloat(sz.value) || 15); if (current) current.changed(); });
