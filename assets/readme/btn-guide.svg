@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 60" width="260" height="60" role="img" aria-label="Read the guide">
-<rect x="1" y="1" width="258" height="58" rx="14" fill="#2b2652"/>
-<rect x="1" y="1" width="258" height="58" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.18"/>
-<g transform="translate(20,17)" fill="none" stroke="#f4f0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h8a3 3 0 0 1 3 3v17a3 3 0 0 0-3-3H3zM25 4h-8a3 3 0 0 0-3 3v17a3 3 0 0 1 3-3h8z"/></g>
-<text x="58" y="27" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#f4f0ff">Read the guide</text>
-<text x="58" y="45" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#f4f0ff" fill-opacity="0.78">Quick start to troubleshooting</text>
+<rect x="0.5" y="0.5" width="259" height="59" fill="#14131c" stroke="#433d68" stroke-opacity="1"/>
+<g stroke="#a495ff" stroke-width="2" fill="none"><path d="M0 0h9M0 0v9M260 60h-9M260 60v-9"/></g>
+<g transform="translate(20,17)" fill="none" stroke="#a495ff" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 4h9v17H3zM14 4h9v17h-9z"/></g>
+<text x="58" y="27" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="17" font-weight="700" fill="#e6e6f0">Read the guide</text>
+<text x="58" y="45" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#b5b3cc">34 pages, with pictures.</text>
+<path d="M58 53h180" stroke="#a495ff" stroke-opacity="0.25" stroke-dasharray="1 5"/>
 </svg>

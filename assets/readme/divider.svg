@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 40" width="900" height="40" role="img" aria-label="">
-<style>.flow{stroke-dasharray:5 9;animation:flow 2.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}@media (prefers-reduced-motion:reduce){.flow{animation:none}}</style>
-<path d="M30,20 C150,2 230,38 330,20 S520,2 600,20 S780,38 870,20" fill="none" stroke="#c79a54" stroke-opacity="0.22" stroke-width="5" stroke-linecap="round"/>
-<path class="flow" d="M30,20 C150,2 230,38 330,20 S520,2 600,20 S780,38 870,20" fill="none" stroke="#c79a54" stroke-width="2" stroke-linecap="round"/>
-<circle cx="30" cy="20" r="5" fill="#c79a54"/><circle cx="450" cy="11" r="6" fill="#8a6cff"/><circle cx="870" cy="20" r="5" fill="#8a6cff"/>
+<style>.flow{stroke-dasharray:4 7;animation:flow 2.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-22}}@media (prefers-reduced-motion:reduce){.flow{animation:none}}</style>
+<g stroke="#6a62a8" stroke-width="1" fill="none"><path d="M30 20H380M520 20H870"/><path d="M60 10 v10"/><path d="M80 15 v5"/><path d="M100 15 v5"/><path d="M120 15 v5"/><path d="M140 15 v5"/><path d="M160 10 v10"/><path d="M180 15 v5"/><path d="M200 15 v5"/><path d="M220 15 v5"/><path d="M240 15 v5"/><path d="M260 10 v10"/><path d="M280 15 v5"/><path d="M300 15 v5"/><path d="M320 15 v5"/><path d="M340 15 v5"/><path d="M360 10 v10"/><path d="M380 15 v5"/><path d="M520 15 v5"/><path d="M540 15 v5"/><path d="M560 10 v10"/><path d="M580 15 v5"/><path d="M600 15 v5"/><path d="M620 15 v5"/><path d="M640 15 v5"/><path d="M660 10 v10"/><path d="M680 15 v5"/><path d="M700 15 v5"/><path d="M720 15 v5"/><path d="M740 15 v5"/><path d="M760 10 v10"/><path d="M780 15 v5"/><path d="M800 15 v5"/><path d="M820 15 v5"/><path d="M840 15 v5"/></g>
+<g stroke="#a495ff" stroke-width="2" fill="none"><path d="M30 6v-0M30 6h10M30 6v10M870 34h-10M870 34v-10"/></g>
+<path class="flow" d="M398 20C430 2 470 38 502 20" fill="none" stroke="#a495ff" stroke-width="2"/>
+<rect x="390" y="16" width="8" height="8" fill="#a495ff"/><rect x="502" y="16" width="8" height="8" fill="#0b0b10" stroke="#a495ff" stroke-width="2"/>
 </svg>

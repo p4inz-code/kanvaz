@@ -16,7 +16,7 @@
   <sub>15 seconds of Kanvaz. Click it for the full 45 second tour (MP4, no sound).</sub>
 </p>
 
-<p align="center"><img src="assets/readme/facts.svg" width="560" alt="MIT license. Free. Offline. Windows, macOS and Linux."></p>
+<p align="center"><img src="assets/readme/facts.svg" width="640" alt="MIT license. Free. Offline. Windows, macOS and Linux."></p>
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
