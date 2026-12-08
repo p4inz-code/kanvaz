@@ -1,22 +1,18 @@
-<p align="center">
-  <img src="assets/readme/wall.jpg" alt="Kanvaz boards pinned up like prints on a reference wall: the main board with image, note, color and 3D cards, Map View, the Command Palette, a dark-theme board and the Layers panel." width="100%">
-</p>
-
 <h1 align="center">Kanvaz</h1>
 <p align="center"><b>Your references, connected.</b><br>A free, open-source, offline reference board for VFX and 3D artists.</p>
 
 <p align="center">
-  <a href="https://github.com/p4inz-code/kanvaz/releases/latest"><img src="assets/readme/btn-get.svg" alt="Download Kanvaz, free for Windows, macOS and Linux" width="286"></a>
-  <a href="https://p4inz-code.github.io/kanvaz/guide/"><img src="assets/readme/btn-guide.svg" alt="Read the user guide" width="286"></a>
-  <a href="https://discord.gg/8UKt8s5FbW"><img src="assets/readme/btn-discord.svg" alt="Join the Discord" width="286"></a>
+  <a href="https://github.com/p4inz-code/kanvaz/releases/latest"><img src="assets/readme/btn-get.svg" alt="Download Kanvaz, free for Windows, macOS and Linux" width="248"></a>
+  <a href="https://p4inz-code.github.io/kanvaz/guide/"><img src="assets/readme/btn-guide.svg" alt="Read the user guide" width="248"></a>
+  <a href="https://discord.gg/8UKt8s5FbW"><img src="assets/readme/btn-discord.svg" alt="Join the Discord" width="248"></a>
 </p>
+
+<p align="center"><img src="assets/readme/facts.svg" width="640" alt="MIT license. Free. Offline. Windows, macOS and Linux."></p>
 
 <p align="center">
   <a href="https://github.com/p4inz-code/kanvaz/releases/download/v9.9.3/kanvaz-promo-16x9.mp4"><img src="assets/readme/promo-loop.gif" alt="Kanvaz in 15 seconds: pictures land on a board, the right-click wheel, rotating a card, importing a PureRef board" width="100%"></a><br>
   <sub>15 seconds of Kanvaz. Click it for the full 45 second tour (MP4, no sound).</sub>
 </p>
-
-<p align="center"><img src="assets/readme/facts.svg" width="640" alt="MIT license. Free. Offline. Windows, macOS and Linux."></p>
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
@@ -27,8 +23,12 @@ Drop in 3D models, images, video, audio, PureRef boards and files. Link referenc
 There is no account, no cloud and no subscription. The canvas and your files stay on your machine. It is for people who used PureRef and wanted more than static images, and for people who tried a cloud moodboard and did not want an account standing between them and their own files.
 
 <p align="center">
+  <img src="assets/readme/wall.jpg" alt="Kanvaz boards pinned up like prints on a reference wall: the main board with image, note, color and 3D cards, Map View, the Command Palette, a dark-theme board and the Layers panel." width="100%">
+</p>
+
+<p align="center">
   <img src="docs/media/kanvaz-walkthrough.gif" alt="Kanvaz in 14 seconds: the right-click wheel, rotating a picture from its corner, rich text in a note, then Map View linking the cards" width="100%">
-  <br><sub>Half dark, half light: Home, a board filling up, live 3D orbit, Properties, then Map View, Layers and the Command Palette.</sub>
+  <br><sub>The right-click wheel, rotating a picture, rich text and Map View.</sub>
 </p>
 
 <table>
