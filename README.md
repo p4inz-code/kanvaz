@@ -16,12 +16,7 @@
   <sub>15 seconds of Kanvaz. Click it for the full 45 second tour (MP4, no sound).</sub>
 </p>
 
-<p align="center">
-  <a href="https://github.com/p4inz-code/kanvaz/releases/latest"><img src="https://img.shields.io/github/v/release/p4inz-code/kanvaz?style=flat-square&labelColor=1c1a30&color=f0b45e&label=release" alt="Latest release"></a>
-  <a href="https://github.com/p4inz-code/kanvaz/releases/latest"><img src="https://img.shields.io/github/downloads/p4inz-code/kanvaz/total?style=flat-square&labelColor=1c1a30&color=9d7fff&label=downloads" alt="Downloads"></a>
-  <a href="https://github.com/p4inz-code/kanvaz/stargazers"><img src="https://img.shields.io/github/stars/p4inz-code/kanvaz?style=flat-square&labelColor=1c1a30&color=3fc5b8&label=stars" alt="Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/p4inz-code/kanvaz?style=flat-square&labelColor=1c1a30&color=e86054&label=license" alt="MIT license"></a>
-</p>
+<p align="center"><img src="assets/readme/facts.svg" width="560" alt="MIT license. Free. Offline. Windows, macOS and Linux."></p>
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
@@ -117,26 +112,15 @@ Your first five minutes: open Kanvaz, choose New Board (or one of 21 starter tem
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
-## What's new in 9.9.7
+## What's new in 9.9
 
-A Text tool sits in the island, right after New note: click it or press `X`, click the board, and a text card is ready to type in (drag to set its width). The text colour and highlight pickers have a Custom cell. Dragging over text you are typing in selects it again instead of moving the card, and a new text card takes the cursor straight away. Drop-down lists, toasts, tooltips and the colour picker are drawn above the dialog that opened them, and the Export arrows and the Keyboard shortcuts columns are fixed. PSD, AI, EXR, HDR and Krita previews work again, old plugin copies no longer show twice, and PureRef 2.x boards import each picture as its own card at its place on the board.
+One slim title bar and a floating toolbar replace the two toolbar rows. The `>` on the toolbar slides out every tool: Select, Hand, New note, Text, Frame, Add a picture, and the pen, highlighter, line, arrow, rectangle, ellipse and eraser. Drawing is a tool on the board, so there is no separate Scratch Board view. Tab hides every panel.
 
-## What was new in 9.9.2
+Notes and text cards have rich text: double-click a word for the bar. Press `X` for the Text tool. Any card rotates from its corners, and a radial right-click menu can be changed slot by slot. There is a new Settings window with search, every keyboard key can be changed, and profiles can have a colour and a PIN. Home is a small window in the middle of the board with templates and recent boards, and there is a high contrast mode.
 
-A new Settings window with search, a Pen and touch group, text size up to 200 percent, your own fonts and a picture, GIF or video behind the panels, install tools (repair, open folder, uninstall), and a Plugins screen with smart search, filters and sort. Notes and text cards have rich text. Arrows bend, shapes resize after rotating, and any card can be rotated. A radial right-click menu you can change slot by slot, profiles with a colour, an optional PIN and a faster switch, and the title bar can be removed. Text in the interface can no longer be selected by accident. Home is now a small window in the middle of the board, with a slideshow, templates and recent boards. Notes are always rich text (double-click a word for the bar), and cards rotate from their corners. PureRef files import through a stronger reader with a failure report, and more file types become reference cards. Every dialog shares the same island look, and there is a high contrast mode.
+PureRef 2.x boards import each picture as its own card, at its place on the board. PSD, AI, EXR, HDR and Krita previews work, and the Kanvaz Doctor checks your install and repairs settings. Every release has its own entry in the [changelog](CHANGELOG.md).
 
-## What was new in 9.9.1
-
-
-Cropping a picture no longer shifts it, renaming a frame no longer draws over the old name, and key 7 now picks the Eraser as it says. Arrows have open, filled, dot and no head, shapes have their own fill colour and opacity, key 8 cycles Triangle, Diamond and Star, and the island's own tools show icons. Error messages are calmer and the About window is new. Rotating pictures, the right-click wheel, rich text and the Settings redesign come next in 9.9.2.
-
-Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rad) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel) for testing and voting.
-
-## What was new in 9.9.0
-
-A floating toolbar over the canvas now holds Board and Map, zoom, fit and crop, and a `>` that slides out every tool: Select, Hand, New note, Frame, Add a picture, and the pen, highlighter, line, arrow, rectangle, ellipse and eraser. Drawing is a tool on the board now, so Scratch Board is no longer a separate view. The second toolbar row is gone: New, Open, Import and Save are small icons on the right of one slim title bar, the canvas is bigger, and Tab hides every panel. Every keyboard key can be changed in Settings, a trackpad scroll pans and a pinch zooms, boards export as PDF, and the new Kanvaz Doctor checks your install and repairs settings and old temp files. Everything moves with one set of animations that the Animations switch and Windows Reduce motion turn off.
-
-Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rad) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel), the first two people in the beta lab, for testing early builds and reporting what they found.
+Thank you to [@rad14-dev](https://github.com/rad14-dev) (Rad) and [@gabrielcamilo0321](https://github.com/gabrielcamilo0321) (Gabriel) for testing early builds and reporting what they found.
 
 ## What makes Kanvaz different
 
@@ -355,7 +339,7 @@ MIT, free forever.
 Made by Atharva Patil | [P4inz](https://github.com/p4inz-code) | P4inz Interactive Labs, Navi Mumbai, India.
 
 <p align="left">
-  <a href="https://github.com/p4inz-code"><img src="https://img.shields.io/github/followers/p4inz-code?style=flat-square&color=9D7FFF&label=follow%20%40p4inz-code" alt="Follow p4inz-code on GitHub"></a>
+  <a href="https://github.com/p4inz-code">Follow @p4inz-code on GitHub</a>
 </p>
 
 ---

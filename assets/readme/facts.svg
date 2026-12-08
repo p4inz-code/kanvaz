@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="36" viewBox="0 0 560 36" role="img" aria-label="MIT license. Free. Offline. Windows, macOS and Linux.">
+<rect x="0.5" y="0.5" width="559" height="35" fill="#14131c" stroke="#433d68"/>
+<g font-family="Consolas, 'SF Mono', Menlo, monospace" font-size="13" fill="#d8d6ec" text-anchor="middle">
+<text x="70" y="23">MIT LICENSE</text><text x="195" y="23">FREE</text><text x="290" y="23">OFFLINE</text><text x="440" y="23">WINDOWS  MACOS  LINUX</text>
+</g>
+<g stroke="#433d68"><path d="M135 8v20M250 8v20M335 8v20"/></g>
+<path d="M0 0h8M0 0v8" stroke="#a495ff" stroke-width="2"/>
+</svg>
