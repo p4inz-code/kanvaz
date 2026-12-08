@@ -153,6 +153,9 @@ It also stays on top of your other apps. Always on top is on by default and re-r
 
 ## How Kanvaz compares
 
+<details>
+<summary>Show the comparison table</summary>
+
 PureRef and Refern are both good, actively maintained tools. This is where Kanvaz differs.
 
 | | Kanvaz | PureRef | Refern | Miro |
@@ -171,6 +174,8 @@ Kosmik, a cloud-synced competitor in the same space, shut down in 2026 and told 
 Kanvaz is a side project with no fixed roadmap, driven mostly by feedback. Found a bug or want a feature? [Open an issue](https://github.com/p4inz-code/kanvaz/issues) or email atharva.patil.cg@gmail.com. Both get read. Updates ship most weeks, and the [CHANGELOG](CHANGELOG.md) explains the reasoning behind each one.
 
 Want to help test? The [Kanvaz beta lab](https://github.com/p4inz-code/kanvaz-beta) is open to everyone. A test build goes up most Fridays, and you can report what you find by Monday, before the weekend release. You can also apply there to become a beta tester or a contributor, by issue, email or Discord.
+
+</details>
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
@@ -203,6 +208,9 @@ The same canvas, with different starting points: VFX and previz, 3D and look-dev
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
 ## Build from source
+
+<details>
+<summary>Show the build steps</summary>
 
 <details>
 <summary>Requirements, running in development, building installers</summary>
@@ -241,9 +249,14 @@ Output: `dist/Kanvaz-9.9.9.AppImage`
 
 </details>
 
+</details>
+
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
 ## Keyboard shortcuts
+
+<details>
+<summary>Show the shortcut list</summary>
 
 The essentials. Press `?` in the app for the full, filterable list.
 
@@ -262,9 +275,14 @@ The essentials. Press `?` in the app for the full, filterable list.
 
 [Full keyboard shortcuts reference](https://p4inz-code.github.io/kanvaz/guide/shortcuts.html)
 
+</details>
+
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
 ## File format
+
+<details>
+<summary>Show the file format details</summary>
 
 A `.kanvaz` file is a zip container holding `board.json` and one file per embedded asset, each checked with SHA-256 for corruption. A damaged asset only turns its own card into "missing media" and leaves the rest of the file alone. Older plain-JSON files still open as before, because Kanvaz detects the format itself.
 
@@ -295,6 +313,8 @@ A `.kanvaz` file is a zip container holding `board.json` and one file per embedd
 Planned (no file association yet and no real preview path today, so Kanvaz does not claim to open these until one exists): ZBrush (`.ztl`), Houdini (`.hip`/`.hipnc`), Maya (`.ma`/`.mb`), Cinema 4D (`.c4d`), Clip Studio Paint (`.clip`) and Procreate (`.procreate`). Houdini and Maya are the most likely to follow Blender's pattern of an optional local-install conversion. The others have no realistic path yet. [ROADMAP.md](https://github.com/p4inz-code/kanvaz/blob/main/docs/ROADMAP.md) explains each one.
 
 [File-format internals and full reference](https://p4inz-code.github.io/kanvaz/guide/file-formats.html)
+
+</details>
 
 <p align="center"><img src="assets/readme/divider.svg" width="70%" alt=""></p>
 
