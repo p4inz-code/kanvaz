@@ -6,7 +6,7 @@ description: "Step-by-step recipes for real jobs: moving from PureRef, referenci
 
 # Cookbook
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 Each recipe is a real job from start to finish. They use features explained in more depth elsewhere, and every recipe links to the page that goes deeper.
 
@@ -20,7 +20,7 @@ Goal: keep every board you already made.
 4. Repeat for your other boards.
 5. Keep your old `.pur` files until you are happy with the result.
 
-Good to know: the images and their layout come across. Kanvaz features with no PureRef equivalent, such as connections and tags, are yours to add after the import. See [Import and export](import-export.html).
+Good to know: the pictures, their names and their places come across. Rotation, text notes and pen strokes from the PureRef board do not yet. Kanvaz features with no PureRef equivalent, such as connections and tags, are yours to add after the import. See [Import and export](import-export.html).
 
 ## 2. A reference wall beside ZBrush or Blender
 

@@ -6,7 +6,7 @@ description: "Write a Kanvaz plugin in about ten minutes: a folder, two files an
 
 # Build your first plugin
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 A Kanvaz plugin is a folder with two files. There is no build step, no framework and nothing to install. You can add your own Command Palette entries, card types, themes and settings panels, and you are free to sell what you make. This page gets a first plugin running, then points to the full reference.
 

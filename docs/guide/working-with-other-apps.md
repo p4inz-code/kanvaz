@@ -6,7 +6,7 @@ description: "Keep references visible while you work in ZBrush, Blender, Photosh
 
 # Always on top, Top Mode & MoodLock
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 Most people use Kanvaz *next to* the program they are actually working in: sculpting in ZBrush, modelling in Blender, painting in Photoshop. Kanvaz has a small family of features for exactly that. This page explains each one, how they differ, and a few setups that work well.
 
@@ -22,7 +22,7 @@ Most people use Kanvaz *next to* the program they are actually working in: sculp
 
 ## Always on top
 
-Always on top is on by default. Turn it off in Settings → Canvas & Input → Always on top (default: on), or toggle it from the Command Palette (`Ctrl+K`, then "Toggle Always on Top").
+Always on top is on by default. Turn it off in Settings, Window and install, Always on top (default: on), or toggle it from the Command Palette (`Ctrl+K`, then "Toggle Always on Top").
 
 ### It works with other apps that also stay on top
 

@@ -6,7 +6,7 @@ description: "Map View in Kanvaz: wire references together and see a board as a 
 
 # Map view
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 Map View shows the same cards as Board View, but as a node graph
 every **connection** you've drawn between cards rendered as a labeled,
@@ -36,9 +36,8 @@ generic "linked to" line:
 
 Up to 8 connections are allowed between the same pair of cards (for the
 rare case where more than one relationship type genuinely applies).
-Multiple connections between the same pair fan out into separate
-visible arcs instead of overlapping, a real bug found and fixed live
-during a v9.6.0 QA pass (see `CHANGELOG.md`).
+Several connections between the same pair fan out into separate
+arcs, so none of them hides another.
 
 ## Creating a connection
 
@@ -58,7 +57,6 @@ relationship type.
 ## Related
 
 - [Board View](board-view.html): the underlying cards and their content
-- [Keyboard Shortcuts](shortcuts.html): Map View has its own key
-  handling while active (see `KanvazMapView.handleKey`)
+- [Keyboard Shortcuts](shortcuts.html): Map View has its own keys while it is open
 - [MCP Bridge](mcp-bridge.html): an AI assistant can create/remove
   connections directly via `connectCards`/`removeConnection`

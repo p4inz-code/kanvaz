@@ -233,19 +233,19 @@ Windows (installer and portable):
 ```bash
 npm run build:win
 ```
-Output: `dist/Kanvaz-Setup-9.9.9.exe`, `dist/Kanvaz-9.9.9.exe` (portable) and `dist/Kanvaz-9.9.9-win.zip` (the unpacked app, no installer)
+Output: `dist/Kanvaz-Setup-9.9.10.exe`, `dist/Kanvaz-9.9.10.exe` (portable) and `dist/Kanvaz-9.9.10-win.zip` (the unpacked app, no installer)
 
 macOS:
 ```bash
 npm run build:mac
 ```
-Output: `dist/Kanvaz-9.9.9-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.9.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
+Output: `dist/Kanvaz-9.9.10-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.10.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
 
 Linux:
 ```bash
 npm run build:linux
 ```
-Output: `dist/Kanvaz-9.9.9.AppImage`
+Output: `dist/Kanvaz-9.9.10.AppImage`
 
 </details>
 

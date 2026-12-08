@@ -66,4 +66,4 @@ description: "The full Kanvaz feature list: canvas, Map View, media cards, tasks
 - Light/dark theme, type-aware context menus
 - Settings migration across versions with zero data loss
 - Developer tools: FPS overlay, ID overlays, one-click debug export for bug reports, with error toasts that actually show what went wrong
-- Preview quality (Settings → Preview Quality): Low/Medium/High caps 3D render sharpness, PDF DPI and Adobe-file preview size, Low by default, with a per-card override in Properties for the one heavy card that needs to differ
+- Preview quality (Settings, Appearance, Preview quality): Low/Medium/High caps 3D render sharpness, PDF DPI and Adobe-file preview size, Low by default, with a per-card override in Properties for the one heavy card that needs to differ

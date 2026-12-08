@@ -6,7 +6,7 @@ description: "Import images, PureRef boards and more into Kanvaz, and export a b
 
 # Import & export
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 Every way media gets onto a Kanvaz board, and every way it comes back
 out.
@@ -17,7 +17,7 @@ out.
 |---|---|
 | Drag and drop | Drop any supported file straight onto the canvas, lands as a card at the drop point |
 | Ctrl+V (paste) | Pastes an image from your clipboard as an image card. Pasted text becomes a note, and a pasted web address becomes a link card. A PureRef file copied in a file manager imports as a PureRef board. |
-| Import → PureRef file (.pur) | Migrates an existing PureRef board, every image becomes its own Kanvaz card, laid out to match the original positions. Runs off the main thread (a worker), so it stays responsive even on a board with hundreds of images. GIF, JPEG and PNG pictures keep their real ends, and GIFs stay GIFs. If a file cannot be read in full, Kanvaz tries a salvage reader and, when that fails too, shows a failure window with a report you can send. |
+| Import → PureRef file (.pur) | Migrates an existing PureRef board, every picture becomes its own card with its name, placed where it was on the PureRef board. GIFs stay GIFs. It runs in the background, so Kanvaz stays responsive even with hundreds of pictures. Rotation, text notes and pen strokes are not imported yet. If a file cannot be read in full, Kanvaz lays the pictures out in a grid, and if that fails too it shows a window with a report you can send. |
 | "Open with Kanvaz" | Any file type Kanvaz registers itself for (see [Media Previews](media-previews.html)) can be opened directly from your OS file manager or command line |
 | Right-click → Add | Text note, color swatch, or URL reference, cards that don't come from a file |
 
@@ -29,16 +29,15 @@ out.
 
 Right-click a selection of image/GIF/video cards → **Export as…**.
 Each card is re-encoded independently into its own file. This is
-distinct from a board screenshot; it's a genuine format converter for
-material you've already collected, so you never need to visit an
-external site to convert a file.
+not a board screenshot. It converts the pictures you have already
+collected, so you never need an outside site to change a file format.
 
 | Format | Notes |
 |---|---|
 | PNG | Lossless, default |
 | JPEG | Lossy, adjustable quality |
 | WEBP | Lossy, adjustable quality |
-| BMP | Uncompressed 24-bit, hand-rolled encoder (added by direct request, Chromium's canvas API doesn't produce BMP natively) |
+| BMP | Uncompressed 24-bit |
 
 A video card's export is explicitly labeled "current frame", Kanvaz
 has no video encoder, so this always exports a still, never the clip.

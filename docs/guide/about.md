@@ -6,11 +6,11 @@ description: "What Kanvaz is, who makes it, and why it is free, open source and 
 
 # About Kanvaz
 
-*Verified against Kanvaz v9.9.1.*
+*Verified against Kanvaz v9.9.9.*
 
 ![The About window: version, build facts and credits](assets/about.png)
 
-The About window is a small title block. On the left are the logo, the version and a Check for updates button. On the right are the engine and platform you are running, the licence, who made Kanvaz and who tested it. While an update downloads, a thin progress line with the size and speed appears under the version. Copy version info puts the version, engine and platform on your clipboard for a bug report.
+The About window is a small title block. On the left are the logo, the version and a Check for updates button. On the right are the engine and platform you are running, the licence and who made Kanvaz. While an update downloads, a thin progress line with the size and speed appears under the version. Copy version info puts the version, engine and platform on your clipboard for a bug report.
 
 Open this same screen any time via the Command Palette (`Ctrl+K` →
 "About Kanvaz"), the `I` shortcut, or your account avatar's menu.
@@ -49,7 +49,7 @@ opt-in and both disclosed here:
 Nothing else: not your boards, not your media, not usage
 analytics, ever leaves your machine. See `SECURITY.md` in the
 repository for the full disclosed trust model, including how the
-[plugin system](plugins.html) is sandboxed.
+[plugin system](plugins.html) works. Plugins are not sandboxed, and you approve each one before it runs.
 
 ## Getting help
 

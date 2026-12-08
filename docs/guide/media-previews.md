@@ -6,11 +6,9 @@ description: "How Kanvaz previews video, audio, 3D models, PDFs and animated ima
 
 # Media previews
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
-What Kanvaz can open and render a real, honest preview for. Not just
-a generic file icon, and register itself with your OS to open
-directly ("Open with Kanvaz").
+What Kanvaz can open and show a real preview of, instead of a plain file icon. It can also register itself with your system, so you can open these files straight into Kanvaz ("Open with Kanvaz").
 
 ## Natively previewed formats
 
@@ -21,7 +19,7 @@ directly ("Open with Kanvaz").
 | Video | MP4, WEBM, MOV, MKV, AVI, inline scrubbable player |
 | Audio | MP3, WAV, OGG, M4A, with a waveform preview |
 | 3D Model | GLB, GLTF, OBJ, FBX, STL, PLY, VOX, USD/USDA/USDC/USDZ |
-| Blender File | `.blend`, Kanvaz uses a local Blender install to export a real thumbnail, if one is detected (see `blender-detect.js`) |
+| Blender File | `.blend`, Kanvaz uses a local Blender install to export a real thumbnail, if it finds one |
 | PDF Document | PDF, page-by-page preview |
 | Adobe File | PSD, PSB, AI, XD, INDD, INDT |
 | HDR/EXR Image | Radiance `.hdr`/`.pic`, OpenEXR `.exr`, tone-mapped preview (not color-managed); some EXR compression methods aren't decoded yet |
@@ -29,10 +27,7 @@ directly ("Open with Kanvaz").
 
 ## 3D model modes
 
-3D cards can render in several shading modes (Shaded, Normals, Matcap,
-Wireframe, Albedo, Alpha), each preserving the model's real color,
-opacity, and sidedness, switching modes never touches the original
-material.
+3D cards have 13 render modes: Shaded, Clay, Normals, Matcap, Wireframe, Wire on Shaded, Normal Map, UV Grid, Roughness, Metalness, Occlusion, Albedo and Alpha. Switching modes never changes the model's own material.
 
 ## Preview quality
 

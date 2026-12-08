@@ -12,7 +12,7 @@ description: "Every Kanvaz setting explained: appearance, behavior, window and s
 
 Click the gear in the side rail, or press `S`. Settings opens as a window over the board, so you see each change as you make it. There is no Apply button.
 
-- The groups are on the left: Appearance, Canvas and input, Cards and island, Window, Files and startup, Keys, Plugins and Blender, and Advanced and reset.
+- The groups are on the left: Appearance, Canvas and input, Pen and touch, Right-click menu, Cards and tools, Window and install, Files and startup, Keys, Plugins and Blender, and Advanced and reset.
 - The search box at the top looks through every setting. The match is highlighted.
 - A row that differs from the default shows `changed` and a small reset arrow. Reset all at the foot puts every changed row back.
 - **Window, Title bar** can be Show, Auto-hide or Remove. Remove hides the title bar and puts its buttons at the foot of the side rail, with a thin strip along the top for dragging the window. It is not offered on macOS, where the window buttons live in that bar.
@@ -72,7 +72,7 @@ Command Palette → "Open Settings". Settings are per-[profile](profiles.html), 
 | Snap increment | Minor (24 px) or Major (120 px) |
 | Always on top | Whether the window floats above others by default (see the Top Mode note in [Keyboard Shortcuts](shortcuts.html)) |
 
-## Files and boards
+## Files and startup
 
 | Option | What it does |
 |---|---|

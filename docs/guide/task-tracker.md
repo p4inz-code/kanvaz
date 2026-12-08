@@ -6,7 +6,7 @@ description: "The Kanvaz Task Tracker: per-board checklists with subtasks and pr
 
 # Task tracker
 
-*Verified against Kanvaz v9.9.2.*
+*Verified against Kanvaz v9.9.9.*
 
 A simple checklist attached to your `.kanvaz` file, for the
 "remember to actually gather these 6 references" layer of work that
@@ -38,8 +38,7 @@ icon (see [Side Panel](side-panel.html)).
 
 ## What it's not
 
-There's no undo/redo for Task Tracker changes in this version, same
-deliberate scope decision already made for Scratch Board strokes.
+There is no undo or redo for Task Tracker changes.
 It's also not exposed as its own board-switchable "view", it's a
 flat, file-wide list by design, not per-board.
 

@@ -6,7 +6,7 @@ description: "All Kanvaz keyboard shortcuts in one table, taken straight from th
 
 # Keyboard shortcuts
 
-*Checked against the 9.9.7 key list. The keys below are the defaults.*
+*Checked against the 9.9.9 key list. The keys below are the defaults.*
 
 ![The in-app Keyboard Shortcuts reference](assets/shortcuts.png)
 

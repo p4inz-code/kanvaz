@@ -6,14 +6,13 @@ description: "Kanvaz profiles: separate settings and workspaces for different ki
 
 # Profiles
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 Profiles let multiple people share one Kanvaz install while keeping
 their own settings, recent-files list, and recovery snapshots
-separate, with no login and no password. A profile is a
+separate, with no login and no account. A profile is a
 **preferences partition, not a security boundary**: anyone with access
-to the computer can open or switch any profile. There's nothing
-locked, and nothing syncs anywhere.
+to the computer can open or switch any profile. The optional PIN (see below) only keeps a shared screen private. Nothing syncs anywhere.
 
 Open **Manage Profiles** from your account avatar (top right).
 

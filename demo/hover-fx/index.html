@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Kanvaz hover effects, preview</title>
+<style>
+:root{--ink:#0b0b10;--panel:#1b1930;--acc:#a495ff;--vio:#7c5cfc;--txt:#f2f0ff;--mut:#b5b3cc;--ease:cubic-bezier(.2,.8,.2,1)}
+body{margin:0;background:var(--ink);color:var(--txt);font:16px/1.5 "Segoe UI",system-ui,sans-serif;padding:48px 24px;display:grid;gap:56px;justify-items:center}
+h2{font:12px Consolas,monospace;letter-spacing:.18em;color:var(--acc);margin:0 0 14px;text-transform:uppercase}
+/* buttons: a card on the board. Hover presses it into the board (shadow closes), focus shows a hard outline. */
+.row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.btn{--blk:#f0b45e;--bg:var(--vio);--sh:#5b4bb8;position:relative;display:flex;align-items:stretch;width:280px;height:60px;text-decoration:none;color:var(--txt);
+ background:var(--bg);clip-path:polygon(0 0,262px 0,100% 18px,100% 100%,0 100%);transform:translate(0,0);transition:transform .16s var(--ease)}
+.btn::after{content:"";position:absolute;inset:0;pointer-events:none}
+.wrap{position:relative;filter:drop-shadow(6px 6px 0 var(--sh));transition:filter .16s var(--ease)}
+.wrap:hover,.wrap:focus-within{filter:drop-shadow(1px 1px 0 var(--sh))}
+.wrap:hover .btn,.wrap:focus-within .btn{transform:translate(5px,5px)}
+.blk{width:60px;background:var(--blk);display:grid;place-items:center;transition:background .16s var(--ease)}
+.blk svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:2.6;stroke-linecap:square;transition:transform .16s var(--ease)}
+.wrap:hover .blk svg{transform:translateY(3px)}
+.txt{padding:9px 16px;display:grid;align-content:center}.txt b{font-size:17px}.txt span{font-size:12px;color:var(--mut)}
+.tag{position:absolute;right:10px;bottom:6px;font:10px Consolas,monospace;letter-spacing:.1em;opacity:.7}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px;clip-path:none}
+.g{--bg:var(--panel);--blk:#3fc5b8}.d{--bg:var(--panel);--blk:#e0409a}
+.g:hover .blk{background:#7ee0d4}.d:hover .blk{background:#f06fba}
+/* tags: hang from a wire. Hover swings one tag once, then it settles. */
+.wire{position:relative;width:640px;height:78px;border-top:2px dashed var(--acc);border-radius:0}
+.tg{position:absolute;top:-6px;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite alternate}
+.tg i{position:absolute;left:50%;top:0;width:10px;height:10px;margin-left:-5px;background:var(--ink);border:2px solid var(--acc);border-radius:50%}
+.tg span{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:6px 12px 6px 16px;font:700 13px Consolas,monospace;letter-spacing:.08em;color:var(--ink);white-space:nowrap;clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px)}
+.tg:hover{animation:swing 1.1s var(--ease) 1}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes swing{0%{transform:rotate(0)}25%{transform:rotate(-14deg)}55%{transform:rotate(7deg)}80%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+/* divider: pinned cards. Hover straightens a card and names it. */
+.rule{position:relative;width:760px;height:96px}
+.rule::before{content:"";position:absolute;left:0;right:0;top:12px;border-top:2px dashed var(--acc)}
+.pc{position:absolute;top:8px;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
+.pc i{position:absolute;left:50%;top:0;width:8px;height:8px;margin-left:-4px;border:2px solid var(--acc);background:var(--ink);border-radius:50%}
+.pc u{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:block;text-decoration:none}
+.pc small{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:10px Consolas,monospace;letter-spacing:.1em;color:var(--mut);opacity:0;transition:opacity .2s var(--ease);white-space:nowrap}
+.pc:hover{animation-play-state:paused;transform:rotate(0)}.pc:hover small{opacity:1}
+.pc:focus-within small{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div><h2>Buttons: hover presses the card into the board</h2><div class="row">
+<div class="wrap"><a class="btn" href="#"><span class="blk"><svg viewBox="0 0 26 26"><path d="M13 2v15M6 11l7 7 7-7M4 24h18"/></svg></span><span class="txt"><b>Download Kanvaz</b><span>Windows, macOS, Linux</span></span><span class="tag">FREE</span></a></div>
+<div class="wrap"><a class="btn g" href="#"><span class="blk"><svg viewBox="0 0 26 26"><path d="M3 3h9v18H3zM14 3h9v18h-9z"/></svg></span><span class="txt"><b>Read the guide</b><span>34 pages, with pictures</span></span><span class="tag">GUIDE</span></a></div>
+<div class="wrap"><a class="btn d" href="#"><span class="blk"><svg viewBox="0 0 26 26"><path d="M3 4h20v14H11l-6 5v-5H3z"/></svg></span><span class="txt"><b>Join the Discord</b><span>Ask, share, vote on what is next</span></span><span class="tag">CHAT</span></a></div></div></div>
+<div><h2>Tags: hover swings one, then it settles</h2><div class="wire">
+<div class="tg" style="left:60px"><i></i><span style="background:#f0b45e">MIT</span></div>
+<div class="tg" style="left:170px;animation-delay:-1s"><i></i><span style="background:#3fc5b8">FREE</span></div>
+<div class="tg" style="left:300px;animation-delay:-2s"><i></i><span style="background:#a495ff">OFFLINE</span></div>
+<div class="tg" style="left:480px;animation-delay:-3s"><i></i><span style="background:#e0409a">WIN  MAC  LINUX</span></div></div></div>
+<div><h2>Divider: hover straightens a card and names it</h2><div class="rule">
+<div class="pc" style="left:90px"><i></i><u><svg width="46" height="32"><rect width="46" height="32" fill="#3fc5b8"/></svg></u><small>IMAGE</small></div>
+<div class="pc" style="left:250px;animation-delay:-1s"><i></i><u><svg width="58" height="36"><rect width="58" height="36" fill="#e0409a"/></svg></u><small>NOTE</small></div>
+<div class="pc" style="left:380px;animation-delay:-2s"><i></i><u><svg width="50" height="40"><rect width="50" height="40" fill="#f0b45e"/></svg></u><small>3D</small></div>
+<div class="pc" style="left:520px;animation-delay:-3s"><i></i><u><svg width="60" height="34"><rect width="60" height="34" fill="#4a7cff"/></svg></u><small>COLOR</small></div>
+<div class="pc" style="left:660px;animation-delay:-4s"><i></i><u><svg width="44" height="38"><rect width="44" height="38" fill="#a495ff"/></svg></u><small>URL</small></div></div></div>
+</html>

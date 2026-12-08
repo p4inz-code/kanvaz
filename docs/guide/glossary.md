@@ -6,7 +6,7 @@ description: "Plain-language definitions of the terms used across the Kanvaz gui
 
 # Glossary
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 The words Kanvaz uses, in alphabetical order.
 
@@ -21,7 +21,7 @@ A background copy written every 30 seconds so a crash does not lose your work. I
 ## B
 
 ### Board
-One `.kanvaz` file: your cards, annotations, scratch layer, tasks and settings for that board. It is a plain file you can copy, back up or email. See [File formats](file-formats.html).
+One `.kanvaz` file: your cards, drawings, tasks and settings for that board. It is a plain file you can copy, back up or email. See [File formats](file-formats.html).
 
 ### Board View
 The main canvas where cards live. See [Board View](board-view.html).
@@ -33,6 +33,10 @@ Any item on a board: an image, video, audio clip, 3D model, PDF, note, color swa
 
 ### Command Palette
 The searchable list of every action in Kanvaz, opened with `Ctrl+K`. See [Command Palette & Smart Search](search-and-commands.html).
+
+## D
+### Drawing layer
+The strokes you draw on a board with the pen and the other draw tools. They belong to the board and are saved with it. See [Drawing on the board](scratch-board.html).
 
 ## F
 
@@ -73,14 +77,12 @@ A separate set of settings for another person using the same install. See [Profi
 
 ## S
 
-### Drawing layer
-The strokes you draw on a board with the pen and the other draw tools. They belong to the board and are saved with it. See [Drawing on the board](scratch-board.html).
 
 ### Shared card
 One card that is live-linked across several boards. See [Shared Cards](shared-cards.html).
 
 ### Side panel
-The panel with Properties, Layers, Task Tracker and Settings. See [Side Panel](side-panel.html).
+The panel with Properties, Layers and the Task Tracker. See [Side Panel](side-panel.html).
 
 ### Smart Folder
 A saved filter that gathers matching cards automatically.

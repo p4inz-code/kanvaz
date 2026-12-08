@@ -6,17 +6,16 @@ description: "The Kanvaz side panel: layers, properties and the task tracker bes
 
 # Side panel
 
-*Verified against Kanvaz v9.9.2.*
+*Verified against Kanvaz v9.9.9.*
 
-The left rail is the home for everything that isn't the canvas itself, four sections, each toggleable from its own rail icon or a
-shortcut, remembering whichever section you last had open.
+The left rail is the home for everything that isn't the canvas itself, three sections and the gear. Each section opens from its own rail icon or a shortcut, and the panel remembers the one you last had open.
 
 | Section | Rail icon | Shortcut |
 |---|---|---|
 | Properties | sliders | `E` (with a card selected) |
 | Layers | stacked squares | `Shift+L` |
 | Tasks | checkbox | none (rail icon only) |
-| Settings | gear | `S` |
+| Settings window | gear | `S` |
 
 `Insert` toggles the whole panel open/closed (remembering the last
 section); `PageUp`/`PageDown` cycle between sections while it's open.
@@ -45,13 +44,12 @@ that card on the canvas.
 
 ## Tasks
 
-A per-board checklist, see [Task Tracker](task-tracker.html) for the
+A checklist for the whole file, see [Task Tracker](task-tracker.html) for the
 full guide, including subtasks and progress tracking.
 
 ## Settings
 
-The full options panel, see [Settings](settings.html) for every option
-explained.
+The gear opens the Settings window. See [Settings](settings.html) for every option.
 
 ## Related
 

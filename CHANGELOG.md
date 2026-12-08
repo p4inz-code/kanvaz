@@ -4,6 +4,14 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.10] — 2026-12-08 — Guide checked against 9.9.9, and buttons on the site press into the board
+
+This patch changes no app behaviour.
+
+### Changed
+- **The user guide was read page by page against 9.9.9.** About 20 pages said they were checked against 9.8.8 or older. Fixed what was out of date: Settings group names and where Always on top lives, the side panel (the gear opens the Settings window, the task list belongs to the whole file), the 13 3D render modes, MCP Bridge version, the PureRef import limits (rotation, text notes and pen strokes are not imported yet), and a line that said plugins are sandboxed when they are not. Developer notes were taken out of pages written for artists.
+- **Buttons on the site have a new hover.** The liquid fill and the shine sweep are gone. A button is now a card with one cut corner and a hard shadow, and on hover or keyboard focus it is pressed into the board as the shadow closes. It stays still when Reduce motion is on.
+
 ## [9.9.9] — 2026-12-08 — Dragging the font size works, and New text is in the wheel
 
 ### Fixed

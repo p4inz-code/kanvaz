@@ -6,7 +6,7 @@ description: "The Kanvaz command palette and Smart Search: find any card, board 
 
 # Command palette & smart search
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 Two different ways to find things fast, one for actions, one for
 content.
@@ -35,7 +35,7 @@ reuse.
 ## Smart search
 
 An optional, **off-by-default** on-device NLP search (toggle it in
-[Settings](settings.html) → Files & Search). Once enabled, it indexes
+[Settings](settings.html), Files and startup). Once enabled, it indexes
 card text/tags/names with lemmatized matching, searching "running"
 also finds "run" and "runs". And ranks results by relevance rather
 than plain substring matching. It runs entirely on your machine, in a

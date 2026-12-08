@@ -31,7 +31,7 @@ Try these first, they solve most problems in a minute:
 
 ## What to include in a bug report
 
-- Your Kanvaz version and operating system, for example "9.8.2 on Windows 11".
+- Your Kanvaz version and operating system, for example "9.9.9 on Windows 11".
 - What you did, step by step, and what you expected.
 - What happened instead. A screenshot or short screen recording helps a lot.
 - Whether it happens every time.

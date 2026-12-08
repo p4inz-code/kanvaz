@@ -6,7 +6,7 @@ description: "What Kanvaz stores, where it lives, and the complete list of netwo
 
 # Privacy and your data
 
-*Verified against Kanvaz v9.8.8 and the project's PRIVACY.md.*
+*Verified against Kanvaz v9.9.9 and the project's PRIVACY.md.*
 
 Kanvaz collects nothing about you. It has no accounts, no telemetry and no servers of its own. This page is the plain-language version of the [privacy policy](https://github.com/p4inz-code/kanvaz/blob/main/PRIVACY.md), which is the source of truth.
 

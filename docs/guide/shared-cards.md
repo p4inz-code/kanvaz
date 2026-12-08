@@ -6,7 +6,7 @@ description: "Shared cards in Kanvaz: reuse one card across several boards and k
 
 # Shared cards
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 A Shared Card is the same card, live-linked across multiple boards in
 the same `.kanvaz` file, edit it in one place, the change shows up
@@ -18,9 +18,7 @@ without keeping duplicate copies in sync by hand.
 
 Right-click a card → **Share to Board…**, pick the target board. The
 card gets a visible "shared" badge on every board it's linked from.
-Sharing to the currently-active board, or to a board that doesn't
-exist, is refused with a clear reason rather than silently doing
-nothing.
+Sharing to the board you are on, or to a board that does not exist, is refused and Kanvaz says why.
 
 ## Unlinking
 
@@ -30,13 +28,7 @@ with are unaffected.
 
 ## How it's stored
 
-Shared content lives in a small content registry at the file level
-(distinct from any one board's own `cards[]`), keyed by a shared ID.
-Each board holds a lightweight instance pointing at that ID, with its
-own independent position, moving a shared card on one board doesn't
-move it on another, only its *content* is linked. Deleting the last
-board instance that references a shared ID prunes the now-unused
-registry entry automatically.
+The shared content is kept once, at the file level. Each board holds a small copy that points to it and has its own position, so moving a shared card on one board does not move it on another. Only the content is linked. When the last board that uses a shared card removes it, the shared content is deleted too.
 
 ## Related
 

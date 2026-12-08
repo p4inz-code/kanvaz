@@ -6,7 +6,7 @@ description: "Kanvaz plugins: what they can do, the official ones, and how to in
 
 # Plugins
 
-*Verified against Kanvaz v9.8.8.*
+*Verified against Kanvaz v9.9.9.*
 
 Kanvaz's plugin system lets a JavaScript file extend the app, new
 Settings panels, Command Palette entries, themes, or (with explicit
@@ -17,7 +17,7 @@ per-permission user approval**, checked again on every update.
 
 ## Installing a plugin
 
-Settings → Plugins → **Add a Plugin…**. Kanvaz shows the plugin's
+Open Settings, go to Plugins and choose **Add a Plugin…**. The Plugins screen has search, filters and sorting. Kanvaz shows the plugin's
 declared permissions before it ever runs. Nothing loads until you
 approve them. If a later version asks for *more* permissions than you
 already approved, that's treated as a fresh, unapproved request; an
@@ -28,9 +28,8 @@ old approval never silently covers an escalated one.
 A plugin declares what it needs in its manifest; Kanvaz only exposes
 the matching API surface. As of this version, `server` (run a local
 listener other tools can connect to) is the one gated permission in
-active use, declared only by MCP Bridge. See
-`KanvazPluginAPI.mcpBridge`, which is simply absent from a plugin's
-scoped API unless its manifest declares `server`.
+active use, declared only by MCP Bridge. The MCP Bridge part of the plugin API is simply missing for a plugin
+unless its manifest declares `server`.
 
 ## The four official plugins
 

@@ -641,3 +641,18 @@ body:not(.landing) { background-image: radial-gradient(color-mix(in srgb, var(--
   .support { padding: 24px 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .cards a::after { transition: none; } }
+
+/* Hover language (9.9.10): a card on the board. One cut corner, a hard shadow, and on hover the card is pressed into the board
+   as the shadow closes. This replaces the liquid fill and the shine sweep. Keyboard focus gets the same press and a hard outline. */
+.lp-btn, .btn.lp-btn:not(.ghost) { --btn-sh: #1c1633; border-radius: 0; box-shadow: none; filter: drop-shadow(5px 5px 0 var(--btn-sh));
+  background: linear-gradient(225deg, transparent 14px, var(--btn-bg) 14px); transition: transform .16s cubic-bezier(.2, .8, .2, 1), filter .16s cubic-bezier(.2, .8, .2, 1); }
+:root[data-theme="dark"] .lp-btn { --btn-sh: #5b4bb8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lp-btn { --btn-sh: #5b4bb8; } }
+.lp-pinned .lp-btn { --btn-sh: #0b0b10; }
+.lp-btn:hover, .lp-btn:focus-visible, .btn.lp-btn:not(.ghost):hover { transform: translate(4px, 4px); filter: drop-shadow(1px 1px 0 var(--btn-sh)); box-shadow: none; }
+.lp-btn:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.lp-btn .lp-liq, .lp-btn::after { display: none; }
+.lp-btn:hover .lp-btn-label, .lp-btn:focus-visible .lp-btn-label { color: var(--btn-fg); }
+.btn.lp-btn.ghost { border-radius: 0; transition: border-color .16s cubic-bezier(.2, .8, .2, 1), transform .16s cubic-bezier(.2, .8, .2, 1); }
+.btn.lp-btn.ghost:hover { transform: translate(2px, 2px); }
+@media (prefers-reduced-motion: reduce) { .lp-btn, .btn.lp-btn.ghost { transition: none; } }

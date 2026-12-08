@@ -6,7 +6,7 @@ description: "How the Kanvaz infinite canvas works: moving, resizing, aligning a
 
 # Board view
 
-*Verified against Kanvaz v9.9.2.*
+*Verified against Kanvaz v9.9.9.*
 
 Board View is the main canvas, a free-form 2D space where reference
 cards live, get arranged, and get connected. It's the default view

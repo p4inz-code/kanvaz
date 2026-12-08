@@ -6,7 +6,7 @@ description: "Fixes for the most common problems: windows, saving, media, 3D, pl
 
 # Troubleshooting
 
-*Verified against Kanvaz v9.9.1.*
+*Verified against Kanvaz v9.9.9.*
 
 Find your symptom below. Every answer here comes from how Kanvaz actually behaves, not guesses. If yours is not listed, [tell us](#still-stuck) and it will be added.
 
@@ -43,7 +43,7 @@ See the table in [Installation & updates](installation.html#which-file-do-i-down
 Kanvaz is on top by default, and since v9.8.1 it re-raises itself when another app, such as ZBrush, takes the top. Check:
 
 1. You are on v9.8.1 or newer (About screen, shortcut `I`). Older versions only set "on top" once.
-2. Settings → Canvas & Input → Always on top is on. The Command Palette entry "Toggle Always on Top" flips it.
+2. Settings, Window and install, Always on top is on. The Command Palette entry "Toggle Always on Top" flips it.
 3. The other program is not in true exclusive full-screen (some games). Nothing can draw over those. Switch the program to windowed or borderless full-screen.
 
 More: [Always on top, Top Mode & MoodLock](working-with-other-apps.html#always-on-top).
@@ -109,7 +109,7 @@ Embedded media is checked with a hash when a board is saved and opened. If one a
 
 ### Can I open a PureRef file?
 
-Yes: Import → PureRef file (`.pur`). Every card lands at its saved position and scale. See [Import & Export](import-export.html).
+Yes: Import → PureRef file (`.pur`). Every picture lands at its saved position and scale, with its name. Rotation, text notes and pen strokes are not imported yet. See [Import & Export](import-export.html).
 
 ### My PureRef file shows an error, or the images came in as a grid
 
@@ -127,7 +127,7 @@ Kanvaz reads the images in a `.pur` file and, when it can, their saved positions
 
 ### A `.blend` file shows only a file icon
 
-Blender preview needs a local Blender install; Kanvaz has no `.blend` parser of its own. It looks at the usual install locations and your `PATH`. If yours is elsewhere, choose it in Settings → Blender (.blend preview) → Choose…. Without Blender, the file becomes a plain file-reference card. (Alternative: export `.glb` from Blender and drop that in.)
+Blender preview needs a local Blender install; Kanvaz has no `.blend` parser of its own. It looks at the usual install locations and your `PATH`. If yours is elsewhere, choose it in Settings, Plugins and Blender, Choose…. Without Blender, the file becomes a plain file-reference card. (Alternative: export `.glb` from Blender and drop that in.)
 
 ### A `.gltf` model looks untextured or incomplete
 
@@ -149,7 +149,7 @@ The plain search is exact text. Smart Search (fuzzy, "cars" finds "car") is off 
 
 ### "This plugin needs to be reviewed and approved first"
 
-A plugin never runs until you approve the permissions it asks for. Open Settings → Plugins and use its enable control; Kanvaz shows what it wants to do. If a plugin's files changed since you approved it, or a new version asks for more permissions, you are asked again. See [Plugins](plugins.html).
+A plugin never runs until you approve the permissions it asks for. Open Settings, go to Plugins and use its enable control; Kanvaz shows what it wants to do. If a plugin's files changed since you approved it, or a new version asks for more permissions, you are asked again. See [Plugins](plugins.html).
 
 ### "Browse Official Plugins" shows nothing or an error
 

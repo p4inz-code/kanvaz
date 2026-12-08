@@ -21,7 +21,7 @@ A free, offline reference board for artists. This guide covers everything: insta
 
 <figure class="shot"><img src="https://raw.githubusercontent.com/p4inz-code/kanvaz/main/docs/media/kanvaz-walkthrough.gif" alt="A walkthrough of Kanvaz: the right-click wheel, rotating a picture, rich text and Map View"><figcaption>Kanvaz in 14 seconds: the right-click wheel, rotating a picture, rich text and Map View.</figcaption></figure>
 
-*Updated for Kanvaz v9.9.7. Each page names the version it was last checked against.*
+*Updated for Kanvaz v9.9.9. Each page names the version it was last checked against.*
 
 ## Start here
 
