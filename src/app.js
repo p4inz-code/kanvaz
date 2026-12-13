@@ -401,6 +401,14 @@ var KanvazApp = (function() {
      sizes: if the menu is wider/taller than the available space even
      after flipping, it still clipped off the *other* edge. */
   function positionMenuInViewport(menu, x, y) {
+    /* 9.9.13: the plain right-click list can be made bigger or smaller in Settings, Right-click menu. Scaling from the top left
+       keeps the click point where it is, and the measuring below uses the scaled box. */
+    if (menu.id === 'context-menu') {
+      var st = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
+      var cs = Math.max(0.8, Math.min(1.8, (Number(st && st.contextMenuSize) || 100) / 100));
+      menu.style.transformOrigin = '0 0';
+      menu.style.scale = cs === 1 ? '' : String(cs);   /* the scale property, so it does not fight the menu's own opening animation */
+    }
     menu.style.left = x + 'px';
     menu.style.top  = y + 'px';
     menu.style.display = 'block';

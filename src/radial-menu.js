@@ -213,6 +213,12 @@ var KanvazRadial = (function() {
 
   function pointerTo(e) {
     if (!open) return;
+    /* Near a window edge the wheel is moved inward, so the pointer starts off its centre, over a slot. Nothing is chosen until the
+       pointer has moved a few pixels from where the click happened, or a quick right-click at the edge would run that slot. */
+    if (!open.moved) {
+      if (Math.hypot(e.clientX - open.ox, e.clientY - open.oy) < 6) { choose(-1, false); return; }
+      open.moved = true;
+    }
     var dx = (e.clientX - open.cx) / open.size, dy = (e.clientY - open.cy) / open.size, d = Math.hypot(dx, dy);
     var hubR = open.D.cardHub ? 50 : open.D.hub;
     if (d < hubR) { choose(-1, false); return; }
@@ -255,6 +261,7 @@ var KanvazRadial = (function() {
     } else if (KanvazCards.deselectAll && button === 2) { /* an empty spot: keep the selection for Board actions */ }
     last = { x: e.clientX, y: e.clientY };
     show(w, type, e.clientX, e.clientY, button);
+    if (open) { open.ox = e.clientX; open.oy = e.clientY; open.moved = false; }
     pointerTo(e);
     handledAt = Date.now();
     return true;

@@ -743,10 +743,6 @@
         })(items[i]);
       }
 
-      /* 9.9.13: the plain list can be made bigger or smaller in Settings, Right-click menu. */
-      var ctxSize = Math.max(0.8, Math.min(1.8, ((typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings && Number((KanvazUI_Extended.getSettings() || {}).contextMenuSize)) || 100) / 100));
-      menu.style.transformOrigin = '0 0';
-      menu.style.transform = ctxSize === 1 ? '' : 'scale(' + ctxSize + ')';
       KanvazApp.positionMenuInViewport(menu, x, y);
     }
 

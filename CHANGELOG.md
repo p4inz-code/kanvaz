@@ -14,6 +14,9 @@ All notable changes to Kanvaz are documented here.
 - **Pen pressure changes the width inside one stroke (#65).** A pen stroke is thicker where you press harder and thinner where you press lighter. Mouse and touch strokes, and boards saved before, look the same as before.
 - **A size for the plain list menu, and a bigger range for the wheel.** The list menu can be 80 to 180 percent. The wheel can be 60 to 180 percent and still stays inside the window.
 
+### Fixed
+- **Fixed: a quick right-click near the edge of the window could run a wheel slot.** The wheel moves inward at an edge, so the pointer started over a slot and letting go picked it. Nothing is chosen now until the pointer has moved a few pixels from where you clicked.
+
 ### Changed
 - **Ctrl and left-drag zoom works over pictures and cards too (#60).** A Ctrl+click that does not move still picks the card.
 - **Fill is on by default for new shapes, and its options show at once (#63).** Ticking Fill no longer needs you to click off the shape and back on.
