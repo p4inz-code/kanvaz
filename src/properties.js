@@ -630,25 +630,29 @@ var KanvazProperties = (function() {
     stackRow.style.cssText = 'display:flex;gap:6px;margin-bottom:16px;';
     var stackNow = card.stack === 'front' || card.stack === 'back' ? card.stack : '';
     var stackBtns = [];
-    [['', 'Normal'], ['front', 'In front'], ['back', 'Behind']].forEach(function(o) {
+    var stackOpts = [['', 'Normal'], ['front', 'In front'], ['back', 'Behind']];
+    function paintStack(chosen) {
+      for (var si = 0; si < stackBtns.length; si++) {
+        var on = stackBtns[si].getAttribute('data-stack') === chosen;
+        stackBtns[si].setAttribute('aria-pressed', on ? 'true' : 'false');
+        stackBtns[si].style.borderColor = on ? 'var(--color-accent)' : 'var(--color-border-2)';
+        stackBtns[si].style.color = on ? 'var(--color-text)' : 'var(--color-text-2)';
+        stackBtns[si].style.boxShadow = on ? 'inset 0 -2px 0 var(--color-accent)' : 'none';
+      }
+    }
+    for (var oi = 0; oi < stackOpts.length; oi++) (function(o) {
       var b = document.createElement('button');
       b.textContent = o[1];
       b.setAttribute('data-stack', o[0]);
-      b.setAttribute('aria-pressed', stackNow === o[0] ? 'true' : 'false');
-      b.style.cssText = frontBtn.style.cssText + (stackNow === o[0] ? ';border-color:var(--color-accent);color:var(--color-text);box-shadow:inset 0 -2px 0 var(--color-accent);' : '');
+      b.style.cssText = frontBtn.style.cssText;
       b.onclick = function() {
         if (typeof KanvazCards !== 'undefined' && KanvazCards.setCardStack) KanvazCards.setCardStack(cardId, o[0]);
-        stackBtns.forEach(function(x) {
-          var on = x.getAttribute('data-stack') === o[0];
-          x.setAttribute('aria-pressed', on ? 'true' : 'false');
-          x.style.borderColor = on ? 'var(--color-accent)' : 'var(--color-border-2)';
-          x.style.color = on ? 'var(--color-text)' : 'var(--color-text-2)';
-          x.style.boxShadow = on ? 'inset 0 -2px 0 var(--color-accent)' : 'none';
-        });
+        paintStack(o[0]);
       };
       stackBtns.push(b);
       stackRow.appendChild(b);
-    });
+    })(stackOpts[oi]);
+    paintStack(stackNow);
     body.appendChild(stackRow);
 
     /* Align — only shown when the CURRENT selection is a real multi-
