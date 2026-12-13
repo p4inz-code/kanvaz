@@ -8,7 +8,7 @@ module.exports = async function(cdp) {
   await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await cdp.send('Page.reload', { ignoreCache: true }); await cdp.sleep(4500);
   await ev("(function(){var s=document.getElementById('startup-screen');if(s)s.remove();var f=document.getElementById('first-run');if(f)f.remove();return 1})()");
-  var url = 'data:image/gif;base64,' + fs.readFileSync('C:/Users/Admin/AppData/Local/Temp/anim4.gif').toString('base64');
+  var url = 'data:image/gif;base64,' + fs.readFileSync(__dirname + '/anim4.gif').toString('base64');
   var names = ['255,0,0', '0,255,0', '0,0,255', '255,255,0'];
   async function run(label, waitMs) {
     await ev("KanvazCards.clearAll(); KanvazCanvas.zoomReset(); 1"); await cdp.sleep(200);

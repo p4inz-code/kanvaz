@@ -29,6 +29,8 @@ var KanvazScratchBoard = (function() {
 
   var bgCanvas = null, bgCtx = null;
   var strokeCanvas = null, strokeCtx = null;
+  /* Issue 59: drawings marked Behind are painted on this second canvas, which sits under the cards. */
+  var backCanvas = null, backCtx = null, skipBack = false;
   var toolbarEl = null;
   var eraserCursorEl = null;
 
@@ -95,14 +97,18 @@ var KanvazScratchBoard = (function() {
       for (var j = 0; j < s.points.length && points.length < MAX_POINTS_PER_STROKE; j++) {
         var p = s.points[j];
         if (p && typeof p.x === 'number' && typeof p.y === 'number' && isFinite(p.x) && isFinite(p.y)) {
-          points.push({ x: p.x, y: p.y });
+          var pk = { x: p.x, y: p.y };
+          if (typeof p.k === 'number' && isFinite(p.k)) pk.k = Math.round(Math.max(0.2, Math.min(2.5, p.k)) * 100) / 100;
+          points.push(pk);
         }
       }
       if (points.length >= 1) {
         var st = { tool: tool, color: color, width: width, opacity: opacity, points: points };
         if (typeof s.angle === 'number' && isFinite(s.angle) && s.angle) st.angle = ((s.angle % 360) + 360) % 360;
         if (s.fill === true) st.fill = true;
+        if (s.back === true) st.back = true;
         if (HEADS.indexOf(s.head) !== -1 && s.head !== 'open') st.head = s.head;
+        if (tool === 'arrow' && HEADS.indexOf(s.tail) !== -1 && s.tail !== 'none') st.tail = s.tail;
         if (tool === 'arrow' && typeof s.bend === 'number' && isFinite(s.bend) && s.bend) st.bend = Math.max(-2, Math.min(2, Math.round(s.bend * 100) / 100));
         if (typeof s.headSize === 'number' && isFinite(s.headSize) && s.headSize !== 12) st.headSize = Math.max(6, Math.min(60, s.headSize));
         if (typeof s.fillColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(s.fillColor)) st.fillColor = s.fillColor;
@@ -135,6 +141,8 @@ var KanvazScratchBoard = (function() {
 
     bgCtx = bgCanvas.getContext('2d');
     strokeCtx = strokeCanvas.getContext('2d');
+    backCanvas = document.getElementById('scratch-back-canvas');
+    if (backCanvas) backCtx = backCanvas.getContext('2d');
 
     buildStyleBar();
     bindToolbar();
@@ -171,6 +179,10 @@ var KanvazScratchBoard = (function() {
     if (strokeCanvas.width !== w || strokeCanvas.height !== h) {
       strokeCanvas.width = w;
       strokeCanvas.height = h;
+    }
+    if (backCanvas && (backCanvas.width !== w || backCanvas.height !== h)) {
+      backCanvas.width = w;
+      backCanvas.height = h;
     }
   }
 
@@ -213,11 +225,13 @@ var KanvazScratchBoard = (function() {
 
     if (active) {
       strokeCanvas.style.display = 'block';
+      if (backCanvas) backCanvas.style.display = 'block';
       resizeCanvases();
       setTool(currentTool);   /* restores whether the layer catches the pointer */
       redraw();
     } else {
       strokeCanvas.style.display = 'none';
+      if (backCanvas) backCanvas.style.display = 'none';
       strokeCanvas.style.pointerEvents = 'none';
       if (eraserCursorEl) eraserCursorEl.hidden = true;
       selected = [];
@@ -394,6 +408,29 @@ var KanvazScratchBoard = (function() {
      pan/zoom). exportRenderStrokes() (below) passes a DIFFERENT projection
     , the export canvas's own bounding-box/scale, not the live viewport , 
      so the same drawing logic renders correctly into either target. */
+  /* Issue 65: a pen point can carry k, the width factor from the pressure at that moment, so a stroke gets thicker and
+     thinner as the pen presses harder and lighter. Strokes without k (mouse, touch, older boards) draw as before. */
+  function hasPressure(pts) {
+    for (var i = 0; i < pts.length; i++) if (typeof pts[i].k === 'number') return true;
+    return false;
+  }
+  function drawPressureStroke(ctx, pts, project, base) {
+    var n = pts.length, P = [], i;
+    for (i = 0; i < n; i++) { var q = project(pts[i]); P.push({ x: q.x, y: q.y, k: typeof pts[i].k === 'number' ? pts[i].k : 1 }); }
+    function mid(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+    var m0 = mid(P[0], P[1]);
+    ctx.lineWidth = base * P[0].k;
+    ctx.beginPath(); ctx.moveTo(P[0].x, P[0].y); ctx.lineTo(m0.x, m0.y); ctx.stroke();
+    for (i = 1; i < n - 1; i++) {
+      var a = mid(P[i - 1], P[i]), b = mid(P[i], P[i + 1]);
+      ctx.lineWidth = base * P[i].k;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(P[i].x, P[i].y, b.x, b.y); ctx.stroke();
+    }
+    var ml = mid(P[n - 2], P[n - 1]);
+    ctx.lineWidth = base * P[n - 1].k;
+    ctx.beginPath(); ctx.moveTo(ml.x, ml.y); ctx.lineTo(P[n - 1].x, P[n - 1].y); ctx.stroke();
+  }
+
   function drawOneStroke(ctx, s, projectFn) {
     if (!s.points || s.points.length < 1) return;
     var project = projectFn || worldToLocal;
@@ -411,7 +448,9 @@ var KanvazScratchBoard = (function() {
 
     if (s.tool === 'pen' || s.tool === 'highlighter') {
       var pts = s.points;
-      if (pts.length < 3) {
+      if (s.tool === 'pen' && pts.length >= 3 && hasPressure(pts) && style.alpha >= 0.99) {
+        drawPressureStroke(ctx, pts, project, style.width);
+      } else if (pts.length < 3) {
         ctx.beginPath();
         var only0 = project(pts[0]);
         ctx.moveTo(only0.x, only0.y);
@@ -485,42 +524,51 @@ var KanvazScratchBoard = (function() {
     return out;
   }
 
-  function drawArrow(ctx, x1, y1, x2, y2, s) {
-    var head = (s && s.head) || 'open';
-    var size = (s && s.headSize) || 12;
-    var bend = (s && s.bend) || 0;
-    var q = bend ? bendControl(x1, y1, x2, y2, bend) : null;
-    /* The head points along the end of the curve: from the control point to the tip. */
-    var angle = q ? Math.atan2(y2 - q.y, x2 - q.x) : Math.atan2(y2 - y1, x2 - x1);
-    var ex = x2, ey = y2;
-    if (head === 'filled') { ex = x2 - size * 0.8 * Math.cos(angle); ey = y2 - size * 0.8 * Math.sin(angle); }
-    else if (head === 'dot') { ex = x2 - size * 0.35 * Math.cos(angle); ey = y2 - size * 0.35 * Math.sin(angle); }
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    if (q) ctx.quadraticCurveTo(q.x, q.y, ex, ey); else ctx.lineTo(ex, ey);
-    ctx.stroke();
-    if (head === 'none') return;
+  /* One arrow head at (tx, ty), pointing along `angle`. Used for the end of an arrow and, since 9.9.13, for its start. */
+  function drawHead(ctx, tx, ty, angle, size, head) {
     if (head === 'open') {
       ctx.beginPath();
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - size * Math.cos(angle - Math.PI / 6), y2 - size * Math.sin(angle - Math.PI / 6));
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - size * Math.cos(angle + Math.PI / 6), y2 - size * Math.sin(angle + Math.PI / 6));
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - size * Math.cos(angle - Math.PI / 6), ty - size * Math.sin(angle - Math.PI / 6));
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - size * Math.cos(angle + Math.PI / 6), ty - size * Math.sin(angle + Math.PI / 6));
       ctx.stroke();
     } else if (head === 'filled') {
       ctx.beginPath();
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - size * Math.cos(angle - Math.PI / 7), y2 - size * Math.sin(angle - Math.PI / 7));
-      ctx.lineTo(x2 - size * Math.cos(angle + Math.PI / 7), y2 - size * Math.sin(angle + Math.PI / 7));
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - size * Math.cos(angle - Math.PI / 7), ty - size * Math.sin(angle - Math.PI / 7));
+      ctx.lineTo(tx - size * Math.cos(angle + Math.PI / 7), ty - size * Math.sin(angle + Math.PI / 7));
       ctx.closePath();
       ctx.fillStyle = ctx.strokeStyle;
       ctx.fill();
     } else if (head === 'dot') {
       ctx.beginPath();
-      ctx.arc(x2 - size * 0.35 * Math.cos(angle), y2 - size * 0.35 * Math.sin(angle), size * 0.35, 0, Math.PI * 2);
+      ctx.arc(tx - size * 0.35 * Math.cos(angle), ty - size * 0.35 * Math.sin(angle), size * 0.35, 0, Math.PI * 2);
       ctx.fillStyle = ctx.strokeStyle;
       ctx.fill();
     }
+  }
+  /* How far the line stops short of the tip so a filled head or dot is not drawn over the line. */
+  function headInset(head, size) { return head === 'filled' ? size * 0.8 : (head === 'dot' ? size * 0.35 : 0); }
+
+  function drawArrow(ctx, x1, y1, x2, y2, s) {
+    var head = (s && s.head) || 'open';
+    var tail = (s && s.tail) || 'none';
+    var size = (s && s.headSize) || 12;
+    var bend = (s && s.bend) || 0;
+    var q = bend ? bendControl(x1, y1, x2, y2, bend) : null;
+    /* The end head points along the end of the curve: from the control point to the tip. The start head points the other way. */
+    var angle = q ? Math.atan2(y2 - q.y, x2 - q.x) : Math.atan2(y2 - y1, x2 - x1);
+    var angle0 = q ? Math.atan2(y1 - q.y, x1 - q.x) : Math.atan2(y1 - y2, x1 - x2);
+    var ie = head === 'none' ? 0 : headInset(head, size), is = tail === 'none' ? 0 : headInset(tail, size);
+    var ex = x2 - ie * Math.cos(angle), ey = y2 - ie * Math.sin(angle);
+    var sx = x1 - is * Math.cos(angle0), sy = y1 - is * Math.sin(angle0);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    if (q) ctx.quadraticCurveTo(q.x, q.y, ex, ey); else ctx.lineTo(ex, ey);
+    ctx.stroke();
+    if (head !== 'none') drawHead(ctx, x2, y2, angle, size, head);
+    if (tail !== 'none') drawHead(ctx, x1, y1, angle0, size, tail);
   }
 
   function drawEllipse(ctx, x1, y1, x2, y2) {
@@ -642,12 +690,14 @@ var KanvazScratchBoard = (function() {
   function drawCommittedOnly() {
     if (!strokeCtx) return;
     strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
-    for (var i = 0; i < strokes.length; i++) drawOneStroke(strokeCtx, strokes[i]);
+    if (backCtx) backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
+    for (var i = 0; i < strokes.length; i++) drawOneStroke((strokes[i].back && backCtx) ? backCtx : strokeCtx, strokes[i]);
     drawSelectionOverlay();
   }
 
   function liveStrokeShape() {
     var o = { tool: currentTool, color: currentColor, width: currentWidth, opacity: currentOpacity };
+    if (currentBack) o.back = true;
     if (currentFill && CLOSED.indexOf(currentTool) !== -1) {
       o.fill = true;
       if (currentFillColor) o.fillColor = currentFillColor;
@@ -655,6 +705,7 @@ var KanvazScratchBoard = (function() {
     }
     if (currentTool === 'arrow') {
       if (currentHead !== 'open') o.head = currentHead;
+      if (currentTail !== 'none') o.tail = currentTail;
       if (currentHeadSize !== 12) o.headSize = currentHeadSize;
     }
     return o;
@@ -695,13 +746,20 @@ var KanvazScratchBoard = (function() {
   var committedSnapshot = null;
   var lastLivePoint = null;
 
+  /* The width factor for this pen event, or null for a mouse, touch or a pen that sends no pressure. */
+  function pressureK(e) {
+    if (!e || e.pointerType !== 'pen' || !(e.pressure > 0) || typeof KanvazPenTouch === 'undefined') return null;
+    var k = KanvazPenTouch.pressureFactor(e.pressure);
+    return (typeof k === 'number' && isFinite(k)) ? k : null;
+  }
+
   function drawLiveSegment(p0, p1) {
     var style = strokeStyleFor(liveStrokeShape());
     var a = worldToLocal(p0), b = worldToLocal(p1);
     strokeCtx.save();
     strokeCtx.globalAlpha = style.alpha;
     strokeCtx.strokeStyle = currentColor;
-    strokeCtx.lineWidth = style.width;
+    strokeCtx.lineWidth = style.width * ((currentTool === 'pen' && typeof p1.k === 'number') ? p1.k : 1);
     strokeCtx.lineCap = style.cap;
     strokeCtx.lineJoin = 'round';
     strokeCtx.beginPath();
@@ -892,6 +950,7 @@ var KanvazScratchBoard = (function() {
     for (var i = strokes.length - 1; i >= 0; i--) {
       var s = strokes[i];
       if (!s.points.length) continue;
+      if (skipBack && s.back) continue;   /* a drawing behind the cards cannot be picked through a card */
       var c = strokeCenterWorld(s), q = s.angle ? rotPt(wx, wy, c.x, c.y, -s.angle) : { x: wx, y: wy };
       var reach = tol + strokeStyleFor(s).width / 2 / sc;
       if (CLOSED.indexOf(s.tool) !== -1 && s.points.length >= 2) {
@@ -1043,7 +1102,9 @@ var KanvazScratchBoard = (function() {
         beginGesture(h.kind, e, h.kind === 'rotate' ? h.f : { corner: h.corner });
         return;
       }
+      skipBack = !!(e.target && e.target.closest && e.target.closest('.card'));
       var wp = toWorld(lp.sx, lp.sy), hit = hitStroke(wp.x, wp.y);
+      skipBack = false;
       if (hit < 0) {
         if (selected.length && !additive) { selected = []; syncStyleBar(); requestRedraw(); }
         return;
@@ -1064,7 +1125,7 @@ var KanvazScratchBoard = (function() {
       var lp = localPoint(e), h = hitHandle(lp);
       var cur = '';
       if (h) cur = h.kind === 'rotate' ? 'grab' : 'nwse-resize';
-      else { var wp = toWorld(lp.sx, lp.sy); if (hitStroke(wp.x, wp.y) > -1) cur = 'move'; }
+      else { var wp = toWorld(lp.sx, lp.sy); skipBack = !!(e.target && e.target.closest && e.target.closest('.card')); if (hitStroke(wp.x, wp.y) > -1) cur = 'move'; skipBack = false; }
       if (container.style.cursor !== cur) container.style.cursor = cur;
     });
   }
@@ -1091,7 +1152,7 @@ var KanvazScratchBoard = (function() {
      is selected, under the island. ── */
 
   var penPSum = 0, penPN = 0, penErasing = false;
-  var styleBar = null, currentFill = false, currentFillColor = '', currentFillAlpha = 28, currentHead = 'open', currentHeadSize = 12;
+  var styleBar = null, currentFill = true, currentFillColor = '', currentFillAlpha = 28, currentBack = false, currentHead = 'open', currentTail = 'none', currentHeadSize = 12;
 
   function buildStyleBar() {
     var container = document.getElementById('canvas-container');
@@ -1111,9 +1172,11 @@ var KanvazScratchBoard = (function() {
     var h = '<div class="ssb-shapes">';
     for (var i = 0; i < shapes.length; i++) h += '<button type="button" class="scratch-tool-btn" data-tool="' + shapes[i][0] + '" title="' + shapes[i][1] + '">' + sv(shapes[i][2]) + '</button>';
     h += '</div><label class="ssb-fill"><input type="checkbox" id="ssb-fill"><span>Fill</span></label>' +
+      '<label class="ssb-fill" id="ssb-bkwrap" title="Draw this behind the pictures and text on the board"><input type="checkbox" id="ssb-back"><span>Behind cards</span></label>' +
       '<label class="ssb-f" id="ssb-fcwrap"><span>Fill colour</span><input type="color" id="ssb-fc" class="scratch-color-swatch" title="Fill colour"></label>' +
       '<label class="ssb-f" id="ssb-fawrap"><span>Fill opacity</span><input type="number" id="ssb-fa" min="5" max="100" step="5"></label>' +
       '<label class="ssb-f" id="ssb-hdwrap"><span>Arrow head</span><select id="ssb-hd"><option value="open">Open</option><option value="filled">Filled</option><option value="dot">Dot</option><option value="none">None</option></select></label>' +
+      '<label class="ssb-f" id="ssb-tlwrap"><span>Arrow start</span><select id="ssb-tl"><option value="none">None</option><option value="open">Open</option><option value="filled">Filled</option><option value="dot">Dot</option></select></label>' +
       '<label class="ssb-f" id="ssb-hswrap"><span>Head size</span><input type="number" id="ssb-hs" min="6" max="60" step="1"></label>' +
       '<label class="ssb-f" id="ssb-cvwrap"><span>Curve</span><input type="number" id="ssb-cv" min="-100" max="100" step="5"></label>' +
       '<label class="ssb-f"><span>Thickness</span><input type="number" id="ssb-thk" min="' + MIN_WIDTH + '" max="' + MAX_WIDTH + '" step="1"></label>' +
@@ -1131,20 +1194,23 @@ var KanvazScratchBoard = (function() {
           if (kind === 'w') s.width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, v));
           else if (kind === 'a') s.angle = ((v % 360) + 360) % 360;
           else if (kind === 'f') s.fill = !!v;
+          else if (kind === 'bk') { if (v) s.back = true; else delete s.back; }
           else if (kind === 'c') s.color = v;
           else if (kind === 'fc') s.fillColor = v;
           else if (kind === 'fa') s.fillAlpha = Math.max(5, Math.min(100, Math.round(v)));
           else if (kind === 'hd') s.head = v;
+          else if (kind === 'tl') { s.tail = v; if (v === 'none') delete s.tail; }
           else if (kind === 'hs') s.headSize = Math.max(6, Math.min(60, v));
           else if (kind === 'cv') { s.bend = Math.max(-1, Math.min(1, v / 100)); if (!s.bend) delete s.bend; }
         }
         requestRedraw();
         if (commit) markDirty();
       } else {
-        if (kind === 'w') setWidth(v); else if (kind === 'f') currentFill = !!v; else if (kind === 'c') setColor(v);
+        if (kind === 'w') setWidth(v); else if (kind === 'f') currentFill = !!v; else if (kind === 'bk') currentBack = !!v; else if (kind === 'c') setColor(v);
         else if (kind === 'fc') currentFillColor = v;
         else if (kind === 'fa') currentFillAlpha = Math.max(5, Math.min(100, Math.round(v)));
         else if (kind === 'hd') currentHead = v;
+        else if (kind === 'tl') currentTail = v;
         else if (kind === 'hs') currentHeadSize = Math.max(6, Math.min(60, v));
       }
     }
@@ -1153,13 +1219,17 @@ var KanvazScratchBoard = (function() {
     thk.addEventListener('change', function() { var v = parseFloat(thk.value); if (isFinite(v)) apply('w', v, true); });
     ang.addEventListener('input', function() { var v = parseFloat(ang.value); if (isFinite(v)) apply('a', v, false); });
     ang.addEventListener('change', function() { var v = parseFloat(ang.value); if (isFinite(v)) apply('a', v, true); });
-    fil.addEventListener('change', function() { apply('f', fil.checked, true); });
+    fil.addEventListener('change', function() { apply('f', fil.checked, true); syncStyleBar(); });
+    var bkEl = document.getElementById('ssb-back');
+    bkEl.addEventListener('change', function() { apply('bk', bkEl.checked, true); if (selected.length) drawCommittedOnly(); });
     var fc = document.getElementById('ssb-fc'), fa = document.getElementById('ssb-fa'), hd = document.getElementById('ssb-hd'), hs = document.getElementById('ssb-hs');
     fc.addEventListener('input', function() { apply('fc', fc.value, false); });
     fc.addEventListener('change', function() { apply('fc', fc.value, true); });
     fa.addEventListener('input', function() { var v = parseFloat(fa.value); if (isFinite(v)) apply('fa', v, false); });
     fa.addEventListener('change', function() { var v = parseFloat(fa.value); if (isFinite(v)) apply('fa', v, true); });
     hd.addEventListener('change', function() { apply('hd', hd.value, true); });
+    var tlEl = document.getElementById('ssb-tl');
+    tlEl.addEventListener('change', function() { apply('tl', tlEl.value, true); });
     var cvEl = document.getElementById('ssb-cv');
     cvEl.addEventListener('input', function() { var v = parseFloat(cvEl.value); if (isFinite(v)) apply('cv', v, false); });
     cvEl.addEventListener('change', function() { var v = parseFloat(cvEl.value); if (isFinite(v)) apply('cv', v, true); });
@@ -1183,6 +1253,7 @@ var KanvazScratchBoard = (function() {
     if (document.activeElement !== thk) thk.value = Math.round(s ? (s.width || DEFAULT_WIDTH) : currentWidth);
     if (document.activeElement !== ang) ang.value = Math.round(s ? (s.angle || 0) : 0);
     fil.checked = s ? !!s.fill : currentFill;
+    document.getElementById('ssb-back').checked = s ? !!s.back : currentBack;
     col.value = (s ? s.color : currentColor) || '#7C5CFC';
     document.getElementById('ssb-angwrap').style.display = s ? '' : 'none';
     var closed = s ? CLOSED.indexOf(s.tool) !== -1 : CLOSED.indexOf(currentTool) !== -1;
@@ -1192,6 +1263,8 @@ var KanvazScratchBoard = (function() {
     document.getElementById('ssb-fcwrap').style.display = isFilled ? '' : 'none';
     document.getElementById('ssb-fawrap').style.display = isFilled ? '' : 'none';
     document.getElementById('ssb-hdwrap').style.display = isArrow ? '' : 'none';
+    document.getElementById('ssb-tlwrap').style.display = isArrow ? '' : 'none';
+    document.getElementById('ssb-tl').value = s ? (s.tail || 'none') : currentTail;
     document.getElementById('ssb-hswrap').style.display = isArrow ? '' : 'none';
     /* Curve only for a selected arrow: a new arrow is drawn straight and bent afterwards. */
     document.getElementById('ssb-cvwrap').style.display = (s && s.tool === 'arrow') ? '' : 'none';
@@ -1228,6 +1301,8 @@ var KanvazScratchBoard = (function() {
       } else {
         var wp = toWorld(lp.sx, lp.sy);
         if (currentTool === 'pen' || currentTool === 'highlighter') {
+          var k0 = pressureK(e);
+          if (k0 !== null) wp.k = k0;
           livePoints = [wp];
           lastLivePoint = wp;
         } else {
@@ -1262,6 +1337,8 @@ var KanvazScratchBoard = (function() {
       var wp = toWorld(lp.sx, lp.sy);
       if (currentTool === 'pen' || currentTool === 'highlighter') {
         if (!lastLivePoint) { lastLivePoint = wp; livePoints = livePoints || [wp]; return; }
+        var kk = pressureK(e);
+        if (kk !== null) wp.k = kk;
         livePoints.push(wp);
         drawLiveSegment(lastLivePoint, wp);
         lastLivePoint = wp;
@@ -1289,7 +1366,7 @@ var KanvazScratchBoard = (function() {
       if (currentTool === 'pen' || currentTool === 'highlighter') {
         if (livePoints && livePoints.length > 1) {
           var ls = liveStrokeShape(); ls.points = livePoints;
-          if (penPN && typeof KanvazPenTouch !== 'undefined') ls.width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, ls.width * KanvazPenTouch.pressureFactor(penPSum / penPN)));
+          if (penPN && !hasPressure(livePoints) && typeof KanvazPenTouch !== 'undefined') ls.width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, ls.width * KanvazPenTouch.pressureFactor(penPSum / penPN)));
           strokes.push(ls);
         }
         livePoints = null;

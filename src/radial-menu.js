@@ -79,16 +79,16 @@ var KanvazRadial = (function() {
     { id: 'highlight', label: 'Highlight', icon: 'star', run: function() { each(function(i) { KanvazCards.toggleHighlight(i); }); } },
     { id: 'hide', label: 'Hide', icon: 'eye-off', run: function() { each(function(i) { KanvazCards.toggleCardVisibility(i); }); } },
     { id: 'copy', label: 'Copy', icon: 'copy', run: function() { KanvazCards.copySelected(); } },
-    { id: 'tidy', label: 'Tidy up', icon: 'layers', run: function() { KanvazCards.tidyUp(ids()); } },
-    { id: 'undo', label: 'Undo', icon: 'undo-2', run: function() { run('core.undo'); } },
-    { id: 'newNote', label: 'New note', icon: 'plus', run: function() { var p = world(last.x, last.y); KanvazCards.createNote(p.x, p.y); } },
-    { id: 'newText', label: 'New text', icon: 'type', run: function() { var p = world(last.x, last.y); KanvazCards.createTextCard(p.x, p.y); } },
-    { id: 'newFrame', label: 'New frame', icon: 'frame', run: function() { var p = world(last.x, last.y); KanvazCards.createFrame(p.x, p.y); } },
-    { id: 'selectAll', label: 'Select all', icon: 'layout-grid', run: function() { run('core.selectAll'); } },
-    { id: 'zoomFit', label: 'Fit all', icon: 'maximize', run: function() { KanvazCanvas.zoomFit(); } },
-    { id: 'map', label: 'Map view', icon: 'link', run: function() { run('core.toggleMapView'); } },
-    { id: 'settings', label: 'Settings', icon: 'settings', run: function() { run('core.openSettings'); } },
-    { id: 'search', label: 'Search', icon: 'search', run: function() { run('core.searchCards'); } }
+    { id: 'tidy', board: true, label: 'Tidy up', icon: 'layers', run: function() { KanvazCards.tidyUp(ids()); } },
+    { id: 'undo', board: true, label: 'Undo', icon: 'undo-2', run: function() { run('core.undo'); } },
+    { id: 'newNote', board: true, label: 'New note', icon: 'plus', run: function() { var p = world(last.x, last.y); KanvazCards.createNote(p.x, p.y); } },
+    { id: 'newText', board: true, label: 'New text', icon: 'type', run: function() { var p = world(last.x, last.y); KanvazCards.createTextCard(p.x, p.y); } },
+    { id: 'newFrame', board: true, label: 'New frame', icon: 'frame', run: function() { var p = world(last.x, last.y); KanvazCards.createFrame(p.x, p.y); } },
+    { id: 'selectAll', board: true, label: 'Select all', icon: 'layout-grid', run: function() { run('core.selectAll'); } },
+    { id: 'zoomFit', board: true, label: 'Fit all', icon: 'maximize', run: function() { KanvazCanvas.zoomFit(); } },
+    { id: 'map', board: true, label: 'Map view', icon: 'link', run: function() { run('core.toggleMapView'); } },
+    { id: 'settings', board: true, label: 'Settings', icon: 'settings', run: function() { run('core.openSettings'); } },
+    { id: 'search', board: true, label: 'Search', icon: 'search', run: function() { run('core.searchCards'); } }
   ];
   var BY_ID = {}; for (var li = 0; li < LIB.length; li++) BY_ID[LIB[li].id] = LIB[li];
 
@@ -154,7 +154,7 @@ var KanvazRadial = (function() {
     close();
     var D = DIMS[Math.max(0, ['pie', 'rings', 'dial', 'card'].indexOf(S().radialDesign))] || DIMS[0];
     var set = wheels()[type] || wheels().Board, list = set[wheelName];
-    var size = Math.max(0.8, Math.min(1.3, (Number(S().radialSize) || 100) / 100));
+    var size = Math.max(0.6, Math.min(1.8, (Number(S().radialSize) || 100) / 100));
     var reach = (D.outerR ? D.outerR[1] + 16 : D.R) * size + 14;
     var pos = clampCenter(cx, cy, reach, window.innerWidth, window.innerHeight, D.cardHub ? 44 : 0);
     ensureSvg();
@@ -226,7 +226,7 @@ var KanvazRadial = (function() {
     if (!open) return false;
     var id = open.selOuter >= 0 ? open.second[open.selOuter] : (open.sel >= 0 ? open.list[open.sel] : null);
     if (!id) return false;
-    var cmd = BY_ID[id], needsCard = open.type !== 'Board' || /^(newNote|newText|newFrame|selectAll|zoomFit|undo|map|settings|search|tidy)$/.test(id);
+    var cmd = BY_ID[id], needsCard = open.type !== 'Board' || !!(cmd && cmd.board);
     close();
     if (needsCard && cmd) { try { cmd.run(); } catch (e) { if (typeof KanvazUI !== 'undefined' && KanvazUI.toast) KanvazUI.toast('That action could not run here.', 'warning'); } }
     return true;

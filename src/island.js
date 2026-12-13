@@ -55,6 +55,14 @@ var KanvazIsland = (function() {
   function toggleTray() {
     if (island && island.classList.contains('island-map')) return;   /* the tools are for the board */
     setOpen(!open);
+    /* 9.9.13 (issue 64): remember it. A new install starts with the tools shown, so nobody has to guess what is in the tray. */
+    if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.updateSettings) KanvazUI_Extended.updateSettings({ islandTrayOpen: open });
+  }
+
+  function restoreTray() {
+    var s = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
+    setOpen(!(s && s.islandTrayOpen === false));
+    onViewChange();
   }
 
   /* Map View has no draw layer, so the tray goes away there and comes back on the board. */
@@ -512,7 +520,7 @@ var KanvazIsland = (function() {
     if (more) more.addEventListener('click', openCustomise);
     if (typeof KanvazCommands !== 'undefined') KanvazCommands.registerCommand('island.textTool', { label: 'Text tool: click the board to place text', run: function() { setTextTool(!textArmed); } });
     if (typeof KanvazCommands !== 'undefined') KanvazCommands.registerCommand('island.customise', { label: 'Edit the island tools', run: openCustomise });
-    if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded) KanvazUI_Extended.whenSettingsLoaded().then(function() { applyPosition(); applyCustomisation(); setTimeout(applyCustomisation, 3000); });
+    if (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.whenSettingsLoaded) KanvazUI_Extended.whenSettingsLoaded().then(function() { restoreTray(); applyPosition(); applyCustomisation(); setTimeout(applyCustomisation, 3000); });
     refreshTitles();
     /* Bindings can change in Settings, so titles are refreshed when the tray opens too. */
     onViewChange();

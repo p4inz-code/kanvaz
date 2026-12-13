@@ -21,7 +21,7 @@ More groups in the window:
 
 - **Appearance** has your accent colour, density (Compact, Comfortable, Large for touch and pen), text size from 80 to 200 percent, interface, card text and number fonts, your own font files, and a picture, GIF or video behind the panels with dim, blur, tint and a readability check.
 - **Pen and touch** has Pen tablet mode, which turns on Large density, two-finger move and pinch, a two-finger tap to undo (three to redo), press and hold for the right-click menu, pen pressure for thickness, the pen side button and the eraser end.
-- **Right-click menu** chooses the wheel or the plain list, one of four wheel designs, its size, which button opens which wheel, and every slot, by drag and drop, for each kind of card.
+- **Right-click menu** chooses the wheel or the plain list, one of four wheel designs, its size, which button opens which wheel, and every slot, by drag and drop, for each kind of card. The wheel can be 60 to 180 percent, and the plain list has its own size slider, 80 to 180 percent.
 - **Plugins** has search that understands what a plugin does, filters (On, Off, Needs review, Official, Yours, Problems) and sort.
 - **Window and install** shows this install and has Repair, open the install folder, open settings and logs, reinstall and uninstall.
 
@@ -63,7 +63,10 @@ Command Palette → "Open Settings". Settings are per-[profile](profiles.html), 
 | Option | What it does |
 |---|---|
 | Left-drag empty canvas to pan | Pan without needing Space or the middle mouse button |
-| Ctrl+left-drag zooms | For tablets and pens with no scroll wheel |
+| Left-drag zooms | For tablets and pens with no scroll wheel. It works over pictures and other cards too. A Ctrl+click that does not move still picks the card |
+| Hold to pan with a left-drag | The key held with a left-drag to pan (Alt by default): Alt, Ctrl, Shift, two keys together, or Off. It works over cards. Middle-drag always pans |
+| Hold to zoom with a left-drag | The key for the zoom drag above (Ctrl by default) |
+| Hold to box-select with a left-drag | The key for dragging a selection box on empty canvas (Ctrl by default) |
 | Auto-hide toolbar | Hover the top edge to reveal it, otherwise it stays hidden |
 | Scroll gesture | "Trackpad pans, wheel zooms" (the default) or "Always zoom". With the default, a two-finger scroll on a trackpad pans, a pinch zooms, and a mouse wheel zooms |
 | Drag-zoom speed | How fast Ctrl+middle-drag (or Ctrl+left-drag) zooms: Normal, Fast, Faster or Fastest |

@@ -49,7 +49,20 @@ var KanvazCanvas = (function() {
      here beside the other input-mode flags because the mousedown/
      mousemove/mouseup handlers that set and read them all live inside
      bindEvents() below. */
-  var isZoomDragging = false;
+  /* Issue 61: the key held with a left-drag for panning, zooming and box-select. Exact match, so Ctrl+Alt does not also count as Alt. */
+  var MOUSE_DEFAULTS = { pan: 'alt', zoom: 'ctrl', select: 'ctrl' };
+  function mouseBinding(action) {
+    var s = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
+    var v = s && s['mouse' + action.charAt(0).toUpperCase() + action.slice(1)];
+    return (typeof v === 'string' && v) ? v : MOUSE_DEFAULTS[action];
+  }
+  function mouseMatches(e, action) {
+    var b = mouseBinding(action);
+    if (b === 'off') return false;
+    var want = { alt: b.indexOf('alt') !== -1, ctrl: b.indexOf('ctrl') !== -1, shift: b.indexOf('shift') !== -1 };
+    return !!(e.altKey) === want.alt && !!(e.ctrlKey || e.metaKey) === want.ctrl && !!e.shiftKey === want.shift;
+  }
+  var isZoomDragging = false, zoomClickCard = null, zoomMovedPx = 0;
   var zoomDragStartY = 0;
   var zoomDragStartScale = 1;
   var zoomDragPivotX = 0;
@@ -694,6 +707,7 @@ var KanvazCanvas = (function() {
   }
 
   function updateZoomDrag(clientY) {
+    zoomMovedPx = Math.max(zoomMovedPx, Math.abs(clientY - zoomDragStartY));
     /* 100px of travel equals one wheel notch (deltaY 100), so a tablet
        drag and a mouse wheel change the zoom at the same rate. */
     var speed = 1;
@@ -851,15 +865,22 @@ var KanvazCanvas = (function() {
         return;
       }
 
-      if (e.button === 0 && isEmptyTarget && (e.ctrlKey || e.metaKey) &&
-          !marqueeModeOn && ctrlZoomDragEnabled) {
-        e.preventDefault();
-        blurActiveEditIfAny();
-        startZoomDrag(e.clientX, e.clientY);
-        return;
+      /* Issue 60: with Ctrl+drag zoom on, it works over a picture or any card too, not only on empty canvas. A Ctrl+click that
+         does not move still toggles the card in the selection, as it always did. */
+      if (e.button === 0 && mouseMatches(e, 'zoom') && !marqueeModeOn && ctrlZoomDragEnabled) {
+        var overCard = !isEmptyTarget && e.target.closest ? e.target.closest('.card') : null;
+        if (!isEmptyTarget && !overCard) { /* a panel or control, not the board */ }
+        else {
+          e.preventDefault();
+          blurActiveEditIfAny();
+          zoomClickCard = overCard ? (overCard.dataset.cardId || overCard.id) : null;
+          zoomMovedPx = 0;
+          startZoomDrag(e.clientX, e.clientY);
+          return;
+        }
       }
 
-      if (e.button === 0 && isEmptyTarget && (e.ctrlKey || e.metaKey || marqueeModeOn)) {
+      if (e.button === 0 && isEmptyTarget && (mouseMatches(e, 'select') || marqueeModeOn)) {
         e.preventDefault();
         blurActiveEditIfAny();
         startMarquee(e.clientX, e.clientY);
@@ -879,7 +900,7 @@ var KanvazCanvas = (function() {
          this reaches here instead of starting a card drag/resize). */
       var shouldPan = (e.button === 1)
         || (e.button === 0 && (spaceDown || handMode))
-        || (e.button === 0 && e.altKey)
+        || (e.button === 0 && mouseMatches(e, 'pan'))
         || (e.button === 0 && isEmptyTarget && leftDragEnabled);
 
       if (shouldPan) {
@@ -914,6 +935,8 @@ var KanvazCanvas = (function() {
            selection as a plain empty-canvas click would. */
         isZoomDragging = false;
         container.classList.remove('grabbing');
+        if (zoomClickCard && zoomMovedPx < 4 && typeof KanvazCards !== 'undefined' && KanvazCards.toggleCardInSelection) KanvazCards.toggleCardInSelection(zoomClickCard);
+        zoomClickCard = null;
         return;
       }
       if (isMarqueeSelecting) { finishMarquee(e.clientX, e.clientY); return; }
@@ -1231,6 +1254,7 @@ var KanvazCanvas = (function() {
     panBy:          panBy,
     panTo:          panTo,
     startExternalPan: startExternalPan,
+    mouseMatches: mouseMatches,
     setViewport:    setViewport,
     initDrop:       initDrop,
     screenToWorld:  screenToWorld,

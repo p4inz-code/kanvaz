@@ -70,7 +70,10 @@ var KanvazSettingsModel = (function() {
         { name: 'Moving around', rows: [
           { key: 'leftDragPan', label: 'Left-drag on empty canvas pans', type: 'switch', keys: 'mouse hand' },
           { key: 'scrollGesture', label: 'Scroll gesture', type: 'seg', options: [['auto', 'Trackpad pans'], ['zoom', 'Always zoom']], keys: 'wheel trackpad mouse' },
-          { key: 'ctrlDragZoom', label: 'Ctrl and left-drag zooms', help: 'For tablets with no wheel', type: 'switch', keys: 'pen tablet' },
+          { key: 'ctrlDragZoom', label: 'Left-drag zooms', help: 'For tablets with no wheel', type: 'switch', keys: 'pen tablet' },
+          { key: 'mousePan', label: 'Hold to pan with a left-drag', help: 'Works over cards too. Middle-drag always pans', type: 'select', options: [['alt', 'Alt'], ['ctrl', 'Ctrl'], ['shift', 'Shift'], ['ctrl+alt', 'Ctrl and Alt'], ['ctrl+shift', 'Ctrl and Shift'], ['alt+shift', 'Alt and Shift'], ['off', 'Off']], keys: 'alt mouse rebind shortcut' },
+          { key: 'mouseZoom', label: 'Hold to zoom with a left-drag', help: 'Only when the switch above is on', type: 'select', options: [['alt', 'Alt'], ['ctrl', 'Ctrl'], ['shift', 'Shift'], ['ctrl+alt', 'Ctrl and Alt'], ['ctrl+shift', 'Ctrl and Shift'], ['alt+shift', 'Alt and Shift'], ['off', 'Off']], keys: 'ctrl mouse rebind shortcut' },
+          { key: 'mouseSelect', label: 'Hold to box-select with a left-drag', type: 'select', options: [['alt', 'Alt'], ['ctrl', 'Ctrl'], ['shift', 'Shift'], ['ctrl+alt', 'Ctrl and Alt'], ['ctrl+shift', 'Ctrl and Shift'], ['alt+shift', 'Alt and Shift'], ['off', 'Off']], keys: 'ctrl marquee rubber band rebind shortcut' },
           { key: 'dragZoomSpeed', label: 'Drag-zoom speed', help: 'Ctrl and middle-drag', type: 'slider', min: 1, max: 8, step: 0.5, unit: '' },
           { key: 'wheelZoomSpeed', label: 'Ctrl and scroll zoom speed', type: 'slider', min: 1, max: 8, step: 0.5, unit: '' }
         ] },
@@ -102,7 +105,8 @@ var KanvazSettingsModel = (function() {
         { name: 'Menu', rows: [
           { key: 'contextStyle', label: 'Right-click menu', help: 'The wheel, or the plain list', type: 'seg', options: [['radial', 'Wheel'], ['list', 'List']], keys: 'context radial pie wheel marking menu' },
           { key: 'radialDesign', label: 'Wheel design', type: 'seg', options: [['pie', 'Pie'], ['rings', 'Two rings'], ['dial', 'Tick dial'], ['card', 'Card centre']], keys: 'radial style look', showIf: 'contextStyle' },
-          { key: 'radialSize', label: 'Wheel size', type: 'slider', min: 80, max: 130, step: 5, unit: '%', marks: [80, 100, 130], keys: 'bigger smaller' },
+          { key: 'radialSize', label: 'Wheel size', help: 'The wheel always stays inside the window', type: 'slider', min: 60, max: 180, step: 5, unit: '%', marks: [60, 100, 180], keys: 'bigger smaller touch' },
+          { key: 'contextMenuSize', label: 'List menu size', help: 'For the plain list, and the Shift plus right-click list', type: 'slider', min: 80, max: 180, step: 5, unit: '%', marks: [80, 100, 180], keys: 'bigger smaller touch text' },
           { key: 'radialFlick', label: 'Flick to pick', help: 'Let go of the button on a slot to pick it. Off keeps the wheel open until you click', type: 'switch', keys: 'release hold tap' }
         ] },
         { name: 'Which button opens which wheel', rows: [

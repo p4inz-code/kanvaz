@@ -5122,3 +5122,6 @@ html[data-motion="off"] #island-text-hint.on { animation: none; }
 /* The text colour and highlight buttons carry the current colour as a bar under the icon (9.9.11, issue 55). */
 .rt-ib[data-c="color"], .rt-ib[data-c="hilite"] { position: relative; }
 .rt-ib[data-c="color"]::after, .rt-ib[data-c="hilite"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 3px; height: 3px; background: var(--rt-cur, transparent); box-shadow: 0 0 0 1px var(--color-border-2); }
+
+/* Drawings marked Behind (9.9.13, issue 59): painted on a canvas under the cards, so a picture or a note covers them. */
+#scratch-back-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }

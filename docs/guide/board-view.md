@@ -75,6 +75,7 @@ here as cards.
 - Drag to move; arrow keys nudge 1px, Shift+arrow nudges 10px
 - Ctrl+D duplicates the selection, and Ctrl+C (or Ctrl+X to cut) then Ctrl+V copies it (also onto another board); Delete removes it
 - Ctrl+G groups 2+ selected cards, Ctrl+Shift+G ungroups
+- In Properties, under Layer, Keep can hold a card Always in front of or Always behind the other cards. Bring to Front and Send to Back then only reorder cards inside the same group
 - Right-click a selection for Align and Distribute. The same
   operations exposed to the [MCP Bridge](mcp-bridge.html) as
   `alignCards`/`distributeCards`/`tidyUp`

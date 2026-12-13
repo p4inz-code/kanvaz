@@ -619,6 +619,38 @@ var KanvazProperties = (function() {
     layerBtnRow.appendChild(backBtn);
     body.appendChild(layerBtnRow);
 
+    /* Issue 59: keep this card always in front of, or always behind, the other cards. */
+    var stackTitle = document.createElement('div');
+    stackTitle.style.cssText = SECTION_TITLE_CSS;
+    stackTitle.textContent = 'Keep';
+    body.appendChild(stackTitle);
+    var stackRow = document.createElement('div');
+    stackRow.setAttribute('role', 'group');
+    stackRow.setAttribute('aria-label', 'Keep this card in front or behind');
+    stackRow.style.cssText = 'display:flex;gap:6px;margin-bottom:16px;';
+    var stackNow = card.stack === 'front' || card.stack === 'back' ? card.stack : '';
+    var stackBtns = [];
+    [['', 'Normal'], ['front', 'In front'], ['back', 'Behind']].forEach(function(o) {
+      var b = document.createElement('button');
+      b.textContent = o[1];
+      b.setAttribute('data-stack', o[0]);
+      b.setAttribute('aria-pressed', stackNow === o[0] ? 'true' : 'false');
+      b.style.cssText = frontBtn.style.cssText + (stackNow === o[0] ? ';border-color:var(--color-accent);color:var(--color-text);box-shadow:inset 0 -2px 0 var(--color-accent);' : '');
+      b.onclick = function() {
+        if (typeof KanvazCards !== 'undefined' && KanvazCards.setCardStack) KanvazCards.setCardStack(cardId, o[0]);
+        stackBtns.forEach(function(x) {
+          var on = x.getAttribute('data-stack') === o[0];
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+          x.style.borderColor = on ? 'var(--color-accent)' : 'var(--color-border-2)';
+          x.style.color = on ? 'var(--color-text)' : 'var(--color-text-2)';
+          x.style.boxShadow = on ? 'inset 0 -2px 0 var(--color-accent)' : 'none';
+        });
+      };
+      stackBtns.push(b);
+      stackRow.appendChild(b);
+    });
+    body.appendChild(stackRow);
+
     /* Align — only shown when the CURRENT selection is a real multi-
        select (2+ cards), matching Illustrator's own Align panel
        behavior of being inert/hidden for a single object. Acts on the

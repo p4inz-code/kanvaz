@@ -4,6 +4,22 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.13] — 2026-12-13 — Seven requests from the beta lab, and the right-click menus checked
+
+### Added
+- **Keep a card always in front or always behind (#59).** In Properties, under Layer, Keep sets a card to Normal, In front or Behind. Bring to Front and Send to Back only reorder cards inside the same group.
+- **Drawings can sit behind the cards (#59).** Tick Behind cards in the style bar and the drawing is painted under your pictures and notes.
+- **Mouse gestures can be rebound (#61).** Settings, Canvas and input has three new choices: the key held with a left-drag to pan (Alt by default), to zoom (Ctrl) and to box-select (Ctrl). Pick Alt, Ctrl, Shift, two keys together, or Off.
+- **Arrows can have a different shape at the start (#62).** The style bar has Arrow start next to Arrow head: none, open, filled or dot.
+- **Pen pressure changes the width inside one stroke (#65).** A pen stroke is thicker where you press harder and thinner where you press lighter. Mouse and touch strokes, and boards saved before, look the same as before.
+- **A size for the plain list menu, and a bigger range for the wheel.** The list menu can be 80 to 180 percent. The wheel can be 60 to 180 percent and still stays inside the window.
+
+### Changed
+- **Ctrl and left-drag zoom works over pictures and cards too (#60).** A Ctrl+click that does not move still picks the card.
+- **Fill is on by default for new shapes, and its options show at once (#63).** Ticking Fill no longer needs you to click off the shape and back on.
+- **The tool tray starts open and remembers what you chose (#64).**
+- **The right-click wheel decides what may run on an empty board from one flag on each action.** The same mistake that made New text do nothing (#55) can no longer happen when an action is added.
+
 ## [9.9.12] — 2026-12-08 — The help menu fits with the title bar removed, GIFs pause where they are, and text can be big
 
 ### Fixed

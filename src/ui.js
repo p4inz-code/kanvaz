@@ -205,6 +205,8 @@ var KanvazUI_Extended = (function() {
     /* Beta lab issue 2: 'shrink' (the card shrinks to the cropped part at the same scale) or 'keep' (the card keeps its size). */
     cropMode:         'shrink',
     /* 9.9.0: default island tools the person hid (button ids) and up to four command ids they added. */
+    /* 9.9.13 (issue 64): whether the tool tray is open. It starts open and remembers what the person chose. */
+    islandTrayOpen:   true,
     islandHidden:     [],
     islandCustom:     [],
     /* 9.9.2: where the island sits: top, bottom, left, right, or free (dragged by its grip; islandFree holds the spot as fractions of the board). */
@@ -224,6 +226,10 @@ var KanvazUI_Extended = (function() {
        same gesture is box-select today, and the marquee keeps its own
        V mode either way. */
     ctrlDragZoom:     false,
+    /* 9.9.13 (issue 61): which key goes with a left-drag. 'alt', 'ctrl', 'shift', 'ctrl+alt', 'ctrl+shift', 'alt+shift' or 'off'. */
+    mousePan:         'alt',
+    mouseZoom:        'ctrl',
+    mouseSelect:      'ctrl',
     autoHideChrome:   false,
     /* 9.9.2 (issue 44): true removes the title bar. Its buttons move to the foot of the side rail and a thin strip stays so the window can still be dragged. */
     titleBarRemoved:  false,
@@ -235,6 +241,8 @@ var KanvazUI_Extended = (function() {
     contextStyle:     'radial',
     radialDesign:     'pie',
     radialSize:       100,
+    /* 9.9.13: how big the plain list right-click menu is, in percent. */
+    contextMenuSize:  100,
     radialFlick:      true,
     radialWheels:     null,
     radialOpeners:    { Actions: 'Right', Arrange: 'Off', Style: 'Off' },

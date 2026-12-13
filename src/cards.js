@@ -149,7 +149,7 @@ var KanvazCards = (function() {
     });
     box.addEventListener('mouseleave', function() { box.classList.remove('rot-zone'); });
     box.addEventListener('mousedown', function(e) {
-      if (e.button !== 0 || e.altKey) return;
+      if (e.button !== 0 || isMouseNav(e)) return;
       var hit = rotateZoneHit(e);
       if (!hit) return;
       e.stopPropagation(); e.preventDefault();
@@ -204,7 +204,14 @@ var KanvazCards = (function() {
          canvas.js's own mousedown handler on the ancestor `container`,
          which is where the actual pan starts (see its matching
          `e.altKey` branch in shouldPan). */
-      if (e.altKey) return;
+      if (isMouseNav(e, 'pan')) return;
+
+      /* Issue 60: Ctrl+drag zoom (when it is on in Settings) starts from a picture too, so the card leaves this event alone and
+         canvas.js handles it. A Ctrl+click that does not move still toggles the card, from canvas.js. */
+      if (e.button === 0 && !target.classList.contains('resize-handle')) {
+        var zs = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
+        if (zs && zs.ctrlDragZoom && isMouseNav(e, 'zoom')) return;
+      }
 
       /* Resize handle */
       if (target.classList.contains('resize-handle')) {
@@ -1038,6 +1045,13 @@ var KanvazCards = (function() {
     })['catch'](function() { put(img); });
   }
 
+  /* Issue 61: is this mouse event the camera gesture the person set (pan, zoom) in Settings? Cards leave such an event to canvas.js. */
+  function isMouseNav(e, which) {
+    if (typeof KanvazCanvas === 'undefined' || !KanvazCanvas.mouseMatches) return !!e.altKey && (!which || which === 'pan');
+    if (which) return KanvazCanvas.mouseMatches(e, which);
+    return KanvazCanvas.mouseMatches(e, 'pan');
+  }
+
   /* ── ID generator ── */
 
   function nextId() {
@@ -1586,7 +1600,7 @@ var KanvazCards = (function() {
     el.style.top    = card.y + 'px';
     el.style.width  = card.w + 'px';
     el.style.height = card.h + 'px';
-    el.style.zIndex = card.z;
+    el.style.zIndex = zFor(card);
     applyRot(el, card);
 
     if (card.type === 'image') {
@@ -4790,7 +4804,7 @@ var KanvazCards = (function() {
        for OrbitControls' own dolly/zoom, a real, professional-
        3D-viewport convention worth keeping, not just an oversight. */
     viewport.addEventListener('mousedown', function(e) {
-      if (e.altKey || ((e.ctrlKey || e.metaKey) && e.button === 1)) {
+      if (isMouseNav(e, 'pan') || ((e.ctrlKey || e.metaKey) && e.button === 1)) {
         e.preventDefault();
         e.stopPropagation();
         if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.startExternalPan) {
@@ -5759,13 +5773,33 @@ var KanvazCards = (function() {
 
   /* ── Z-order ── */
 
+  /* Issue 59: a card can be kept always in front of, or always behind, the other cards. The offset is far larger than any
+     z counter, so Bring to Front and Send to Back only reorder cards inside the same group. */
+  var PIN_OFFSET = 1000000;
+  function zFor(card) {
+    return card.stack === 'front' ? card.z + PIN_OFFSET : (card.stack === 'back' ? card.z - PIN_OFFSET : card.z);
+  }
+  function setCardStack(id, mode) {
+    var card = cards[id];
+    if (!card) return;
+    if (mode !== 'front' && mode !== 'back') mode = null;
+    if ((card.stack || null) === mode) return;
+    card.stack = mode;
+    if (!mode) delete card.stack;
+    var el = document.getElementById(id);
+    if (el) el.style.zIndex = zFor(card);
+    KanvazApp.markDirty();
+    KanvazHistory.push();
+    emitCardEvent('cardUpdate', card);
+  }
+
   function bringToFront(id) {
     var card = cards[id];
     if (!card) return;
     if (card.frame) return;   /* a frame stays behind the cards it holds */
     card.z = ++zCounter;
     var el = document.getElementById(id);
-    if (el) el.style.zIndex = card.z;
+    if (el) el.style.zIndex = zFor(card);
   }
 
   /* ── Layers panel drag-to-reorder ──
@@ -5786,7 +5820,7 @@ var KanvazCards = (function() {
       if (!card) continue;
       card.z = zCounter + (n - i);
       var el = document.getElementById(card.id);
-      if (el) el.style.zIndex = card.z;
+      if (el) el.style.zIndex = zFor(card);
     }
     zCounter += n;
     KanvazApp.markDirty();
@@ -6634,6 +6668,7 @@ var KanvazCards = (function() {
          whitelist of what persists (dataUrl and everything else above
          only survives because it's listed; nothing here is automatic). */
       previewQuality: c.previewQuality || null,
+      stack:        (c.stack === 'front' || c.stack === 'back') ? c.stack : null,
       /* 9.9.2: rich text as cleaned HTML. null means plain. */
       rich: (typeof c.rich === 'string' && c.rich) ? c.rich : null,
       /* 9.9.2: rotation in degrees. Missing means 0. */
@@ -6821,6 +6856,7 @@ var KanvazCards = (function() {
         if (typeof c.rich !== 'string') c.rich = null;
         else if (typeof KanvazRichText !== 'undefined') c.rich = KanvazRichText.sanitize(c.rich);
         if (!c.fontSize)  c.fontSize  = null;
+        if (c.stack !== 'front' && c.stack !== 'back') delete c.stack;
         if (!c.textColor) c.textColor = null;
         if (!c.frame) c.frame = false;
         if (!c.mapNote)   c.mapNote   = null;
@@ -7457,7 +7493,7 @@ var KanvazCards = (function() {
     if (!card) return;
     card.z = --backCounter;
     var el = document.getElementById(id);
-    if (el) el.style.zIndex = card.z;
+    if (el) el.style.zIndex = zFor(card);
     KanvazApp.markDirty();
     KanvazHistory.push();
     emitCardEvent('cardUpdate', card);
@@ -7878,6 +7914,8 @@ var KanvazCards = (function() {
     createFromDataUrl: createFromDataUrl,
     createNote:        createNote,
     createTextCard:    createTextCard,
+    toggleCardInSelection: toggleCardInSelection,
+    setCardStack: setCardStack,
     createFrame:       createFrame,
     createColorCard:   createColorCard,
     createUrlCard:     createUrlCard,

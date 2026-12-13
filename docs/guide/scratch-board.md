@@ -28,7 +28,7 @@ Click the **>** at the right end of the toolbar, or press `T`. The tray slides o
 | Pen | Freehand drawing |
 | Highlighter | A wider, see-through stroke |
 | Line | A straight line. Hold Shift to snap to 0, 45 or 90 degrees |
-| Arrow | A line with an arrowhead. The style bar lets you choose the head (open, filled, dot or none) and its size |
+| Arrow | A line with an arrowhead. The style bar lets you choose the head (open, filled, dot or none), a separate shape for the start of the arrow (none, open, filled or dot), and the head size |
 | Rectangle | A rectangle outline. Hold Shift for a square |
 | Ellipse | An ellipse outline. Hold Shift for a circle |
 | Eraser | Removes a whole stroke when you drag over it |
@@ -48,3 +48,10 @@ Strokes undo and redo with everything else, one step per stroke. Map View has no
 - [Board View](board-view.html): the cards you draw over
 - [Keyboard Shortcuts](shortcuts.html): the tool keys
 - [Settings](settings.html): rebind any key
+
+## Fill, drawings behind cards, and pen pressure
+
+- New closed shapes are filled by default. Untick Fill in the style bar for an outline. The fill colour and opacity show as soon as Fill is ticked.
+- Tick Behind cards in the style bar to draw something under your pictures and notes. A drawing behind the cards can not be picked through a card.
+- With a pressure pen, a pen stroke gets thicker where you press harder and thinner where you press lighter, inside the same stroke. Mouse and touch strokes keep one width. Pen pressure can be switched off in Settings, Pen and touch.
+- The tool tray starts open and remembers whether you closed it.
