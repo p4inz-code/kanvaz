@@ -5125,3 +5125,28 @@ html[data-motion="off"] #island-text-hint.on { animation: none; }
 
 /* Drawings marked Behind (9.9.13, issue 59): painted on a canvas under the cards, so a picture or a note covers them. */
 #scratch-back-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; display: none; }
+
+/* Dialog strip (9.9.14). Every confirm and prompt is one line that drops under the title bar: the question, then its buttons.
+   The board is not dimmed and stays visible; the overlay still takes the clicks, so the dialog is still modal. Longer text and
+   forms (export, link) wrap under the first line. */
+#dialog-overlay { align-items: flex-start; background: transparent; padding-top: calc(var(--titlebar-h, 36px) + 14px); box-sizing: border-box; }
+body.titlebar-removed #dialog-overlay { padding-top: 14px; }
+#dialog-overlay > .dialog, #dialog-overlay > .dialog.dialog-small, #dialog-overlay > .dialog.dialog-box-wide {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; box-sizing: border-box;
+  width: auto; min-width: 0; max-width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 80px); overflow-y: auto;
+  padding: 7px 7px 7px 14px; border-top: 2px solid var(--color-accent) !important;
+  animation: kz-strip-in .18s cubic-bezier(.2, .8, .2, 1);
+}
+#dialog-overlay .dialog h2 { margin: 0; font-size: 13px; line-height: 1.3; }
+#dialog-overlay .dialog p, #dialog-overlay .dialog.dialog-small #dialog-message { margin: 0; flex: 0 1 auto; max-width: 420px; font-size: 12px; line-height: 1.4; color: var(--color-text-2); }
+#dialog-overlay .dialog p:empty { display: none; }
+#dialog-overlay .dialog-input, #dialog-overlay .dialog-export-form, #dialog-overlay .dialog-link-form { flex: 1 0 100%; margin: 2px 0 0; }
+#dialog-overlay .dialog-export-form, #dialog-overlay .dialog-link-form { min-width: 320px; padding-right: 7px; }
+#dialog-overlay .dialog-btns { margin: 0 0 0 auto; gap: 4px; flex: 0 0 auto; }
+#dialog-overlay .dialog-btns .btn { padding: 0 12px; height: 28px; font-size: 12px; }
+@keyframes kz-strip-in { from { transform: translateY(-10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+html[data-motion="off"] #dialog-overlay > .dialog { animation: none; }
+
+/* Rename on a card that hides its name row (note, text): the row is shown for as long as the name box is open. */
+.card.renaming .card-bar { display: flex !important; }
+.card.renaming .card-bar-info { display: block !important; flex: 1; min-width: 0; }

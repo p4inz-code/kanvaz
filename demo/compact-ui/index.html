@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Kanvaz compact dialogs and island</title>
+<style>
+:root{--ink:#0b0b0e;--sur:#1b1b24;--sur2:#252531;--line:#38384a;--txt:#ececf4;--mut:#a3a2bb;--acc:#9d7fff;--bad:#ff8a80;--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}body{margin:0;background:#050507;color:var(--txt);font:12px/1.4 "Segoe UI",system-ui,sans-serif;padding:18px;display:grid;gap:18px;grid-template-columns:repeat(2,620px);justify-content:center}
+h2{margin:0 0 6px;font:600 11px Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+p.n{margin:6px 0 0;color:var(--mut)}
+.app{position:relative;width:620px;height:300px;background:var(--ink) linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 24px;overflow:hidden;border:1px solid var(--line)}
+.app::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1d1d27 1px,transparent 1px) 0 0/24px 100%,linear-gradient(#1d1d27 1px,var(--ink) 1px) 0 0/100% 24px}
+.tb{position:absolute;left:0;right:0;top:0;height:28px;background:var(--sur);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 10px}
+.tb b{font-weight:600}.tb .r{margin-left:auto;color:var(--mut);letter-spacing:8px}
+.card{position:absolute;width:150px;height:100px;background:var(--sur2)}
+/* dialog A: a strip that drops from the title bar */
+.strip{position:absolute;top:28px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:6px;background:var(--sur);border:1px solid var(--line);border-top:2px solid var(--acc);padding:4px 4px 4px 12px;white-space:nowrap;box-shadow:0 8px 0 -4px #0006}
+.strip span{margin-right:8px}
+button{font:inherit;height:26px;padding:0 10px;border:0;background:transparent;color:var(--txt);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover{background:var(--sur2)}button.p{background:var(--acc);color:#12102a;font-weight:600}button.d{color:var(--bad)}
+kbd{font:10px Consolas,monospace;opacity:.7;border:1px solid currentColor;padding:0 3px}
+/* dialog B: a small slip next to the close button */
+.slip{position:absolute;top:32px;right:6px;width:232px;background:var(--sur);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.slip div{padding:8px 10px;display:flex;justify-content:space-between;gap:8px}.slip div small{color:var(--mut)}
+.slip nav{display:grid;grid-template-columns:1fr auto auto;border-top:1px solid var(--line)}
+/* island A: spine. idle is a ruler of ticks on the edge; it opens when the pointer comes near */
+.spine{position:absolute;left:0;top:50%;translate:0 -50%;width:10px;display:grid;gap:5px;padding:6px 0;transition:width .18s var(--e)}
+.spine i{display:block;height:2px;width:6px;background:var(--mut);justify-self:start;transition:.18s var(--e)}
+.spine i.on{width:10px;background:var(--acc)}
+.spine:hover{width:40px;background:var(--sur);border:1px solid var(--line);border-left:0;gap:0;padding:2px 0}
+.spine i{position:relative}.spine:hover i{width:40px!important;height:28px;background:transparent;display:grid;place-items:center;font-style:normal;color:var(--txt)}
+.spine:hover i.on{background:var(--acc);color:#12102a}.spine:hover i::after{content:attr(data-g);font-size:15px}
+/* island B: one key. only the tool in your hand is shown; press and hold, or hover, to fan out */
+.key{position:absolute;left:10px;bottom:10px;display:flex;align-items:flex-end;gap:2px}
+.key .now{width:34px;height:34px;background:var(--acc);color:#12102a;font-size:17px;display:grid;place-items:center;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%)}
+.key .rest{display:flex;gap:2px;width:0;overflow:hidden;transition:width .2s var(--e)}
+.key:hover .rest{width:300px}.rest button{width:28px;height:28px;justify-content:center;background:var(--sur);padding:0;font-size:14px;flex:none}
+/* island C: tools live inside the title bar, so nothing floats over the board */
+.intb{display:flex;gap:1px;margin:0 auto}.intb button{width:24px;height:22px;justify-content:center;padding:0;font-size:13px;color:var(--mut)}
+.intb button.on{color:var(--txt);box-shadow:inset 0 -2px 0 var(--acc)}
+</style>
+<section><h2>Close dialog A · strip under the title bar</h2><div class="app"><div class="tb"><b>Kanvaz</b><span>Neon study •</span><span class="r">–□×</span></div><div class="card" style="left:90px;top:120px"></div><div class="card" style="left:300px;top:150px"></div>
+<div class="strip"><span>Save “Neon study”?</span><button class="p">Save <kbd>↵</kbd></button><button class="d">Discard</button><button>Cancel <kbd>Esc</kbd></button></div></div><p class="n">One line, 34 px tall. The board stays visible and is not dimmed. Today's dialog is about 420 by 180 px in the middle of the screen.</p></section>
+<section><h2>Close dialog B · slip beside the close button</h2><div class="app"><div class="tb"><b>Kanvaz</b><span>Neon study •</span><span class="r">–□×</span></div><div class="card" style="left:90px;top:120px"></div>
+<div class="slip"><div><b>Unsaved changes</b><small>Neon study</small></div><nav><button class="p">Save <kbd>↵</kbd></button><button class="d">Discard</button><button>Cancel</button></nav></div></div><p class="n">Appears where your pointer already is after pressing ×. 232 by 62 px.</p></section>
+<section><h2>Island A · spine on the edge</h2><div class="app"><div class="tb"><b>Kanvaz</b><span class="r">–□×</span></div><div class="card" style="left:200px;top:90px"></div>
+<div class="spine"><i class="on" data-g="↖"></i><i data-g="✋"></i><i data-g="▤"></i><i data-g="T"></i><i data-g="✎"></i><i data-g="╱"></i><i data-g="↗"></i><i data-g="▭"></i><i data-g="⌫"></i></div></div><p class="n">Idle it is a 10 px ruler of ticks, the long one is your tool. Move to the edge and it opens. Hover the left edge here.</p></section>
+<section><h2>Island B · one key</h2><div class="app"><div class="tb"><b>Kanvaz</b><span class="r">–□×</span></div><div class="card" style="left:200px;top:90px"></div>
+<div class="key"><div class="now">↖</div><div class="rest"><button>✋</button><button>▤</button><button>T</button><button>✎</button><button>╱</button><button>↗</button><button>▭</button><button>○</button><button>⌫</button><button>⋯</button></div></div></div><p class="n">Only the tool in your hand, 34 px in a corner. Hover it to fan out. Hover the purple key here.</p></section>
+<section><h2>Island C · in the title bar</h2><div class="app"><div class="tb"><b>Kanvaz</b><div class="intb"><button class="on">↖</button><button>✋</button><button>▤</button><button>T</button><button>✎</button><button>╱</button><button>↗</button><button>▭</button><button>⌫</button></div><span class="r">–□×</span></div><div class="card" style="left:90px;top:90px"></div><div class="card" style="left:320px;top:140px"></div></div><p class="n">Nothing floats over the board at all. Draw options appear as a thin second line only while a draw tool is armed.</p></section>
+</html>

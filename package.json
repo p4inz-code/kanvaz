@@ -1,6 +1,6 @@
 {
   "name": "kanvaz",
-  "version": "9.9.13",
+  "version": "9.9.14",
   "description": "Reference Operating System — collect, organize, connect, and understand your references.",
   "private": true,
   "main": "src/main.js",

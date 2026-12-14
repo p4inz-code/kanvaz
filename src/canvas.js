@@ -62,6 +62,11 @@ var KanvazCanvas = (function() {
     var want = { alt: b.indexOf('alt') !== -1, ctrl: b.indexOf('ctrl') !== -1, shift: b.indexOf('shift') !== -1 };
     return !!(e.altKey) === want.alt && !!(e.ctrlKey || e.metaKey) === want.ctrl && !!e.shiftKey === want.shift;
   }
+  /* Is this left press a pan? Space held, the Hand tool, or the pan key from Settings. Cards, drawings and the draw tools all
+     ask here, so none of them takes a press that was meant to move the view. */
+  function isPanGesture(e) {
+    return e.button === 0 && (spaceDown || handMode || mouseMatches(e, 'pan'));
+  }
   var isZoomDragging = false, zoomClickCard = null, zoomMovedPx = 0;
   var zoomDragStartY = 0;
   var zoomDragStartScale = 1;
@@ -845,7 +850,7 @@ var KanvazCanvas = (function() {
          just dead. Only the LEFT button actually needs blocking here
          (that's the button a Scratch tool draws with); middle stays
          exempt so it can always pan regardless of the armed tool. */
-      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed() && e.button === 0) return;
+      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed() && e.button === 0 && !isPanGesture(e)) return;
 
       var isEmptyTarget = (e.target === container || e.target === world || e.target === gridCanvas);
 
@@ -899,8 +904,7 @@ var KanvazCanvas = (function() {
          mousedown handler bails out early on e.altKey specifically so
          this reaches here instead of starting a card drag/resize). */
       var shouldPan = (e.button === 1)
-        || (e.button === 0 && (spaceDown || handMode))
-        || (e.button === 0 && mouseMatches(e, 'pan'))
+        || isPanGesture(e)
         || (e.button === 0 && isEmptyTarget && leftDragEnabled);
 
       if (shouldPan) {
@@ -952,8 +956,27 @@ var KanvazCanvas = (function() {
       }
     });
 
+    /* A card holds many controls that stop the press from reaching the board (scrub bars, previews, 3D views, resize handles).
+       A pan gesture is taken here first, before any of them, so Space plus drag moves the view wherever the pointer is. */
+    container.addEventListener('mousedown', function(e) {
+      if (!isPanGesture(e) || !e.target.closest || !e.target.closest('#canvas-world')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      blurActiveEditIfAny();
+      startExternalPan(e.clientX, e.clientY);
+    }, true);
+
+    /* Space released while another window has the focus never reaches us, so let go of it here. */
+    window.addEventListener('blur', function() {
+      spaceDown = false;
+      if (!isPanning) container.classList.remove('grab');
+    });
+
     /* Space key for pan mode */
     window.addEventListener('keydown', function(e) {
+      /* Inside a dialog or a window Space presses the focused button, as keyboard users expect. On the board it pans, even if
+         the last thing clicked was a toolbar button. */
+      if (e.code === 'Space' && e.target.closest && e.target.closest('[role="dialog"], [aria-modal="true"]') && e.target !== document.body) return;
       if (e.code === 'Space' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && !e.target.isContentEditable && !e.isComposing) {
         if (!spaceDown) {
           spaceDown = true;
@@ -1255,6 +1278,7 @@ var KanvazCanvas = (function() {
     panTo:          panTo,
     startExternalPan: startExternalPan,
     mouseMatches: mouseMatches,
+    isPanGesture: isPanGesture,
     setViewport:    setViewport,
     initDrop:       initDrop,
     screenToWorld:  screenToWorld,

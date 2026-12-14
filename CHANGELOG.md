@@ -4,6 +4,22 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.14] — 2026-12-14 — Smaller dialogs, drawings that scale, and a round of fixes
+
+### Changed
+- **Dialogs are a slim strip under the title bar.** Every confirm and question (save, delete, export, links) is now one line with its buttons, the board is not dimmed, and longer forms wrap below it.
+- **Drawings scale with the board (#67).** Line thickness and arrow heads now grow and shrink with your pictures. At 100 percent they look as before. A very thin line never disappears.
+- **Panning stays smooth on boards full of pen work.** Drawings that are off screen are skipped, and pressure strokes are painted in far fewer steps.
+
+### Fixed
+- **Space plus drag now moves the view over cards too.** Over a card it moved the card. It also works with a draw tool armed, and Space no longer stays held after you switch windows.
+- **Turning Pen tablet mode off puts your settings back.** Large density and the other things it changed used to stay on.
+- **"Save and restart" for an update waits for the save.** It could restart before the board was written, or after you cancelled the Save dialog.
+- **Rename works on notes, text cards and frames.** The name box on a note was invisible.
+- **Bring to front is no longer offered on frames**, where it did nothing.
+- **Update errors say what happened**: no connection, a damaged download, no disk space, or a blocked file, in place of raw error codes.
+- **Keyboard users can Tab through dialogs and Settings.** Tab used to hide the panels instead. Focus goes back where it was when a dialog closes, and screen readers hear toasts.
+
 ## [9.9.13] — 2026-12-13 — Seven requests from the beta lab, and the right-click menus checked
 
 ### Added

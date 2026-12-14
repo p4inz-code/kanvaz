@@ -34,12 +34,21 @@ var KanvazAutoUpdateSupport = (function() {
      produced the message. */
   function friendlyError(err) {
     var msg = (err && err.message) || String(err || 'Unknown error');
+    var code = (err && err.code) ? String(err.code) : '';
+    var all = msg + ' ' + code;
+    if (/sha512|sha256|checksum|integrity/i.test(all)) return 'The download did not match the published file, so it was not installed. Try again';
+    if (/ENOSPC|no space left/i.test(all)) return 'There is not enough free disk space for the update';
+    if (/EPERM|EACCES|EBUSY/.test(all)) return 'Something blocked the update file, often antivirus. Try again, or download it from the release page';
+    if (/\b429\b/.test(msg)) return 'GitHub rate-limited this check, try again in a few minutes';
     if (/\b404\b/.test(msg)) return "Couldn't find a release on GitHub";
     if (/\b403\b/.test(msg)) return 'GitHub rate-limited this check, try again in a few minutes';
-    if (/ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN/.test(msg)) {
+    if (/ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|net::ERR_(INTERNET_DISCONNECTED|NAME_NOT_RESOLVED|NETWORK_CHANGED|CONNECTION_|TIMED_OUT|NETWORK_IO_SUSPENDED|PROXY_|ADDRESS_UNREACHABLE)/.test(all)) {
       return "Couldn't check, no internet, or GitHub unreachable";
     }
-    return "Couldn't check for updates: " + msg;
+    /* electron-updater can attach headers and a stack to the message. One short line is enough to report. */
+    var first = msg.split('\n')[0];
+    if (first.length > 140) first = first.slice(0, 137) + '...';
+    return "Couldn't check for updates: " + first;
   }
 
   return { supportFor: supportFor, friendlyError: friendlyError };

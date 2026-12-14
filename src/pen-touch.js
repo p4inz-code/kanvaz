@@ -146,11 +146,32 @@ var KanvazPenTouch = (function() {
     box.addEventListener('pointercancel', onUp, true);
   }
 
-  /* Pen tablet mode: one switch that sets the whole group. Turning it off leaves the individual choices as they are. */
+  /* Pen tablet mode: one switch that sets the whole group. Turning it off puts back what it changed. */
+  /* The settings Pen tablet mode changes, and what each is on a new install. */
+  var MODE_KEYS = { density: 'comfortable', touchGestures: true, pinchZoom: true, twoFingerTapUndo: true, penPressure: true, eraserEnd: true };
+  var MODE_ON = { penTabletMode: true, density: 'large', touchGestures: true, pinchZoom: true, twoFingerTapUndo: true, penPressure: true, eraserEnd: true };
+
   function applyMode(on) {
     if (typeof KanvazUI_Extended === 'undefined') return;
-    if (on) KanvazUI_Extended.updateSettings({ penTabletMode: true, density: 'large', touchGestures: true, pinchZoom: true, twoFingerTapUndo: true, penPressure: true, eraserEnd: true });
-    else KanvazUI_Extended.updateSettings({ penTabletMode: false });
+    var s = KanvazUI_Extended.getSettings() || {}, patch = {}, k;
+    if (on) {
+      for (k in MODE_ON) patch[k] = MODE_ON[k];
+      /* Remember what these were, so turning the mode off can put them back. Turning it on twice keeps the first memory. */
+      if (!s.penTabletMode) {
+        var before = {};
+        for (k in MODE_KEYS) before[k] = s[k] === undefined ? MODE_KEYS[k] : s[k];
+        patch.penTabletPrev = before;
+      }
+    } else {
+      var prev = s.penTabletPrev && typeof s.penTabletPrev === 'object' ? s.penTabletPrev : MODE_KEYS;
+      for (k in MODE_KEYS) {
+        /* Put a value back only if it is still the one the mode set. A change the person made while the mode was on stays. */
+        if (s[k] === MODE_ON[k]) patch[k] = prev[k] === undefined ? MODE_KEYS[k] : prev[k];
+      }
+      patch.penTabletMode = false;
+      patch.penTabletPrev = null;
+    }
+    KanvazUI_Extended.updateSettings(patch);
   }
 
   var api = { suggestMode: suggestMode, init: init, pressureFactor: pressureFactor, penRole: penRole, applyMode: applyMode, CURVES: CURVES, HOLD_MS: HOLD_MS };

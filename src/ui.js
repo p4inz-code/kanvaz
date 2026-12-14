@@ -249,6 +249,8 @@ var KanvazUI_Extended = (function() {
     /* 9.9.2 pen and touch */
     penSuggest:       true,
     penTabletMode:    false,
+    /* 9.9.14: what Pen tablet mode changed, so switching it off can restore it. */
+    penTabletPrev:    null,
     touchGestures:    true,
     pinchZoom:        true,
     twoFingerTapUndo: true,

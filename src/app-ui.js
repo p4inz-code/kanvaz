@@ -101,6 +101,8 @@
       container.appendChild(el);
     }
 
+    var dialogReturnFocus = null, dialogTrapBound = false;
+
     function showDialog(title, message, buttons) {
       var overlay = document.getElementById('dialog-overlay');
       var titleEl = document.getElementById('dialog-title');
@@ -109,6 +111,8 @@
 
       if (!overlay) return;
 
+      /* Remember where the person was, so closing puts the focus back there. */
+      if (!overlay.classList.contains('visible')) dialogReturnFocus = document.activeElement;
       titleEl.textContent = title;
       msgEl.textContent   = message;
       btnsEl.innerHTML    = '';
@@ -149,12 +153,37 @@
          same as before this change, not a guess. Deferred one frame
          since the overlay's own display transition can otherwise
          swallow a focus call made in the same tick. */
-      if (primaryBtnEl) setTimeout(function() { primaryBtnEl.focus(); }, 0);
+      /* With no safe default the dialog itself takes the focus, so Tab and a screen reader start inside it and Enter does nothing. */
+      setTimeout(function() {
+        var box = document.getElementById('dialog-box');
+        if (primaryBtnEl) primaryBtnEl.focus();
+        else if (box && !box.contains(document.activeElement)) box.focus();
+      }, 0);
+      if (!dialogTrapBound) {
+        dialogTrapBound = true;
+        overlay.addEventListener('keydown', function(e) {
+          if (e.key !== 'Tab') return;
+          var box = document.getElementById('dialog-box');
+          var all = box.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])');
+          var list = [];
+          for (var t = 0; t < all.length; t++) if (!all[t].disabled && all[t].getClientRects().length) list.push(all[t]);
+          if (!list.length) { e.preventDefault(); return; }
+          var at = list.indexOf(document.activeElement);
+          var next = e.shiftKey ? (at <= 0 ? list.length - 1 : at - 1) : (at === -1 || at === list.length - 1 ? 0 : at + 1);
+          e.preventDefault();
+          list[next].focus();
+        });
+      }
     }
 
     function closeDialog() {
       var overlay = document.getElementById('dialog-overlay');
+      var wasOpen = overlay && overlay.classList.contains('visible');
       if (overlay) overlay.classList.remove('visible');
+      if (wasOpen && dialogReturnFocus && dialogReturnFocus !== document.body && document.contains(dialogReturnFocus)) {
+        try { dialogReturnFocus.focus(); } catch (e) { /* the control may be gone */ }
+      }
+      dialogReturnFocus = null;
       var dbox = document.getElementById('dialog-box'); if (dbox) dbox.classList.remove('dialog-small');
       var input = document.getElementById('dialog-input');
       if (input) input.style.display = 'none';
@@ -478,6 +507,7 @@
         },
         {
           label: 'Bring to front',
+          hidden: !!card.frame,   /* a frame always stays behind the cards it holds */
           action: function() { KanvazCards.bringToFront(card.id); }
         },
         {
@@ -918,6 +948,7 @@
           continue;
         }
         (function(item) {
+          if (item.hidden) return;
           var el = document.createElement('div');
           el.className = 'ctx-item' + (item.danger ? ' danger' : '');
           /* Built via DOM APIs rather than innerHTML — every item.label

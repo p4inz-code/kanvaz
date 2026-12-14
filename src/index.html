@@ -328,7 +328,7 @@
 
 <!-- Dialog overlay -->
 <div id="dialog-overlay">
-  <div class="dialog" id="dialog-box">
+  <div class="dialog" id="dialog-box" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-message" tabindex="-1">
     <h2 id="dialog-title"></h2>
     <p id="dialog-message"></p>
     <input type="text" id="dialog-input" aria-label="Your answer" class="dialog-input" style="display:none;">
@@ -347,7 +347,7 @@
 </div>
 
 <!-- Toast container -->
-<div id="toast-container"></div>
+<div id="toast-container" role="status" aria-live="polite"></div>
 
 <!-- Scripts — order matters -->
 <script src="platform.js"></script>

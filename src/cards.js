@@ -1048,8 +1048,8 @@ var KanvazCards = (function() {
   /* Issue 61: is this mouse event the camera gesture the person set (pan, zoom) in Settings? Cards leave such an event to canvas.js. */
   function isMouseNav(e, which) {
     if (typeof KanvazCanvas === 'undefined' || !KanvazCanvas.mouseMatches) return !!e.altKey && (!which || which === 'pan');
-    if (which) return KanvazCanvas.mouseMatches(e, which);
-    return KanvazCanvas.mouseMatches(e, 'pan');
+    if (which && which !== 'pan') return KanvazCanvas.mouseMatches(e, which);
+    return KanvazCanvas.isPanGesture(e) || KanvazCanvas.mouseMatches(e, 'pan');
   }
 
   /* ── ID generator ── */
@@ -2319,6 +2319,7 @@ var KanvazCards = (function() {
     function finish(commit) {
       if (done) return;
       done = true;
+      el.classList.remove('renaming');
       var val = input.value.trim();
       if (commit && val && val !== card.name) {
         updateCardData(id, { name: val });
@@ -5564,7 +5565,17 @@ var KanvazCards = (function() {
     var el = document.getElementById(id);
     if (!card || !el) return;
     var nameEl = el.querySelector('.card-bar-title');
-    if (!nameEl) return;
+    if (!nameEl) {
+      /* A text card and a frame have no name row: what is written in them is the name. Rename starts editing that text. */
+      var body = el.querySelector('.rich-body') || el.querySelector('textarea.text-body');
+      if (!body) return;
+      if (body.tagName === 'TEXTAREA') { body.readOnly = false; body.focus(); body.select(); return; }
+      body.contentEditable = 'true';
+      body.focus();
+      var all = document.createRange(); all.selectNodeContents(body);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(all);
+      return;
+    }
     var nameParent = nameEl.parentNode;
 
     var input = document.createElement('input');
@@ -5572,6 +5583,8 @@ var KanvazCards = (function() {
     input.className = 'card-bar-title-input';
     input.value = card.name || '';
 
+    /* Notes and text cards keep their name row hidden. Show it while renaming, or Rename types into a box nobody can see. */
+    el.classList.add('renaming');
     nameParent.replaceChild(input, nameEl);
     input.focus();
     input.select();

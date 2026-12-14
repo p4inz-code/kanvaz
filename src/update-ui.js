@@ -132,6 +132,7 @@ var KanvazUpdateUI = (function() {
       setLine(existingBar, pct, F.speed(p.bytesPerSecond));
       c.querySelector('.upd-title').textContent = title;
       var detail = c.querySelector('.upd-body');
+      if (detail) detail.setAttribute('aria-live', 'off');   /* the progress bar carries the number; reading every step aloud is noise */
       if (detail) detail.textContent = F.line(p) || 'Starting…';
       return;
     }
@@ -178,8 +179,13 @@ var KanvazUpdateUI = (function() {
       'This board has unsaved changes. Save it, and Kanvaz restarts to update.',
       [
         { label: 'Save and restart', cls: 'primary', action: function() {
-            var p = (typeof KanvazBoards !== 'undefined' && KanvazBoards.saveBoard) ? KanvazBoards.saveBoard() : null;
-            Promise.resolve(p).then(function() { doInstall(); });
+            /* Restart only after the board is really on disk. saveBoard answers through a callback, and a cancelled Save dialog or a
+               failed write answers false, in which case Kanvaz stays open and the update waits. */
+            KanvazBoards.saveBoard(function(ok) {
+              if (!ok) return;
+              if (KanvazBridge.clearRecovery) KanvazBridge.clearRecovery();
+              doInstall();
+            });
         } },
         { label: 'Not now', cls: '' }
       ]

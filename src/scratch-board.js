@@ -418,23 +418,44 @@ var KanvazScratchBoard = (function() {
     var n = pts.length, P = [], i;
     for (i = 0; i < n; i++) { var q = project(pts[i]); P.push({ x: q.x, y: q.y, k: typeof pts[i].k === 'number' ? pts[i].k : 1 }); }
     function mid(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
-    var m0 = mid(P[0], P[1]);
-    ctx.lineWidth = base * P[0].k;
-    ctx.beginPath(); ctx.moveTo(P[0].x, P[0].y); ctx.lineTo(m0.x, m0.y); ctx.stroke();
-    for (i = 1; i < n - 1; i++) {
-      var a = mid(P[i - 1], P[i]), b = mid(P[i], P[i + 1]);
-      ctx.lineWidth = base * P[i].k;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(P[i].x, P[i].y, b.x, b.y); ctx.stroke();
+    /* Segments of nearly the same width go into one path. One canvas stroke per point made panning a board full of pen work
+       stutter; widths are rounded to half a pixel, which the eye cannot tell apart. */
+    var open = false, width = 0;
+    function piece(w, from, ctl, to) {
+      w = Math.max(0.5, Math.round(w * 2) / 2);
+      if (!open || w !== width) {
+        if (open) ctx.stroke();
+        width = w; open = true;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+      }
+      if (ctl) ctx.quadraticCurveTo(ctl.x, ctl.y, to.x, to.y); else ctx.lineTo(to.x, to.y);
     }
-    var ml = mid(P[n - 2], P[n - 1]);
-    ctx.lineWidth = base * P[n - 1].k;
-    ctx.beginPath(); ctx.moveTo(ml.x, ml.y); ctx.lineTo(P[n - 1].x, P[n - 1].y); ctx.stroke();
+    piece(base * P[0].k, P[0], null, mid(P[0], P[1]));
+    for (i = 1; i < n - 1; i++) piece(base * P[i].k, mid(P[i - 1], P[i]), P[i], mid(P[i], P[i + 1]));
+    piece(base * P[n - 1].k, mid(P[n - 2], P[n - 1]), null, P[n - 1]);
+    if (open) ctx.stroke();
   }
+
+  /* How many canvas pixels one board unit is, for the live view or for an export. Line widths and arrow heads are in board
+     units (issue 67), so they shrink and grow with the pictures instead of staying the same size on screen. */
+  function scaleOf(project) {
+    var a = project({ x: 0, y: 0 }), b = project({ x: 1, y: 0 });
+    return Math.abs(b.x - a.x) || 1;
+  }
+  function viewScale() {
+    var vp = (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.getViewport) ? KanvazCanvas.getViewport() : null;
+    return (vp && vp.scale) || 1;
+  }
+  var MIN_LINE_PX = 0.75;   /* a line never gets so thin that it disappears */
 
   function drawOneStroke(ctx, s, projectFn) {
     if (!s.points || s.points.length < 1) return;
     var project = projectFn || worldToLocal;
     var style = strokeStyleFor(s);
+    var z = scaleOf(project);
+    style.width = Math.max(MIN_LINE_PX, style.width * z);
     ctx.save();
     ctx.globalAlpha = style.alpha;
     ctx.strokeStyle = s.color;
@@ -491,7 +512,7 @@ var KanvazScratchBoard = (function() {
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
       } else if (s.tool === 'arrow') {
-        drawArrow(ctx, a.x, a.y, b.x, b.y, s);
+        drawArrow(ctx, a.x, a.y, b.x, b.y, s, z);
       } else if (CLOSED.indexOf(s.tool) !== -1) {
         ctx.beginPath();
         closedPath(ctx, s.tool, a, b);
@@ -551,10 +572,10 @@ var KanvazScratchBoard = (function() {
   /* How far the line stops short of the tip so a filled head or dot is not drawn over the line. */
   function headInset(head, size) { return head === 'filled' ? size * 0.8 : (head === 'dot' ? size * 0.35 : 0); }
 
-  function drawArrow(ctx, x1, y1, x2, y2, s) {
+  function drawArrow(ctx, x1, y1, x2, y2, s, z) {
     var head = (s && s.head) || 'open';
     var tail = (s && s.tail) || 'none';
-    var size = (s && s.headSize) || 12;
+    var size = ((s && s.headSize) || 12) * (z || 1);
     var bend = (s && s.bend) || 0;
     var q = bend ? bendControl(x1, y1, x2, y2, bend) : null;
     /* The end head points along the end of the curve: from the control point to the tip. The start head points the other way. */
@@ -674,7 +695,7 @@ var KanvazScratchBoard = (function() {
     var p = { x: localX, y: localY };
     for (var i = strokes.length - 1; i >= 0; i--) {
       var style = strokeStyleFor(strokes[i]);
-      var radius = eraserRadius() + style.width / 2;
+      var radius = eraserRadius() + style.width * viewScale() / 2;
       var segs = strokeSegmentsLocal(strokes[i]);
       for (var j = 0; j < segs.length; j++) {
         if (distToSegment(p, segs[j][0], segs[j][1]) <= radius) {
@@ -687,11 +708,29 @@ var KanvazScratchBoard = (function() {
     return changed;
   }
 
+  /* The part of the board the canvas shows, in board units. */
+  function visibleWorld() {
+    var vp = (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.getViewport) ? KanvazCanvas.getViewport() : null;
+    if (!vp || !vp.scale) return null;
+    return { x1: -vp.tx / vp.scale, y1: -vp.ty / vp.scale, x2: (strokeCanvas.width - vp.tx) / vp.scale, y2: (strokeCanvas.height - vp.ty) / vp.scale };
+  }
+  function inView(s, v) {
+    if (!v || !s.points || !s.points.length) return true;
+    var b = strokeBBox(s), pad = strokeStyleFor(s).width * 2 + ((s.headSize || 12) * 2) + 4;
+    if (s.bend) pad += Math.max(b.w, b.h) * Math.abs(s.bend);
+    if (s.angle) pad += Math.max(b.w, b.h);
+    return b.maxx + pad >= v.x1 && b.minx - pad <= v.x2 && b.maxy + pad >= v.y1 && b.miny - pad <= v.y2;
+  }
+
   function drawCommittedOnly() {
     if (!strokeCtx) return;
     strokeCtx.clearRect(0, 0, strokeCanvas.width, strokeCanvas.height);
     if (backCtx) backCtx.clearRect(0, 0, backCanvas.width, backCanvas.height);
-    for (var i = 0; i < strokes.length; i++) drawOneStroke((strokes[i].back && backCtx) ? backCtx : strokeCtx, strokes[i]);
+    var vis = visibleWorld();
+    for (var i = 0; i < strokes.length; i++) {
+      if (!inView(strokes[i], vis)) continue;   /* off screen strokes cost nothing while panning and zooming */
+      drawOneStroke((strokes[i].back && backCtx) ? backCtx : strokeCtx, strokes[i]);
+    }
     drawSelectionOverlay();
   }
 
@@ -759,7 +798,7 @@ var KanvazScratchBoard = (function() {
     strokeCtx.save();
     strokeCtx.globalAlpha = style.alpha;
     strokeCtx.strokeStyle = currentColor;
-    strokeCtx.lineWidth = style.width * ((currentTool === 'pen' && typeof p1.k === 'number') ? p1.k : 1);
+    strokeCtx.lineWidth = Math.max(MIN_LINE_PX, style.width * viewScale()) * ((currentTool === 'pen' && typeof p1.k === 'number') ? p1.k : 1);
     strokeCtx.lineCap = style.cap;
     strokeCtx.lineJoin = 'round';
     strokeCtx.beginPath();
@@ -872,7 +911,7 @@ var KanvazScratchBoard = (function() {
   /* The selection frame of one stroke, in canvas pixels: four corners, the centre and the rotate handle. */
   function frameLocal(s) {
     var b = strokeBBox(s), p1 = worldToLocal({ x: b.minx, y: b.miny }), p2 = worldToLocal({ x: b.maxx, y: b.maxy });
-    var pad = Math.ceil(strokeStyleFor(s).width / 2) + 4;
+    var pad = Math.ceil(strokeStyleFor(s).width * viewScale() / 2) + 4;
     var x1 = p1.x - pad, y1 = p1.y - pad, x2 = p2.x + pad, y2 = p2.y + pad;
     if (x2 - x1 < 16) { var mx = (x1 + x2) / 2; x1 = mx - 8; x2 = mx + 8; }
     if (y2 - y1 < 16) { var my = (y1 + y2) / 2; y1 = my - 8; y2 = my + 8; }
@@ -952,7 +991,7 @@ var KanvazScratchBoard = (function() {
       if (!s.points.length) continue;
       if (skipBack && s.back) continue;   /* a drawing behind the cards cannot be picked through a card */
       var c = strokeCenterWorld(s), q = s.angle ? rotPt(wx, wy, c.x, c.y, -s.angle) : { x: wx, y: wy };
-      var reach = tol + strokeStyleFor(s).width / 2 / sc;
+      var reach = tol + strokeStyleFor(s).width / 2;
       if (CLOSED.indexOf(s.tool) !== -1 && s.points.length >= 2) {
         var poly = shapePolyWorld(s);
         if (s.fill && pointInPoly(q.x, q.y, poly)) return i;
@@ -1095,7 +1134,7 @@ var KanvazScratchBoard = (function() {
     container.addEventListener('pointerdown', function(e) {
       if (!active || currentTool !== 'select' || e.button !== 0 || !strokes.length) return;
       if (e.target && e.target.closest && e.target.closest('#island, #stroke-style-bar, button, input, select, textarea, [contenteditable="true"]')) return;
-      if (typeof KanvazCanvas.isHandTool === 'function' && KanvazCanvas.isHandTool()) return;
+      if (KanvazCanvas.isPanGesture && KanvazCanvas.isPanGesture(e)) return;   /* Space, Hand or the pan key moves the view */
       var lp = localPoint(e), h = hitHandle(lp), additive = e.ctrlKey || e.metaKey || e.shiftKey;
       if (h) {
         e.preventDefault(); e.stopPropagation();
@@ -1289,6 +1328,7 @@ var KanvazScratchBoard = (function() {
          canvas.js's own pan logic already uses throughout. */
       var penRole = (typeof KanvazPenTouch !== 'undefined') ? KanvazPenTouch.penRole(e) : null;
       if (!active || currentTool === 'select' || (e.button !== 0 && !(e.pointerType === 'pen' && penRole)) || strokeCanvas.style.pointerEvents !== 'auto') return;
+      if (typeof KanvazCanvas !== 'undefined' && KanvazCanvas.isPanGesture && KanvazCanvas.isPanGesture(e)) return;   /* left for canvas.js to pan */
       if (penRole === 'pan' || penRole === 'rightclick') return;   /* the side button is not for drawing */
       e.preventDefault();
       var lp = localPoint(e);

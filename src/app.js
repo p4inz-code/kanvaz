@@ -1878,7 +1878,7 @@ var KanvazApp = (function() {
 
     KanvazUI.showDialog(
       'Save your changes?',
-      'This board has changes that are not saved yet. Save them before you close?',
+      'Some changes are not saved yet.',
       [
         {
           label: 'Save',

@@ -63,5 +63,5 @@ targets().then(function(ts) {
       process.exit(0);
     }).catch(function(e) { console.error('SCRIPT ERROR', e.message); process.exit(1); });
   });
-  setTimeout(function() { console.error('TIMEOUT'); process.exit(1); }, 120000);
+  setTimeout(function() { console.error('TIMEOUT'); process.exit(1); }, Number(process.env.CDP_TIMEOUT) || 120000);
 });

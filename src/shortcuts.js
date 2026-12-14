@@ -39,6 +39,16 @@ var KanvazShortcuts = (function() {
     return typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed();
   }
 
+  function tabBelongsToFocus() {
+    var overlay = document.getElementById('dialog-overlay');
+    if (overlay && overlay.classList.contains('visible')) return true;
+    var dialogs = document.querySelectorAll('[role="dialog"]:not(#dialog-box)');
+    for (var i = 0; i < dialogs.length; i++) {
+      if (dialogs[i].getClientRects().length && window.getComputedStyle(dialogs[i]).visibility !== 'hidden') return true;
+    }
+    return false;
+  }
+
   function search() {
     if (mapActive()) KanvazMapView.showSearchBar();
     else KanvazUI.showSearchBar();
@@ -260,6 +270,10 @@ var KanvazShortcuts = (function() {
       if (moodLock && e.key === 'Tab') e.preventDefault();
       return;
     }
+
+    /* Tab moves the focus, not the panels, while a dialog or window is open. Without this nobody could Tab between the buttons
+       of a dialog or through Settings. */
+    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey && tabBelongsToFocus()) return;
 
     var mapIsActive = mapActive();
     var hasSelection = !!(typeof KanvazCards !== 'undefined' && KanvazCards.getSelected());

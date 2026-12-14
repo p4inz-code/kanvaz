@@ -66,6 +66,7 @@ var KanvazSettingsWindow = (function() {
   function resetRow(r) {
     if (r.key === '_titleBar') { KanvazUI_Extended.updateSettings({ autoHideChrome: false, titleBarRemoved: false }); return; }
     if (r.type === 'fonts') return;
+    if (r.key === 'penTabletMode' && typeof KanvazPenTouch !== 'undefined') { KanvazPenTouch.applyMode(!!defaultOf(r)); return; }
     write(r, defaultOf(r), false);
   }
   function visible(r) {
