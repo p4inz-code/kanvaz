@@ -136,27 +136,128 @@ says which version it was written for. Old plans that are no longer true are cor
 Use the available skills for the work (design critique, code review, testing, documentation, release
 checklist, security review). The short list is in `docs/SKILLS_TOP5.md` where it exists.
 
-## 14. Every number box can be dragged
+## 14. Clean up after every job
 
-Every box that holds a number, in the app, in a preview and in a plugin screen, can be changed by
-dragging: drag its label (or the box itself) left or right. Shift moves in big steps, Alt in tiny
-steps, the arrow keys step it, and a click lets you type. The cursor shows a left-right arrow over it.
-A number box without a drag is a bug, and a check in the test suite guards it. Added on the owner's word, 2026-12-06.
+When a job is done, remove everything it made only to get the job done: temp folders, scratch files,
+screenshots and video frames, logs, caches from test runs, test browser profiles, tools or browsers
+downloaded for one use, and build output that is not part of the repo. Never commit that kind of file.
 
-## 15. Text cannot be selected, except errors and logs
+- Look before deleting (rule 10). Delete only what this job made, by its exact path. Never touch the
+  owner's files, repos, settings or anything that was there before the job started.
+- Stop every server and program the job started, by its own process id, and nothing else.
+- Heavy work (video, renders, large captures) checks free disk space first, goes on a drive with plenty
+  of room, runs at low priority and never fills C: or risks crashing the PC. If it cannot be done
+  safely, it is not done.
+- The last message says what was removed and what was kept on purpose (for example a final file the
+  owner asked for), and where it is.
 
-Everywhere in the app and in previews, text on screen cannot be selected, dragged or highlighted. Only
-two things may be selected and copied: error messages and logs. Fields a person types in (a note, a
-text card, a name box, a search box) are editing surfaces, not display text, so they work normally.
-Added on the owner's word, 2026-12-06.
+## 15. When the owner says AFK
 
-## 16. Reduce motion stops every animation
+When the owner says "IM AFK" (away from keyboard), or says to run unattended:
 
-The "Animations" switch in Settings and the system "reduce motion" setting both stop every animation
-and transition in the app, including movement made in code (camera glides, slides, completion
-effects). Nothing may move after either one is on. A test counts the running animations and must find
-none. Added on the owner's word, 2026-12-06.
+- Keep working without stopping to ask. Do not leave the work waiting on a question.
+- Decide small things yourself, pick the safer and reversible choice, and write each decision down so the
+  owner can change it later.
+- Use the available skills, test in the real app, and audit your own work before calling it done.
+- The other rules still hold. Nothing is pushed or released without the owner's word, nothing is deleted
+  that you did not make, and nothing private is published.
+- Anything that truly needs the owner (a password, a permission dialog, a file only they have, a design
+  choice that cannot be undone) waits. Do the rest, and list what is waiting in the last message.
+
+## 16. Never repeat a mistake
+
+Every mistake that reaches the owner or the live site makes the work stronger:
+
+- Find the real cause and fix it there. Do not only hide what was seen.
+- Add a check that would have caught it (a test or a step in the audit), run it, and keep it.
+- Write it in `docs/MISTAKES.md`: what happened, why, and the check that now stops it. Read that file
+  before starting work.
+- A check only counts for what it can see. A button that works can still look wrong, so look at the real
+  screen on phone, tablet and desktop sizes before calling a change done.
+- Measure before and after any change made for speed or sharpness. If it got worse, take it back.
+
+## 17. Animation is craft: it must pass an animator's eye
+
+Every movement on a site or in an app has to be refined enough that a professional animator would call it
+good work. This is the standard, not a wish:
+
+- No movement starts or stops abruptly. Each one eases in and out, settles without a bounce, and has a
+  clear lead, with the rest following it and overlapping it.
+- Frame rate is part of the animation: 60 frames a second on every size from a phone to 4K, with no
+  jitter and no lag. If a screen cannot keep up, quality is traded for smoothness, never the reverse.
+- Every animation is tested frame by frame: positions and speeds are recorded for every frame and checked
+  for jumps, overshoot and sudden changes, and real frames are looked at by eye in the whole range.
+- No card, screen or object may look torn, half drawn, off centre or unfinished at any frame.
+- Use the animation skills for the work, and for any animation that gets a complaint, rebuild it slowly and
+  carefully instead of adjusting numbers.
+
+## 18. Alignment: everything sits where it belongs, on every screen and every format
+
+Pages, pictures, videos, animations, exports and the share image all follow the alignment skills in
+`docs/ALIGNMENT.md`. The skills are the method, and this rule makes them binding:
+
+- Before building, say which skills apply (the table in `docs/ALIGNMENT.md` maps each situation to its skills).
+- Nothing the visitor reads or presses leaves the screen or sits under a fixed bar, a notch or another control.
+  The header, the bottom bar and every fixed part are measured at 320, 360, 390, 430, 768, 1024, 1366, 1920,
+  2560 and 3840 wide, in portrait and landscape.
+- Text and controls sit on one grid and one set of side margins. A thing that breaks the grid does it on purpose.
+- Media is never stretched. Every picture and video has a fixed frame, a focal point and a stated fit
+  (contain for screens with text in them, cover with a focal point for photographs).
+- Rendered media (films, GIFs, share images) keeps text inside its safe zone for every format it ships in.
+- Animated things start and end on aligned positions, and rest on whole device pixels.
+- `npm run audit` looks for parts past the screen edge and stretched media, and a failure blocks a push.
+
+## 19. Everything interactive works, shows it, and can be undone
+
+Every link, button, switch, card and control the visitor can touch:
+
+- Has a visible state for rest, hover, focus, press and disabled. In every state its text and its icon stay readable:
+  a fill that arrives on hover never hides the words on it.
+- Can always be put back. A switch shows whether it is on, and the way to turn it off is as visible as the way to
+  turn it on. Pointing at something never changes its state, and nothing the visitor starts can only be stopped by
+  luck.
+- Works with a pointer, a finger and a keyboard, with a hit area of at least 44 by 44 pixels on a touch screen.
+- Is tested by moving the pointer onto it, in light and in dark, on every page. `npm run audit` does this and a
+  failure blocks a push.
+
+## 20. Present with a purpose
+
+Each screen decides what to show, what to keep, what to leave out, where each thing sits, why, and how, before it is
+built. The method and its eight skills are in `docs/PRESENTATION.md`.
+
+- One subject per screen. Everything else supports it or is cut.
+- No empty box. A box has real content in it (a picture, a word, a number) or it is not there. A placeholder is allowed
+  only when it says it is one and is not clickable.
+- Each phone, tablet and desktop screen is edited for its own size: what is dropped is chosen, not squeezed.
+- The reason for a thing being on a screen can be said in one line. If it cannot, it goes.
+
+## 21. Audit the way the owner audits
+
+The owner finds mistakes by using the site, so the audit does the same:
+
+- The real build, in a real browser, at the owner's own sizes (a laptop at 1536 by 730 and 1440 by 900, a phone at 360,
+  375 and 390, a tablet at 768 and 1024), light and dark.
+- Point at every control, press every switch and undo it, scroll with the wheel, the keys and a finger, open every
+  window, and look at every state, not only the first screen.
+- Every screenshot the owner sends is answered one by one, with what was found, what was changed and what was checked.
+  Every mistake the owner finds gets a check that would have caught it (rule 16).
+
+## 22. Colour works in light and in dark, for everything
+
+Every element on a screen has a light version and a dark version, and both are looked at:
+
+- Colours come from the theme (the page variables, or a palette that has a light and a dark pair). A colour typed into a
+  script or a style for one theme only is not allowed, because it will be wrong in the other.
+- This covers text, buttons, lines, icons, pictures, canvases, 3D models, shapes, shadows and the share image.
+  A dark object on a dark ground, or a light one on a light ground, is a fault, in either theme.
+- Text meets the contrast rule (rule 11). Objects and lines are at least 3 to 1 against the ground behind them.
+- Before anything ships, each page is switched to the other theme and looked at, with its objects, windows and states
+  open. `npm run audit` checks text contrast in both themes. The objects are checked by eye until they get a test.
 
 ---
 
-*Version 4, 2026-12-06 (rules 15 and 16, text selection and reduce motion, added on the owner's word). Version 3: rule 14, every number box can be dragged. Version 2, 2026-12-05: rule 1 covers previews and a shared custom part set. Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*
+*Version 10, 2026-12-20 (rule 22, colour in light and dark; version 9 added rules 19 to 21, interactive things work, presentation with a purpose, auditing the way the owner audits, added on the owner's word; version 8 added rule 18, alignment on every screen and format; version 6 added
+rule 17, animation is craft; version 5 added rule 16, never repeating a mistake; version 4 of 2026-12-16 added rule 15,
+working while the owner is away; version 3 of 2026-12-15 added rule 14, cleaning up after every job; version 2 of
+2026-12-05 made rule 1 cover previews and a shared custom part set). The portfolio's own standards are not here: they
+live in that repo's `docs/STANDARDS.md`. Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*
