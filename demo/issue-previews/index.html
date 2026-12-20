@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Kanvaz previews for #66, #69 and #74</title>
+<!-- Design preview only. Sample content, as the page says. No native select, colour, range, check box, alert or title hint (P4INZ rule 1). -->
+<style>
+:root{--ink:#0b0b0e;--sur:#1b1b24;--sur2:#252531;--line:#38384a;--txt:#ececf4;--mut:#a3a2bb;--acc:#9d7fff;--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;user-select:none}
+body{margin:0;background:#050507;color:var(--txt);font:12px/1.45 "Segoe UI",system-ui,sans-serif;padding:20px;display:grid;gap:26px;max-width:760px}
+h1{margin:0;font:600 13px Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+h2{margin:0 0 4px;font:600 11px Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.n{margin:6px 0 0;color:var(--mut);max-width:620px}
+.stage{position:relative;height:300px;background:var(--ink);border:1px solid var(--line);overflow:hidden;background-image:linear-gradient(90deg,#1b1b25 1px,transparent 1px),linear-gradient(#1b1b25 1px,transparent 1px);background-size:24px 24px}
+button{font:inherit;color:var(--txt);background:transparent;border:0;height:26px;padding:0 10px;cursor:pointer}
+button:hover{background:var(--sur2)}button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+button.p{background:var(--acc);color:#12102a;font-weight:600}
+kbd{font:10px Consolas,monospace;border:1px solid currentColor;padding:0 4px;opacity:.85}
+/* shared panel: one sharp corner (top right cut) */
+.panel{position:absolute;background:var(--sur);border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.panel header{padding:7px 10px;border-bottom:1px solid var(--line);font:600 10px Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.row{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;padding:5px 10px}
+.row label{color:var(--mut)}
+/* segmented choice: square, tick under the chosen one */
+.seg{display:flex}.seg button{flex:1;white-space:nowrap;padding:0 6px;border:1px solid var(--line);margin-left:-1px;background:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--sur2);box-shadow:inset 0 -2px 0 var(--acc)}
+.sw{display:flex;align-items:center;gap:8px}.sw i{width:26px;height:12px;border:1px solid var(--line);background:var(--ink);position:relative}
+.sw i::after{content:"";position:absolute;top:1px;left:1px;width:8px;height:8px;background:var(--mut);transition:translate .16s var(--e)}
+.sw[aria-checked=true] i::after{translate:14px 0;background:var(--acc)}
+.num{display:flex;align-items:center;border:1px solid var(--line);background:var(--ink);width:96px;cursor:ew-resize}
+.num span{padding:0 6px;color:var(--mut);font-size:10px;border-right:1px solid var(--line);height:24px;display:grid;place-items:center}.num b{flex:1;text-align:center;font-weight:500}
+/* 66: key capture */
+.cap{position:absolute;left:24px;top:24px;width:360px}
+.slot{margin:8px 10px;height:46px;border:1px dashed var(--acc);display:grid;place-items:center;font:600 13px Consolas,monospace;position:relative}
+.slot::before,.slot::after{content:"";position:absolute;width:8px;height:8px;border:solid var(--acc);border-width:0}
+.slot::before{left:-1px;top:-1px;border-left-width:2px;border-top-width:2px}.slot::after{right:-1px;bottom:-1px;border-right-width:2px;border-bottom-width:2px}
+.list{position:absolute;right:24px;top:24px;width:250px}
+.list div{display:flex;justify-content:space-between;padding:5px 10px;border-bottom:1px solid var(--line)}.list div:last-child{border:0}
+.warn{margin:0 10px 8px;color:#ffc66e;padding-left:8px;border-left:2px solid #ffc66e}
+/* 69: export */
+.exp{left:24px;top:20px;width:340px}.exp footer{display:flex;justify-content:flex-end;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}
+.prev{position:absolute;right:24px;top:24px;width:250px;height:200px;border:1px solid var(--line);background:#14141b}
+.prev i{position:absolute;background:var(--sur2);border:1px solid var(--line)}
+.crop{position:absolute;inset:14px;border:1px solid var(--acc)}
+.crop::before,.crop::after{content:"";position:absolute;width:10px;height:10px;border:solid var(--acc);border-width:0}
+.crop::before{left:-5px;top:-5px;border-left-width:2px;border-top-width:2px}.crop::after{right:-5px;bottom:-5px;border-right-width:2px;border-bottom-width:2px}
+.prev small{position:absolute;left:0;right:0;bottom:-18px;color:var(--mut);text-align:center}
+/* 74: arrow */
+svg{position:absolute;inset:0;width:100%;height:100%}
+.h{fill:var(--ink);stroke:var(--acc);stroke-width:2}.h.mid{fill:var(--acc)}
+.note{position:absolute;left:24px;bottom:12px;color:var(--mut)}
+</style>
+<h1>Previews for #66, #69 and #74</h1>
+<p class="n">Sample content only. Nothing here is built into Kanvaz yet. Say "go" on each one, or send marks, and it goes into the plan first.</p>
+
+<section><h2>#66 · Mouse and key bindings: press what you want</h2>
+<div class="stage">
+  <div class="panel cap"><header>Pan view</header>
+    <div class="slot" id="slot">Press a key, a combo or a mouse button</div>
+    <p class="warn" id="warn" hidden>Alt + Left already runs Zoom. Replace it, or keep both?</p>
+    <div style="display:flex;gap:6px;justify-content:flex-end;padding:6px 10px 10px"><button>Clear</button><button>Keep both</button><button class="p">Replace <kbd>↵</kbd></button></div>
+  </div>
+  <div class="panel list"><header>Mouse</header>
+    <div><span>Pan</span><kbd>Alt + Left</kbd></div><div><span>Zoom drag</span><kbd>Ctrl + Left</kbd></div><div><span>Select box</span><kbd>Shift + Left</kbd></div><div><span>Wheel menu</span><kbd>Right</kbd></div>
+  </div>
+  <p class="note">The box listens. Any key, any combo (Ctrl, Shift, Alt together), and the Left, Middle, Right and side buttons. Esc cancels. A clash asks once.</p>
+</div></section>
+
+<section><h2>#69 · Export board as image, from the wheel and the list</h2>
+<div class="stage">
+  <div class="panel exp"><header>Export board</header>
+    <div class="row"><label>Format</label><div class="seg" role="group" aria-label="Format"><button aria-pressed="true">PNG</button><button aria-pressed="false">JPEG</button><button aria-pressed="false">WEBP</button></div></div>
+    <div class="row"><label>Area</label><div class="seg" role="group" aria-label="Area"><button aria-pressed="true">Whole board</button><button aria-pressed="false">Selection</button><button aria-pressed="false">View</button></div></div>
+    <div class="row"><label>Size</label><div class="num" role="spinbutton" aria-label="Size"><span>×</span><b>2</b></div></div>
+    <div class="row"><label>Background</label><div class="sw" role="switch" aria-checked="true" tabindex="0"><i></i>Board colour</div></div>
+    <footer><button>Cancel <kbd>Esc</kbd></button><button class="p">Export <kbd>↵</kbd></button></footer>
+  </div>
+  <div class="prev"><i style="left:30px;top:30px;width:70px;height:46px"></i><i style="left:120px;top:60px;width:90px;height:60px"></i><i style="left:50px;top:110px;width:60px;height:50px"></i><div class="crop"></div><small>3840 × 2400 px (sample)</small></div>
+  <p class="note">Same dialog from the wheel (Board actions) and the list menu. The number box drags by its label.</p>
+</div></section>
+
+<section><h2>#74 · Arrows with three handles</h2>
+<div class="stage">
+  <svg viewBox="0 0 700 300" aria-label="Arrow with start, middle and end handles">
+    <path d="M90 220 Q 330 40 600 190" fill="none" stroke="#ececf4" stroke-width="3"/>
+    <path d="M588 176 L612 194 L584 202" fill="none" stroke="#ececf4" stroke-width="3"/>
+    <line x1="90" y1="220" x2="330" y2="130" stroke="#38384a" stroke-dasharray="3 4"/><line x1="600" y1="190" x2="330" y2="130" stroke="#38384a" stroke-dasharray="3 4"/>
+    <rect class="h" x="83" y="213" width="14" height="14"/><rect class="h" x="593" y="183" width="14" height="14"/><rect class="h mid" x="322" y="122" width="16" height="16"/>
+    <text x="104" y="244" fill="#a3a2bb" font-size="11">start: move it</text><text x="520" y="214" fill="#a3a2bb" font-size="11">end: move it</text><text x="262" y="108" fill="#a3a2bb" font-size="11">middle: bends the line</text>
+  </svg>
+  <p class="note">Start and end move the ends. The filled middle handle bends the curve, and Shift snaps the bend back to straight.</p>
+</div></section>
+<script>
+/* The capture box in the first preview really listens, so the owner can feel it. */
+var slot=document.getElementById('slot'),warn=document.getElementById('warn');
+function name(e){var p=[];if(e.ctrlKey)p.push('Ctrl');if(e.shiftKey)p.push('Shift');if(e.altKey)p.push('Alt');return p}
+slot.tabIndex=0;
+slot.addEventListener('keydown',function(e){e.preventDefault();if(['Control','Shift','Alt'].indexOf(e.key)>-1)return;var p=name(e);p.push(e.key.length===1?e.key.toUpperCase():e.key);slot.textContent=p.join(' + ');warn.hidden=true});
+slot.addEventListener('mousedown',function(e){e.preventDefault();slot.focus();var b=['Left','Middle','Right','Back','Forward'][e.button]||('Button '+e.button),p=name(e);p.push(b);slot.textContent=p.join(' + ');warn.hidden=p.join(' + ')!=='Alt + Left'});
+slot.addEventListener('contextmenu',function(e){e.preventDefault()});
+</script>
+</html>

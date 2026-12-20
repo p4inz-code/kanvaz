@@ -6,10 +6,16 @@ description: "Kanvaz templates: start a board from a built-in layout or save you
 
 # Templates
 
-*Verified against Kanvaz v9.9.9.*
+*Verified against Kanvaz v9.9.16.*
 
 Three ways to start from an existing layout instead of a blank board:
 built-in templates, your own saved templates, and community templates, the last two both via the official **Template Maker** plugin.
+
+## The Templates page
+
+Templates have a page of their own. Open it from **All templates** on the Home window, from the **Template** button in the Boards panel, or from the Boards page. Each template is a small picture of its real layout, with its name and card count. Type in the search box to find one by name or by who it is for. **All**, **Yours** and **Starter** narrow the list.
+
+Click a template to read who it is for, how long it takes and what it gives you. **Use template** (or a double-click) starts a new board from it. **Delete** shows up for your own templates only. **Save this board as a template** keeps the board you are on, with a name and an optional line about what it is for. Escape closes the page.
 
 ## Built-in templates
 

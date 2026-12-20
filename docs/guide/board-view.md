@@ -6,7 +6,7 @@ description: "How the Kanvaz infinite canvas works: moving, resizing, aligning a
 
 # Board view
 
-*Verified against Kanvaz v9.9.9.*
+*Verified against Kanvaz v9.9.16.*
 
 Board View is the main canvas, a free-form 2D space where reference
 cards live, get arranged, and get connected. It's the default view
@@ -38,6 +38,10 @@ recognizes:
 To place floating text, click Text in the island tray (or press `X`) and click the board. Drag instead of clicking to set the width. Select words and the bar has a text colour, with a Custom cell for any colour.
 
 Notes are rich text all the time. Double-click a word, or select any text, and a small bar shows up with bold, italic, underline, colour, highlight, lists and indent. There is no Markdown to learn and no preview mode. Paste text onto the board and it becomes a note. Paste a web address and it becomes a link card. The search box finds words inside notes too.
+
+## Several boards in one file
+
+One file can hold more than one board. The Boards panel lists them for a quick switch. The **All** button next to **Template** opens the Boards page: every board with a small picture of its real layout, its card count, and a mark on the one you have open. Search by name, sort in order or by name, **Rename** a board in place, **Delete** one (Kanvaz asks first), or start a **New board**, **Open file** or go to **Templates**. Click a row to switch to that board. Escape closes the page.
 
 ## Cropping a picture
 

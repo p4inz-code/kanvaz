@@ -4,6 +4,16 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.16] — 2026-12-20 — Pages for templates and boards, newer Electron
+
+### Added
+- Templates have a page of their own. Search, All, Yours and Starter, a real picture of each template drawn from its own cards, who it is for and how long it takes, Use, Delete (your own only) and Save this board as a template. It opens from All templates on Home, the Template button in the Boards panel and the Boards page.
+- Boards have a page of their own. Every board in the file with a picture of its layout, its card count, rename in place, delete (it asks first), New board, Open file and Templates. The Boards panel has a new All button for it.
+
+### Changed
+- Electron is now 45.8.0 and puppeteer-core 26.1.0. Every live test passes on the new Electron.
+- The old template list inside the side panel is gone. The Template button opens the page instead.
+
 ## [9.9.15] — 2026-12-20 — Zoom while drawing, smoother pen lines, arrow and text outlines
 
 ### Added

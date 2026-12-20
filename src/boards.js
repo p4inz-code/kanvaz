@@ -7,7 +7,7 @@ var KanvazBoards = (function() {
   var currentPath   = null;
   var autosaveTimer = null;
   var AUTOSAVE_MS   = 30000;
-  var VERSION       = '9.9.15';
+  var VERSION       = '9.9.16';
 
   /* ── Shared cards (v6.4.0) — "same card, no duplicate, edit once
      updates everywhere" (Are.na-style), across boards in ONE .kanvaz
@@ -123,6 +123,8 @@ var KanvazBoards = (function() {
   var lastBoardsContainer = null;
 
   function renderBoardsList(container) {
+    /* The Boards page shows the same list, so it follows every change made here (switch, new, rename, delete). */
+    if (typeof KanvazBoardsWindow !== 'undefined' && KanvazBoardsWindow.isOpen()) KanvazBoardsWindow.refresh();
     container = container || lastBoardsContainer;
     if (!container) return;
     lastBoardsContainer = container;
@@ -220,8 +222,17 @@ var KanvazBoards = (function() {
     templateBtn.style.cssText = 'padding:7px 10px;background:transparent;border:1px solid var(--color-border);border-radius:6px;color:var(--color-text-2);font-family:var(--font-ui);font-size:12px;cursor:pointer;transition:background 0.1s;';
     templateBtn.onmouseenter = function() { templateBtn.style.background = 'var(--color-surface-2)'; };
     templateBtn.onmouseleave = function() { templateBtn.style.background = 'transparent'; };
-    templateBtn.onclick = function() { renderTemplateGalleryInto(container); };
+    templateBtn.onclick = openTemplatesPage;
     actionsRow.appendChild(templateBtn);
+
+    /* 9.9.16: every board gets a page of its own, with pictures, search and rename. */
+    var allBtn = document.createElement('button');
+    allBtn.textContent = 'All';
+    allBtn.title = 'Open the Boards page';
+    allBtn.style.cssText = templateBtn.style.cssText;
+    allBtn.onmouseenter = templateBtn.onmouseenter; allBtn.onmouseleave = templateBtn.onmouseleave;
+    allBtn.onclick = function() { if (typeof KanvazBoardsWindow !== 'undefined') KanvazBoardsWindow.open(); };
+    actionsRow.appendChild(allBtn);
     container.appendChild(actionsRow);
 
     /* Quick drop — drop a file directly onto this zone to add it to the
@@ -374,226 +385,17 @@ var KanvazBoards = (function() {
     container.appendChild(list);
   }
 
-  /* ── Start from Template (moved inline, v7.x redesign) ──
-     Used to be ui.js's showTemplateGallery(), a fixed centered modal
-     popup. Direct feedback: this space (the Boards section of the side
-     panel) already exists for exactly this decision (what should a new
-     board start as), so the gallery now renders IN PLACE of the boards
-     list here instead of opening a popup on top of everything, with a
-     "← Boards" button to go back. Same KanvazBridge.listTemplates()/
-     loadTemplate() calls the old popup used — only the container and
-     the back-navigation are new. */
-  function renderTemplateGalleryInto(container) {
-    container.innerHTML = '';
-    lastBoardsContainer = container;
-
-    var header = document.createElement('div');
-    header.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 8px 4px;';
-
-    var backBtn = document.createElement('button');
-    backBtn.textContent = '← Boards';
-    backBtn.style.cssText = 'background:none;border:none;color:var(--color-text-2);font-family:var(--font-ui);font-size:12px;cursor:pointer;padding:2px 0;';
-    backBtn.onclick = function() { renderBoardsList(container); };
-    header.appendChild(backBtn);
-    container.appendChild(header);
-
-    var title = document.createElement('div');
-    title.style.cssText = 'font-size:14px;font-weight:600;color:var(--color-text);padding:4px 8px 2px;';
-    title.textContent = 'Start from Template';
-    container.appendChild(title);
-
-    var sub = document.createElement('div');
-    sub.style.cssText = 'font-size:11px;color:var(--color-text-3);padding:0 8px 12px;';
-    sub.textContent = 'Bundled with Kanvaz. No network call, ever.';
-    container.appendChild(sub);
-
-    /* Save current board as a new user template. Renders its own tiny
-       inline name/description form in place of the button on click,
-       same "expand in place, no popup" pattern the redesign already
-       uses (see sidepanel.js's profile edit form). User templates are
-       machine-wide (userData/templates/, not per-profile) — a starter-
-       board layout someone builds is a reusable asset, not a per-
-       profile preference the way settings/recents are. */
-    var saveRow = document.createElement('div');
-    saveRow.style.cssText = 'padding:0 8px 12px;';
-    var saveBtn = document.createElement('button');
-    saveBtn.textContent = '+ Save current board as template';
-    saveBtn.style.cssText = 'width:100%;padding:7px;background:transparent;border:1px dashed var(--color-border-2);border-radius:6px;color:var(--color-text-2);font-family:var(--font-ui);font-size:12px;cursor:pointer;';
-    saveRow.appendChild(saveBtn);
-    container.appendChild(saveRow);
-
-    var listEl = document.createElement('div');
-    listEl.style.cssText = 'padding:0 8px;font-size:12px;color:var(--color-text-3);';
-    listEl.textContent = 'Loading…';
-    container.appendChild(listEl);
-
-    function reloadList() { renderTemplateGalleryInto(container); }
-
-    saveBtn.onclick = function() {
-      saveRow.innerHTML = '';
-      var nameInput = document.createElement('input');
-      nameInput.type = 'text';
-      nameInput.placeholder = 'Template name';
-      nameInput.style.cssText = 'width:100%;box-sizing:border-box;padding:6px 8px;margin-bottom:6px;background:var(--color-surface-2);border:1px solid var(--color-border-2);border-radius:5px;color:var(--color-text);font-family:var(--font-ui);font-size:12px;';
-      var descInput = document.createElement('input');
-      descInput.type = 'text';
-      descInput.placeholder = 'Description (optional)';
-      descInput.style.cssText = nameInput.style.cssText;
-      var btnRow = document.createElement('div');
-      btnRow.style.cssText = 'display:flex;gap:6px;';
-      var confirmBtn = document.createElement('button');
-      confirmBtn.textContent = 'Save';
-      confirmBtn.style.cssText = 'flex:1;padding:6px;background:var(--color-accent);border:none;border-radius:5px;color:#fff;font-family:var(--font-ui);font-size:12px;font-weight:600;cursor:pointer;';
-      var cancelBtn = document.createElement('button');
-      cancelBtn.textContent = 'Cancel';
-      cancelBtn.style.cssText = 'flex:1;padding:6px;background:var(--color-surface-2);border:1px solid var(--color-border-2);border-radius:5px;color:var(--color-text-2);font-family:var(--font-ui);font-size:12px;cursor:pointer;';
-      cancelBtn.onclick = reloadList;
-      confirmBtn.onclick = function() {
-        var name = nameInput.value.trim();
-        if (!name) { nameInput.focus(); return; }
-        confirmBtn.disabled = true;
-        confirmBtn.textContent = 'Saving…';
-        var cards = (typeof KanvazCards !== 'undefined') ? KanvazCards.serialise() : [];
-        if (!cards.length) {
-          KanvazUI.toast('Nothing on this board to save as a template', 'error');
-          reloadList();
-          return;
-        }
-        var connections = (typeof KanvazConnections !== 'undefined') ? KanvazConnections.serialise() : [];
-        KanvazBridge.saveTemplate(name, descInput.value, cards, connections).then(function(res) {
-          if (!res || !res.ok) {
-            KanvazUI.toast((res && res.error) || 'Could not save template', 'error');
-            reloadList();
-            return;
-          }
-          KanvazUI.toast('Saved "' + name + '" as a template');
-          reloadList();
-        }).catch(function(e) {
-          KanvazUI.toast('Could not save template: ' + e.message, 'error');
-          reloadList();
-        });
-      };
-      btnRow.appendChild(confirmBtn);
-      btnRow.appendChild(cancelBtn);
-      saveRow.appendChild(nameInput);
-      saveRow.appendChild(descInput);
-      saveRow.appendChild(btnRow);
-      nameInput.focus();
-    };
-
-    if (typeof KanvazBridge === 'undefined' || !KanvazBridge.listTemplates) {
-      listEl.textContent = 'Not available in this build.';
-      return;
-    }
-
-    KanvazBridge.listTemplates().then(function(result) {
-      /* Stale-response guard: the user may have clicked "← Boards"
-         (or switched to a different section entirely) before this
-         promise resolved — container would then belong to whatever
-         renders there now. lastBoardsContainer only ever points at the
-         MOST RECENT render target, so this check is enough to detect
-         "am I still the thing showing" without a separate token/flag. */
-      if (lastBoardsContainer !== container || !container.isConnected) return;
-
-      if (!result || !result.ok) {
-        listEl.textContent = 'Could not load templates' + (result && result.error ? ': ' + result.error : '.');
-        return;
-      }
-      var templates = result.templates || [];
-      listEl.textContent = '';
-      if (!templates.length) {
-        listEl.textContent = 'No templates bundled with this build.';
-        return;
-      }
-
-      for (var i = 0; i < templates.length; i++) {
-        (function(entry) {
-          var row = document.createElement('div');
-          row.style.cssText = 'padding:10px 0;border-bottom:1px solid var(--color-border);';
-
-          var top = document.createElement('div');
-          top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
-
-          var nameWrap = document.createElement('div');
-          nameWrap.style.cssText = 'display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;';
-          var name = document.createElement('div');
-          name.style.cssText = 'font-size:12px;color:var(--color-text);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-          name.textContent = entry.name;
-          nameWrap.appendChild(name);
-          if (entry.source === 'user') {
-            var badge = document.createElement('span');
-            badge.textContent = 'Yours';
-            badge.style.cssText = 'flex-shrink:0;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;padding:1px 6px;border-radius:999px;background:var(--color-accent-bg);color:var(--color-accent);';
-            nameWrap.appendChild(badge);
-          }
-          top.appendChild(nameWrap);
-
-          var actions = document.createElement('div');
-          actions.style.cssText = 'display:flex;gap:4px;flex-shrink:0;';
-
-          var useBtn = document.createElement('button');
-          useBtn.textContent = 'Use';
-          useBtn.style.cssText = 'background:var(--color-accent-bg);border:1px solid var(--color-accent);border-radius:4px;color:var(--color-accent);padding:3px 10px;font-size:11px;font-family:var(--font-ui);cursor:pointer;flex-shrink:0;';
-          useBtn.onclick = function() {
-            useBtn.disabled = true;
-            useBtn.textContent = 'Loading…';
-            useTemplate(entry, function() { renderBoardsList(container); }, function() {
-              useBtn.disabled = false;
-              useBtn.textContent = 'Use';
-            });
-          };
-          actions.appendChild(useBtn);
-
-          /* Only user-saved templates can be deleted — built-in ones
-             ship with the app and have no delete concept (see main.js's
-             template-delete handler, which refuses any id not in the
-             user manifest). */
-          if (entry.source === 'user') {
-            var delBtn = document.createElement('button');
-            delBtn.textContent = '✕';
-            delBtn.title = 'Delete this template';
-            delBtn.style.cssText = 'background:none;border:1px solid var(--color-border-2);border-radius:4px;color:var(--color-text-3);padding:3px 7px;font-size:11px;font-family:var(--font-ui);cursor:pointer;flex-shrink:0;';
-            delBtn.onclick = function() {
-              KanvazBridge.deleteTemplate(entry.id).then(function(res) {
-                if (!res || !res.ok) {
-                  KanvazUI.toast((res && res.error) || 'Could not delete template', 'error');
-                  return;
-                }
-                reloadList();
-              });
-            };
-            actions.appendChild(delBtn);
-          }
-
-          top.appendChild(actions);
-          row.appendChild(top);
-
-          if (entry.description) {
-            var desc = document.createElement('div');
-            desc.style.cssText = 'font-size:11px;color:var(--color-text-3);margin-top:3px;line-height:1.4;';
-            desc.textContent = entry.description;
-            row.appendChild(desc);
-          }
-          if (entry.audience) {
-            var who = document.createElement('div');
-            who.style.cssText = 'font-size:11px;color:var(--color-text-2);margin-top:4px;line-height:1.4;';
-            who.textContent = 'For ' + entry.audience.charAt(0).toLowerCase() + entry.audience.slice(1) + '. ' + (entry.level || '') + (entry.time ? ', about ' + entry.time : '') + '.';
-            row.appendChild(who);
-          }
-
-          listEl.appendChild(row);
-        })(templates[i]);
-      }
-    }).catch(function(e) {
-      if (lastBoardsContainer !== container || !container.isConnected) return;
-      listEl.textContent = 'Could not load templates: ' + e.message;
-    });
+  /* ── Start from Template ──
+     9.9.16: templates have a page of their own (templates-window.js), like Settings and Plugins. The side panel only
+     holds the button that opens it. */
+  function openTemplatesPage() {
+    if (typeof KanvazTemplatesWindow !== 'undefined') KanvazTemplatesWindow.open();
   }
 
   /* ── New board ── */
 
   /* Bug-bounty fix (v5.3.0): initialCards (optional) lets a caller — so
-     far only boards.js's renderTemplateGalleryInto(), populate the fresh board
+     far only the Templates page, populate the fresh board
      BEFORE 'boardLoad' fires, instead of calling KanvazCards.deserialise()
      itself afterward. That second pattern used to be what the Template
      Gallery did, and it meant any plugin listening for 'boardLoad' (to
@@ -1015,6 +817,20 @@ var KanvazBoards = (function() {
       return { id: b.id, name: b.name, cardCount: (b.cards || []).length, active: i === activeIdx };
     });
   }
+
+  /* The Boards page (boards-window.js): each board with a rectangle for every card, so the page can draw a real picture of it. */
+  function listBoardsForPage() {
+    saveCurrentBoardState();
+    return boards.map(function(b, i) {
+      var rects = [], cards = b.cards || [];
+      for (var k = 0; k < cards.length; k++) {
+        var c = cards[k];
+        if (typeof c.x === 'number' && typeof c.y === 'number' && c.w > 0 && c.h > 0) rects.push({ x: c.x, y: c.y, w: c.w, h: c.h, frame: !!c.frame });
+      }
+      return { id: b.id, name: b.name, cardCount: cards.length, active: i === activeIdx, rects: rects };
+    });
+  }
+  function deleteBoardOfId(id) { var i = findBoardIndexById(id); if (i !== -1) deleteBoard(i); }
 
   /* Returns a Promise<{ok, error}> — resolves only once the switch has
      genuinely finished (see switchBoard's own comment on why that's
@@ -1723,8 +1539,7 @@ var KanvazBoards = (function() {
       if (homeSettings && !homeSettings.homeGreeted && KanvazUI_Extended.updateSettings) KanvazUI_Extended.updateSettings({ homeGreeted: true });
       function openGallery() {
         closeStartup();
-        if (typeof KanvazSidePanel !== 'undefined' && KanvazSidePanel.showSection) KanvazSidePanel.showSection('boards');
-        if (lastBoardsContainer) renderTemplateGalleryInto(lastBoardsContainer);
+        openTemplatesPage();
       }
       var built = KanvazHome.build({
         recent: recent, templates: templates, version: VERSION, relTime: formatRelativeTime, closeStartup: closeStartup,
@@ -1835,6 +1650,8 @@ var KanvazBoards = (function() {
     getActiveBoardInfo: getActiveBoardInfo,
     saveBoardToPath:  saveBoardToPath,
     listBoardsInfo:   listBoardsInfo,
+    listBoardsForPage: listBoardsForPage,
+    deleteBoardOfId:  deleteBoardOfId,
     switchBoardById:  switchBoardById,
     findBoardIdForCard: findBoardIdForCard,
     renameBoardById:  renameBoardById,
