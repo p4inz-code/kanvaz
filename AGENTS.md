@@ -2,6 +2,22 @@
 
 **First read `P4INZ_RULES.md`. It is the owner's standing work style for every p4inz-code repo, it is managed by the owner and the head developer, and you must follow it strictly. Never edit or remove it.**
 
+## Rules that never bend
+
+- Never break any rule in `P4INZ_RULES.md`. Before you build and again before you ship, check the change against every rule in it, one by one. If a request and a rule conflict, stop and tell the owner. The rule wins.
+- Say exactly what was checked in the real app and what was not. A fix is not "done" until a live test or a real screenshot shows it.
+- Do not push, tag or publish unless the owner said to for that release. A tag build that fails is never published.
+
+## Issue management
+
+- Every open issue gets a reply from an agent within a day of it being seen: what is wrong in plain words, the cause if it is known, what will be done, and at most two questions. Replies promise no dates. They end with the automated-reply line from `P4INZ_RULES.md`.
+- Close an issue only when the fix is released, a live test or real screenshot proved it in the running app, and the reply names the version. For anything that depends on feel (smoothness, speed, looks), leave it open until the reporter confirms.
+- Do not close on a guess. If a fix is built but not tested, say so on the issue and keep it open.
+- A request that changes how something looks or works gets a preview in `demo/` and the owner's go before it is built.
+- When a reporter answers a question, the next reply says what changed because of the answer.
+- The release notes and the issue reply say the same thing. Link the release in the reply.
+- After a release, read the issue list again. A comment on a closed issue gets an answer too.
+
 ## Fast recon
 
 - Run `npm install`, then `npm start`. There is no bundler, so renderer changes are

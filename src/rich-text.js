@@ -25,6 +25,8 @@ var KanvazRichText = (function() {
       var k = kv[0].trim().toLowerCase(), v = kv.slice(1).join(':').trim();
       if ((k === 'color' || k === 'background-color') && /^(#[0-9a-f]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*[0-9.]+\s*\))$/i.test(v)) out.push(k + ':' + v);
       else if (k === 'font-size' && /^\d{1,3}(\.\d)?px$/.test(v) && parseFloat(v) >= 8 && parseFloat(v) <= 400) out.push(k + ':' + v);
+      else if (k === '-webkit-text-stroke' && /^\d{1,2}(\.\d)?px (#[0-9a-f]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))$/i.test(v)) out.push(k + ':' + v);
+      else if (k === 'paint-order' && /^(stroke fill|normal)$/.test(v)) out.push(k + ':' + v);
       else if (k === 'font-family') { var f = v.replace(/["']/g, '').split(',')[0].trim(); if (FONT_WHITELIST_RE.test(f)) out.push('font-family:"' + f + '"'); }
       else if (k === 'text-align' && /^(left|center|right)$/.test(v)) out.push(k + ':' + v);
       else if (k === 'font-weight' && /^(bold|700|normal|400)$/.test(v)) out.push(k + ':' + v);
@@ -191,6 +193,30 @@ var KanvazRichText = (function() {
       savedRange = r.cloneRange();
     }
   }
+  /* Text outline (issue 75): a stroke around each letter, painted under the fill so it grows outward and thin text stays readable. */
+  var outlineColour = '#000000', outlineWidth = 2;
+  function applyOutline(colour, width) {
+    if (colour && colour !== 'none') outlineColour = colour;
+    if (width) outlineWidth = Math.max(0.5, Math.min(12, width));
+    var css = colour === 'none' ? '-webkit-text-stroke:0px #000000;paint-order:normal'
+      : '-webkit-text-stroke:' + outlineWidth + 'px ' + outlineColour + ';paint-order:stroke fill';
+    cmd('fontSize', '7');
+    if (!current) return;
+    var fonts = current.body.querySelectorAll('font[size="7"]'), made = [];
+    for (var i = 0; i < fonts.length; i++) {
+      var f = fonts[i], sp = document.createElement('span');
+      sp.setAttribute('style', css);
+      while (f.firstChild) sp.appendChild(f.firstChild);
+      f.parentNode.replaceChild(sp, f);
+      made.push(sp);
+    }
+    if (made.length) {
+      var r = document.createRange();
+      r.setStart(made[0], 0); r.setEnd(made[made.length - 1], made[made.length - 1].childNodes.length);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      savedRange = r.cloneRange();
+    }
+  }
   function applyFont(family) {
     cmd('fontName', family);
     if (!current) return;
@@ -235,15 +261,15 @@ var KanvazRichText = (function() {
       cus.addEventListener('click', function() {
         var r = cus.getBoundingClientRect();
         var keep = savedRange;
-        KanvazColorPicker.open(r.right + 8, r.top, key === 'color' ? '#e8e8f0' : '#e0a82e', {
-          onCommit: function(hex) { savedRange = keep; restoreRange(); apply(key === 'color' ? hex : hex + '99'); done(); }
+        KanvazColorPicker.open(r.right + 8, r.top, key === 'color' ? '#e8e8f0' : (key === 'outline' ? '#000000' : '#e0a82e'), {
+          onCommit: function(hex) { savedRange = keep; restoreRange(); apply(key === 'hilite' ? hex + '99' : hex); done(); }
         });
       });
       pop.appendChild(cus);
     }
     var clr = el('button', 'rt-swatch rt-clear', clearLabel); clr.type = 'button';
     clr.addEventListener('mousedown', function(e) { e.preventDefault(); });
-    clr.addEventListener('click', function() { restoreRange(); apply(key === 'color' ? '#e8e8f0' : 'transparent'); done(); });
+    clr.addEventListener('click', function() { restoreRange(); apply(key === 'color' ? '#e8e8f0' : (key === 'outline' ? 'none' : 'transparent')); done(); });
     pop.appendChild(clr);
     wrap.appendChild(btn); wrap.appendChild(pop);
     return wrap;
@@ -270,6 +296,15 @@ var KanvazRichText = (function() {
     b.appendChild(el('span', 'rt-sep'));
     b.appendChild(swatchButton('color', 'baseline', 'Text colour', COLOURS, function(c) { cmd('foreColor', c); }, 'Default'));
     b.appendChild(swatchButton('hilite', 'highlighter', 'Highlight', HILITES, function(c) { cmd('hiliteColor', c); }, 'None'));
+    var olWrap = swatchButton('outline', 'baseline', 'Text outline', COLOURS.concat(['#000000']), function(c) { applyOutline(c, 0); }, 'None');
+    var olBtn = olWrap.querySelector('button');
+    if (olBtn) olBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 12 4l7 15M8.5 13h7"/></svg>';
+    b.appendChild(olWrap);
+    var ow = document.createElement('input'); ow.type = 'number'; ow.min = 0.5; ow.max = 12; ow.step = 0.5; ow.value = 2; ow.setAttribute('aria-label', 'Outline width'); ow.title = 'Outline width';
+    ow.style.width = '44px';
+    ow.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+    ow.addEventListener('change', function() { restoreRange(); applyOutline(null, parseFloat(ow.value) || 2); if (current) { current.body.focus(); current.changed(); } });
+    b.appendChild(ow);
     b.appendChild(el('span', 'rt-sep'));
     b.appendChild(ib('justifyLeft', 'align-left', 'Align left', '', function() { cmd('justifyLeft'); }));
     b.appendChild(ib('justifyCenter', 'align-center', 'Centre', '', function() { cmd('justifyCenter'); }));

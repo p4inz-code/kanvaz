@@ -28,7 +28,7 @@ Click the **>** at the right end of the toolbar, or press `T`. The tray slides o
 | Pen | Freehand drawing |
 | Highlighter | A wider, see-through stroke |
 | Line | A straight line. Hold Shift to snap to 0, 45 or 90 degrees |
-| Arrow | A line with an arrowhead. The style bar lets you choose the head (open, filled, dot or none), a separate shape for the start of the arrow (none, open, filled or dot), and the head size |
+| Arrow | A line with an arrowhead. The style bar lets you choose the head (open, filled, dot or none), a separate shape for the start of the arrow (none, open, filled or dot), the head size, and an outline with its own colour and width |
 | Rectangle | A rectangle outline. Hold Shift for a square |
 | Ellipse | An ellipse outline. Hold Shift for a circle |
 | Eraser | Removes a whole stroke when you drag over it |
@@ -55,3 +55,6 @@ Strokes undo and redo with everything else, one step per stroke. Map View has no
 - Tick Behind cards in the style bar to draw something under your pictures and notes. A drawing behind the cards can not be picked through a card.
 - With a pressure pen, a pen stroke gets thicker where you press harder and thinner where you press lighter, inside the same stroke. Mouse and touch strokes keep one width. Pen pressure can be switched off in Settings, Pen and touch.
 - The tool tray starts open and remembers whether you closed it.
+- Line thickness can go up to 200 and an arrow head up to 300. An arrow outline is drawn first, in its own colour, wider on every side.
+- A pen records every point it reports, so fast strokes stay smooth.
+- Ctrl and left-drag zoom (when Left-drag zooms is on in Settings) works while a draw tool is armed, the same as the pan key.

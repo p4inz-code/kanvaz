@@ -67,6 +67,11 @@ var KanvazCanvas = (function() {
   function isPanGesture(e) {
     return e.button === 0 && (spaceDown || handMode || mouseMatches(e, 'pan'));
   }
+  /* Issue 68: the zoom drag key (Settings, Left-drag zooms) must also work while a draw tool is armed, like the pan key. */
+  function isZoomGesture(e) {
+    var st = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
+    return e.button === 0 && !!(st && st.ctrlDragZoom) && !marqueeModeOn && mouseMatches(e, 'zoom');
+  }
   var isZoomDragging = false, zoomClickCard = null, zoomMovedPx = 0;
   var zoomDragStartY = 0;
   var zoomDragStartScale = 1;
@@ -850,7 +855,7 @@ var KanvazCanvas = (function() {
          just dead. Only the LEFT button actually needs blocking here
          (that's the button a Scratch tool draws with); middle stays
          exempt so it can always pan regardless of the armed tool. */
-      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed() && e.button === 0 && !isPanGesture(e)) return;
+      if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.isToolArmed && KanvazScratchBoard.isToolArmed() && e.button === 0 && !isPanGesture(e) && !isZoomGesture(e)) return;
 
       var isEmptyTarget = (e.target === container || e.target === world || e.target === gridCanvas);
 
@@ -873,8 +878,10 @@ var KanvazCanvas = (function() {
       /* Issue 60: with Ctrl+drag zoom on, it works over a picture or any card too, not only on empty canvas. A Ctrl+click that
          does not move still toggles the card in the selection, as it always did. */
       if (e.button === 0 && mouseMatches(e, 'zoom') && !marqueeModeOn && ctrlZoomDragEnabled) {
-        var overCard = !isEmptyTarget && e.target.closest ? e.target.closest('.card') : null;
-        if (!isEmptyTarget && !overCard) { /* a panel or control, not the board */ }
+        /* The drawing layers sit over the board, so a press on them is a press on the board. */
+        var onDrawLayer = e.target.id === 'scratch-strokes-canvas' || e.target.id === 'scratch-back-canvas';
+        var overCard = !isEmptyTarget && !onDrawLayer && e.target.closest ? e.target.closest('.card') : null;
+        if (!isEmptyTarget && !onDrawLayer && !overCard) { /* a panel or control, not the board */ }
         else {
           e.preventDefault();
           blurActiveEditIfAny();
@@ -1279,6 +1286,7 @@ var KanvazCanvas = (function() {
     startExternalPan: startExternalPan,
     mouseMatches: mouseMatches,
     isPanGesture: isPanGesture,
+    isZoomGesture: isZoomGesture,
     setViewport:    setViewport,
     initDrop:       initDrop,
     screenToWorld:  screenToWorld,

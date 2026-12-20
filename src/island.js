@@ -136,7 +136,7 @@ var KanvazIsland = (function() {
   }
 
   function onTextDown(e) {
-    if (KanvazCanvas.isPanGesture && KanvazCanvas.isPanGesture(e)) return;   /* Space or the pan key moves the view */
+    if ((KanvazCanvas.isPanGesture && KanvazCanvas.isPanGesture(e)) || (KanvazCanvas.isZoomGesture && KanvazCanvas.isZoomGesture(e))) return;   /* the pan or zoom key moves the view */
     if (e.button !== 0 || !overCanvas(e)) return;
     e.preventDefault();
     e.stopPropagation();

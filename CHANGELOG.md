@@ -4,6 +4,19 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.15] — 2026-12-20 — Zoom while drawing, smoother pen lines, arrow and text outlines
+
+### Added
+- Arrows can have an outline (#73). Pick its colour and width in the style bar. It is drawn first, wider on every side, and it includes the heads.
+- Text can have an outline (#75). Select words, pick Text outline in the text bar and set its width. The outline sits behind the letters, so thin text stays readable.
+
+### Changed
+- Line thickness can go up to 200 and arrow heads up to 300 (#73).
+- The pen keeps every point your pen or mouse reports (#72), so fast strokes follow your hand instead of turning into short straight pieces.
+
+### Fixed
+- Ctrl and left-drag zoom works while a draw tool is armed (#68), the same way the pan key does. Before, the press drew a line instead.
+
 ## [9.9.14] — 2026-12-14 — Smaller dialogs, drawings that scale, and a round of fixes
 
 ### Changed
