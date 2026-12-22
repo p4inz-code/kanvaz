@@ -117,6 +117,7 @@ var KanvazBoardsWindow = (function() {
 
   function onKey(e) {
     if (!winEl) return;
+    if (document.querySelector('#dialog-overlay.visible')) return;   /* a question is open: Escape belongs to it */
     if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); }
   }
 

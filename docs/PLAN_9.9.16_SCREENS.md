@@ -27,7 +27,9 @@ These screens are still drawn the old way. They keep the readable floor and the 
 
 - Shortcuts and the Keys group of Settings (needs the key capture from issue 66, so it is built with that and the spine island).
 - Settings: the Advanced group.
-- First run, Recovery, Search results and Plugin permission.
+- First run, Search results and Plugin permission.
+
+Update 2026-12-22: Recovery is built and ships in 9.9.17 (`src/recovery-window.js`, `recovery-page-live-test.js`).
 
 Open question for the owner: which of these goes first in 9.9.17? The recommendation is Recovery, because it is the one people meet after a crash.
 

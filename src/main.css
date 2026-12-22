@@ -5205,3 +5205,11 @@ body[data-ui-scaled="yes"] .tw-win { zoom: var(--ui-scale); max-width: calc((100
 body[data-ui-scaled="yes"] .bw-win { zoom: var(--ui-scale); max-width: calc((100vw - 32px) / var(--ui-scale)); max-height: calc((100vh - 48px) / var(--ui-scale)); }
 .tw-bar, .tw-save, .tw-foot { flex: none; }
 .tw-bar { min-height: 42px; }
+
+/* ── Recovery window (9.9.16) ── */
+.rw-win { width: 560px; height: auto; max-height: calc(100vh - 48px); z-index: 99990; }
+.rw-lead { margin: 4px 20px 12px; color: var(--color-text-2); font: 13px var(--font-ui); }
+.rw-win .bw-list { flex: 0 1 auto; max-height: 320px; }
+.rw-row { cursor: default; }
+.rw-row:hover { background: none; }
+body[data-ui-scaled="yes"] .rw-win { zoom: var(--ui-scale); max-width: calc((100vw - 32px) / var(--ui-scale)); max-height: calc((100vh - 48px) / var(--ui-scale)); }

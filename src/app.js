@@ -1944,41 +1944,17 @@ var KanvazApp = (function() {
         return;
       }
 
-      var boardCount = data.boards.length;
-      var cardCount = 0;
-      for (var i = 0; i < data.boards.length; i++) {
-        if (data.boards[i] && Array.isArray(data.boards[i].cards)) cardCount += data.boards[i].cards.length;
-      }
       var whenText = (result.mtimeMs && typeof KanvazBoards.formatRelativeTime === 'function')
         ? KanvazBoards.formatRelativeTime(result.mtimeMs) : 'an earlier session';
-      var boardWord = boardCount === 1 ? 'board' : 'boards';
-      var cardWord  = cardCount === 1 ? 'card' : 'cards';
-      var message = 'Kanvaz closed unexpectedly, but your work was kept. It has ' +
-        boardCount + ' ' + boardWord + ' and ' + cardCount + ' ' + cardWord + ', saved ' + whenText + '. Nothing is lost. Restore it?';
-
-      KanvazUI.showDialog(
-        'Welcome back',
-        message,
-        [
-          {
-            label: 'Restore',
-            cls: 'primary',
-            action: function() {
-              KanvazBoards.loadFromJSON(data);
-              KanvazBridge.clearRecovery();
-              KanvazUI.toast('Board restored', 'success');
-              setTimeout(function() { KanvazCanvas.zoomFit(); }, 100);
-            }
-          },
-          {
-            label: 'Discard',
-            cls: 'danger',
-            action: function() {
-              KanvazBridge.clearRecovery();
-            }
-          }
-        ]
-      );
+      /* 9.9.16: the Welcome back window (recovery-window.js). Restore loads the backup, Discard deletes it after a second press. */
+      KanvazRecoveryWindow.open(data, result.mtimeMs ? whenText : '', function() {
+        KanvazBoards.loadFromJSON(data);
+        KanvazBridge.clearRecovery();
+        KanvazUI.toast('Board restored', 'success');
+        setTimeout(function() { KanvazCanvas.zoomFit(); }, 100);
+      }, function() {
+        KanvazBridge.clearRecovery();
+      });
     }).catch(function(e) { console.warn('[Kanvaz] readRecovery IPC failed:', e); });
   }
 

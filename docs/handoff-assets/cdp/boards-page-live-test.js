@@ -43,6 +43,9 @@ module.exports = async function(cdp) {
   /* delete asks first */
   await ev("KanvazBoardsWindow.open(); 1"); await cdp.sleep(500);
   await ev("[].filter.call(document.querySelectorAll('.bw-row'),function(r){return /Alpha board/.test(r.textContent)})[0].querySelector('.tw-bad').click(); 1"); await cdp.sleep(600);
+  await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); 1"); await cdp.sleep(500);
+  check('Escape closes the question first and leaves the page open', (await ev("KanvazBoardsWindow.isOpen()")) && !(await ev("!!document.querySelector('#dialog-overlay.visible')")));
+  await ev("[].filter.call(document.querySelectorAll('.bw-row'),function(r){return /Alpha board/.test(r.textContent)})[0].querySelector('.tw-bad').click(); 1"); await cdp.sleep(600);
   check('Delete asks before removing', (await ev("KanvazBoards.listBoardsInfo().length")) === 3 && (await ev("!!document.querySelector('#dialog-box, .dialog-box, [role=dialog][aria-modal=true]')")));
   await ev("(function(){var b=[].filter.call(document.querySelectorAll('#dialog-box button, [aria-modal=true] button'),function(x){return /^Delete/.test(x.textContent)})[0];if(b)b.click();return 1})()"); await cdp.sleep(900);
   check('confirming deletes it', (await ev("KanvazBoards.listBoardsInfo().length")) === 2);

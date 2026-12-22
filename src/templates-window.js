@@ -210,6 +210,7 @@ var KanvazTemplatesWindow = (function() {
 
   function onKey(e) {
     if (!winEl) return;
+    if (document.querySelector('#dialog-overlay.visible')) return;   /* a question is open: Escape belongs to it */
     if (e.key === 'Escape') {
       if (saveEl && saveEl.firstChild) { saveEl.innerHTML = ''; saveEl.classList.remove('open'); e.stopPropagation(); e.preventDefault(); return; }
       e.stopPropagation(); e.preventDefault(); close();

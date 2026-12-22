@@ -1,0 +1,75 @@
+name: Issue care
+
+# Keeps the issue rules in AGENTS.md visible on GitHub. It only adds and removes labels and writes a summary.
+# It never posts a comment, never closes an issue and never reopens one.
+#   needs-reply        a new or reopened issue that has no answer from the maintainer account yet
+#   overdue-reply      still waiting a day later (listed in the run summary of the daily check)
+#   verified           added by hand when a live test or real screenshot proved the fix in the running app
+#   check-verification an issue that was closed as completed without the verified label
+
+on:
+  issues:
+    types: [opened, reopened, closed]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  OWNER_LOGIN: p4inz-code
+
+jobs:
+  label:
+    if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make sure the labels exist
+        run: |
+          gh label create needs-reply --repo "$REPO" --color 9d7fff --description "Waiting for a first answer" 2>/dev/null || true
+          gh label create overdue-reply --repo "$REPO" --color f0505a --description "No answer after a day" 2>/dev/null || true
+          gh label create verified --repo "$REPO" --color 3fc5b8 --description "Fix proved in the running app" 2>/dev/null || true
+          gh label create check-verification --repo "$REPO" --color e0a82e --description "Closed without the verified label" 2>/dev/null || true
+      - name: New or reopened issue waits for an answer
+        if: github.event_name == 'issues' && (github.event.action == 'opened' || github.event.action == 'reopened')
+        run: gh issue edit "${{ github.event.issue.number }}" --repo "$REPO" --add-label needs-reply
+      - name: An answer from the maintainer account clears the wait
+        if: github.event_name == 'issue_comment' && github.event.comment.user.login == env.OWNER_LOGIN
+        run: gh issue edit "${{ github.event.issue.number }}" --repo "$REPO" --remove-label needs-reply --remove-label overdue-reply || true
+      - name: A new comment from someone else on a closed issue needs an answer too
+        if: github.event_name == 'issue_comment' && github.event.comment.user.login != env.OWNER_LOGIN && github.event.comment.user.type != 'Bot' && github.event.issue.state == 'closed'
+        run: gh issue edit "${{ github.event.issue.number }}" --repo "$REPO" --add-label needs-reply
+      - name: Flag a completed close that nobody verified
+        if: github.event_name == 'issues' && github.event.action == 'closed' && github.event.issue.state_reason == 'completed'
+        env:
+          LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+        run: |
+          case ",$LABELS," in
+            *,verified,*) ;;
+            *) gh issue edit "${{ github.event.issue.number }}" --repo "$REPO" --add-label check-verification ;;
+          esac
+
+  daily-check:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: List issues that waited more than a day
+        run: |
+          cutoff=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          echo "## Issues waiting more than a day" >> "$GITHUB_STEP_SUMMARY"
+          list=$(gh issue list --repo "$REPO" --state all --label needs-reply --json number,title,updatedAt,url -q ".[] | select(.updatedAt < \"$cutoff\") | \"\(.number)|\(.title)|\(.url)\"")
+          if [ -z "$list" ]; then echo "None. Every issue has an answer." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          echo "$list" | while IFS='|' read -r n t u; do
+            echo "- [#$n $t]($u)" >> "$GITHUB_STEP_SUMMARY"
+            gh issue edit "$n" --repo "$REPO" --add-label overdue-reply
+          done
+      - name: List completed closes without the verified label
+        run: |
+          echo "## Closed without the verified label" >> "$GITHUB_STEP_SUMMARY"
+          gh issue list --repo "$REPO" --state closed --label check-verification --json number,title,url -q '.[] | "- [#\(.number) \(.title)](\(.url))"' >> "$GITHUB_STEP_SUMMARY"

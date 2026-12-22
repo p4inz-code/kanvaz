@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 286 66" width="286" height="66" role="img" aria-label="3,128 downloads of Kanvaz across all releases">
+<polygon points="0,0 262,0 280,18 280,60 0,60" transform="translate(6 6)" fill="#3fc5b8"/>
+<polygon points="0,0 262,0 280,18 280,60 0,60" fill="#1b1930"/>
+<rect width="60" height="60" fill="#f0b45e"/>
+<g transform="translate(17 17)" fill="none" stroke="#0b0b10" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M13 2v13M7 10l6 6 6-6M3 22h20"/></g>
+<text x="76" y="31" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#f2f0ff">3,128</text>
+<text x="76" y="48" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#b5b3cc">downloads, all releases</text>
+<text x="272" y="55" text-anchor="end" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="10" letter-spacing="1" fill="#b5b3cc" fill-opacity=".7">v9.9.16</text>
+</svg>

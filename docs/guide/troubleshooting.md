@@ -10,6 +10,10 @@ description: "Fixes for the most common problems: windows, saving, media, 3D, pl
 
 Find your symptom below. Every answer here comes from how Kanvaz actually behaves, not guesses. If yours is not listed, [tell us](#still-stuck) and it will be added.
 
+## Kanvaz closed without saving
+
+The next time you start Kanvaz, a window called Welcome back lists every board it kept, with a picture of its layout, its card count and when the backup was saved. **Restore** loads them. **Discard** asks a second time before it deletes the backup, because that cannot be undone. Press Escape to decide later: the backup stays for the next start.
+
 ## Install and launch
 
 ### Windows says "Windows protected your PC" / macOS says the app "cannot be opened"

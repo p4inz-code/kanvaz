@@ -4,6 +4,18 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.17] — 2026-12-22 — Welcome back window, downloads badge
+
+### Changed
+- The recovery question after a crash is now a window of its own, called Welcome back. It shows each recovered board with a picture of its layout and its card count, and says when the backup was saved. Restore loads it. Discard asks a second time before it deletes the backup, because that cannot be undone. Escape closes the window and keeps the backup for next time.
+
+### Added
+- Export board is an action you can put on the right-click wheel (#69). It exports every card as a PNG. The list menu already had it.
+- The README has a downloads badge again, drawn in the Kanvaz style and showing the real count from GitHub. `tools/downloads-badge.js` refreshes it at each release.
+
+### Fixed
+- Escape closes a question first when one is open over the Templates, Boards or Welcome back window, instead of closing the window under it.
+
 ## [9.9.16] — 2026-12-20 — Pages for templates and boards, newer Electron
 
 ### Added

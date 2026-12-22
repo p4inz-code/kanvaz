@@ -17,6 +17,7 @@
 - When a reporter answers a question, the next reply says what changed because of the answer.
 - The release notes and the issue reply say the same thing. Link the release in the reply.
 - After a release, read the issue list again. A comment on a closed issue gets an answer too.
+- `.github/workflows/issue-care.yml` keeps this visible: new issues get `needs-reply`, the maintainer account's answer clears it, a day without one adds `overdue-reply`, and a completed close without the `verified` label gets `check-verification`. Add `verified` by hand after the live test. The workflow only changes labels. It never comments, closes or reopens.
 
 ## Fast recon
 
@@ -65,7 +66,7 @@ keep unanswered questions visible in the Q&A instead of guessing.
 
 ## Releases
 
-Tag pushes (`vX.Y.Z`) run `.github/workflows/build.yml`, which validates, creates a draft release from the matching `## [X.Y.Z] — DATE — SUMMARY` CHANGELOG heading, then uploads installers. The draft is published by hand after the builds pass.
+Tag pushes (`vX.Y.Z`) run `.github/workflows/build.yml`, which validates, creates a draft release from the matching `## [X.Y.Z] — DATE — SUMMARY` CHANGELOG heading, then uploads installers. The draft is published by hand after the builds pass. Before each tag, run `node tools/downloads-badge.js` so the README downloads badge shows the real count.
 
 ## Design
 

@@ -9,6 +9,8 @@
 
 <p align="center"><img src="assets/readme/facts.svg" width="640" alt="MIT license. Free. Offline. Windows, macOS and Linux."></p>
 
+<p align="center"><a href="https://github.com/p4inz-code/kanvaz/releases"><img src="assets/readme/downloads.svg" width="248" alt="Kanvaz downloads across all releases"></a></p>
+
 <p align="center">
   <a href="https://github.com/p4inz-code/kanvaz/releases/download/v9.9.3/kanvaz-promo-16x9.mp4"><img src="assets/readme/promo-loop.gif" alt="Kanvaz in 15 seconds: pictures land on a board, the right-click wheel, rotating a card, importing a PureRef board" width="100%"></a><br>
   <sub>15 seconds of Kanvaz. Click it for the full 45 second tour (MP4, no sound).</sub>
@@ -233,19 +235,19 @@ Windows (installer and portable):
 ```bash
 npm run build:win
 ```
-Output: `dist/Kanvaz-Setup-9.9.16.exe`, `dist/Kanvaz-9.9.16.exe` (portable) and `dist/Kanvaz-9.9.16-win.zip` (the unpacked app, no installer)
+Output: `dist/Kanvaz-Setup-9.9.17.exe`, `dist/Kanvaz-9.9.17.exe` (portable) and `dist/Kanvaz-9.9.17-win.zip` (the unpacked app, no installer)
 
 macOS:
 ```bash
 npm run build:mac
 ```
-Output: `dist/Kanvaz-9.9.16-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.16.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
+Output: `dist/Kanvaz-9.9.17-arm64.dmg` (Apple Silicon) and `dist/Kanvaz-9.9.17.dmg` (Intel, no `-x64` suffix because electron-builder only tags the non-default arch). Both come from one command.
 
 Linux:
 ```bash
 npm run build:linux
 ```
-Output: `dist/Kanvaz-9.9.16.AppImage`
+Output: `dist/Kanvaz-9.9.17.AppImage`
 
 </details>
 

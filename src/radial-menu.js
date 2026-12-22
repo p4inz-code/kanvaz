@@ -85,6 +85,7 @@ var KanvazRadial = (function() {
     { id: 'newText', board: true, label: 'New text', icon: 'type', run: function() { var p = world(last.x, last.y); KanvazCards.createTextCard(p.x, p.y); } },
     { id: 'newFrame', board: true, label: 'New frame', icon: 'frame', run: function() { var p = world(last.x, last.y); KanvazCards.createFrame(p.x, p.y); } },
     { id: 'selectAll', board: true, label: 'Select all', icon: 'layout-grid', run: function() { run('core.selectAll'); } },
+    { id: 'exportBoard', board: true, label: 'Export board', icon: 'download', run: function() { var all = KanvazCards.getAllIds(); if (all.length) KanvazCards.exportAsImage(all, 'png'); else KanvazUI.toast('Nothing on this board to export', 'error'); } },
     { id: 'zoomFit', board: true, label: 'Fit all', icon: 'maximize', run: function() { KanvazCanvas.zoomFit(); } },
     { id: 'map', board: true, label: 'Map view', icon: 'link', run: function() { run('core.toggleMapView'); } },
     { id: 'settings', board: true, label: 'Settings', icon: 'settings', run: function() { run('core.openSettings'); } },
