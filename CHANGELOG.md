@@ -14,6 +14,7 @@ All notable changes to Kanvaz are documented here.
 - The README has a downloads badge again, drawn in the Kanvaz style and showing the real count from GitHub. `tools/downloads-badge.js` refreshes it at each release.
 
 ### Fixed
+- The build tools had a new high-severity advisory (the plist reader, used only when packaging the macOS app). plist is now forced to 6.0.1.
 - On touch screens the buttons on the Templates, Boards and Welcome back windows are at least 44 pixels tall.
 - Escape closes a question first when one is open over the Templates, Boards or Welcome back window, instead of closing the window under it.
 

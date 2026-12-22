@@ -29,7 +29,8 @@
     "test:plugins": "node test/plugin-loader-test.js"
   },
   "overrides": {
-    "tar": "^8.0.5"
+    "tar": "^8.0.5",
+    "plist": "^6.0.1"
   },
   "devDependencies": {
     "electron": "45.8.0",
