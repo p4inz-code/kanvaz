@@ -14,6 +14,7 @@ All notable changes to Kanvaz are documented here.
 - The README has a downloads badge again, drawn in the Kanvaz style and showing the real count from GitHub. `tools/downloads-badge.js` refreshes it at each release.
 
 ### Fixed
+- On touch screens the buttons on the Templates, Boards and Welcome back windows are at least 44 pixels tall.
 - Escape closes a question first when one is open over the Templates, Boards or Welcome back window, instead of closing the window under it.
 
 ## [9.9.16] — 2026-12-20 — Pages for templates and boards, newer Electron

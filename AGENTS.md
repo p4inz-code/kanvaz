@@ -4,6 +4,7 @@
 
 ## Rules that never bend
 
+- Read `docs/MISTAKES.md` before starting work, and add to it after every mistake (rule 16).
 - Never break any rule in `P4INZ_RULES.md`. Before you build and again before you ship, check the change against every rule in it, one by one. If a request and a rule conflict, stop and tell the owner. The rule wins.
 - Say exactly what was checked in the real app and what was not. A fix is not "done" until a live test or a real screenshot shows it.
 - Do not push, tag or publish unless the owner said to for that release. A tag build that fails is never published.

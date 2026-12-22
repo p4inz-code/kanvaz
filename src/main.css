@@ -5213,3 +5213,9 @@ body[data-ui-scaled="yes"] .bw-win { zoom: var(--ui-scale); max-width: calc((100
 .rw-row { cursor: default; }
 .rw-row:hover { background: none; }
 body[data-ui-scaled="yes"] .rw-win { zoom: var(--ui-scale); max-width: calc((100vw - 32px) / var(--ui-scale)); max-height: calc((100vh - 48px) / var(--ui-scale)); }
+
+/* Touch screens: the controls on the new pages are at least 44 by 44 (rule 19). */
+@media (pointer: coarse) {
+  .tw-btn, .sw-x, .tw-win .sw-seg button { min-height: 44px; min-width: 44px; }
+  .tw-card, .bw-row { min-height: 44px; }
+}
