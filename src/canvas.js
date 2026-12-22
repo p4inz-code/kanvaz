@@ -56,21 +56,25 @@ var KanvazCanvas = (function() {
     var v = s && s['mouse' + action.charAt(0).toUpperCase() + action.slice(1)];
     return (typeof v === 'string' && v) ? v : MOUSE_DEFAULTS[action];
   }
+  /* Issue 66: a binding is modifiers + a mouse button + optionally a held key (mouse-binding.js). The keys held right now: */
+  var keysDown = {};
   function mouseMatches(e, action) {
     var b = mouseBinding(action);
-    if (b === 'off') return false;
-    var want = { alt: b.indexOf('alt') !== -1, ctrl: b.indexOf('ctrl') !== -1, shift: b.indexOf('shift') !== -1 };
-    return !!(e.altKey) === want.alt && !!(e.ctrlKey || e.metaKey) === want.ctrl && !!e.shiftKey === want.shift;
+    if (typeof KanvazMouseBinding === 'undefined') return b !== 'off' && e.button === 0 && !!e.altKey === (b.indexOf('alt') !== -1) && !!(e.ctrlKey || e.metaKey) === (b.indexOf('ctrl') !== -1) && !!e.shiftKey === (b.indexOf('shift') !== -1);
+    return KanvazMouseBinding.matches(b, e, keysDown);
   }
+  /* Is this press any of the three camera and selection gestures? The right-click wheel steps aside when it is. */
+  function isBoundGesture(e) { return mouseMatches(e, 'pan') || mouseMatches(e, 'zoom') || mouseMatches(e, 'select'); }
+  var swallowContextUntil = 0;
   /* Is this left press a pan? Space held, the Hand tool, or the pan key from Settings. Cards, drawings and the draw tools all
      ask here, so none of them takes a press that was meant to move the view. */
   function isPanGesture(e) {
-    return e.button === 0 && (spaceDown || handMode || mouseMatches(e, 'pan'));
+    return (e.button === 0 && (spaceDown || handMode)) || mouseMatches(e, 'pan');
   }
   /* Issue 68: the zoom drag key (Settings, Left-drag zooms) must also work while a draw tool is armed, like the pan key. */
   function isZoomGesture(e) {
     var st = (typeof KanvazUI_Extended !== 'undefined' && KanvazUI_Extended.getSettings) ? KanvazUI_Extended.getSettings() : null;
-    return e.button === 0 && !!(st && st.ctrlDragZoom) && !marqueeModeOn && mouseMatches(e, 'zoom');
+    return !!(st && st.ctrlDragZoom) && !marqueeModeOn && mouseMatches(e, 'zoom');
   }
   var isZoomDragging = false, zoomClickCard = null, zoomMovedPx = 0;
   var zoomDragStartY = 0;
@@ -877,7 +881,7 @@ var KanvazCanvas = (function() {
 
       /* Issue 60: with Ctrl+drag zoom on, it works over a picture or any card too, not only on empty canvas. A Ctrl+click that
          does not move still toggles the card in the selection, as it always did. */
-      if (e.button === 0 && mouseMatches(e, 'zoom') && !marqueeModeOn && ctrlZoomDragEnabled) {
+      if (mouseMatches(e, 'zoom') && !marqueeModeOn && ctrlZoomDragEnabled) {
         /* The drawing layers sit over the board, so a press on them is a press on the board. */
         var onDrawLayer = e.target.id === 'scratch-strokes-canvas' || e.target.id === 'scratch-back-canvas';
         var overCard = !isEmptyTarget && !onDrawLayer && e.target.closest ? e.target.closest('.card') : null;
@@ -892,7 +896,7 @@ var KanvazCanvas = (function() {
         }
       }
 
-      if (e.button === 0 && isEmptyTarget && (mouseMatches(e, 'select') || marqueeModeOn)) {
+      if (isEmptyTarget && (mouseMatches(e, 'select') || (e.button === 0 && marqueeModeOn))) {
         e.preventDefault();
         blurActiveEditIfAny();
         startMarquee(e.clientX, e.clientY);
@@ -975,6 +979,7 @@ var KanvazCanvas = (function() {
 
     /* Space released while another window has the focus never reaches us, so let go of it here. */
     window.addEventListener('blur', function() {
+      keysDown = {};
       spaceDown = false;
       if (!isPanning) container.classList.remove('grab');
     });
@@ -992,6 +997,13 @@ var KanvazCanvas = (function() {
         e.preventDefault();
       }
     });
+
+    window.addEventListener('keydown', function(e) { if (e.code) keysDown[e.code] = true; }, true);
+    window.addEventListener('keyup', function(e) { if (e.code) delete keysDown[e.code]; }, true);
+    /* A gesture bound to the right button must not also open the right-click menu when it ends. */
+    document.addEventListener('mousedown', function(e) { if (e.button === 2 && isBoundGesture(e)) swallowContextUntil = Date.now() + 60000; }, true);
+    document.addEventListener('mouseup', function(e) { if (e.button === 2 && swallowContextUntil) swallowContextUntil = Date.now() + 400; }, true);
+    document.addEventListener('contextmenu', function(e) { if (swallowContextUntil > Date.now()) { e.preventDefault(); e.stopImmediatePropagation(); swallowContextUntil = 0; } }, true);
 
     window.addEventListener('keyup', function(e) {
       if (e.code === 'Space') {
@@ -1287,6 +1299,7 @@ var KanvazCanvas = (function() {
     mouseMatches: mouseMatches,
     isPanGesture: isPanGesture,
     isZoomGesture: isZoomGesture,
+    isBoundGesture: isBoundGesture,
     setViewport:    setViewport,
     initDrop:       initDrop,
     screenToWorld:  screenToWorld,

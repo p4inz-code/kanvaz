@@ -939,12 +939,41 @@ var KanvazScratchBoard = (function() {
     return { corners: corners, c: { x: cx, y: cy }, rot: rh, ang: ang };
   }
 
+  /* Issue 74: a selected arrow shows three handles and nothing else. Hollow squares at the start and the end move the ends.
+     The filled square in the middle bends the curve. A dotted guide joins them so you can see what each one pulls. */
+  function arrowHandlesLocal(s) {
+    var a = worldToLocal(s.points[0]), b = worldToLocal(s.points[1]);
+    var q = bendControl(a.x, a.y, b.x, b.y, s.bend || 0);
+    var m = { x: 0.25 * a.x + 0.5 * q.x + 0.25 * b.x, y: 0.25 * a.y + 0.5 * q.y + 0.25 * b.y };
+    if (s.angle) { var c = worldToLocal(strokeCenterWorld(s)); a = rotPt(a.x, a.y, c.x, c.y, s.angle); b = rotPt(b.x, b.y, c.x, c.y, s.angle); m = rotPt(m.x, m.y, c.x, c.y, s.angle); }
+    return { a: a, b: b, m: m };
+  }
+  function drawArrowHandles(s, acc, bg) {
+    var h = arrowHandlesLocal(s);
+    strokeCtx.save();
+    strokeCtx.strokeStyle = acc; strokeCtx.lineWidth = 1; strokeCtx.setLineDash([3, 4]);
+    strokeCtx.beginPath(); strokeCtx.moveTo(h.a.x, h.a.y); strokeCtx.lineTo(h.m.x, h.m.y); strokeCtx.lineTo(h.b.x, h.b.y); strokeCtx.stroke();
+    strokeCtx.setLineDash([]); strokeCtx.lineWidth = 2; strokeCtx.fillStyle = bg;
+    strokeCtx.fillRect(h.a.x - 5, h.a.y - 5, 10, 10); strokeCtx.strokeRect(h.a.x - 5, h.a.y - 5, 10, 10);
+    strokeCtx.fillRect(h.b.x - 5, h.b.y - 5, 10, 10); strokeCtx.strokeRect(h.b.x - 5, h.b.y - 5, 10, 10);
+    strokeCtx.fillStyle = acc; strokeCtx.fillRect(h.m.x - 5.5, h.m.y - 5.5, 11, 11);
+    strokeCtx.restore();
+  }
+  /* A turned arrow becomes a plain one first, so its ends can be dragged without the turn getting in the way. */
+  function bakeArrowAngle(s) {
+    if (!s.angle) return;
+    var c = strokeCenterWorld(s);
+    for (var i = 0; i < s.points.length; i++) { var p = rotPt(s.points[i].x, s.points[i].y, c.x, c.y, s.angle); s.points[i].x = p.x; s.points[i].y = p.y; }
+    delete s.angle;
+  }
+
   function drawSelectionOverlay() {
     if (!selected.length || !strokeCtx) return;
     var acc = accentColor(), bg = surfaceColor();
     for (var k = 0; k < selected.length; k++) {
       var s = strokes[selected[k]];
       if (!s) continue;
+      if (selected.length === 1 && s.tool === 'arrow' && s.points.length >= 2) { drawArrowHandles(s, acc, bg); continue; }
       var f = frameLocal(s), c = f.corners;
       strokeCtx.save();
       strokeCtx.strokeStyle = acc; strokeCtx.lineWidth = 1; strokeCtx.setLineDash([4, 3]);
@@ -1040,6 +1069,13 @@ var KanvazScratchBoard = (function() {
     if (selected.length !== 1) return null;
     var s = strokes[selected[0]];
     if (!s) return null;
+    if (s.tool === 'arrow' && s.points.length >= 2) {
+      var ah = arrowHandlesLocal(s);
+      if (Math.hypot(lp.sx - ah.m.x, lp.sy - ah.m.y) <= HANDLE) return { kind: 'bend' };
+      if (Math.hypot(lp.sx - ah.a.x, lp.sy - ah.a.y) <= HANDLE) return { kind: 'arrowStart' };
+      if (Math.hypot(lp.sx - ah.b.x, lp.sy - ah.b.y) <= HANDLE) return { kind: 'arrowEnd' };
+      return null;
+    }
     var f = frameLocal(s);
     if (Math.hypot(lp.sx - f.rot.x, lp.sy - f.rot.y) <= HANDLE) return { kind: 'rotate', f: f };
     var bh = bendHandleLocal(s);
@@ -1085,6 +1121,14 @@ var KanvazScratchBoard = (function() {
       na = ((na % 360) + 360) % 360;
       if (e.shiftKey) na = (Math.round(na / 15) * 15) % 360;
       strokes[selected[0]].angle = Math.round(na * 10) / 10;
+    } else if (gesture.kind === 'arrowStart' || gesture.kind === 'arrowEnd') {
+      s = strokes[selected[0]];
+      var ei = gesture.kind === 'arrowStart' ? 0 : 1, oi = 1 - ei, wp2 = toWorld(lp.sx, lp.sy), fixed = s.points[oi];
+      if (e.shiftKey) {   /* hold Shift to keep the arrow on a 15 degree step */
+        var vx = wp2.x - fixed.x, vy = wp2.y - fixed.y, len = Math.hypot(vx, vy), an = Math.round(Math.atan2(vy, vx) / (Math.PI / 12)) * (Math.PI / 12);
+        wp2 = { x: fixed.x + Math.cos(an) * len, y: fixed.y + Math.sin(an) * len };
+      }
+      s.points[ei].x = wp2.x; s.points[ei].y = wp2.y;
     } else if (gesture.kind === 'bend') {
       s = strokes[selected[0]];
       var pa = s.points[0], pb = s.points[1], wq = toWorld(lp.sx, lp.sy);
@@ -1092,7 +1136,7 @@ var KanvazScratchBoard = (function() {
       var bdx = pb.x - pa.x, bdy = pb.y - pa.y, blen2 = bdx * bdx + bdy * bdy;
       if (blen2 > 1) {
         var bv = 2 * ((wq.x - (pa.x + pb.x) / 2) * -bdy + (wq.y - (pa.y + pb.y) / 2) * bdx) / blen2;
-        if (e.shiftKey) bv = Math.round(bv * 4) / 4;
+        if (e.shiftKey) bv = 0;   /* Shift puts it straight again */
         if (Math.abs(bv) < 0.02) bv = 0;
         s.bend = Math.max(-2, Math.min(2, Math.round(bv * 100) / 100));
       }
@@ -1155,6 +1199,7 @@ var KanvazScratchBoard = (function() {
       var lp = localPoint(e), h = hitHandle(lp), additive = e.ctrlKey || e.metaKey || e.shiftKey;
       if (h) {
         e.preventDefault(); e.stopPropagation();
+        if (h.kind === 'bend' || h.kind === 'arrowStart' || h.kind === 'arrowEnd') bakeArrowAngle(strokes[selected[0]]);
         beginGesture(h.kind, e, h.kind === 'rotate' ? h.f : { corner: h.corner });
         return;
       }
@@ -1180,7 +1225,7 @@ var KanvazScratchBoard = (function() {
       if (!active || currentTool !== 'select' || gesture || !strokes.length || e.buttons) return;
       var lp = localPoint(e), h = hitHandle(lp);
       var cur = '';
-      if (h) cur = h.kind === 'rotate' ? 'grab' : 'nwse-resize';
+      if (h) cur = h.kind === 'rotate' ? 'grab' : (h.kind === 'bend' ? 'move' : (h.kind === 'arrowStart' || h.kind === 'arrowEnd') ? 'crosshair' : 'nwse-resize');
       else { var wp = toWorld(lp.sx, lp.sy); skipBack = !!(e.target && e.target.closest && e.target.closest('.card')); if (hitStroke(wp.x, wp.y) > -1) cur = 'move'; skipBack = false; }
       if (container.style.cursor !== cur) container.style.cursor = cur;
     });

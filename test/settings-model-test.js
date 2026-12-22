@@ -17,7 +17,7 @@ var SETTINGS_VERSION = 5;
 var DEFAULTS = (new Function('SETTINGS_VERSION', 'return ' + ui.slice(start + 'var SETTINGS_DEFAULTS = '.length, end)))(SETTINGS_VERSION);
 
 var G = M.build({ mac: false, themes: [['dark', 'Dark'], ['light', 'Light']] });
-var DRAWN = ['switch', 'seg', 'select', 'slider', 'number', 'color', 'accent', 'font', 'fonts', 'bgfile', 'button', 'readability', 'preview', 'taskpreview', 'installinfo', 'wheeleditor'];
+var DRAWN = ['switch', 'seg', 'select', 'slider', 'number', 'color', 'accent', 'font', 'fonts', 'bgfile', 'button', 'readability', 'preview', 'taskpreview', 'installinfo', 'wheeleditor', 'binding'];
 var VIRTUAL = ['_titleBar'];   /* a key the window turns into two real settings */
 
 function testHierarchy() {

@@ -7045,53 +7045,62 @@ var KanvazCards = (function() {
     return lines;
   }
 
-  function generateExportCanvas(ids) {
+  /* Issue 69: the sizes an export will have, so the Export dialog can show them and the real export uses the same numbers.
+     opts.scale  how many times the board's own size (1 is the old behaviour), still capped at MAX_EXPORT_DIM on the long side
+     opts.bounds a world rectangle {minX,minY,maxX,maxY} to export instead of every card (the part you are looking at) */
+  function exportGeometry(ids, opts) {
+    opts = opts || {};
     var relevant = [];
     for (var i = 0; i < ids.length; i++) {
       var c = cards[ids[i]];
       if (c) relevant.push(c);
     }
-
-    /* Bug fix (found live): this used to be built ENTIRELY from cards'
-       own bounding boxes, with zero awareness of Scratch Board content —
-       exporting a board that was mostly Scratch annotations produced an
-       image with the strokes silently missing (any real cards present
-       still rendered, everything hand-drawn did not), and a board with
-       ONLY Scratch content and no cards at all couldn't be exported at
-       all ("Nothing to export", even though there was clearly something
-       to export). Folding Scratch's own world-space stroke bounds into
-       this function's bounding box, and no longer bailing out on zero
-       cards if strokes exist — fixes both. */
-    var scratchBounds = (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.getStrokesWorldBounds)
+    var scratchBounds = (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.getStrokesWorldBounds && !opts.selectionOnly)
       ? KanvazScratchBoard.getStrokesWorldBounds() : null;
-
-    if (!relevant.length && !scratchBounds) return null;
-
-    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (var j = 0; j < relevant.length; j++) {
-      var card = relevant[j];
-      if (card.x < minX) minX = card.x;
-      if (card.y < minY) minY = card.y;
-      if (card.x + card.w > maxX) maxX = card.x + card.w;
-      if (card.y + card.h > maxY) maxY = card.y + card.h;
+    if (!opts.bounds && !relevant.length && !scratchBounds) return null;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, pad = EXPORT_PADDING;
+    if (opts.bounds) {
+      minX = opts.bounds.minX; minY = opts.bounds.minY; maxX = opts.bounds.maxX; maxY = opts.bounds.maxY; pad = 0;
+    } else {
+      for (var j = 0; j < relevant.length; j++) {
+        var card = relevant[j];
+        if (card.x < minX) minX = card.x;
+        if (card.y < minY) minY = card.y;
+        if (card.x + card.w > maxX) maxX = card.x + card.w;
+        if (card.y + card.h > maxY) maxY = card.y + card.h;
+      }
+      if (scratchBounds) {
+        if (scratchBounds.minX < minX) minX = scratchBounds.minX;
+        if (scratchBounds.minY < minY) minY = scratchBounds.minY;
+        if (scratchBounds.maxX > maxX) maxX = scratchBounds.maxX;
+        if (scratchBounds.maxY > maxY) maxY = scratchBounds.maxY;
+      }
     }
-    if (scratchBounds) {
-      if (scratchBounds.minX < minX) minX = scratchBounds.minX;
-      if (scratchBounds.minY < minY) minY = scratchBounds.minY;
-      if (scratchBounds.maxX > maxX) maxX = scratchBounds.maxX;
-      if (scratchBounds.maxY > maxY) maxY = scratchBounds.maxY;
-    }
-    var boardW = (maxX - minX) + EXPORT_PADDING * 2;
-    var boardH = (maxY - minY) + EXPORT_PADDING * 2;
-    var scale = Math.min(1, MAX_EXPORT_DIM / Math.max(boardW, boardH));
+    var boardW = (maxX - minX) + pad * 2;
+    var boardH = (maxY - minY) + pad * 2;
+    if (!(boardW > 0) || !(boardH > 0)) return null;
+    var mult = (typeof opts.scale === 'number' && opts.scale > 0) ? Math.min(opts.scale, 8) : 1;
+    var scale = Math.min(mult, MAX_EXPORT_DIM / Math.max(boardW, boardH));
+    return { relevant: relevant, minX: minX, minY: minY, pad: pad, scale: scale, scratch: !!scratchBounds || !!opts.bounds,
+             width: Math.max(1, Math.round(boardW * scale)), height: Math.max(1, Math.round(boardH * scale)) };
+  }
+  /* The pixel size an export would have, or null when there is nothing to export. */
+  function exportMeasure(ids, opts) { var g = exportGeometry(ids, opts); return g ? { width: g.width, height: g.height } : null; }
 
+  function generateExportCanvas(ids, opts) {
+    opts = opts || {};
+    var geo = exportGeometry(ids, opts);
+    if (!geo) return null;
+    var relevant = geo.relevant, minX = geo.minX, minY = geo.minY, scale = geo.scale, EXPORT_PAD = geo.pad;
     var canvas = document.createElement('canvas');
-    canvas.width = Math.round(boardW * scale);
-    canvas.height = Math.round(boardH * scale);
+    canvas.width = geo.width;
+    canvas.height = geo.height;
     var ctx = canvas.getContext('2d');
     var bg = getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim() || '#1A1A22';
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!opts.transparent) {
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
     /* Reading order (top-to-bottom, left-to-right) so overlapping cards
        stack the same way they visually do on the real board (z-order
@@ -7100,8 +7109,8 @@ var KanvazCards = (function() {
 
     for (var k = 0; k < relevant.length; k++) {
       var card2 = relevant[k];
-      var rx = (card2.x - minX + EXPORT_PADDING) * scale;
-      var ry = (card2.y - minY + EXPORT_PADDING) * scale;
+      var rx = (card2.x - minX + EXPORT_PAD) * scale;
+      var ry = (card2.y - minY + EXPORT_PAD) * scale;
       var rw = card2.w * scale;
       var rh = card2.h * scale;
       var el = document.getElementById(card2.id);
@@ -7141,9 +7150,9 @@ var KanvazCards = (function() {
        live (see scratch-board.js). Same minX/minY/scale this function
        already computed for cards, so everything lands in one shared,
        correctly-scaled coordinate space. */
-    if (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.exportRenderStrokes && KanvazScratchBoard.getStrokeCount() > 0) {
+    if (!opts.selectionOnly && typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.exportRenderStrokes && KanvazScratchBoard.getStrokeCount() > 0) {
       KanvazScratchBoard.exportRenderStrokes(ctx, function(pt) {
-        return { x: (pt.x - minX + EXPORT_PADDING) * scale, y: (pt.y - minY + EXPORT_PADDING) * scale };
+        return { x: (pt.x - minX + EXPORT_PAD) * scale, y: (pt.y - minY + EXPORT_PAD) * scale };
       });
     }
 
@@ -7154,15 +7163,16 @@ var KanvazCards = (function() {
      original behavior exactly) or 'jpeg' (smaller files, no transparency;
      added on request alongside the existing PNG export, same generated
      canvas either way — only the final encode step differs). */
-  function exportAsImage(ids, format) {
-    var canvas = generateExportCanvas(ids);
+  function exportAsImage(ids, format, opts) {
+    opts = opts || {};
+    var canvas = generateExportCanvas(ids, { scale: opts.scale, bounds: opts.bounds, selectionOnly: opts.selectionOnly, transparent: opts.transparent && format !== 'jpeg' && format !== 'pdf' });
     if (!canvas) {
       if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Nothing to export', 'error');
       return;
     }
-    var fmt = (format === 'jpeg' || format === 'pdf') ? format : 'png';
+    var fmt = (format === 'jpeg' || format === 'pdf' || format === 'webp') ? format : 'png';
     /* A PDF is built from a JPEG of the board in the main process (pdf-writer.js). */
-    var dataUrl = (fmt === 'jpeg' || fmt === 'pdf') ? canvas.toDataURL('image/jpeg', 0.92) : canvas.toDataURL('image/png');
+    var dataUrl = (fmt === 'jpeg' || fmt === 'pdf') ? canvas.toDataURL('image/jpeg', 0.92) : (fmt === 'webp' ? canvas.toDataURL('image/webp', 0.92) : canvas.toDataURL('image/png'));
     var name = (ids.length === 1 && cards[ids[0]] && cards[ids[0]].name) || 'board';
     if (typeof KanvazBridge === 'undefined' || !KanvazBridge.exportImageSave) return;
     KanvazBridge.exportImageSave(name, dataUrl, fmt).then(function(res) {
@@ -8014,6 +8024,7 @@ var KanvazCards = (function() {
     generateThumbnail: generateThumbnail,
     generateExportCanvas: generateExportCanvas,
     exportAsImage:     exportAsImage,
+    exportMeasure:     exportMeasure,
     exportCardsAsFormat: function(ids, format, quality, scale) { return KanvazCardsExport.exportCardsAsFormat(ids, format, quality, scale); },
     getSelected:       function() { return selectedId; },
     getSelectedIds:    getSelectedIds,

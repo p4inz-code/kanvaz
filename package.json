@@ -24,6 +24,7 @@
     "dist": "npm run gen:nsis-associations && electron-builder --win",
     "lint": "node test/lint.js",
     "validate": "node test/validate.js",
+    "live": "node tools/run-live-suites.js",
     "test:ports": "node test/run-port-test.js",
     "test:format": "node test/format-roundtrip-test.js",
     "test:plugins": "node test/plugin-loader-test.js"

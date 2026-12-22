@@ -683,6 +683,21 @@ if (fs.existsSync(path.join(__dirname, 'keymap-test.js'))) {
   console.log('  (skipped — test/keymap-test.js missing)');
 }
 
+/* 5n3b. Mouse bindings (issue 66) */
+section('5n3b. Mouse bindings (issue 66)');
+if (fs.existsSync(path.join(__dirname, 'mouse-binding-test.js'))) {
+  try {
+    var out_5n3b = cp.execSync('node "' + path.join(__dirname, 'mouse-binding-test.js') + '"', { encoding: 'utf8', timeout: 60000 });
+    if (/mouse-binding-test: all passed/.test(out_5n3b)) ok('old saved values still work, buttons and held keys parse, matching is exact, clashes are found');
+    else { bad('mouse-binding-test.js failed'); console.log(out_5n3b); }
+  } catch (e) {
+    bad('mouse-binding-test.js crashed');
+    console.log(e.stdout || e.message);
+  }
+} else {
+  console.log('  (skipped: test/mouse-binding-test.js missing)');
+}
+
 /* 5n4. Update manifest and state machine */
 section('5n4. Update manifest and state machine');
 if (fs.existsSync(path.join(__dirname, 'update-model-test.js'))) {

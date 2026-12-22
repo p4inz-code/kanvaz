@@ -5219,3 +5219,40 @@ body[data-ui-scaled="yes"] .rw-win { zoom: var(--ui-scale); max-width: calc((100
   .tw-btn, .sw-x, .tw-win .sw-seg button { min-height: 44px; min-width: 44px; }
   .tw-card, .bw-row { min-height: 44px; }
 }
+
+/* Gesture capture box in Settings (issue 66): a dashed slot with crop marks, as in the approved preview. */
+.sw-bind { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end; }
+.sw-bslot { position: relative; min-width: 190px; height: 32px; padding: 0 12px; background: var(--color-bg); border: 1px solid var(--color-border-2); border-radius: 0 6px 6px 6px; color: var(--color-text); font: 12px var(--font-mono); cursor: pointer; text-align: center; }
+.sw-bslot:hover { border-color: var(--color-text-3); }
+.sw-bslot:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.sw-bslot.cap { border: 1px dashed var(--color-accent); color: var(--color-accent); }
+.sw-bslot.cap::before, .sw-bslot.cap::after { content: ""; position: absolute; width: 8px; height: 8px; border: 0 solid var(--color-accent); }
+.sw-bslot.cap::before { left: -1px; top: -1px; border-left-width: 2px; border-top-width: 2px; }
+.sw-bslot.cap::after { right: -1px; bottom: -1px; border-right-width: 2px; border-bottom-width: 2px; }
+.sw-bmini { height: 28px; padding: 0 10px; background: none; border: 1px solid var(--color-border-2); border-radius: 0 6px 6px 6px; color: var(--color-text-2); font: 12px var(--font-ui); cursor: pointer; }
+.sw-bmini:hover { color: var(--color-text); background: var(--color-surface-2); }
+.sw-bmini:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.sw-bnote { flex-basis: 100%; display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding-left: 8px; border-left: 2px solid var(--color-warn, #e0a82e); color: var(--color-text); font: 12px var(--font-ui); text-align: left; }
+.sw-bnote[hidden] { display: none; }
+@media (pointer: coarse) { .sw-bslot, .sw-bmini { min-height: 44px; } }
+
+/* ── Export window (9.9.18, issue 69) ── */
+.xw-win { width: 720px; height: auto; }
+.xw-mid { display: grid; grid-template-columns: 1fr 260px; gap: 20px; padding: 8px 20px 16px; }
+.xw-row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; padding: 6px 0; }
+.xw-row label { color: var(--color-text-2); font: 12px var(--font-ui); }
+.xw-seg { display: flex; flex-wrap: wrap; }
+.xw-seg button:disabled { opacity: .45; cursor: default; }
+.xw-num { width: 96px; height: 28px; background: var(--color-bg); border: 1px solid var(--color-border-2); border-radius: 0 6px 6px 6px; color: var(--color-text); font: 13px var(--font-mono); text-align: center; outline: 0; }
+.xw-num:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.xw-bg { display: flex; align-items: center; gap: 10px; color: var(--color-text); font: 12px var(--font-ui); }
+.xw-note { min-height: 16px; margin: 0; color: var(--color-text-2); font: 12px var(--font-ui); }
+.xw-pv { display: flex; flex-direction: column; gap: 8px; }
+.xw-pic { position: relative; height: 190px; background: var(--color-bg); border: 1px solid var(--color-border); }
+.xw-pic .tw-svg { padding: 14px; box-sizing: border-box; }
+.xw-m1, .xw-m2 { position: absolute; width: 10px; height: 10px; border: 0 solid var(--color-accent); pointer-events: none; }
+.xw-m1 { left: 4px; top: 4px; border-left-width: 2px; border-top-width: 2px; }
+.xw-m2 { right: 4px; bottom: 4px; border-right-width: 2px; border-bottom-width: 2px; }
+.xw-size { text-align: center; color: var(--color-text-2); font: 12px var(--font-mono); }
+body[data-ui-scaled="yes"] .xw-win { zoom: var(--ui-scale); max-width: calc((100vw - 32px) / var(--ui-scale)); }
+@media (max-width: 760px) { .xw-mid { grid-template-columns: 1fr; } }

@@ -822,6 +822,7 @@
             if (typeof KanvazCards === 'undefined') return;
             KanvazCards.tidyUp(KanvazCards.getAllIds());
           }},
+          { label: 'Export board…', action: function() { KanvazExportWindow.open(); }},
           { label: 'Export board as PNG', action: function() {
             if (typeof KanvazCards === 'undefined') return;
             KanvazCards.exportAsImage(KanvazCards.getAllIds(), 'png');

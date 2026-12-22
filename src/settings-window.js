@@ -102,6 +102,64 @@ var KanvazSettingsWindow = (function() {
     });
     return w;
   }
+  /* Issue 66: press the gesture you want (a key, a combo, a mouse button, or a key held with a button) instead of picking from a list.
+     A clash with another gesture is asked about once: replace it, keep both, or cancel. */
+  var BINDING_NAMES = { mousePan: 'Pan', mouseZoom: 'Zoom drag', mouseSelect: 'Select box' };
+  function ctlBinding(r) {
+    var B = KanvazMouseBinding, wrap = el('div', 'sw-bind');
+    var cur = valueOf(r);
+    var slot = el('button', 'sw-bslot', B.describe(cur) || 'Off'); slot.type = 'button'; slot.setAttribute('aria-label', r.label + ': ' + (B.describe(cur) || 'Off') + '. Press to change.');
+    var off = el('button', 'sw-bmini', 'Off'); off.type = 'button'; off.setAttribute('aria-label', 'Turn ' + r.label + ' off');
+    var note = el('div', 'sw-bnote'); note.hidden = true;
+    var held = {}, listening = false, onKeyDown = null, onKeyUp = null, onMouse = null;
+    function others() { var o = {}; for (var k in BINDING_NAMES) if (k !== r.key) o[k] = valueOf({ key: k }); return o; }
+    function stop() {
+      listening = false; slot.classList.remove('cap');
+      if (onKeyDown) { window.removeEventListener('keydown', onKeyDown, true); window.removeEventListener('keyup', onKeyUp, true); slot.removeEventListener('mousedown', onMouse, true); }
+      onKeyDown = onKeyUp = onMouse = null; held = {};
+    }
+    function apply(text, offKey) {
+      if (offKey) write({ key: offKey }, 'off', false);
+      write(r, text, false); refresh();
+    }
+    function chosen(text) {
+      stop();
+      var hits = B.clashes(text, others(), r.key);
+      if (!hits.length) { apply(text); return; }
+      var other = hits[0];
+      note.hidden = false; note.textContent = B.describe(text) + ' already runs ' + BINDING_NAMES[other] + '. Replace it, or keep both?';
+      var rep = el('button', 'sw-bmini', 'Replace'); rep.type = 'button'; rep.onclick = function() { apply(text, other); };
+      var both = el('button', 'sw-bmini', 'Keep both'); both.type = 'button'; both.onclick = function() { apply(text); };
+      var no = el('button', 'sw-bmini', 'Cancel'); no.type = 'button'; no.onclick = function() { note.hidden = true; refresh(); };
+      note.appendChild(rep); note.appendChild(both); note.appendChild(no);
+    }
+    function start() {
+      if (listening) return;
+      listening = true; note.hidden = true; note.textContent = ''; slot.classList.add('cap'); slot.textContent = 'Press a key, a combo or a mouse button';
+      onKeyDown = function(e) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (e.key === 'Escape') { stop(); refresh(); return; }
+        if (e.code) held[e.code] = true;
+        var t = B.fromKeyEvent(e);
+        if (t) chosen(t);
+      };
+      onKeyUp = function(e) { e.preventDefault(); e.stopImmediatePropagation(); if (e.code) delete held[e.code]; };
+      onMouse = function(e) {
+        e.preventDefault(); e.stopPropagation();
+        var t = B.fromMouseEvent(e, held);
+        if (t) chosen(t);
+      };
+      window.addEventListener('keydown', onKeyDown, true); window.addEventListener('keyup', onKeyUp, true);
+      slot.addEventListener('mousedown', onMouse, true);
+      slot.addEventListener('contextmenu', function(e) { if (listening) e.preventDefault(); });
+    }
+    /* The first press that opens the capture is the click itself, so it is not taken as a binding. */
+    slot.addEventListener('click', function() { start(); });
+    slot.addEventListener('blur', function() { if (listening) { stop(); refresh(); } });
+    off.onclick = function() { stop(); apply('off'); };
+    wrap.appendChild(slot); wrap.appendChild(off); wrap.appendChild(note);
+    return wrap;
+  }
   function ctlSelect(r) {
     var s = document.createElement('select'); s.setAttribute('aria-label', r.label);
     each(r.options, function(o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (valueOf(r) === o[0]) op.selected = true; s.appendChild(op); });
@@ -335,6 +393,7 @@ var KanvazSettingsWindow = (function() {
       case 'switch': return ctlSwitch(r);
       case 'seg': return ctlSeg(r);
       case 'select': return ctlSelect(r);
+      case 'binding': return ctlBinding(r);
       case 'slider': return ctlSlider(r);
       case 'number': return ctlNumber(r);
       case 'color': return ctlColor(r);

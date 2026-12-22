@@ -226,7 +226,7 @@ var KanvazUI_Extended = (function() {
        same gesture is box-select today, and the marquee keeps its own
        V mode either way. */
     ctrlDragZoom:     false,
-    /* 9.9.13 (issue 61): which key goes with a left-drag. 'alt', 'ctrl', 'shift', 'ctrl+alt', 'ctrl+shift', 'alt+shift' or 'off'. */
+    /* 9.9.13 (issue 61): which gesture pans, zooms or box-selects. A modifier set, a mouse button and an optional held key, as mouse-binding.js reads them, or 'off'. */
     mousePan:         'alt',
     mouseZoom:        'ctrl',
     mouseSelect:      'ctrl',
