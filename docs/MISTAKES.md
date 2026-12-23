@@ -4,6 +4,9 @@ Rule 16 of `P4INZ_RULES.md`: every mistake gets its real cause fixed, a check th
 
 ## 2026-12-22, new pages (9.9.16 and 9.9.17)
 
+- The 9.9.17 tag failed CI at `npm audit --audit-level=high`: a new advisory for the plist reader landed between two releases, and my local gate did not run the audit. The fix is an `overrides` entry for plist. The gate before a tag now includes `npm audit --audit-level=high`.
+- The macOS build was cancelled four times by the runner queue (no runner ever picked it up). It is rerun with `gh run rerun <id> --failed` until it passes. Nothing is published before all 19 assets are there.
+
 - Template pictures went blank after you picked a card. Picking re-draws the grid, and the cached picture code ran before the new thumbnail was in the page, so it skipped it. Only a real screenshot showed it. Check now: `templates-page-live-test` counts pictures and card counts again after a pick, and every new screen gets its screenshot read before release.
 - The filter bar was squashed under the ruler. The page is a column and its children shrank to fit. Every bar and footer in a window column is `flex: none`. The screenshot caught it, the DOM tests did not.
 - The main button text was dark on a dark accent in light high contrast. The colour was worked out before the window was in the page, so the theme's accent could not be read. It is now set after the window is attached, and each new page test measures the button contrast in all four themes.
