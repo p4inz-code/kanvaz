@@ -952,7 +952,8 @@ var KanvazScratchBoard = (function() {
     var h = arrowHandlesLocal(s);
     strokeCtx.save();
     strokeCtx.strokeStyle = acc; strokeCtx.lineWidth = 1; strokeCtx.setLineDash([3, 4]);
-    strokeCtx.beginPath(); strokeCtx.moveTo(h.a.x, h.a.y); strokeCtx.lineTo(h.m.x, h.m.y); strokeCtx.lineTo(h.b.x, h.b.y); strokeCtx.stroke();
+    /* The guide only helps on a bent arrow. On a straight one it would sit on top of the arrow and tint it. */
+    if (s.bend) { strokeCtx.beginPath(); strokeCtx.moveTo(h.a.x, h.a.y); strokeCtx.lineTo(h.m.x, h.m.y); strokeCtx.lineTo(h.b.x, h.b.y); strokeCtx.stroke(); }
     strokeCtx.setLineDash([]); strokeCtx.lineWidth = 2; strokeCtx.fillStyle = bg;
     strokeCtx.fillRect(h.a.x - 5, h.a.y - 5, 10, 10); strokeCtx.strokeRect(h.a.x - 5, h.a.y - 5, 10, 10);
     strokeCtx.fillRect(h.b.x - 5, h.b.y - 5, 10, 10); strokeCtx.strokeRect(h.b.x - 5, h.b.y - 5, 10, 10);
@@ -998,12 +999,6 @@ var KanvazScratchBoard = (function() {
         strokeCtx.fillStyle = bg;
         strokeCtx.beginPath(); strokeCtx.arc(f.rot.x, f.rot.y, 5.5, 0, Math.PI * 2); strokeCtx.fill(); strokeCtx.stroke();
         for (var h = 0; h < 4; h++) { strokeCtx.fillRect(c[h].x - 4.5, c[h].y - 4.5, 9, 9); strokeCtx.strokeRect(c[h].x - 4.5, c[h].y - 4.5, 9, 9); }
-        var bph = bendHandleLocal(s);
-        if (bph) {
-          /* The bend handle: a small diamond on the middle of the arrow. Drag it sideways to curve the arrow. */
-          strokeCtx.beginPath(); strokeCtx.moveTo(bph.x, bph.y - 6); strokeCtx.lineTo(bph.x + 6, bph.y); strokeCtx.lineTo(bph.x, bph.y + 6); strokeCtx.lineTo(bph.x - 6, bph.y); strokeCtx.closePath();
-          strokeCtx.fill(); strokeCtx.stroke();
-        }
       }
       strokeCtx.restore();
     }
@@ -1055,16 +1050,6 @@ var KanvazScratchBoard = (function() {
     return -1;
   }
 
-  /* Where the bend handle of a selected arrow sits, in canvas pixels: the middle of the curve, turned with the stroke. */
-  function bendHandleLocal(s) {
-    if (s.tool !== 'arrow' || s.points.length < 2) return null;
-    var a = worldToLocal(s.points[0]), b = worldToLocal(s.points[1]);
-    var q = bendControl(a.x, a.y, b.x, b.y, s.bend || 0);
-    var m = { x: 0.25 * a.x + 0.5 * q.x + 0.25 * b.x, y: 0.25 * a.y + 0.5 * q.y + 0.25 * b.y };
-    if (s.angle) { var c = worldToLocal(strokeCenterWorld(s)); m = rotPt(m.x, m.y, c.x, c.y, s.angle); }
-    return m;
-  }
-
   function hitHandle(lp) {
     if (selected.length !== 1) return null;
     var s = strokes[selected[0]];
@@ -1078,8 +1063,6 @@ var KanvazScratchBoard = (function() {
     }
     var f = frameLocal(s);
     if (Math.hypot(lp.sx - f.rot.x, lp.sy - f.rot.y) <= HANDLE) return { kind: 'rotate', f: f };
-    var bh = bendHandleLocal(s);
-    if (bh && Math.hypot(lp.sx - bh.x, lp.sy - bh.y) <= HANDLE) return { kind: 'bend', f: f };
     /* 9.9.2 (beta lab issue 4): the corners work on a turned shape too. */
     for (var i = 0; i < 4; i++) if (Math.hypot(lp.sx - f.corners[i].x, lp.sy - f.corners[i].y) <= HANDLE) return { kind: 'resize', corner: i, f: f };
     return null;

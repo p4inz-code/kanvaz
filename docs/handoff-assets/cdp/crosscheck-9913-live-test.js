@@ -71,12 +71,12 @@ module.exports = async function(cdp) {
   /* ---- C: Settings window has the new rows, and the choice is used ---- */
   await ev("KanvazUI_Extended.updateSettings({mousePan:'alt'}); 1");
   await ev("KanvazCommands.runCommand('core.openSettings', {}); 1"); await cdp.sleep(900);
-  var rows = await ev("(function(){var t=document.body.innerText;return JSON.stringify({pan:/Hold to pan with a left-drag/.test(t),zoom:/Hold to zoom with a left-drag/.test(t),sel:/Hold to box-select with a left-drag/.test(t)})})()");
+  var rows = await ev("(function(){var t=document.body.innerText;return JSON.stringify({pan:/Pan gesture/.test(t),zoom:/Zoom gesture/.test(t),sel:/Box-select gesture/.test(t)})})()");
   var shown = JSON.parse(rows);
   var win = await ev("!!document.querySelector('#settings-window, .sw-win, [data-settings-window]')");
   if (!shown.pan) {
     await ev("(function(){var b=[].filter.call(document.querySelectorAll('button,a,li,div'),function(n){return /^Canvas and input/.test((n.textContent||'').trim())&&n.children.length<4})[0];if(b)b.click();return 1})()"); await cdp.sleep(500);
-    shown = JSON.parse(await ev("(function(){var t=document.body.innerText;return JSON.stringify({pan:/Hold to pan with a left-drag/.test(t),zoom:/Hold to zoom with a left-drag/.test(t),sel:/Hold to box-select with a left-drag/.test(t)})})()"));
+    shown = JSON.parse(await ev("(function(){var t=document.body.innerText;return JSON.stringify({pan:/Pan gesture/.test(t),zoom:/Zoom gesture/.test(t),sel:/Box-select gesture/.test(t)})})()"));
   }
   check('C: the three mouse rows are in the Settings window', shown.pan && shown.zoom && shown.sel, JSON.stringify(shown));
   await cdp.key('Escape', 'Escape', 27); await cdp.sleep(500);

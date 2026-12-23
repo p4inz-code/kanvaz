@@ -30,9 +30,15 @@ module.exports = async function(cdp) {
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'q', code: 'KeyQ', windowsVirtualKeyCode: 81 }); await cdp.sleep(300);
   check('pressing a key binds it', (await ev("KanvazUI_Extended.getSettings().mousePan")) === 'k:KeyQ', await ev("KanvazUI_Extended.getSettings().mousePan"));
   /* a clash is asked about */
-  await ev("document.querySelectorAll('.sw-bslot')[1].click(); 1"); await cdp.sleep(200);
-  await ev("(function(){var b=document.querySelectorAll('.sw-bslot')[1];b.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0,ctrlKey:true}));return 1})()"); await cdp.sleep(300);
-  check('the same gesture on another action is asked about', /already runs/.test(await ev("document.querySelector('.sw-bnote').textContent")));
+  /* with the real mouse: click the box, then Ctrl+click it */
+  await ev("document.querySelectorAll('.sw-bslot')[1].scrollIntoView({block:'center'}); 1"); await cdp.sleep(200);
+  async function slotAt(i) { return JSON.parse(await ev("(function(){var r=document.querySelectorAll('.sw-bslot')[" + i + "].getBoundingClientRect();return JSON.stringify({x:r.left+r.width/2,y:r.top+r.height/2})})()")); }
+  async function click(p, mod) { await m('mouseMoved', p.x, p.y, { modifiers: mod || 0 }); await m('mousePressed', p.x, p.y, { button: 'left', buttons: 1, clickCount: 1, modifiers: mod || 0 }); await m('mouseReleased', p.x, p.y, { button: 'left', clickCount: 1, modifiers: mod || 0 }); await cdp.sleep(300); }
+  var p1 = await slotAt(1); await click(p1); p1 = await slotAt(1); await click(p1);
+  check('a plain left press is refused', /Add a key/.test(await ev("document.querySelectorAll('.sw-bslot')[1].textContent")) && (await ev("KanvazUI_Extended.getSettings().mouseZoom")) === 'ctrl');
+  p1 = await slotAt(1); await click(p1, 2); await cdp.sleep(300);
+  check('the question stays after the real click ends', !(await ev("document.querySelectorAll('.sw-bnote')[1].hidden")) && !(await ev("document.querySelectorAll('.sw-bslot')[1].classList.contains('cap')")));
+  check('the same gesture on another action is asked about', /already runs/.test(await ev("document.querySelectorAll('.sw-bnote')[1].textContent")));
   await ev("[].filter.call(document.querySelectorAll('.sw-bnote button'),function(b){return b.textContent==='Replace'})[0].click(); 1"); await cdp.sleep(400);
   check('Replace turns the other one off', (await ev("KanvazUI_Extended.getSettings().mouseSelect")) === 'off');
   await ev("KanvazSettingsWindow.close(); 1");
@@ -71,5 +77,7 @@ module.exports = async function(cdp) {
   await drag(mid.x, mid.y, mid.x, mid.y - 80);
   var st2 = JSON.parse(await ev("JSON.stringify(KanvazScratchBoard.getState().strokes[0])"));
   check('dragging the middle handle bends the arrow', Math.abs(st2.bend || 0) > 0.1, st2.bend);
+  var bar = JSON.parse(await ev("(function(){var b=document.querySelector('.ssb:not([hidden])').getBoundingClientRect();return JSON.stringify([b.left,b.right,innerWidth])})()"));
+  check('the arrow style bar stays inside the window', bar[0] >= 0 && bar[1] <= bar[2], JSON.stringify(bar));
   console.log('pass', pass, 'fail', fail);
 };

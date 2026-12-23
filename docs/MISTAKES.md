@@ -2,6 +2,14 @@
 
 Rule 16 of `P4INZ_RULES.md`: every mistake gets its real cause fixed, a check that would have caught it, and a line here. Read this file before starting work. Newest first.
 
+## 2026-12-23, 9.9.18
+
+- Dropping many files added only one, on Windows, since 9.0.0. `paths.filter(isLocalAbsolutePath)` passed the list position as the platform argument. No test dropped more than one file. The function now ignores a non-text platform, `path-guard-test` filters a list with it, and `multi-drop-live-test` drags and pastes 60 pictures.
+
+- The drawing style bar had run off narrower windows since 9.9.15. Tests checked that the new fields worked, not that the bar fit. `bindings-arrows-live-test` now checks the bar is inside the window.
+- A synthetic mousedown passed the clash question test while a real click wiped the question, because no click event followed the fake press. Tests of anything that listens for a click use real input events (`Input.dispatchMouseEvent`).
+- The capture box accepted a plain left click as a gesture, which would have taken over the board. It is refused and tested.
+
 ## 2026-12-22, new pages (9.9.16 and 9.9.17)
 
 - The 9.9.17 tag failed CI at `npm audit --audit-level=high`: a new advisory for the plist reader landed between two releases, and my local gate did not run the audit. The fix is an `overrides` entry for plist. The gate before a tag now includes `npm audit --audit-level=high`.

@@ -6,7 +6,7 @@ description: "Import images, PureRef boards and more into Kanvaz, and export a b
 
 # Import & export
 
-*Verified against Kanvaz v9.9.9.*
+*Verified against Kanvaz v9.9.9. The Export window section was checked against v9.9.18.*
 
 Every way media gets onto a Kanvaz board, and every way it comes back
 out.
@@ -64,3 +64,7 @@ See [Templates](templates.html), a saved template exports as a
 - [Media Previews](media-previews.html): every file type Kanvaz can open and preview
 - [Templates](templates.html): starting from a curated layout instead of importing your own files
 - [MCP Bridge](mcp-bridge.html): an AI assistant can call `createCard` directly, another path media can enter a board
+
+## The Export window
+
+Right-click the board and choose **Export board…**, or put **Export board** on the right-click wheel. Pick PNG, JPEG, WebP or PDF, then the area: the whole board, the selected cards, or the part you are looking at. Set the size as a multiple from 0.5 to 8 (the longest side stops at 4096 pixels). For PNG and WebP you can leave the board colour out to get a transparent picture. The window shows the exact pixel size before you save. A selection export leaves drawings out.

@@ -8,7 +8,7 @@
    when every suite passed. */
 var cp = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 var ROOT = path.join(__dirname, '..'), CDP = path.join(ROOT, 'docs', 'handoff-assets', 'cdp');
-var SUITES = ['fixes-9915', 'templates-page', 'boards-page', 'recovery-page', 'export-wheel', 'bindings-arrows', 'radial', 'rich-text', 'text-tool', 'batch-9913', 'crosscheck-9913',
+var SUITES = ['fixes-9915', 'multi-drop', 'templates-page', 'boards-page', 'recovery-page', 'export-wheel', 'bindings-arrows', 'radial', 'rich-text', 'text-tool', 'batch-9913', 'crosscheck-9913',
   'pan-scale-a11y', 'pen-touch', 'settings', 'templates', 'home', 'profiles', 'layers', 'panels'];
 var args = process.argv.slice(2), go = args.indexOf('--go') !== -1;
 args = args.filter(function(a) { return a !== '--go'; });

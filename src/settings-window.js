@@ -104,14 +104,14 @@ var KanvazSettingsWindow = (function() {
   }
   /* Issue 66: press the gesture you want (a key, a combo, a mouse button, or a key held with a button) instead of picking from a list.
      A clash with another gesture is asked about once: replace it, keep both, or cancel. */
-  var BINDING_NAMES = { mousePan: 'Pan', mouseZoom: 'Zoom drag', mouseSelect: 'Select box' };
+  var BINDING_NAMES = { mousePan: 'Pan', mouseZoom: 'Zoom drag', mouseSelect: 'Box-select' };
   function ctlBinding(r) {
     var B = KanvazMouseBinding, wrap = el('div', 'sw-bind');
     var cur = valueOf(r);
     var slot = el('button', 'sw-bslot', B.describe(cur) || 'Off'); slot.type = 'button'; slot.setAttribute('aria-label', r.label + ': ' + (B.describe(cur) || 'Off') + '. Press to change.');
     var off = el('button', 'sw-bmini', 'Off'); off.type = 'button'; off.setAttribute('aria-label', 'Turn ' + r.label + ' off');
     var note = el('div', 'sw-bnote'); note.hidden = true;
-    var held = {}, listening = false, onKeyDown = null, onKeyUp = null, onMouse = null;
+    var held = {}, listening = false, eatClick = false, onKeyDown = null, onKeyUp = null, onMouse = null;
     function others() { var o = {}; for (var k in BINDING_NAMES) if (k !== r.key) o[k] = valueOf({ key: k }); return o; }
     function stop() {
       listening = false; slot.classList.remove('cap');
@@ -127,6 +127,7 @@ var KanvazSettingsWindow = (function() {
       var hits = B.clashes(text, others(), r.key);
       if (!hits.length) { apply(text); return; }
       var other = hits[0];
+      slot.textContent = B.describe(text);
       note.hidden = false; note.textContent = B.describe(text) + ' already runs ' + BINDING_NAMES[other] + '. Replace it, or keep both?';
       var rep = el('button', 'sw-bmini', 'Replace'); rep.type = 'button'; rep.onclick = function() { apply(text, other); };
       var both = el('button', 'sw-bmini', 'Keep both'); both.type = 'button'; both.onclick = function() { apply(text); };
@@ -147,6 +148,10 @@ var KanvazSettingsWindow = (function() {
       onMouse = function(e) {
         e.preventDefault(); e.stopPropagation();
         var t = B.fromMouseEvent(e, held);
+        /* The click that follows this press must not start listening again. Other buttons send no click. */
+        if (e.button === 0) { eatClick = true; setTimeout(function() { eatClick = false; }, 600); }
+        /* A plain left press would take over every click on the board, so it is not a gesture. */
+        if (t === 'left') { slot.textContent = 'Add a key, or use another button'; return; }
         if (t) chosen(t);
       };
       window.addEventListener('keydown', onKeyDown, true); window.addEventListener('keyup', onKeyUp, true);
@@ -154,7 +159,7 @@ var KanvazSettingsWindow = (function() {
       slot.addEventListener('contextmenu', function(e) { if (listening) e.preventDefault(); });
     }
     /* The first press that opens the capture is the click itself, so it is not taken as a binding. */
-    slot.addEventListener('click', function() { start(); });
+    slot.addEventListener('click', function() { if (eatClick) { eatClick = false; return; } start(); });
     slot.addEventListener('blur', function() { if (listening) { stop(); refresh(); } });
     off.onclick = function() { stop(); apply('off'); };
     wrap.appendChild(slot); wrap.appendChild(off); wrap.appendChild(note);

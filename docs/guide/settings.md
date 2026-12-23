@@ -64,9 +64,9 @@ Command Palette → "Open Settings". Settings are per-[profile](profiles.html), 
 |---|---|
 | Left-drag empty canvas to pan | Pan without needing Space or the middle mouse button |
 | Left-drag zooms | For tablets and pens with no scroll wheel. It works over pictures and other cards too. A Ctrl+click that does not move still picks the card |
-| Hold to pan with a left-drag | The key held with a left-drag to pan (Alt by default): Alt, Ctrl, Shift, two keys together, or Off. It works over cards. Middle-drag always pans |
-| Hold to zoom with a left-drag | The key for the zoom drag above (Ctrl by default) |
-| Hold to box-select with a left-drag | The key for dragging a selection box on empty canvas (Ctrl by default) |
+| Pan gesture | What you hold and click to pan (Alt and left by default). See Mouse gestures below |
+| Zoom gesture | The gesture for the zoom drag above (Ctrl and left by default) |
+| Box-select gesture | The gesture for dragging a selection box on empty canvas (Ctrl and left by default) |
 | Auto-hide toolbar | Hover the top edge to reveal it, otherwise it stays hidden |
 | Scroll gesture | "Trackpad pans, wheel zooms" (the default) or "Always zoom". With the default, a two-finger scroll on a trackpad pans, a pinch zooms, and a mouse wheel zooms |
 | Drag-zoom speed | How fast Ctrl+middle-drag (or Ctrl+left-drag) zooms: Normal, Fast, Faster or Fastest |
@@ -114,3 +114,7 @@ unrelated tools don't get mixed together:
 - [Profiles](profiles.html): Settings are scoped per profile
 - [Plugins](plugins.html): plugin-contributed settings panels appear
   in their own section below the built-in ones
+
+## Mouse gestures
+
+Under Canvas and input, **Pan gesture**, **Zoom gesture** and **Box-select gesture** are set by pressing what you want. Click the box, then press a key, or hold Ctrl, Alt, Shift or a key and click with any mouse button. A plain left click alone is not accepted, because it would take over every click on the board. Escape cancels and **Off** turns the gesture off. If another gesture already uses it, Kanvaz asks whether to replace it, keep both or cancel. A key that is also a keyboard shortcut still runs its shortcut.

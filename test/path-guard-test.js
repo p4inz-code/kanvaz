@@ -140,3 +140,6 @@ try {
   console.error(e);
   process.exit(1);
 }
+
+/* passed straight to an array method, the second argument is the position, not a platform */
+require("assert").deepStrictEqual(["C:\\a\\1.png","C:\\a\\2.png","C:\\a\\3.png"].filter(require("../src/path-guard.js").isLocalAbsolutePath).length, process.platform === "win32" ? 3 : 0);

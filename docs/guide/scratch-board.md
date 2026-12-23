@@ -58,3 +58,7 @@ Strokes undo and redo with everything else, one step per stroke. Map View has no
 - Line thickness can go up to 200 and an arrow head up to 300. An arrow outline is drawn first, in its own colour, wider on every side.
 - A pen records every point it reports, so fast strokes stay smooth.
 - Ctrl and left-drag zoom (when Left-drag zooms is on in Settings) works while a draw tool is armed, the same as the pan key.
+
+## Editing an arrow
+
+Select an arrow and you get three handles. The hollow squares at the start and the end move the ends; hold Shift to keep steps of 15 degrees. The filled square in the middle bends the arrow; hold Shift to make it straight again.

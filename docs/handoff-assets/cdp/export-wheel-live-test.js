@@ -20,7 +20,7 @@ module.exports = async function(cdp) {
   await ev("document.querySelector('.xw-bg .sw-switch').click(); 1"); await cdp.sleep(100);
   await ev("[].filter.call(document.querySelectorAll('.xw-win .tw-go'),function(x){return x.textContent==='Export'})[0].click(); 1"); await cdp.sleep(300);
   check('Export sends the choices and closes the window', JSON.stringify(await ev("window.__calls")) === '[[1,"webp",2,true]]' && !(await ev("KanvazExportWindow.isOpen()")), JSON.stringify(await ev("window.__calls")));
-  await ev("KanvazExportWindow.open(); 1"); await cdp.sleep(300);
+  await ev("KanvazCards.deselectAll(); KanvazExportWindow.open(); 1"); await cdp.sleep(300);
   await ev("[].filter.call(document.querySelectorAll('.xw-seg button'),function(x){return x.textContent==='JPEG'})[0].click(); 1"); await cdp.sleep(100);
   check('JPEG says why the background switch is locked', /no transparency/.test(await ev("document.querySelector('.xw-note').textContent")) && (await ev("document.querySelector('.xw-bg .sw-switch').disabled")));
   check('Selection is off when nothing is selected', await ev("[].filter.call(document.querySelectorAll('.xw-seg button'),function(x){return x.textContent==='Selection'})[0].disabled"));
@@ -29,5 +29,21 @@ module.exports = async function(cdp) {
   await ev("KanvazCards.clearAll(); KanvazRadial.LIB.filter(function(a){return a.id==='exportBoard'})[0].run(); 1"); await cdp.sleep(300);
   check('an empty board opens nothing', !(await ev("KanvazExportWindow.isOpen()")));
   await ev("KanvazCards.exportAsImage=window.__orig; 1");
+
+  /* the pixels of the picture itself, per area and background */
+  await ev("KanvazCards.clearAll(); KanvazScratchBoard.clearStrokes(); window.__a=KanvazCards.createNote(100,100).id; window.__b=KanvazCards.createNote(900,600).id; KanvazCards.deselectAll(); 1"); await cdp.sleep(400);
+  function px(opts, ids) { return ev("(function(){var c=KanvazCards.generateExportCanvas(" + ids + "," + opts + ");if(!c)return 'null';var d=c.getContext('2d').getImageData(2,2,1,1).data;return JSON.stringify([c.width,c.height,d[3]])})()"); }
+  var whole = JSON.parse(await px("{}", "KanvazCards.getAllIds()"));
+  var clear = JSON.parse(await px("{transparent:true}", "KanvazCards.getAllIds()"));
+  var twice = JSON.parse(await px("{scale:2}", "KanvazCards.getAllIds()"));
+  var sel = JSON.parse(await px("{selectionOnly:true}", "[window.__a]"));
+  var view = JSON.parse(await px("{bounds:{minX:0,minY:0,maxX:500,maxY:300}}", "KanvazCards.getAllIds()"));
+  check('board colour is painted when asked', whole[2] === 255, JSON.stringify(whole));
+  check('and left out when not', clear[2] === 0, JSON.stringify(clear));
+  check('2x is twice the pixels', Math.abs(twice[0] - 2 * whole[0]) <= 1, twice[0] + ' vs ' + whole[0]);
+  check('selection is only as big as the selected card', sel[0] < whole[0] / 2, JSON.stringify([sel, whole]));
+  check('view exports exactly the rectangle looked at', view[0] === 500 && view[1] === 300, JSON.stringify(view));
+  var webp = await ev("KanvazCards.generateExportCanvas(KanvazCards.getAllIds(),{}).toDataURL('image/webp',0.92).slice(0,23)");
+  check('WebP really encodes as WebP', webp === 'data:image/webp;base64,', webp);
   console.log('pass', pass, 'fail', fail);
 };

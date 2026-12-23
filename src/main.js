@@ -2171,7 +2171,9 @@ function registerIPC() {
      per-entry (an unreadable path is skipped, never fails the whole drop). */
   ipcMain.handle('resolve-dropped-paths', function(event, paths) {
     if (!Array.isArray(paths)) return Promise.resolve([]);
-    paths = paths.filter(pathGuard.isLocalAbsolutePath).slice(0, 5000);
+    /* Called with the path alone: filter would otherwise hand the list position to the platform argument, and every file after the first
+       was then judged as a Linux path and dropped (only one of many dropped files arrived, on Windows, since 9.0.0). */
+    paths = paths.filter(function(p) { return pathGuard.isLocalAbsolutePath(p); }).slice(0, 5000);
     return Promise.all(paths.map(function(p) {
       return fs.promises.stat(p).then(function(stat) {
         if (stat.isDirectory()) {

@@ -59,6 +59,7 @@ function pathFor(platform) {
 }
 
 function isLocalAbsolutePath(p, platform) {
+  if (typeof platform !== 'string') platform = undefined;   /* passed straight to filter or map, the second argument is a number */
   if (!isString(p)) return false;
   if (/^[\\/]{2}/.test(p)) return false;
   return pathFor(platform).isAbsolute(p);

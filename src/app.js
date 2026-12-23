@@ -529,16 +529,22 @@ var KanvazApp = (function() {
        so any real batch drop (10-20 files) visually stacked on top of
        each other. Cards keep drop order (left-to-right, top-to-bottom)
        so "in sequence" is preserved, they just no longer overlap. */
-    for (var i = 0; i < files.length; i++) {
-      (function(file, idx) {
+    /* A few files are read at a time, not all at once, so a drop of a hundred large pictures does not fill the memory. */
+    var nextFile = 0;
+    function loadNext() {
+      if (nextFile >= files.length) return;
+      var idx = nextFile++;
+      (function(file) {
         var pos = gridArrangePos(worldPos.x, worldPos.y, idx, files.length);
         if (!file.path) {
           KanvazErrors.handle('FILE_NOT_FOUND', file.name);
+          loadNext();
           return;
         }
         var isModelFile = KanvazMedia.MODEL_EXTS.indexOf(file.path.split('.').pop().toLowerCase()) !== -1;
         var isExternalConvertFile = KanvazMedia.EXTERNAL_CONVERT_EXTS.indexOf(file.path.split('.').pop().toLowerCase()) !== -1;
         KanvazMedia.loadFromFile(file, function(result, err) {
+          setTimeout(loadNext, 0);   /* the next file starts once this one has been placed */
           if (err) {
             if (err === 'FILE_TOO_LARGE') {
               KanvazUI.toast((isModelFile || isExternalConvertFile)
@@ -611,8 +617,9 @@ var KanvazApp = (function() {
             KanvazUI.toast(file.name + ' may not play, MKV/AVI support is limited. MP4 or WebM recommended.', 'error');
           }
         });
-      })(files[i], i);
+      })(files[idx]);
     }
+    for (var w = 0; w < 4; w++) loadNext();
   }
 
   /* ── Clipboard paste ── */
@@ -1264,6 +1271,20 @@ var KanvazApp = (function() {
     if (clipFiles && clipFiles.length) {
       for (var cf = 0; cf < clipFiles.length; cf++) {
         if (/\.pur$/i.test(clipFiles[cf].name || '')) { e.preventDefault(); importPurFromFile(clipFiles[cf]); return; }
+      }
+    }
+
+    /* Files copied in Explorer or Finder have real paths. They are placed like a drop: every file, its own name, any supported type. */
+    var aeF = document.activeElement;
+    var typingF = aeF && (aeF.tagName === 'TEXTAREA' || aeF.tagName === 'INPUT' || aeF.tagName === 'SELECT' || aeF.isContentEditable);
+    if (!typingF && clipFiles && clipFiles.length && typeof KanvazBridge !== 'undefined' && KanvazBridge.getPathForFile) {
+      var copied = [];
+      for (var fi = 0; fi < clipFiles.length; fi++) if (KanvazBridge.getPathForFile(clipFiles[fi])) copied.push(clipFiles[fi]);
+      if (copied.length) {
+        e.preventDefault();
+        var sF = KanvazCanvas.getScale();
+        handleDroppedFiles(copied, { x: (-KanvazCanvas.getTx() / sF) + 80, y: (-KanvazCanvas.getTy() / sF) + 80 });
+        return;
       }
     }
 

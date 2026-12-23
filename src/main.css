@@ -5256,3 +5256,12 @@ body[data-ui-scaled="yes"] .rw-win { zoom: var(--ui-scale); max-width: calc((100
 .xw-size { text-align: center; color: var(--color-text-2); font: 12px var(--font-mono); }
 body[data-ui-scaled="yes"] .xw-win { zoom: var(--ui-scale); max-width: calc((100vw - 32px) / var(--ui-scale)); }
 @media (max-width: 760px) { .xw-mid { grid-template-columns: 1fr; } }
+
+/* The drawing style bar wraps instead of running off the window (it grew with the arrow options). */
+.ssb { flex-wrap: wrap; justify-content: center; row-gap: 6px; width: max-content; max-width: calc(100% - 24px); }
+.xw-seg { display: inline-flex; justify-self: start; }
+.xw-win .sw-hd h2 { flex: 1; }
+.sw-bind { max-width: 430px; }
+.sw-bnote { display: block; text-align: right; }
+.sw-bnote[hidden] { display: none; }
+.sw-bnote .sw-bmini { margin: 6px 0 0 8px; }

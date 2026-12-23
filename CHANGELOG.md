@@ -4,6 +4,21 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+## [9.9.18] — 2026-12-23 — Gestures you press, three-handle arrows, an Export window
+
+### Added
+- Pan, zoom and box-select are set by pressing the gesture you want (#66): any mouse button, with Ctrl, Alt or Shift, or with a key held down. The box in Settings listens, and asks what to do when another gesture already uses it. Your old settings keep working.
+- Export board opens a window (#69) with the format (PNG, JPEG, WebP or PDF), the area (whole board, selection or what you see), the size from 0.5 to 8 times, and the board colour or a transparent background. It shows a picture of the area and the exact pixel size. The wheel action and the list menu open it.
+
+### Changed
+- A selected arrow shows three handles (#74): the two ends and the middle. Drag an end to move it, with Shift for steps of 15 degrees. Drag the middle to bend the arrow, with Shift to make it straight. The box and turn handle are gone for arrows.
+- Electron is now 45.8.2 and puppeteer-core 26.3.0.
+
+### Fixed
+- Dragging many files onto the board now brings in all of them. On Windows only the first one arrived, since 9.0.0. Files are read four at a time, so a big drop does not fill the memory.
+- Files copied in Explorer or Finder paste like a drop, with their own names and any supported type.
+- The drawing style bar wraps onto a second line instead of running off the window. It had grown too wide for smaller screens when the arrow outline fields arrived in 9.9.15.
+
 ## [9.9.17] — 2026-12-22 — Welcome back window, downloads badge
 
 ### Changed

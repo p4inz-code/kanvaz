@@ -2,7 +2,11 @@
 
 Written 2026-12-22. The owner passed the previews for #66, #69 and #74 and asked for them to be built, then said to stay static (no live windows) while he uses the PC. This page says what is built, what has and has not been checked, and what could be simpler.
 
-## Built, not yet shipped
+## Built, tested live and shipped in 9.9.18 (2026-12-23)
+
+The table below was written before the live tests ran. All of it has since been checked in the running app: `bindings-arrows-live-test.js`, `export-wheel-live-test.js` and screenshots. The one thing not clicked through is the system save window.
+
+### As it stood before the tests
 
 | Issue | What was built | Checked so far | Still to check live |
 |---|---|---|---|
@@ -10,7 +14,6 @@ Written 2026-12-22. The owner passed the previews for #66, #69 and #74 and asked
 | 74 | A selected arrow shows three handles (start, end, middle) and no box or turn handle. Shift on an end keeps 15 degree steps. Shift on the middle makes it straight. | Lint. Read through twice. | Everything. Same test file. |
 | 69 | A real Export window: format (PNG, JPEG, WebP, PDF), area (whole board, selection, view), size as a multiple, board colour behind or transparent, a picture of the area and the exact pixel size. The wheel action and a new list menu entry open it. | Lint, validate. | Everything, including a real export from each area. `export-wheel-live-test.js` is rewritten for it, not run. |
 
-Nothing here is pushed. It sits on the branch `build-9.9.18`. A release needs the live tests above to pass, the owner's word, and the usual gates (lint, validate, `npm audit`, every older suite).
 
 Decisions made while building, so the owner can change them:
 - A key can be held with a mouse button. A key that is also a shortcut still runs its shortcut. The clash check only looks at the other mouse gestures. Reason: the shortcut table lives inside `shortcuts.js` and is not shared.
