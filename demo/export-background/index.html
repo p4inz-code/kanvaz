@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview: export background and rail button (issue 78)</title>
+<link rel="stylesheet" href="../../src/main.css">
+<style>
+  html, body { overflow: auto !important; height: auto !important; user-select: text; }
+  body { padding: 20px; background: var(--color-canvas); color: var(--color-text); font: 13px var(--font-ui); }
+  .top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .top p { margin: 0; color: var(--color-text-2); }
+  .stage { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  #side-panel-rail { height: 440px; }
+  .rail-gap { flex: 1; }
+  .xw-win.sw-win { position: static; transform: none; z-index: 1; animation: none; max-height: none; }
+  .xw-pic svg { width: 100%; height: 100%; display: block; }
+  .chip { width: 28px; height: 28px; border: 1px solid var(--color-text-3); border-radius: 0 4px 4px 4px; cursor: pointer; padding: 0; }
+  .hex { font: 12px var(--font-mono); color: var(--color-text-2); }
+  .bgline { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="tw-btn" id="theme" type="button">Switch theme</button>
+  <p>Preview only. Try Custom and pick a light and a dark colour. The button above Settings on the rail is new.</p>
+</div>
+
+<div class="stage">
+  <div id="side-panel-rail" role="toolbar" aria-label="Side bar">
+    <button class="rail-btn" title="Boards" aria-label="Boards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button>
+    <button class="rail-btn" title="Properties" aria-label="Properties"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+    <button class="rail-btn" title="Layers" aria-label="Layers"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></button>
+    <button class="rail-btn" title="Tasks" aria-label="Tasks"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4M21 12v9H3V3h13"/></svg></button>
+    <span class="rail-gap"></span>
+    <button class="rail-btn" id="rail-export" title="Export board…" aria-label="Export board"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg></button>
+    <button class="rail-btn" title="Settings (S)" aria-label="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+  </div>
+
+  <div class="sw-win tw-win xw-win" id="win" role="dialog" aria-label="Export board">
+    <div class="sw-hd"><h2>Export board</h2><button class="sw-x" type="button" aria-label="Close Export">×</button></div>
+    <div class="sw-rule"></div>
+    <div class="xw-mid">
+      <div>
+        <div class="xw-row"><label>Format</label><div class="sw-seg xw-seg" role="radiogroup" aria-label="Format" data-key="format"><button type="button" data-v="png">PNG</button><button type="button" data-v="jpeg">JPEG</button><button type="button" data-v="webp">WebP</button><button type="button" data-v="pdf">PDF</button></div></div>
+        <div class="xw-row"><label>Area</label><div class="sw-seg xw-seg"><button type="button" class="on">Whole board</button><button type="button">Selection</button><button type="button">View</button></div></div>
+        <div class="xw-row"><label>Size ×</label><input class="xw-num" type="number" value="1" aria-label="Size as a multiple"></div>
+        <div class="xw-row"><label>Background</label><div class="sw-seg xw-seg" role="radiogroup" aria-label="Background" data-key="bg"><button type="button" data-v="board">Board colour</button><button type="button" data-v="custom">Custom</button><button type="button" data-v="none">None</button></div></div>
+        <div class="xw-row"><label></label><div class="bgline"><button type="button" class="chip" id="chip" aria-label="Pick the background colour"></button><span class="hex" id="hex"></span></div></div>
+        <p class="xw-note" id="note"></p>
+      </div>
+      <div class="xw-pv">
+        <div class="xw-pic" id="pic"><svg viewBox="0 0 260 190" role="img" aria-label="Picture of the export">
+          <rect id="paint" width="260" height="190"/>
+          <rect x="24" y="28" width="96" height="70" fill="#7d6bb8"/>
+          <rect x="138" y="28" width="98" height="70" fill="rgba(157,127,255,0.12)"/>
+          <text class="t" x="146" y="48" font-size="12">A note card</text>
+          <text class="t" x="146" y="66" font-size="12">stays readable</text>
+          <text class="t" x="24" y="132" font-size="14">Text on the board</text>
+          <rect x="24" y="146" width="140" height="16" fill="#e0a82e"/>
+        </svg><span class="xw-m1"></span><span class="xw-m2"></span></div>
+        <div class="xw-size">1240 × 860 px</div>
+      </div>
+    </div>
+    <div class="tw-foot"><span class="tw-hint">Enter exports, Esc cancels.</span><span class="tw-sp"></span><button class="tw-btn" type="button">Cancel</button><button class="tw-btn tw-go" type="button">Export</button></div>
+  </div>
+</div>
+
+<script src="../../src/colorpicker.js"></script>
+<script>
+var st = { format: 'png', bg: 'board', colour: '#F4EFE6' };
+function lum(hex) {
+  var p = [1, 3, 5], w = [0.2126, 0.7152, 0.0722], L = 0;
+  for (var i = 0; i < 3; i++) { var v = parseInt(hex.substr(p[i], 2), 16) / 255; L += w[i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }
+  return L;
+}
+function boardColour() { return document.documentElement.getAttribute('data-theme') === 'light' ? '#FFFFFF' : '#1A1A22'; }
+function draw() {
+  var alpha = st.format === 'png' || st.format === 'webp';
+  var bg = (st.bg === 'none' && !alpha) ? 'board' : st.bg;
+  var paint = bg === 'custom' ? st.colour : boardColour();
+  var segs = document.querySelectorAll('[data-key]');
+  for (var i = 0; i < segs.length; i++) {
+    var bs = segs[i].children, key = segs[i].getAttribute('data-key');
+    for (var k = 0; k < bs.length; k++) {
+      var v = bs[k].getAttribute('data-v'), on = v === (key === 'bg' ? bg : st.format);
+      bs[k].className = on ? 'on' : ''; bs[k].setAttribute('role', 'radio'); bs[k].setAttribute('aria-checked', String(on));
+      bs[k].disabled = v === 'none' && !alpha;
+    }
+  }
+  document.getElementById('paint').setAttribute('fill', bg === 'none' ? 'none' : paint);
+  var under = bg === 'none' ? boardColour() : paint;
+  var ink = (lum(under) + 0.05) / 0.05 >= 1.05 / (lum(under) + 0.05) ? '#000000' : '#FFFFFF';
+  var t = document.querySelectorAll('#pic .t');
+  for (var j = 0; j < t.length; j++) t[j].setAttribute('fill', ink);
+  var chip = document.getElementById('chip');
+  chip.style.background = st.colour; chip.style.visibility = bg === 'custom' ? 'visible' : 'hidden';
+  document.getElementById('hex').textContent = bg === 'custom' ? st.colour.toUpperCase() : '';
+  document.getElementById('note').textContent = alpha ? '' : (st.format === 'pdf' ? 'A PDF is always painted.' : 'JPEG has no transparency.');
+}
+function openPicker() {
+  var r = document.getElementById('chip').getBoundingClientRect(), before = st.colour;
+  KanvazColorPicker.open(r.right + 8, r.top, st.colour, {
+    onChange: function(h) { st.colour = h; draw(); },
+    onCommit: function(h) { if (h) st.colour = h; draw(); }
+  });
+}
+document.addEventListener('click', function(e) {
+  var b = e.target.closest ? e.target.closest('[data-v]') : null;
+  if (!b || b.disabled) return;
+  st[b.parentNode.getAttribute('data-key') === 'bg' ? 'bg' : 'format'] = b.getAttribute('data-v');
+  draw();
+});
+document.getElementById('chip').addEventListener('click', openPicker);
+document.getElementById('theme').addEventListener('click', function() {
+  var light = document.documentElement.getAttribute('data-theme') === 'light';
+  document.documentElement.setAttribute('data-theme', light ? 'dark' : 'light');
+  draw();
+});
+draw();
+</script>
+</body>
+</html>

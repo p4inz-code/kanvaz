@@ -6,7 +6,7 @@ description: "Import images, PureRef boards and more into Kanvaz, and export a b
 
 # Import & export
 
-*Verified against Kanvaz v9.9.9. The Export window section was checked against v9.9.18.*
+*Verified against Kanvaz v9.9.9. The Export window section describes the build after v9.9.18, not released yet.*
 
 Every way media gets onto a Kanvaz board, and every way it comes back
 out.
@@ -67,4 +67,12 @@ See [Templates](templates.html), a saved template exports as a
 
 ## The Export window
 
-Right-click the board and choose **Export board…**, or put **Export board** on the right-click wheel. Pick PNG, JPEG, WebP or PDF, then the area: the whole board, the selected cards, or the part you are looking at. Set the size as a multiple from 0.5 to 8 (the longest side stops at 4096 pixels). For PNG and WebP you can leave the board colour out to get a transparent picture. The window shows the exact pixel size before you save. A selection export leaves drawings out.
+Open it with the Export button on the side bar (above Settings), with **Export board…** on the right-click menu, or from the right-click wheel.
+
+Pick a format (PNG, JPEG, WebP, PDF, SVG, ICO or BMP), then the area: the whole board, the selected cards, or the part you are looking at. Set the size as a multiple from 0.5 to 8 (the longest side stops at 4096 pixels). The window shows the exact pixel size before you save. A selection export leaves drawings out.
+
+The background can be the board colour, a colour you pick, or none. None works for PNG, WebP, SVG and ICO. Note and card text turns black or white so it can be read on the background.
+
+In an SVG, cards are shapes, text stays text, pictures are stored inside the file, and board drawings go in as one picture. An ICO holds one square picture for each icon size you tick.
+
+**Advanced** folds out with the arrow. It shows only what the chosen format can use: padding around the board, quality for JPEG, WebP and PDF, colour depth (32, 24 or 8 bit for PNG, 24 or 8 bit for BMP), icon sizes, drawings on or off, and greyscale.

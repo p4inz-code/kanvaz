@@ -95,7 +95,7 @@ var KanvazSidePanel = (function() {
 
   function updateRailActiveState() {
     if (!railEl) return;
-    var btns = railEl.querySelectorAll('.rail-btn');
+    var btns = railEl.querySelectorAll('.rail-btn[data-section]');
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.toggle('active', btns[i].dataset.section === currentSection && isOpenFlag);
     }
@@ -848,7 +848,7 @@ var KanvazSidePanel = (function() {
     loadPersistedState();
     setTimeout(checkProfileLock, 0);
 
-    var btns = railEl.querySelectorAll('.rail-btn');
+    var btns = railEl.querySelectorAll('.rail-btn[data-section]');
     for (var i = 0; i < btns.length; i++) {
       (function(btn) {
         btn.addEventListener('click', function() {
@@ -865,6 +865,10 @@ var KanvazSidePanel = (function() {
         });
       })(btns[i]);
     }
+
+    /* Export is an action, not a panel section, so it has no data-section (issue 78). */
+    var exportBtn = document.getElementById('rail-export');
+    if (exportBtn) exportBtn.addEventListener('click', function() { KanvazExportWindow.open(); });
 
     updateRailActiveState();
     updateContentVisibility();

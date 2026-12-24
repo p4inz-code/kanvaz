@@ -7055,10 +7055,11 @@ var KanvazCards = (function() {
       var c = cards[ids[i]];
       if (c) relevant.push(c);
     }
-    var scratchBounds = (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.getStrokesWorldBounds && !opts.selectionOnly)
+    var scratchBounds = (typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.getStrokesWorldBounds && !opts.selectionOnly && opts.drawings !== false)
       ? KanvazScratchBoard.getStrokesWorldBounds() : null;
     if (!opts.bounds && !relevant.length && !scratchBounds) return null;
-    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, pad = EXPORT_PADDING;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    var pad = (typeof opts.padding === 'number' && opts.padding >= 0) ? Math.min(opts.padding, 1000) : EXPORT_PADDING;
     if (opts.bounds) {
       minX = opts.bounds.minX; minY = opts.bounds.minY; maxX = opts.bounds.maxX; maxY = opts.bounds.maxY; pad = 0;
     } else {
@@ -7096,7 +7097,8 @@ var KanvazCards = (function() {
     canvas.width = geo.width;
     canvas.height = geo.height;
     var ctx = canvas.getContext('2d');
-    var bg = getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim() || '#1A1A22';
+    var bg = exportBackground(opts);
+    var ink = KanvazEncode.inkFor(bg);
     if (!opts.transparent) {
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -7126,7 +7128,7 @@ var KanvazCards = (function() {
       } else if (card2.type === 'note' || card2.type === 'text') {
         ctx.fillStyle = card2.type === 'note' ? 'rgba(157,127,255,0.12)' : 'rgba(0,0,0,0)';
         if (card2.type === 'note') ctx.fillRect(rx, ry, rw, rh);
-        ctx.fillStyle = '#E8E8F0';
+        ctx.fillStyle = ink;
         var fontSize = Math.max(10, Math.round(14 * scale));
         ctx.font = fontSize + 'px sans-serif';
         var lines = wrapText(ctx, card2.text || '', rw - 16 * scale);
@@ -7139,7 +7141,7 @@ var KanvazCards = (function() {
         ctx.fillRect(rx, ry, rw, rh);
         ctx.strokeStyle = 'rgba(220,220,232,0.3)';
         ctx.strokeRect(rx, ry, rw, rh);
-        ctx.fillStyle = '#9A9AA8';
+        ctx.fillStyle = ink;
         ctx.font = Math.max(9, Math.round(11 * scale)) + 'px sans-serif';
         ctx.fillText(getCardTypeLabel(card2), rx + 8 * scale, ry + 20 * scale);
       }
@@ -7150,7 +7152,7 @@ var KanvazCards = (function() {
        live (see scratch-board.js). Same minX/minY/scale this function
        already computed for cards, so everything lands in one shared,
        correctly-scaled coordinate space. */
-    if (!opts.selectionOnly && typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.exportRenderStrokes && KanvazScratchBoard.getStrokeCount() > 0) {
+    if (!opts.selectionOnly && opts.drawings !== false && typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.exportRenderStrokes && KanvazScratchBoard.getStrokeCount() > 0) {
       KanvazScratchBoard.exportRenderStrokes(ctx, function(pt) {
         return { x: (pt.x - minX + EXPORT_PAD) * scale, y: (pt.y - minY + EXPORT_PAD) * scale };
       });
@@ -7159,29 +7161,139 @@ var KanvazCards = (function() {
     return canvas;
   }
 
-  /* format: 'png' (default, lossless, transparency-capable — matches the
-     original behavior exactly) or 'jpeg' (smaller files, no transparency;
-     added on request alongside the existing PNG export, same generated
-     canvas either way — only the final encode step differs). */
-  function exportAsImage(ids, format, opts) {
-    opts = opts || {};
-    var canvas = generateExportCanvas(ids, { scale: opts.scale, bounds: opts.bounds, selectionOnly: opts.selectionOnly, transparent: opts.transparent && format !== 'jpeg' && format !== 'pdf' });
-    if (!canvas) {
-      if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Nothing to export', 'error');
-      return;
-    }
-    var fmt = (format === 'jpeg' || format === 'pdf' || format === 'webp') ? format : 'png';
-    /* A PDF is built from a JPEG of the board in the main process (pdf-writer.js). */
-    var dataUrl = (fmt === 'jpeg' || fmt === 'pdf') ? canvas.toDataURL('image/jpeg', 0.92) : (fmt === 'webp' ? canvas.toDataURL('image/webp', 0.92) : canvas.toDataURL('image/png'));
-    var name = (ids.length === 1 && cards[ids[0]] && cards[ids[0]].name) || 'board';
-    if (typeof KanvazBridge === 'undefined' || !KanvazBridge.exportImageSave) return;
-    KanvazBridge.exportImageSave(name, dataUrl, fmt).then(function(res) {
-      if (!res || res.cancelled) return;
-      if (!res.ok) {
-        if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Export failed: ' + (res.error || 'unknown error'), 'error');
-        return;
+  /* The colour painted behind: the one picked in the Export window, or the board's own. */
+  function exportBackground(opts) {
+    if (opts.background && /^#[0-9a-f]{6}$/i.test(opts.background)) return opts.background;
+    return getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim() || '#1A1A22';
+  }
+
+  function canvasOf(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function pixelsOf(cv) { return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height); }
+  function greyCanvas(cv) { var d = pixelsOf(cv); KanvazEncode.greyscale(d.data); cv.getContext('2d').putImageData(d, 0, 0); return cv; }
+  function xml(s) {
+    return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* SVG: cards become real shapes, text stays text, pictures go inside as PNG, and the board drawings go in as one picture
+     (they are painted by the drawing tool, which only knows how to draw on a canvas). Laid out in the same pixels as the PNG. */
+  function generateExportSvg(ids, opts) {
+    var geo = exportGeometry(ids, opts);
+    if (!geo) return null;
+    var k = geo.scale, W = geo.width, H = geo.height, bg = exportBackground(opts), ink = KanvazEncode.inkFor(bg);
+    var measure = canvasOf(1, 1).getContext('2d'), body = [];
+    var list = geo.relevant.slice().sort(function(a, b) { return (a.z || 0) - (b.z || 0); });
+    function n(v) { return Math.round(v * 100) / 100; }
+    function rect(x, y, w, h, fill, extra) { body.push('<rect x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '" fill="' + xml(fill) + '"' + (extra || '') + '/>'); }
+    function text(x, y, size, str) { body.push('<text x="' + n(x) + '" y="' + n(y) + '" font-family="sans-serif" font-size="' + size + '" fill="' + ink + '" xml:space="preserve">' + xml(str) + '</text>'); }
+    function image(x, y, w, h, url) { body.push('<image x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '" preserveAspectRatio="none" href="' + url + '"/>'); }
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i], x = (c.x - geo.minX + geo.pad) * k, y = (c.y - geo.minY + geo.pad) * k, w = c.w * k, h = c.h * k;
+      var el = document.getElementById(c.id), m = el ? el.querySelector('img, video') : null, url = null;
+      var still = (c.type === 'image' || c.type === 'gif') && m && m.tagName === 'IMG' && m.complete;
+      var film = c.type === 'video' && m && m.tagName === 'VIDEO' && m.readyState >= 2;
+      if (still || film) {
+        try {
+          var nw = (still ? m.naturalWidth : m.videoWidth) || Math.round(w), nh = (still ? m.naturalHeight : m.videoHeight) || Math.round(h);
+          var fit = Math.min(1, MAX_EXPORT_DIM / Math.max(nw, nh));
+          var tmp = canvasOf(Math.max(1, Math.round(nw * fit)), Math.max(1, Math.round(nh * fit)));
+          tmp.getContext('2d').drawImage(m, 0, 0, tmp.width, tmp.height);
+          url = tmp.toDataURL('image/png');
+        } catch (e) { url = null; }
       }
-      if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Exported as ' + fmt.toUpperCase());
+      if (url) image(x, y, w, h, url);
+      else if (c.type === 'color') rect(x, y, w, h, c.color || '#888888');
+      else if (c.type === 'note' || c.type === 'text') {
+        if (c.type === 'note') rect(x, y, w, h, '#9D7FFF', ' fill-opacity="0.12"');
+        var fs = Math.max(10, Math.round(14 * k));
+        measure.font = fs + 'px sans-serif';
+        var lines = wrapText(measure, c.text || '', w - 16 * k);
+        for (var li = 0; li < lines.length && li * (fs * 1.3) < h - 16 * k; li++) text(x + 8 * k, y + 8 * k + (li + 1) * fs * 1.3, fs, lines[li]);
+      } else {
+        rect(x, y, w, h, '#808080', ' fill-opacity="0.12" stroke="#808080" stroke-opacity="0.5"');
+        text(x + 8 * k, y + 20 * k, Math.max(9, Math.round(11 * k)), getCardTypeLabel(c));
+      }
+    }
+    if (!opts.selectionOnly && opts.drawings !== false && typeof KanvazScratchBoard !== 'undefined' && KanvazScratchBoard.exportRenderStrokes && KanvazScratchBoard.getStrokeCount() > 0) {
+      var layer = canvasOf(W, H);
+      KanvazScratchBoard.exportRenderStrokes(layer.getContext('2d'), function(pt) { return { x: (pt.x - geo.minX + geo.pad) * k, y: (pt.y - geo.minY + geo.pad) * k }; });
+      image(0, 0, W, H, layer.toDataURL('image/png'));
+    }
+    var out = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">';
+    if (opts.greyscale) out += '<filter id="grey"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#grey)">';
+    if (!opts.transparent) out += '<rect width="' + W + '" height="' + H + '" fill="' + bg + '"/>';
+    out += body.join('\n') + (opts.greyscale ? '</g>' : '') + '</svg>\n';
+    return out;
+  }
+
+  /* One icon file holding a square picture for each size. The board is fitted inside each square, never stretched. */
+  function buildIco(src, sizes, bg) {
+    var jobs = sizes.map(function(size) {
+      var c = canvasOf(size, size), g = c.getContext('2d');
+      if (bg) { g.fillStyle = bg; g.fillRect(0, 0, size, size); }
+      var fit = Math.min(size / src.width, size / src.height), w = src.width * fit, h = src.height * fit;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(src, (size - w) / 2, (size - h) / 2, w, h);
+      var b64 = c.toDataURL('image/png').split(',')[1], raw = atob(b64), bytes = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      return { size: size, png: bytes };
+    });
+    return KanvazEncode.ico(jobs);
+  }
+
+  var EXPORT_FORMATS = ['png', 'jpeg', 'webp', 'pdf', 'svg', 'ico', 'bmp'];
+
+  /* Makes the file and resolves to {format, dataUrl}, or null when there is nothing to export. Saving is separate, so the
+     tests can read exactly the bytes that would be written. */
+  function buildExportFile(ids, format, opts) {
+    opts = opts || {};
+    var fmt = EXPORT_FORMATS.indexOf(format) !== -1 ? format : 'png';
+    var depth = (fmt === 'png' && (opts.depth === 24 || opts.depth === 8)) || (fmt === 'bmp' && opts.depth === 8) ? opts.depth : 0;
+    var opaque = fmt === 'jpeg' || fmt === 'pdf' || fmt === 'bmp' || depth === 24;
+    var o = { scale: opts.scale, bounds: opts.bounds, selectionOnly: opts.selectionOnly, padding: opts.padding, drawings: opts.drawings,
+              background: opts.background, greyscale: opts.greyscale, transparent: !!opts.transparent && !opaque };
+    function done(url) { return { format: fmt, dataUrl: url }; }
+    if (fmt === 'svg') {
+      var doc = generateExportSvg(ids, o);
+      return Promise.resolve(doc ? done(KanvazEncode.dataUrl(new TextEncoder().encode(doc), 'image/svg+xml')) : null);
+    }
+    if (fmt === 'ico') { o.scale = 1; o.transparent = true; }
+    var canvas = generateExportCanvas(ids, o);
+    if (!canvas) return Promise.resolve(null);
+    if (o.greyscale) greyCanvas(canvas);
+    if (fmt === 'ico') {
+      var sizes = (opts.icoSizes && opts.icoSizes.length) ? opts.icoSizes : [16, 32, 48, 256];
+      var behind = opts.transparent ? null : exportBackground(opts);
+      if (behind && o.greyscale) behind = KanvazEncode.inkFor(behind) === '#000000' ? '#dddddd' : '#222222';
+      return Promise.resolve(done(KanvazEncode.dataUrl(buildIco(canvas, sizes, behind), 'image/x-icon')));
+    }
+    var q = (typeof opts.quality === 'number' && opts.quality > 0) ? Math.min(1, opts.quality) : 0.92;
+    if (fmt === 'jpeg' || fmt === 'pdf') return Promise.resolve(done(canvas.toDataURL('image/jpeg', q)));
+    if (fmt === 'webp') return Promise.resolve(done(canvas.toDataURL('image/webp', q)));
+    if (fmt === 'bmp') {
+      return Promise.resolve(done(KanvazEncode.dataUrl(KanvazEncode.bmp(pixelsOf(canvas).data, canvas.width, canvas.height, depth || 24), 'image/bmp')));
+    }
+    if (depth) {
+      return KanvazEncode.png(pixelsOf(canvas).data, canvas.width, canvas.height, depth).then(function(bytes) { return done(KanvazEncode.dataUrl(bytes, 'image/png')); });
+    }
+    return Promise.resolve(done(canvas.toDataURL('image/png')));
+  }
+
+  /* format: 'png' (default), 'jpeg', 'webp', 'pdf', 'svg', 'ico' or 'bmp'. */
+  function exportAsImage(ids, format, opts) {
+    var name = (ids.length === 1 && cards[ids[0]] && cards[ids[0]].name) || 'board';
+    function fail(msg) { if (typeof KanvazUI !== 'undefined') KanvazUI.toast(msg, 'error'); }
+    return buildExportFile(ids, format, opts).then(function(file) {
+      if (!file) { fail('Nothing to export'); return null; }
+      if (typeof KanvazBridge === 'undefined' || !KanvazBridge.exportImageSave) return null;
+      /* A PDF is built from a JPEG of the board in the main process (pdf-writer.js). */
+      return KanvazBridge.exportImageSave(name, file.dataUrl, file.format).then(function(res) {
+        if (!res || res.cancelled) return;
+        if (!res.ok) { fail('Export failed: ' + (res.error || 'unknown error')); return; }
+        if (typeof KanvazUI !== 'undefined') KanvazUI.toast('Exported as ' + file.format.toUpperCase());
+      });
+    }).catch(function(e) {
+      console.error('[Kanvaz] export failed:', e);
+      fail('Export failed: ' + (e && e.message ? e.message : 'unknown error'));
     });
   }
 
@@ -8024,6 +8136,7 @@ var KanvazCards = (function() {
     generateThumbnail: generateThumbnail,
     generateExportCanvas: generateExportCanvas,
     exportAsImage:     exportAsImage,
+    buildExportFile:   buildExportFile,
     exportMeasure:     exportMeasure,
     exportCardsAsFormat: function(ids, format, quality, scale) { return KanvazCardsExport.exportCardsAsFormat(ids, format, quality, scale); },
     getSelected:       function() { return selectedId; },

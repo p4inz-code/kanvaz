@@ -5247,6 +5247,18 @@ body[data-ui-scaled="yes"] .rw-win { zoom: var(--ui-scale); max-width: calc((100
 .xw-num:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .xw-bg { display: flex; align-items: center; gap: 10px; color: var(--color-text); font: 12px var(--font-ui); }
 .xw-note { min-height: 16px; margin: 0; color: var(--color-text-2); font: 12px var(--font-ui); }
+.xw-mid { overflow-y: auto; min-height: 0; }
+.xw-chip { width: 28px; height: 28px; flex: none; padding: 0; border: 1px solid var(--color-text-3); border-radius: 0 4px 4px 4px; cursor: pointer; }
+.xw-mono { color: var(--color-text-2); font: 12px var(--font-mono); }
+.xw-adv { margin-top: 8px; border-top: 1px solid var(--color-border-2); }
+.xw-advh { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 8px; margin-top: 8px; background: var(--color-surface-2); border: 0; border-radius: 0 4px 4px 4px; color: var(--color-text); font: 600 12px var(--font-ui); text-align: left; cursor: pointer; }
+.xw-arrow { width: 0; height: 0; border-style: solid; border-width: 4px 0 4px 7px; border-color: transparent transparent transparent var(--color-text-2); transition: transform var(--t-fast) var(--ease-settle); }
+.xw-advh[aria-expanded="true"] .xw-arrow { transform: rotate(90deg); }
+.xw-advb { padding-top: 4px; }
+.xw-sizes { flex-wrap: wrap; }
+.xw-sizes button { padding: 0 8px; }
+.xw-win .kz-dd { justify-self: start; min-width: 200px; }
+@media (prefers-reduced-motion: reduce) { .xw-arrow { transition: none; } }
 .xw-pv { display: flex; flex-direction: column; gap: 8px; }
 .xw-pic { position: relative; height: 190px; background: var(--color-bg); border: 1px solid var(--color-border); }
 .xw-pic .tw-svg { padding: 14px; box-sizing: border-box; }

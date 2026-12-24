@@ -698,6 +698,17 @@ if (fs.existsSync(path.join(__dirname, 'mouse-binding-test.js'))) {
   console.log('  (skipped: test/mouse-binding-test.js missing)');
 }
 
+/* 5n3c. Export file writers (issue 78) */
+section('5n3c. Export file writers (issue 78)');
+try {
+  var out_5n3c = cp.execSync('node "' + path.join(__dirname, 'export-encode-test.js') + '"', { encoding: 'utf8', timeout: 60000 });
+  if (/export-encode-test: all passed/.test(out_5n3c)) ok('ICO, BMP and 24 and 8 bit PNG bytes read back correctly');
+  else { bad('export-encode-test.js failed'); console.log(out_5n3c); }
+} catch (e) {
+  bad('export-encode-test.js crashed');
+  console.log(e.stdout || e.message);
+}
+
 /* 5n4. Update manifest and state machine */
 section('5n4. Update manifest and state machine');
 if (fs.existsSync(path.join(__dirname, 'update-model-test.js'))) {

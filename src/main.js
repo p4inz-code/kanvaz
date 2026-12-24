@@ -3086,7 +3086,10 @@ function registerIPC() {
     /* Hand-rolled encoder in cards-export.js's canvasToBmpDataUrl — canvas.
        toDataURL() itself never produces BMP, so this data URL comes from
        a real, from-scratch 24-bit BMP writer, not the browser. */
-    { mime: 'image/bmp',  ext: 'bmp',  filterName: 'BMP Image' }
+    { mime: 'image/bmp',  ext: 'bmp',  filterName: 'BMP Image' },
+    /* Issue 78: written by export-encode.js and cards.js. */
+    { mime: 'image/x-icon', ext: 'ico', filterName: 'Icon' },
+    { mime: 'image/svg+xml', ext: 'svg', filterName: 'SVG Image' }
   ];
   function detectExportImageKind(dataUrl) {
     if (typeof dataUrl !== 'string') return null;

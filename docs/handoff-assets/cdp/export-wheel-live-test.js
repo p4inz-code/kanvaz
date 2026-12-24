@@ -16,13 +16,13 @@ module.exports = async function(cdp) {
   var size2 = await ev("document.querySelector('.xw-size').textContent");
   var a = size1.match(/(\d+) × (\d+)/), b = size2.match(/(\d+) × (\d+)/);
   check('2x doubles the size', a && b && Math.abs(b[1] - 2 * a[1]) <= 1 && Math.abs(b[2] - 2 * a[2]) <= 1, size1 + ' -> ' + size2);
-  await ev("[].filter.call(document.querySelectorAll('.xw-seg button'),function(x){return x.textContent==='WebP'})[0].click(); 1"); await cdp.sleep(100);
-  await ev("document.querySelector('.xw-bg .sw-switch').click(); 1"); await cdp.sleep(100);
+  await ev("(function(){var s=document.getElementById('xw-format');s.value='webp';s.dispatchEvent(new Event('change',{bubbles:true}));return 1})()"); await cdp.sleep(100);
+  await ev("document.querySelector('.xw-seg [data-v=none]').click(); 1"); await cdp.sleep(100);
   await ev("[].filter.call(document.querySelectorAll('.xw-win .tw-go'),function(x){return x.textContent==='Export'})[0].click(); 1"); await cdp.sleep(300);
   check('Export sends the choices and closes the window', JSON.stringify(await ev("window.__calls")) === '[[1,"webp",2,true]]' && !(await ev("KanvazExportWindow.isOpen()")), JSON.stringify(await ev("window.__calls")));
   await ev("KanvazCards.deselectAll(); KanvazExportWindow.open(); 1"); await cdp.sleep(300);
-  await ev("[].filter.call(document.querySelectorAll('.xw-seg button'),function(x){return x.textContent==='JPEG'})[0].click(); 1"); await cdp.sleep(100);
-  check('JPEG says why the background switch is locked', /no transparency/.test(await ev("document.querySelector('.xw-note').textContent")) && (await ev("document.querySelector('.xw-bg .sw-switch').disabled")));
+  await ev("(function(){var s=document.getElementById('xw-format');s.value='jpeg';s.dispatchEvent(new Event('change',{bubbles:true}));return 1})()"); await cdp.sleep(100);
+  check('JPEG says why None is locked', /no transparency/.test(await ev("document.querySelector('.xw-note').textContent")) && (await ev("document.querySelector('.xw-seg [data-v=none]').disabled")));
   check('Selection is off when nothing is selected', await ev("[].filter.call(document.querySelectorAll('.xw-seg button'),function(x){return x.textContent==='Selection'})[0].disabled"));
   await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); 1"); await cdp.sleep(200);
   check('Escape closes it', !(await ev("KanvazExportWindow.isOpen()")));

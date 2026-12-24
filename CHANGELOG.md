@@ -4,6 +4,15 @@ All notable changes to Kanvaz are documented here.
 
 ## [Unreleased]
 
+The Export window does more (#78).
+
+- Pick your own background colour for an export, keep the board colour, or leave it clear. Note and card text turns black or white to stay readable on it.
+- New formats: SVG, ICO (icon) and BMP.
+- An Advanced section folds out with padding, quality, colour depth (32, 24 and 8 bit), greyscale, drawings on or off and icon sizes.
+- The window remembers your format, background and advanced choices.
+- There is an Export button on the side bar, above Settings.
+- Fixed: in a light theme, exported note text was light grey on white and could not be read.
+
 ## [9.9.18] — 2026-12-23 — Gestures you press, three-handle arrows, an Export window
 
 ### Added
