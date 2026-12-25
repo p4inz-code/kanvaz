@@ -62,6 +62,8 @@ For every project and every feature, in this order, with the owner's OK at each 
 4. **Build** in small steps. Each step is tested in the real app, not only by reading code.
 5. **Ship** only when the owner says so.
 
+Rule 26 says how the questions and the plan are done. Rule 27 says how the finished thing is tested.
+
 A shortcut around this order is not allowed, even when we are in a hurry.
 
 ## 4. How to ask the owner questions
@@ -254,9 +256,81 @@ Every element on a screen has a light version and a dark version, and both are l
 - Before anything ships, each page is switched to the other theme and looked at, with its objects, windows and states
   open. `npm run audit` checks text contrast in both themes. The objects are checked by eye until they get a test.
 
+## 23. Every number box can be dragged
+
+Every box that holds a number, in an app, a preview or a plugin screen, can be changed by dragging its label (or the box
+itself) left or right. Shift moves in big steps, Alt in tiny steps, the arrow keys step it, and a click lets you type.
+The cursor shows a left-right arrow over it. A number box without a drag is a bug, and a check in the test suite guards it.
+
+## 24. Text cannot be selected, except errors and logs
+
+In an app and in previews, text on screen cannot be selected, dragged or highlighted. Only error messages and logs can be
+selected and copied. Fields a person types in (a note, a text card, a name box, a search box) work normally.
+
+## 25. Reduce motion stops every animation
+
+The animation switch in Settings and the system "reduce motion" setting both stop every animation and transition,
+including movement made in code (camera glides, slides, completion effects). Nothing moves after either one is on. A test
+counts the running animations and must find none.
+
+## 26. Plan with questions before building
+
+This is how the Ask and Plan steps of rule 3 are done. Before anything is built, every section of the project goes
+through these stages in this order. Each stage is a round of questions with the owner, asked the way rule 4 says.
+
+1. Technical: what it runs on, what it needs, what can break, speed, safety, and what already exists that we can use.
+2. Logical: who does what and in which order, what happens when something goes wrong, and what a new user will expect.
+3. Design: the look, the layout, the motion, the words and the names. Naming the product, its parts and its buttons
+   belongs here. A design is shown as a preview.
+4. Market: who needs it, what they use today, what that costs, what they complain about. Every fact has its source.
+5. Features: what is in the first version, what comes later, what is left out, and why.
+6. Audit together: the owner and the agent go through all the answers and decide if it is worth building. The verdict is
+   written down as go, change or drop, with the reason. "Drop" is a good answer when it is the true one.
+
+Building starts only after a "go" at stage 6. A small fix does not need the whole round, but a new feature does.
+
+## 27. Test like five real people using the whole product
+
+Tests that press one button prove that the button works. They do not prove that a person can do their job. So before a
+beta or a release, the product is also tested like this:
+
+- Choose five people who would really use it, each with a name, a job, a skill level and their own habits. At least one
+  is new to it, one is in a hurry, and one uses only the keyboard.
+- Give them one small real project and take it from the first start to the final delivery. Between them the five use every
+  feature. A list of all features is ticked off, and a feature nobody used is named in the report.
+- They work through the real screens, with a pointer and a keyboard, in the real app. A shortcut through the code does not
+  count. If the product is for teams, the five work on the same project.
+- At each step, look at the screen and ask: would this person know what to do next, did it do what they expected, how many
+  steps did it take, and what annoyed them?
+- Then audit from the notes, one person at a time: what was bad and what was good. Fix everything bad. Make the good
+  things better. Run the same story again until none of the five gets stuck.
+- Keep the story as a test in the repo so that it runs again for the next version, and write the findings in `docs/`.
+
+People made up for a test are never shown as real users, reviews or numbers (rule 5).
+
+## 28. Every repo is a professional repo
+
+- Each repo has a README (name, one-line promise, download or start, true facts, real screenshots, how to start, links),
+  a changelog, a licence, `SECURITY.md`, `SUPPORT.md`, a privacy page for anything people install or sign in to, a
+  contributing guide when outside help is welcome, notices when it ships other people's work, issue forms, a pull request
+  template, and workflows that really run.
+- It has an icon, a banner, a share image and current screenshots of the real product. No stock pictures and no AI art.
+- Versions, prices, features and links match the product today. They are checked with every release.
+- Only documents that are true for that repo are added. Private and public repos stay separate: source code, keys, plans
+  and customer data of a paid product never go into a public repo.
+
+## 29. Check CI and what your actions caused
+
+- After every push, merge, tag or workflow run, list every run it started, wait for each one and read its result.
+- Read the log of every failed run, fix the cause and run it again. Work is not done while a run is red or still going.
+- A green tick has to mean it passed. A step that hides a failure is a bug.
+- Check the result too: the site shows the change, the file exists and has the right size.
+- Look at the scheduled workflows at the start of a session. Say what was checked, with the run ids.
+
 ---
 
-*Version 10, 2026-12-20 (rule 22, colour in light and dark; version 9 added rules 19 to 21, interactive things work, presentation with a purpose, auditing the way the owner audits, added on the owner's word; version 8 added rule 18, alignment on every screen and format; version 6 added
+*Version 11, 2026-12-25 (rules 23 to 25 brought back from the copy of 2026-12-06; rule 26, planning with questions; rule 27, testing
+like five real people; rules 28 and 29, professional repos and checking CI; all on the owner's word; version 10 added rule 22, colour in light and dark; version 9 added rules 19 to 21, interactive things work, presentation with a purpose, auditing the way the owner audits, added on the owner's word; version 8 added rule 18, alignment on every screen and format; version 6 added
 rule 17, animation is craft; version 5 added rule 16, never repeating a mistake; version 4 of 2026-12-16 added rule 15,
 working while the owner is away; version 3 of 2026-12-15 added rule 14, cleaning up after every job; version 2 of
 2026-12-05 made rule 1 cover previews and a shared custom part set). The portfolio's own standards are not here: they
