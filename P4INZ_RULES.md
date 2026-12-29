@@ -152,6 +152,8 @@ downloaded for one use, and build output that is not part of the repo. Never com
   safely, it is not done.
 - The last message says what was removed and what was kept on purpose (for example a final file the
   owner asked for), and where it is.
+- Clear the temp files at the end of every job, every time, without being asked. That includes what the job left in the
+  system temp folder, the scratch folder of the agent and the test profiles. The job is not done before this is done.
 
 ## 15. When the owner says AFK
 
@@ -318,6 +320,11 @@ People made up for a test are never shown as real users, reviews or numbers (rul
 - Versions, prices, features and links match the product today. They are checked with every release.
 - Only documents that are true for that repo are added. Private and public repos stay separate: source code, keys, plans
   and customer data of a paid product never go into a public repo.
+- It has a user guide, and a private source repo also has documents for developers.
+- Text that people read goes through the humanizer rules (rule 6) before it is committed. Never invent users, reviews,
+  numbers or awards, and never promise what is not built.
+- An agent that works in a repo that falls short says what is missing and offers to fix it. It does not change repos the
+  task is not about, and this rule is not permission to publish (rule 9).
 
 ## 29. Check CI and what your actions caused
 
@@ -327,9 +334,22 @@ People made up for a test are never shown as real users, reviews or numbers (rul
 - Check the result too: the site shows the change, the file exists and has the right size.
 - Look at the scheduled workflows at the start of a session. Say what was checked, with the run ids.
 
+## 30. Go easy on the owner's PC
+
+- Never heat up the PC or make it lag. Processor and memory use stay under 85 percent, also when other agents work.
+- One heavy job at a time, at low priority. While the owner plays a game or works, only light work without windows.
+- Test windows open one at a time, and only when the owner has agreed to it or is away. If the PC crashed during a test,
+  that test does not run again before the owner says so.
+
+## 31. One public address
+
+Only the owner's business address is ever shown or used, in apps, documents, websites, licences, commits and messages. The
+address of a private or tool account is never written anywhere. If it is not clear which one is meant, ask.
+
 ---
 
-*Version 11, 2026-12-25 (rules 23 to 25 brought back from the copy of 2026-12-06; rule 26, planning with questions; rule 27, testing
+*Version 12, 2026-12-29 (lines added to rules 14 and 28; rule 30, going easy on the PC; rule 31, one public address; nothing
+removed; on the owner's word). Version 11, 2026-12-25 (rules 23 to 25 brought back from the copy of 2026-12-06; rule 26, planning with questions; rule 27, testing
 like five real people; rules 28 and 29, professional repos and checking CI; all on the owner's word; version 10 added rule 22, colour in light and dark; version 9 added rules 19 to 21, interactive things work, presentation with a purpose, auditing the way the owner audits, added on the owner's word; version 8 added rule 18, alignment on every screen and format; version 6 added
 rule 17, animation is craft; version 5 added rule 16, never repeating a mistake; version 4 of 2026-12-16 added rule 15,
 working while the owner is away; version 3 of 2026-12-15 added rule 14, cleaning up after every job; version 2 of
