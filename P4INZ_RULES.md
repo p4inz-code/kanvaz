@@ -154,6 +154,7 @@ downloaded for one use, and build output that is not part of the repo. Never com
   owner asked for), and where it is.
 - Clear the temp files at the end of every job, every time, without being asked. That includes what the job left in the
   system temp folder, the scratch folder of the agent and the test profiles. The job is not done before this is done.
+- **Never pile up trash files anywhere**: delete scratch screenshots, one-off capture scripts, test profiles, and temporary build artifacts (`*.blockmap`, `*__uninstaller.exe`, `Temp` sandboxes) immediately after verification, and confirm `git status --short` has zero untracked junk before reporting done.
 
 ## 15. When the owner says AFK
 
@@ -346,9 +347,23 @@ People made up for a test are never shown as real users, reviews or numbers (rul
 Only the owner's business address is ever shown or used, in apps, documents, websites, licences, commits and messages. The
 address of a private or tool account is never written anywhere. If it is not clear which one is meant, ask.
 
+## 32. Look after the repo with every push
+
+This is the everyday way of working. The owner does not have to ask for it again.
+
+- One piece at a time: build it, test it for real, fix it, test it again, then go to the next piece.
+- Before every push, clear the trash files (rule 14) and look at `git status`. Nothing that does not belong goes in.
+- In the same push, bring up to date what the change touched: changelog, README, guide, developer documents, version
+  numbers, screenshots and links (rules 12 and 28).
+- After every push, check CI and the result (rule 29), and fix what the push broke before new work starts.
+- Leave a short pause between closing one heavy program and opening the next, so the PC is not strained (rule 30).
+- When a rule is added, it goes into this file in every repo. Compare the copies first, so that no rule is lost.
+- This rule is not permission to publish or release (rule 9).
+
 ---
 
-*Version 12, 2026-12-29 (lines added to rules 14 and 28; rule 30, going easy on the PC; rule 31, one public address; nothing
+*Version 13, 2026-12-30 (rule 32, looking after the repo with every push; one line about trash files, first written in the beamdrop
+copy, added to rule 14; nothing removed; on the owner's word). Version 12, 2026-12-29 (lines added to rules 14 and 28; rule 30, going easy on the PC; rule 31, one public address; nothing
 removed; on the owner's word). Version 11, 2026-12-25 (rules 23 to 25 brought back from the copy of 2026-12-06; rule 26, planning with questions; rule 27, testing
 like five real people; rules 28 and 29, professional repos and checking CI; all on the owner's word; version 10 added rule 22, colour in light and dark; version 9 added rules 19 to 21, interactive things work, presentation with a purpose, auditing the way the owner audits, added on the owner's word; version 8 added rule 18, alignment on every screen and format; version 6 added
 rule 17, animation is craft; version 5 added rule 16, never repeating a mistake; version 4 of 2026-12-16 added rule 15,
