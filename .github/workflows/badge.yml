@@ -1,0 +1,36 @@
+name: Downloads badge
+
+# Redraws assets/readme/downloads.svg from the real release download counts.
+# It commits only when the picture changes (a new thousand or a new release).
+on:
+  schedule:
+    - cron: '45 3 * * *'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: downloads-badge
+
+jobs:
+  badge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: node tools/downloads-badge.js
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Commit if it changed
+        run: |
+          if git diff --quiet -- assets/readme/downloads.svg; then
+            echo "Badge unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh downloads badge" -- assets/readme/downloads.svg
+          git push

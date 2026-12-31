@@ -1,4 +1,4 @@
-/* Writes assets/readme/downloads.svg from the real GitHub download counts. Run it at every release:
+/* Writes assets/readme/downloads.svg from the real GitHub download counts. .github/workflows/badge.yml runs it daily. By hand:
      node tools/downloads-badge.js
    It counts installers and archives only (not update files, block maps or checksums), over every published release.
    README images cannot run code, so the number is baked into the picture and refreshed here. Needs the gh CLI. */
@@ -12,7 +12,8 @@ for (var i = 0; i < rel.length; i++) {
   if (!latest && !rel[i].prerelease) latest = rel[i].tag_name;
   for (var j = 0; j < rel[i].assets.length; j++) if (!SKIP.test(rel[i].assets[j].name)) total += rel[i].assets[j].download_count;
 }
-var num = String(total).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/* short form, always rounded down, so the badge never claims more than the real count */
+var num = total < 1000 ? String(total) : Math.floor(total / 1000) + 'k';
 var w = 286, fontUi = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif", mono = "Consolas,'SF Mono',Menlo,monospace";
 var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' 66" width="' + w + '" height="66" role="img" aria-label="' + num + ' downloads of Kanvaz across all releases">\n' +
 '<polygon points="0,0 262,0 280,18 280,60 0,60" transform="translate(6 6)" fill="#3fc5b8"/>\n' +
@@ -24,4 +25,4 @@ var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' 66" wi
 '<text x="272" y="55" text-anchor="end" font-family="' + mono + '" font-size="10" letter-spacing="1" fill="#b5b3cc" fill-opacity=".7">' + (latest || 'RELEASES').toUpperCase().replace('V', 'v') + '</text>\n' +
 '</svg>\n';
 fs.writeFileSync(path.join(__dirname, '..', 'assets', 'readme', 'downloads.svg'), svg);
-console.log('downloads.svg written: ' + num + ' (latest ' + latest + ')');
+console.log('downloads.svg written: ' + num + ' from ' + total + ' (latest ' + latest + ')');

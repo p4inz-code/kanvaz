@@ -67,7 +67,7 @@ keep unanswered questions visible in the Q&A instead of guessing.
 
 ## Releases
 
-Tag pushes (`vX.Y.Z`) run `.github/workflows/build.yml`, which validates, creates a draft release from the matching `## [X.Y.Z] — DATE — SUMMARY` CHANGELOG heading, then uploads installers. The draft is published by hand after the builds pass. Before each tag, run `node tools/downloads-badge.js` so the README downloads badge shows the real count.
+Tag pushes (`vX.Y.Z`) run `.github/workflows/build.yml`, which validates, creates a draft release from the matching `## [X.Y.Z] — DATE — SUMMARY` CHANGELOG heading, then uploads installers. The draft is published by hand after the builds pass. `.github/workflows/badge.yml` refreshes the README downloads badge every day and when a release is published.
 
 ## Design
 
